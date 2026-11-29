@@ -12170,6 +12170,7 @@ function newsShow(force){
   let hidden=false; try{ hidden=localStorage.getItem('orgNewsHide')===NEWS.id; }catch(e){}
   const start=new Date(NEWS.date+'T00:00:00'), end=new Date(start); end.setDate(end.getDate()+NEWS.days);
   if(!force && (hidden || new Date()>=end)) return;
+  if(!force){ let seen=false; try{ seen=localStorage.getItem('orgNewsAuto')===NEWS.id; localStorage.setItem('orgNewsAuto',NEWS.id); }catch(e){} if(seen) return; }   // 자동은 사람마다 한 번만
   document.getElementById('newsDate').textContent=`${NEWS.date.replace(/-/g,'.')} 업데이트`;
   // 「1. 이름 · 설명」 번호 목록으로 간단하게
   const li=a=>a.map(([h,t],i)=>`<li><i>${i+1}.</i><div>${h} <span>${t}</span></div></li>`).join('');
@@ -12182,8 +12183,8 @@ function closeNews(){
   if(document.getElementById('newsHide').checked){ try{ localStorage.setItem('orgNewsHide',NEWS.id); }catch(e){} }
   document.getElementById('newsModal').classList.remove('open');
 }
-// 새 기능 알림창은 당분간 자동으로 안 띄움 (유진). 설정 왼쪽 아래 「새로 생긴 기능」으로만
-// if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
+// 새 기능 알림창: 기기마다 처음 한 번만 자동으로 (11/29 유진). 다시 보려면 설정 왼쪽 아래 「새로 생긴 기능」
+if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
 if(INCU_ONLY){ document.body.classList.add('incu-only'); document.title='Incubator'; const el=document.getElementById('incubator'); if(el) document.body.appendChild(el);
   setInterval(()=>{ try{ renderIncubator(); }catch(e){} },60000); }
 function openIncuWindow(){ window.open(location.pathname+'?incubator','ccl_incubator','width=320,height=300'); }
