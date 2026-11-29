@@ -5961,7 +5961,7 @@ function toast(msg,opt){
   requestAnimationFrame(()=>el.classList.add('in'));
   let gone=false;
   function hide(){ if(gone) return; gone=true; el.classList.remove('in'); el.classList.add('out'); setTimeout(()=>el.remove(),350); }
-  setTimeout(hide, opt.undo||opt.act?7000:(opt.warn?3500:2600));
+  setTimeout(hide, opt.ms||(opt.undo||opt.act?7000:(opt.warn?3500:2600)));
   while(wrap.children.length>3) wrap.firstChild.remove();
 }
 
@@ -6809,9 +6809,13 @@ const sbDet=t=>t?'_'+String(t).trim().replace(/[_\s\/]+/g,'-'):'';
 function sbLineDir(line,withDet){ if(line.free) return safeFileName(line.sample.name.trim().replace(/[\s\/]+/g,'-')); return safeFileName(`${line.patientId}_${line.type}${(withDet==null?sbDetailOn():withDet)?sbDet(line.detail):''}`); }
 async function sbSubDir(root,parts,cache){ let h=root, key=''; for(const p of parts.filter(Boolean)){ key+='/'+p; if(!cache[key]) cache[key]=await h.getDirectoryHandle(p,{create:true}); h=cache[key]; } return h; }
 // 이미 저장한 사진 정리: 고른 폴더 바로 안의 「YYMMDD_라인_…」 이름 사진을 하위 폴더로 옮김 (복사 → 원본 지움)
-async function sbSortExisting(){
-  if(!window.showDirectoryPicker) return;
-  let root; try{ root=await window.showDirectoryPicker({mode:'readwrite',id:'orgSbarDir'}); }catch(e){ return; }
+// 11-29 한결쌤: 버튼을 몰라 예전 사진이 그대로 → 저장이 끝나면 저장 폴더 바로 안에 남은 예전 사진 수를 세서 「옮기기」를 먼저 물어봄 (sbLooseOffer)
+async function sbLooseOffer(root){ if(!root||sbSort()!=='lt') return; let n=0;
+  try{ for await (const [name,h] of root.entries()) if(h.kind==='file'&&/^\d{6}_.+\.(png|jpe?g|tiff?|bmp)$/i.test(name)) n++; }catch(e){ return; }
+  if(n) toast(`저장 폴더에 예전 사진 ${n}장`,{act:['폴더로 옮기기',()=>sbSortExisting(root)],ms:15000}); }
+async function sbSortExisting(rootIn){
+  let root=rootIn&&rootIn.kind==='directory'?rootIn:null;
+  if(!root){ if(!window.showDirectoryPicker) return; try{ root=await window.showDirectoryPicker({mode:'readwrite',id:'orgSbarDir'}); }catch(e){ return; } }
   const mode='lt', keys=lines.map(l=>({l,k:sbLineDir(l,true)})).concat((typeof freeSamples!=='undefined'?freeSamples:[]).map(x=>({l:null,k:safeFileName(String(x.name||'').trim().replace(/[\s\/]+/g,'-'))}))).filter(x=>x.k).sort((a,b)=>b.k.length-a.k.length);
   const jobs=[];
   for await (const [name,h] of root.entries()){ if(h.kind!=='file'||!/\.(png|jpe?g|tiff?|bmp)$/i.test(name)) continue;
@@ -7051,6 +7055,7 @@ async function sbarSaveAll(btn){
       return;
     }
     alert(sbFiles.length+'개 저장 완료'+(dir?' (선택한 폴더)':' (브라우저 다운로드 폴더)')+(MAP.miss.length?`\n${MAP.miss.join(', ')}: 고른 폴더를 못 열어서 자동 폴더에 저장`:'')+(plain.length&&pdir?`\n보정만 한 사진 ${plain.length}장: ${pdirName} 폴더`:''));
+    sbLooseOffer(dir);
   }catch(e){
     if(e&&(e.gone||e.name==='NotFoundError')){
       // 저장하는 동안 폴더가 지워졌거나 옮겨짐: 기억한 폴더를 잊어서 다음 [저장]에서 새로 고르게
@@ -11372,7 +11377,7 @@ function labMissionHTML(){
 let _plaza=null, _plazaErr='', _plazaOff=false;
 // ── 세포 풀어주기 · 데려가기 (11-28 유진: 하루 1번 보내기 대신). Firestore adopt {from, nick, cellId, cv, ts, takenBy:null}
 //    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 데려오기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
-let _adopt=[], _adoptErr=false; const ADOPT_DAY=3;
+let _adopt=[], _adoptErr=false; const ADOPT_DAY=3, RELEASE_DAY=5;   // 데려가기 하루 3, 풀어주기 하루 5 (11-29 유진)
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
 async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
@@ -11384,10 +11389,11 @@ function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getI
   const a=nw[0]; toast(`${nickGa(adoptTaker(a))} ${petKind(a.cellId).name}를 데려갔어요${nw.length>1?` 외 ${nw.length-1}마리`:''}`); }
 function adoptLeft(){ const d=petTodayKey(), a=petSt.adoptDay||{}; return a.d===d?Math.max(0,ADOPT_DAY-(a.n||0)):ADOPT_DAY; }
 async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true});
+  const td=petTodayKey(), rd=petSt.relDay&&petSt.relDay.d===td?petSt.relDay.n||0:0; if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
   if(!confirm(`${petName(id)} 한 마리를 광장에 풀어줄까요?`)) return;
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
-  o.n=(o.n||1)-1; petWkAdd('gift'); savePets(); await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
+  o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); savePets(); await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
 async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const a=_adopt.find(x=>x.id===aid); if(!a) return;
   if(a.from===u.uid){ if(!confirm('내가 풀어준 세포예요. 다시 데려올까요?')) return; }
   else { if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); if(!confirm(`${nickGa(a.nick||'친구')} 풀어준 ${(petKind(a.cellId)||{}).name||'세포'}를 데려갈까요?`)) return; }
