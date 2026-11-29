@@ -11797,7 +11797,7 @@ function plazaDance(){ const last=_pmDance&&_pmDance.move; let mv; do{ mv=PM_MOV
 function pmSetEnts(ppl){
   const keep=new Map(_pm.ents.map(e=>[e.uid,e]));
   _pm.ents=ppl.map(p=>{ const e=keep.get(p.uid)||{uid:p.uid,x:0,y:0,dir:1,off:document.createElement('canvas')};
-    e.rep=p.rep; e.lab=`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`; e.me=!!p.me; e.lv=+p.repLv||0; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
+    e.rep=p.rep; e.lab=p.adopt?(p.repName||(petKind(p.rep)||{}).name||''):`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`;   /* 풀어준 세포는 이름만 */ e.me=!!p.me; e.lv=+p.repLv||0; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
 }
 function plazaMiniStop(){ if(_pm.t){ clearInterval(_pm.t); _pm.t=null; } }
 function plazaMiniTick(){ pmWith(_pmMini,pmTick); }
