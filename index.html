@@ -1579,6 +1579,14 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 @media (prefers-reduced-motion:reduce){ .stp-pop .stp{animation:none;} }
 .el-mc{display:flex;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap;} .el-mc label{margin:0;} .el-mc span{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--sub);} .el-mc input{width:64px;height:32px;text-align:center;}
 .mc-tchip{display:inline-flex;align-items:center;gap:3px;margin-left:6px;height:24px;padding:0 8px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);font:inherit;font-size:.72rem;font-weight:700;color:var(--sub);cursor:pointer;} .mc-tchip .dot{margin-left:3px;}
+.pj-pop{position:fixed;z-index:3000;width:min(300px,92vw);padding:8px;border-radius:12px;background:var(--sur);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:.82rem;}
+.pj-pl{display:grid;gap:3px;max-height:min(300px,50vh);overflow:auto;}
+.pj-opt{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;color:var(--tx);text-align:left;cursor:pointer;} .pj-opt:hover{background:var(--hov);}
+.pj-opt i{flex:none;width:11px;height:11px;border-radius:4px;background:var(--pb);border:1.5px solid var(--pc);} .pj-opt .ic{margin-left:auto;color:var(--pc);} .pj-opt.on{background:var(--pb);border-color:var(--pc);font-weight:650;}
+.pj-new{display:flex;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);} .pj-new input{flex:1;min-width:0;height:32px;} .pj-new .btn{flex:none;height:32px;padding:0 10px;}
+.pj-pop .pj-none{display:block;margin:6px 2px 0;font-size:.74rem;}
+.el-proj{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;min-height:38px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--sur);font:inherit;text-align:left;cursor:pointer;}
+.el-proj .pj-chip{padding:2px 8px;border:1px solid;border-radius:999px;font-size:.78rem;color:var(--tx);} .el-proj .pj-ph{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-size:.82rem;}
 .mc-pop{position:fixed;z-index:3000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--sur);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:.8rem;}
 .mc-pop label{display:flex;align-items:center;gap:4px;color:var(--sub);} .mc-pop input{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;}
 .mail-box{width:min(560px,94vw);position:relative;}
@@ -1586,6 +1594,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .mc-rule{padding:6px 8px;border-radius:10px;background:var(--tf,var(--sur2));} .mc-rule .type-chip{justify-self:start;} .mc-rule em{display:none;}
 .mc-rule label{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--mut);} .mc-rule input{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;}
 .lmap-b{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border:1px dashed var(--bd);border-radius:999px;background:transparent;font:inherit;font-size:.68rem;color:var(--mut);cursor:pointer;vertical-align:middle;opacity:.75;} .lmap-b .ic{width:11px;height:11px;}
+.lmap-b.lmap-hv{display:none;} @media (hover:hover){ tr:hover .lmap-b.lmap-hv{display:inline-flex;opacity:.55;} }
 .lmap-b:hover{opacity:1;border-color:var(--pri);color:var(--pri);} .lmap-b.on{border-style:solid;border-color:var(--pri);color:var(--pri);opacity:1;font-weight:700;background:var(--psoft);}
 .pet-det{transition:box-shadow .4s;border-radius:12px;} .pet-det.pd-flash{box-shadow:0 0 0 3px var(--pri);}
 .pm-btns .btn{height:28px;font-size:.72rem;}
@@ -2263,7 +2272,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <div><label>종류 (직접 입력)</label><input type="text" id="elType" placeholder="PHH-org, Tumor-org 등"></div>
           <div><label>샘플 세부명 (선택, 고정)</label><input type="text" id="elLineDetail" placeholder="for CM test 등"></div>
         </div>
-        <div style="margin-bottom:9px;"><label>프로젝트 (선택)</label><input type="text" id="elProject" list="projList" placeholder="예: 내 프로젝트 이름 (프로젝트 관리에서 미리 만들어 둘 수 있어요)"><datalist id="projList"></datalist></div>
+        <div style="margin-bottom:9px;"><label>프로젝트 (선택)</label><input type="hidden" id="elProject"><button type="button" class="el-proj" id="elProjBtn" onclick="elProjPick(this)"></button><datalist id="projList"></datalist></div>
         <div class="el-mc"><label>MC 주기 따로</label><span><i class="dot d-warn"></i><input type="number" id="elMcW" min="1" max="30" placeholder="3">일</span><span><i class="dot d-due"></i><input type="number" id="elMcD" min="1" max="30" placeholder="4">일</span></div>
         <div class="hint" style="margin:-4px 0 9px;">파일명에 쓰여서 <b>\ / : * ? " &lt; &gt; |</b> 는 못 써요.</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:9px;">
@@ -2313,7 +2322,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 
 <div id="logModal" class="modal">
   <div class="mbox" style="width:560px;">
-    <h2>기록 수정</h2>
+    <h2 style="display:flex;align-items:center;gap:8px;">기록 수정<button type="button" id="eMapBtn" class="lmap-b" style="margin-left:auto;font-size:.76rem;padding:3px 10px;" onclick="const i=document.getElementById('eid').value;closeLogModal();lmapOpen(i)"></button></h2>
     <div class="mscroll">
       <input type="hidden" id="eid">
       <div style="background:#F8FAFC;padding:13px;border-radius:6px;border:1px solid #E2E8F0;display:grid;gap:10px;">
@@ -3267,10 +3276,10 @@ function mcRuleSet(type,k,v){ const o=mcRules(), r=o[type]||{}, n=mcNum(v); if(n
   if(r.w&&r.d&&r.d<r.w) r[k==='w'?'d':'w']=r[k];   // 지연일은 경고일보다 빠를 수 없음
   if(Object.keys(r).length) o[type]=r; else delete o[type];
   try{ localStorage.setItem('orgMcRule',JSON.stringify(o)); }catch(e){} cloudPushDebounced(); updateUI(); }
-// 배양 라인 종류 머리의 MC 칩 → 경고 · 지연 숫자 고치는 작은 창
+// 배양 라인 종류 머리 오른쪽 조절 버튼 하나 → MC 경고 · 지연 숫자 + 색 바꾸기 (11-29 유진: 머리에 숫자 칩은 번잡해서 숨김)
 function mcRuleEdit(ev,type){ ev.stopPropagation(); document.getElementById('mcPop')?.remove(); const r=mcRules()[type]||{}, R=mcRuleOf({type});
   const m=document.createElement('div'); m.id='mcPop'; m.className='mc-pop';
-  m.innerHTML=`<b>${esc(type)}</b><label><i class="dot d-warn"></i><input type="number" min="1" max="30" value="${r.w||''}" placeholder="${MC_DEF.w}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'w',this.value)">일</label><label><i class="dot d-due"></i><input type="number" min="1" max="30" value="${r.d||''}" placeholder="${MC_DEF.d}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'d',this.value)">일</label>`;
+  m.innerHTML=`<b>${esc(type)}</b><label><i class="dot d-warn"></i><input type="number" min="1" max="30" value="${r.w||''}" placeholder="${MC_DEF.w}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'w',this.value)">일</label><label><i class="dot d-due"></i><input type="number" min="1" max="30" value="${r.d||''}" placeholder="${MC_DEF.d}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'d',this.value)">일</label><button class="bd-color" onclick="document.getElementById('mcPop').remove();openColorModal(${esc(JSON.stringify(type))})" title="색 바꾸기">${ic('palette')}</button>`;
   document.body.appendChild(m); const rc=ev.currentTarget.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=(rc.bottom+6)+'px';
   setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',off); } }),0);
   m.querySelector('input').focus(); }
@@ -3420,15 +3429,17 @@ function renderDash(){
   const sortedActive=active.slice().sort((a,b)=>(a.patientId||'').localeCompare(b.patientId||'',undefined,{numeric:true,sensitivity:'base'}));
   const byProj=_boardBy==='project';
   sortedActive.forEach(l=>{
-    const gk=byProj?(l.project||''):l.type;
-    if(!groups[gk]) groups[gk]={count:0,wells:0,lines:[]};
-    groups[gk].count++;
     const w=parseInt(latestWell(l))||0;
-    groups[gk].wells+=w;
     const mc=mcDays(l);
     if(mc){ if(mc.cls==='mc-warn') mcWarn++; if(mc.cls==='mc-due') mcDue++; }
     const rs=reseedDays(l); if(rs&&rs.due) rsDue++;
+    // 프로젝트별이면 프로젝트가 여러 개인 라인은 묶음마다 나옴 (11-29)
+    (byProj?(lineProjs(l).length?lineProjs(l):['']):[l.type]).forEach(gk=>{
+    if(!groups[gk]) groups[gk]={count:0,wells:0,lines:[]};
+    groups[gk].count++;
+    groups[gk].wells+=w;
     groups[gk].lines.push({id:l.id,label:l.patientId,detail:byProj?[l.type,l.detail].filter(Boolean).join(' · '):l.detail,well:w,p:l.passage,day:calcDayStr(l),plate:latestPlate(l),mc,rs,dome:latestDomes(l)});
+    });
   });
 
   // 상단 숫자 칸: MC 칸을 누르면 해당 라인이 한 번에 선택된다
@@ -3436,7 +3447,7 @@ function renderDash(){
   const todayPlans=plans.filter(p=>!p.done&&p.date<=t).length;
   document.getElementById('stats').innerHTML=`
     <div class="stat"><span class="stat-l">배양 중</span><span class="stat-n">${active.length}</span></div>
-    <div class="stat"><span class="stat-l">총 Well</span><span class="stat-n">${Object.values(groups).reduce((s,d)=>s+d.wells,0)}</span></div>
+    <div class="stat"><span class="stat-l">총 Well</span><span class="stat-n">${active.reduce((s,l)=>s+(parseInt(latestWell(l))||0),0)}</span></div>
     <div class="stat${mcWarn?' click':''}" ${mcWarn?'onclick="selectMcNeeded()" title="MC 필요 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-warn"></i>MC 할 날</span><span class="stat-n">${mcWarn}</span></div>
     <div class="stat${mcDue?' click':''}" ${mcDue?'onclick="selectMcNeeded()" title="MC 필요 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-due"></i>MC 지연</span><span class="stat-n">${mcDue}</span></div>
     <div class="stat${rsDue?' click':''}" ${rsDue?'onclick="selectReseedNeeded()" title="day14가 지난 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-due"></i>Reseeding 필요</span><span class="stat-n">${rsDue}</span></div>
@@ -3476,7 +3487,7 @@ function renderDash(){
       <span class="panel-act">
         <span class="seg-group"><button class="seg${byProj?'':' on'}" onclick="setBoardBy('type')">종류</button><button class="seg${byProj?' on':''}" onclick="setBoardBy('project')">프로젝트</button></span>
         ${(()=>{ const act=lines.filter(l=>!l.isCompleted), all=act.length&&act.every(l=>bulkLines.includes(l.id)); return act.length&&!all?`<button class="btn btn-ghost" onclick="selectAllActive()">${ic('check')}전체 선택</button>`:''; })()}
-        ${bulkLines.length?`<button class="btn btn-ghost" onclick="setProjectBulk()">${ic('folder')}프로젝트 지정</button><button class="btn btn-ghost" onclick="clearBulkLines()">${bulkLines.length}개 선택 해제</button>`:''}
+        ${bulkLines.length?`<button class="btn btn-ghost" onclick="setProjectBulk(this)">${ic('folder')}프로젝트 지정</button><button class="btn btn-ghost" onclick="clearBulkLines()">${bulkLines.length}개 선택 해제</button>`:''}
         <button class="btn btn-icon pal-btn" onclick="openColorModal()" title="종류별 색상 바꾸기">${ic('palette')}</button>
       </span></div>
     ${active.length?`<div class="bd-head"><span></span><span>라인</span><span>P / D</span><span>Plate</span><span>Well</span><span>MC</span><span></span></div><div class="bd-blocks">${body}</div>`
@@ -4148,18 +4159,22 @@ function lineOptGroupsHTML(sortedLines, optFn){
 // ── 라인 Plate map (유진 11-28): Seeding · Split · Reseeding · Thaw 기록마다 맵 한 장 (Figure에 src:{lineId, logId}).
 // 기록 표의 Plate 칸 맵 버튼 → 있으면 열고, 없으면 그 라인의 바로 전 맵을 이어서(조건 · 색 · well 그대로, 규격만 그 기록 plate로) 만들거나 새로.
 // P · d는 그 기록 기준 (Split이면 한 뒤 P+1 · d0). PPT는 라인 맵을 시간순으로 (lmapPpt)
-function lmapSeedLike(a){ return isSeed(a)||isPassageUp(a)||/seed|reseed|thaw/i.test(a||''); }
+function lmapSeedLike(a){ return isSeed(a)||isPassageUp(a)||/seed|reseed|thaw|branch/i.test(a||''); }   // 11-29: Branch(남은 well이 바뀜)도 (한결쌤)
 function lmapFor(logId){ return (figures||[]).find(f=>f.src&&f.src.logId===logId); }
 function lmapsOfLine(lineId){ return (figures||[]).filter(f=>f.src&&f.src.lineId===lineId&&logs.some(l=>l.id===f.src.logId)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0)); }
-function lmapBtn(lg){ const f=lmapFor(lg.id); if(!f&&!lmapSeedLike(lg.action)) return '';
-  return `<button class="lmap-b${f?' on':''}" onclick="event.stopPropagation();lmapOpen('${lg.id}')" title="${f?'이 기록의 Plate map 열기':'이 기록의 Plate map 만들기 (지난 맵이 있으면 이어서)'}"><svg class="ic"><use href="#i-dish"/></svg>${f?'map':'+ map'}</button>`; }
+// 그 밖의 기록(완료 빼고)은 줄에 마우스를 올릴 때만 옅게 (11-29 유진: 언제든 추가, 화면은 안 번잡하게). 폰은 기록 수정 창의 「Plate map」
+function lmapBtn(lg){ const f=lmapFor(lg.id); if(!f&&!lmapSeedLike(lg.action)&&isFin(lg.action)) return '';
+  return `<button class="lmap-b${f?' on':lmapSeedLike(lg.action)?'':' lmap-hv'}" onclick="event.stopPropagation();lmapOpen('${lg.id}')" title="${f?'이 기록의 Plate map 열기':'이 기록의 Plate map 만들기 (지난 맵이 있으면 이어서)'}"><svg class="ic"><use href="#i-dish"/></svg>${f?'map':'+ map'}</button>`; }
 function lmapFmt(txt){ const m=String(txt||'').match(/(\d+)\s*-?\s*w(ell)?/i); return m&&FIG_FORMATS[m[1]]?m[1]:''; }
 function lmapOpen(logId){
   const lg=logs.find(l=>l.id===logId); if(!lg) return; const line=lineById(lg.lineId); let f=lmapFor(logId), msg='';
   if(!f){
-    const prev=lmapsOfLine(lg.lineId).filter(g=>g.date<=lg.date).pop(), fmt=lmapFmt(lg.plate)||lmapFmt(line&&latestPlate(line))||'';
+    // 바로 전 맵: 이 라인 → 없으면 나눠 온 원래 라인(나눈 날까지)의 맵을 이어받음
+    const prev=lmapsOfLine(lg.lineId).filter(g=>g.date<=lg.date).pop()||(line&&line.parentId?lmapsOfLine(line.parentId).filter(g=>g.date<=(line.branchDate||lg.date)).pop():null), fmt=lmapFmt(lg.plate)||lmapFmt(line&&latestPlate(line))||'';
     if(prev&&prev.plate){ f=JSON.parse(JSON.stringify(prev)); delete f._nameEdited; delete f._titleEdited; delete f.pptAt; delete f.hideInPpt; f.memo='';
       if(fmt) f.plate.plates.forEach(pl=>{ if(pl.format!==fmt){ pl.format=fmt; const [R,C]=FIG_FORMATS[fmt]; Object.keys(pl.wells||{}).forEach(k=>{ if(k.charCodeAt(0)-65>=R||parseInt(k.slice(1))>C) delete pl.wells[k]; }); } });
+      if(prev.src&&prev.src.lineId!==lg.lineId){ const o=prev.src.lineId;   // 원래 라인 칸 → 이 라인 (well 표시도)
+        f.plate.lines=(f.plate.lines||[]).map(x=>x.id===o?Object.assign({},x,{id:lg.lineId}):x); f.plate.plates.forEach(pl=>Object.values(pl.wells||{}).forEach(w=>{ if(w.l===o) w.l=lg.lineId; })); }
       msg=`${prev.date.slice(5).replace('-','/')} 맵을 이어서 만들었어요`; }
     else { const P0=FIG_PALS.find(p=>p.id===(localStorage.getItem('orgFigPal')||'pastel'))||FIG_PALS[1];
       f={kind:'fig',memo:'',sched:null,plate:{pal:P0.id,conds:[{id:uid(),name:'Control',color:P0.ctrl}],lines:[{id:lg.lineId,color:P0.rings[0]}],plates:[{id:uid(),name:'',format:fmt||'24',wells:{}}]}}; }
@@ -4230,24 +4245,25 @@ function renderTimelines(containerId,showDone){
   if(showDone){ renderArchiveGrid(el, filtered); return; }
 
   // 묶음: 종류별(기본) 또는 프로젝트별 (오늘 작업 배양 현황의 「종류 / 프로젝트」와 같은 설정). 프로젝트 없는 라인은 맨 뒤 「프로젝트 없음」
-  const byProj=_boardBy==='project', gk=l=>byProj?(l.project||''):l.type;
-  if(byProj) filtered.sort((a,b)=>((a.project?0:1)-(b.project?0:1))||(a.project||'').localeCompare(b.project||'',undefined,{numeric:true})||typeCmp(a,b));
-  const typeN={}, typeW={}; filtered.forEach(l=>{const k=gk(l); typeN[k]=(typeN[k]||0)+1; typeW[k]=(typeW[k]||0)+(parseInt(latestWell(l))||0);});
-  let curType=null;
-  filtered.forEach(line=>{
+  // 프로젝트가 여러 개인 라인은 프로젝트 묶음마다 한 번씩 (11-29 유진)
+  const byProj=_boardBy==='project';
+  let ents=filtered.flatMap(l=>(byProj?(lineProjs(l).length?lineProjs(l):['']):[l.type]).map(k=>({l,k})));
+  if(byProj) ents.sort((a,b)=>((a.k?0:1)-(b.k?0:1))||a.k.localeCompare(b.k,undefined,{numeric:true})||typeCmp(a.l,b.l));
+  const typeN={}, typeW={}; ents.forEach(({l,k})=>{ typeN[k]=(typeN[k]||0)+1; typeW[k]=(typeW[k]||0)+(parseInt(latestWell(l))||0);});
+  let curType=null; const seenTL=new Set();
+  ents.forEach(({l:line,k:gkey})=>{
     const c=getC(line.type,line.isCompleted);
     // 묶음이 바뀌는 지점마다 머리 줄 (오늘 작업의 배양 현황과 같은 모양)
-    if(gk(line)!==curType){
-      curType=gk(line);
+    if(gkey!==curType){
+      curType=gkey;
       el.innerHTML+=byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
         :`<div class="type-hd" style="${toneVars(c)}"><span class="type-chip">${esc(line.type||'(종류 없음)')}</span><em>라인 ${typeN[line.type]}개 · 총 ${typeW[line.type]} well</em>
-        ${(R=>`<button class="mc-tchip" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기"><i class="dot d-warn"></i>${R.w}<i class="dot d-due"></i>${R.d}</button>`)(mcRuleOf({type:line.type}))}
-        <button class="bd-color" onclick="openColorModal('${jsEsc(line.type)}')" title="이 종류 색 바꾸기">${ic('palette')}</button></div>`;
+        <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`;
     }
     const curPlate=latestPlate(line);
     const table=buildLogTable(line);
 
-    const bid='tl_'+line.id;
+    const bid='tl_'+line.id+(seenTL.has(line.id)?'_'+seenTL.size:''); seenTL.add(line.id);
     const collapsed = tlCollapsed.hasOwnProperty(line.id) ? tlCollapsed[line.id] : showDone;
     const maxH=collapsed?'0px':'9999px';
 
@@ -4261,7 +4277,7 @@ function renderTimelines(containerId,showDone){
           ${lineFromChip(line)}
           <span class="tl-pd"><b>P${line.passage}</b> ${calcDayStr(line)}${(w=>w?`<span class="pd-w">${w} well</span>`:'')(parseInt(latestWell(line))||0)}</span>
           ${curPlate?`<span class="tl-plate">${esc(curPlate)}</span>`:''}
-          <button class="tl-proj${line.project?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}')" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(line.project||'프로젝트')}</button>
+          <button class="tl-proj${line.project?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
         </div>
         <div class="tl-act" onclick="event.stopPropagation()">
           <button class="btn btn-ghost" onclick="startLogForLine('${line.id}')">${ic('plus')}기록</button>
@@ -4954,19 +4970,28 @@ function selectAllActive(){ bulkLines=[...new Set([...bulkLines,...lines.filter(
 // 프로젝트 목록은 사람마다 따로 (내 계정 prefs.projects + 내 라인에 적힌 것). 다른 사람 화면에는 안 보임
 function projSaved(){ try{ const a=JSON.parse(localStorage.getItem('orgProjects')||'[]'); return Array.isArray(a)?a.filter(x=>typeof x==='string'&&x.trim()):[]; }catch(e){ return []; } }
 function projSave(a){ try{ localStorage.setItem('orgProjects',JSON.stringify([...new Set(a.map(x=>x.trim()).filter(Boolean))])); }catch(e){} cloudPushDebounced(); }
-const projectsAll=()=>[...new Set(projSaved().concat(lines.map(l=>l.project).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+// 라인 프로젝트 여러 개 (11-29): l.projects 배열, l.project = 첫 번째 (예전 코드 · 색 · figure는 첫 번째 기준)
+function lineProjs(l){ if(!l) return []; const a=Array.isArray(l.projects)?l.projects:(l.project?[l.project]:[]); return [...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))]; }
+function setLineProjs(l,a){ a=[...new Set((a||[]).map(x=>String(x||'').trim()).filter(Boolean))]; if(a.length>1) l.projects=a; else delete l.projects; l.project=a[0]||''; }
+const lineProjLabel=l=>{ const a=lineProjs(l); return a.length?a[0]+(a.length>1?` +${a.length-1}`:''):''; };
+const projectsAll=()=>[...new Set(projSaved().concat(lines.flatMap(l=>lineProjs(l))))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
 // 프로젝트 관리 창: 만들기 · 이름 바꾸기(그 프로젝트 라인 전부) · 지우기(라인에서는 「프로젝트 없음」으로)
 function openProjMgr(){ projMgrRender(); document.getElementById('projMgr').classList.add('open'); }
 function projMgrRender(){ const m=document.getElementById('projMgr'); if(!m) return;
-  const ps=projectsAll(), n=p=>lines.filter(l=>l.project===p), act=p=>n(p).filter(l=>!l.isCompleted).length;
+  const ps=projectsAll(), n=p=>lines.filter(l=>lineProjs(l).includes(p)), act=p=>n(p).filter(l=>!l.isCompleted).length;
   m.querySelector('.pj-list').innerHTML=ps.length?ps.map(p=>{ const c=projColor(p); return `<div class="pj-row"><i style="background:${c.hbg};border-color:${c.bd}"></i><b>${esc(p)}</b><small>진행 중 ${act(p)} · 전체 ${n(p).length}</small>
     <button class="tbl-btn" onclick="projRename('${jsEsc(p)}')">이름 바꾸기</button><button class="tbl-btn" onclick="projDelete('${jsEsc(p)}')">${ic('trash','ic-sm')}</button></div>`; }).join(''):'<p class="set-p">아직 프로젝트가 없어요. 아래에서 만들어 보세요.</p>'; }
 function projAdd(){ const el=document.getElementById('pjNew'), v=(el.value||'').trim(); if(!v) return; projSave(projSaved().concat([v])); el.value=''; projMgrRender(); updateUI(); }
 function projRename(p){ const v=(prompt('새 이름',p)||'').trim(); if(!v||v===p) return;
-  lines.forEach(l=>{ if(l.project===p) l.project=v; }); projSave(projSaved().map(x=>x===p?v:x).concat([v])); projMgrRender(); updateUI(); toast(`「${p}」 → 「${v}」`); }
-function projDelete(p){ const k=lines.filter(l=>l.project===p).length; if(!confirm(`「${p}」 프로젝트를 지울까요?${k?`\n라인 ${k}개는 「프로젝트 없음」이 돼요 (라인과 기록은 그대로).`:''}`)) return;
-  lines.forEach(l=>{ if(l.project===p) l.project=''; }); projSave(projSaved().filter(x=>x!==p)); projMgrRender(); updateUI(); }
-function projListFill(){ const d=document.getElementById('projList'); if(d) d.innerHTML=projectsAll().map(p=>`<option value="${esc(p)}">`).join(''); }
+  lines.forEach(l=>{ const a=lineProjs(l); if(a.includes(p)) setLineProjs(l,a.map(x=>x===p?v:x)); }); projSave(projSaved().map(x=>x===p?v:x).concat([v])); projMgrRender(); updateUI(); toast(`「${p}」 → 「${v}」`); }
+function projDelete(p){ const k=lines.filter(l=>lineProjs(l).includes(p)).length; if(!confirm(`「${p}」 프로젝트를 지울까요?${k?`\n라인 ${k}개는 「프로젝트 없음」이 돼요 (라인과 기록은 그대로).`:''}`)) return;
+  lines.forEach(l=>{ const a=lineProjs(l); if(a.includes(p)) setLineProjs(l,a.filter(x=>x!==p)); }); projSave(projSaved().filter(x=>x!==p)); projMgrRender(); updateUI(); }
+function projListFill(){ const d=document.getElementById('projList'); if(d) d.innerHTML=projectsAll().map(p=>`<option value="${esc(p)}">`).join(''); elProjShow(); }
+// 라인 등록 · 수정 창 프로젝트: 숨은 칸 elProject에 JSON 배열, 버튼에 칩
+const elProjGet=()=>{ try{ const a=JSON.parse(document.getElementById('elProject').value||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+function elProjShow(){ const b=document.getElementById('elProjBtn'); if(!b) return; const a=elProjGet();
+  b.innerHTML=a.length?a.map(p=>{ const c=projColor(p); return `<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(p)}</span>`; }).join(''):`<span class="pj-ph">${ic('folder','ic-sm')}프로젝트 고르기</span>`; }
+function elProjPick(btn){ projPick(btn,elProjGet(),true,a=>{ document.getElementById('elProject').value=JSON.stringify(a); elProjShow(); }); }
 // 프로젝트 색 (2026-11-22, 유진: 칙칙함): 예전엔 테두리용 중간 톤을 칩 바탕으로 써서 탁했음 → 종류 색과 같은 파스텔 12색(AUTO_PAL)
 // 이름으로 자리를 정하고, 다른 프로젝트와 겹치면 다음 빈 색으로 (이름순으로 정해서 기기마다 같음)
 let _pjColKey='', _pjColMap={};
@@ -4985,23 +5010,34 @@ function projColor(p){
 let _boardBy='type'; try{ _boardBy=localStorage.getItem('orgBoardBy')||'type'; }catch(e){}
 function setBoardBy(v){ _boardBy=v; try{ localStorage.setItem('orgBoardBy',v); }catch(e){} renderDash(); renderTimelines('activeTL',false); }   // 오늘 작업 배양 현황 · 배양 라인 같은 설정
 // 라인 하나 프로젝트 정하기 (배양 라인 머리의 프로젝트 칩)
-function setLineProject(id){ const l=lineById(id); if(!l) return;
-  const v=prompt(`${lineTag(l)}의 프로젝트 (비우면 없음)\n있는 프로젝트: ${projectsAll().join(', ')||'-'}`, l.project||''); if(v===null) return;
-  l.project=v.trim(); updateUI(); toast(v.trim()?`프로젝트 「${v.trim()}」`:'프로젝트를 뺐어요'); }
+function setLineProject(id,btn){ const l=lineById(id); if(!l) return;
+  projPick(btn,lineProjs(l),true,a=>{ setLineProjs(l,a); updateUI(); }); }
+// 프로젝트 고르기 작은 창 (11-29 유진: 글자 치는 창 대신): 있는 프로젝트 체크(multi면 여러 개), 맨 아래 새 프로젝트. 바깥 누르면 닫힘(작은 고르기 창)
+function projPick(btn,cur,multi,done,extra){ document.getElementById('pjPop')?.remove(); let sel=[...cur];
+  const m=document.createElement('div'); m.id='pjPop'; m.className='pj-pop';
+  const draw=()=>{ const ps=[...new Set(projectsAll().concat(extra||[],sel))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+    m.innerHTML=`<div class="pj-pl">${ps.map(p=>{ const c=projColor(p), on=sel.includes(p); return `<button class="pj-opt${on?' on':''}" data-p="${esc(p)}" style="--pc:${c.bd};--pb:${c.hbg}"><i></i>${esc(p)}${on?ic('check','ic-sm'):''}</button>`; }).join('')||''}</div>
+      <div class="pj-new"><input placeholder="새 프로젝트" maxlength="40"><button class="btn btn-out">${ic('plus','ic-sm')}</button></div>${sel.length?`<button class="link-btn pj-none">프로젝트 빼기</button>`:''}`;
+    m.querySelectorAll('.pj-opt').forEach(b=>b.onclick=()=>{ const p=b.dataset.p; if(multi) sel=sel.includes(p)?sel.filter(x=>x!==p):sel.concat([p]); else sel=sel[0]===p?[]:[p]; done(sel); if(multi) draw(); else m.remove(); });
+    const inp=m.querySelector('.pj-new input'), add=()=>{ const v=inp.value.trim(); if(!v) return; projSave(projSaved().concat([v])); sel=multi?[...new Set(sel.concat([v]))]:[v]; done(sel); if(multi) draw(); else m.remove(); };
+    m.querySelector('.pj-new button').onclick=add; inp.onkeydown=e=>{ if(e.key==='Enter') add(); };
+    const nb=m.querySelector('.pj-none'); if(nb) nb.onclick=()=>{ sel=[]; done(sel); m.remove(); }; };
+  draw(); document.body.appendChild(m);
+  const rc=(btn||document.body).getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,rc.bottom+6))+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.isConnected||!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',off); } }),0); }
 function selectProject(p){
-  const ids=lines.filter(l=>!l.isCompleted&&(l.project||'')===p).map(l=>l.id);
+  const ids=lines.filter(l=>!l.isCompleted&&(p?lineProjs(l).includes(p):!lineProjs(l).length)).map(l=>l.id);
   const allOn=ids.every(id=>bulkLines.includes(id));
   bulkLines = allOn ? bulkLines.filter(id=>!ids.includes(id)) : [...new Set([...bulkLines,...ids])];
   onLinesChanged();
 }
 // 고른 라인들에 프로젝트 한 번에 지정 (빈칸이면 프로젝트 없음)
-function setProjectBulk(){
+function setProjectBulk(btn){
   if(!bulkLines.length) return;
-  const cur=[...new Set(bulkLines.map(id=>(lineById(id)||{}).project||''))];
-  const v=prompt(`${bulkLines.length}개 라인의 프로젝트 (비우면 없음)\n있는 프로젝트: ${projectsAll().join(', ')||'-'}`, cur.length===1?cur[0]:'');
-  if(v===null) return;
-  bulkLines.forEach(id=>{ const l=lineById(id); if(l) l.project=v.trim(); });
-  updateUI(); toast(v.trim()?`프로젝트 「${v.trim()}」로 묶었어요`:'프로젝트를 뺐어요');
+  const L=bulkLines.map(id=>lineById(id)).filter(Boolean), cur=projectsAll().filter(p=>L.every(l=>lineProjs(l).includes(p)));   // 고른 라인 모두에 있는 프로젝트만 체크
+  let prev=cur;
+  projPick(btn||document.activeElement,cur,true,a=>{ const add=a.filter(p=>!prev.includes(p)), rm=prev.filter(p=>!a.includes(p)); prev=a;
+    L.forEach(l=>setLineProjs(l,a.length?lineProjs(l).filter(p=>!rm.includes(p)).concat(add):[])); updateUI(); });
 }
 function selectType(type){
   const ids=lines.filter(l=>!l.isCompleted&&l.type===type).map(l=>l.id);
@@ -5053,7 +5089,7 @@ function saveLine(){
   const pId  =document.getElementById('elPid').value.trim();
   const type =document.getElementById('elType').value.trim();
   const detail=document.getElementById('elLineDetail').value.trim();
-  const project=document.getElementById('elProject').value.trim();
+  const projs=elProjGet(), project=projs[0]||'';
   const p    =parseInt(document.getElementById('elP').value)||0;
   const baseD=parseInt(document.getElementById('elBase').value)||0;
   const wells=document.getElementById('elWells').value;
@@ -5076,7 +5112,7 @@ function saveLine(){
     lines[idx].patientId = pId;
     lines[idx].type = type;
     lines[idx].detail = detail;
-    lines[idx].project = project;
+    setLineProjs(lines[idx], projs);
     const mw=mcNum(document.getElementById('elMcW').value), md=mcNum(document.getElementById('elMcD').value);
     if(mw) lines[idx].mcW=mw; else delete lines[idx].mcW; if(md) lines[idx].mcD=md; else delete lines[idx].mcD;
     lines[idx].initialWells = wells;
@@ -5096,7 +5132,7 @@ function saveLine(){
     }
     recalcLogsForLine(id);
   } else {
-    const nl={id:uid(),patientId:pId,type,detail,project,passage:p,baseDay:baseD,daySegs:(baseD>0?[baseD]:[]),
+    const nl={id:uid(),patientId:pId,type,detail,project,...(projs.length>1?{projects:projs}:{}),passage:p,baseDay:baseD,daySegs:(baseD>0?[baseD]:[]),
       isReseeded:(baseD>0),startDate:isoD(start),initialWells:wells,plateType,isCompleted:false};
     { const mw=mcNum(document.getElementById('elMcW').value), md=mcNum(document.getElementById('elMcD').value); if(mw) nl.mcW=mw; if(md) nl.mcD=md; }
     lines.push(nl);
@@ -5150,7 +5186,7 @@ function editLine(id){
   document.getElementById('elPid').value  =l.patientId;
   document.getElementById('elType').value =l.type;
   document.getElementById('elLineDetail').value=l.detail||'';
-  document.getElementById('elProject').value=l.project||''; projListFill();
+  document.getElementById('elProject').value=JSON.stringify(lineProjs(l)); projListFill();
   { const R=mcRuleOf({type:l.type}); const w=document.getElementById('elMcW'), d=document.getElementById('elMcD'); w.value=l.mcW||''; d.value=l.mcD||''; w.placeholder=R.w; d.placeholder=R.d; }
   document.getElementById('elP').value    =startP;
   document.getElementById('elBase').value =startBase;
@@ -5294,6 +5330,7 @@ function openLogModal(id){
   _eOrig={date:lg.date,action:lg.action,p:String(lg.passage),d:lg.dayInfo||'',pinned:!!(lg.pinP||lg.pinD),seed:isSeed(lg.action)};
   _eUnpin=false;
   eAutoRecalc();
+  { const mb=document.getElementById('eMapBtn'), f=lmapFor(id); mb.className='lmap-b'+(f?' on':''); mb.innerHTML=`${ic('dish')}${f?'Plate map':'+ Plate map'}`; mb.style.display=isFin(lg.action)&&!f?'none':''; }
   { const lm=document.getElementById('logModal'); document.body.appendChild(lm); }   // 다른 창(완료 라인 기록 보기 등) 위에 뜨게 맨 뒤로 옮김
   document.getElementById('logModal').classList.add('open');
 }
@@ -5568,7 +5605,7 @@ function confirmBranch(){
   const kids=rows.map(r=>{
     const nl={id:uid(),patientId:l.patientId,type:l.type,detail:r.detail,passage:st.P,baseDay:st.segs.reduce((a,b)=>a+b,0),
       daySegs:st.segs.slice(),isReseeded:st.segs.length>0,startDate:isoD(start),initialWells:r.wells,plateType:plate,isCompleted:false,
-      parentId:l.id,branchDate:date,branchNote:r.memo,project:l.project||''};
+      parentId:l.id,branchDate:date,branchNote:r.memo,project:l.project||'',...(lineProjs(l).length>1?{projects:lineProjs(l)}:{})};
     lines.push(nl);
     logs.push({id:uid()+'_sd',seq:nextSeq(),lineId:nl.id,date,action:'Seeded',passage:st.P,dayInfo:dStr,details:'',plate,
       finalWells:r.wells,stocks:'',memo:`${lineTag(l)}에서 나눔`+(r.memo?' · '+r.memo:''),printedToNotebook:false});
@@ -9227,13 +9264,15 @@ const NOTE_BY=[['line','라인별'],['date','날짜별'],['proj','프로젝트�
 function noteByRender(){ const el=document.getElementById('noteBy'); if(!el) return; el.innerHTML=NOTE_BY.map(([k,t])=>`<button class="${noteBy===k?'on':''}" onclick="noteSetBy('${k}')">${t}</button>`).join('');
   const h=document.getElementById('noteByHint'); if(h) h.textContent={line:'라인마다 표 하나 (Tree 같이)',date:'날짜마다 표 하나, 그날 한 일을 라인 · 실험 모두',proj:'프로젝트 제목 아래 라인마다 표',projdate:'프로젝트 제목 아래 날짜마다 표'}[noteBy]; }
 function noteSetBy(k){ noteBy=k; try{ localStorage.setItem('orgNoteBy',k); }catch(e){} noteByRender(); }
-const noteProjOfLine=id=>((lineById(id)||{}).project||'').trim();
-const noteProjOfExp=e=>{ const ps=(e.lineIds||[]).map(noteProjOfLine).filter(Boolean); return ps[0]||''; };
+// 프로젝트 여러 개인 라인은 프로젝트마다 (11-29). 반환은 배열
+const noteProjOfLine=id=>lineProjs(lineById(id));
+const noteProjOfExp=e=>[...new Set((e.lineIds||[]).flatMap(noteProjOfLine))];
+const noteInProj=(arr,pj)=>pj?arr.includes(pj):!arr.length;
 function noteProjOptions(){ const sel=document.getElementById('noteProj'); if(!sel) return; const prev=sel.value;
-  const ps=[...new Set(lines.map(l=>(l.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const ps=[...new Set(lines.flatMap(l=>lineProjs(l)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   sel.innerHTML='<option value="">전체 프로젝트</option>'+ps.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')+'<option value="__none">프로젝트 없음</option>';
   sel.value=[...sel.options].some(o=>o.value===prev)?prev:''; }
-const noteProjOk=(pj)=>{ const v=(document.getElementById('noteProj')||{}).value||''; return !v||(v==='__none'?!pj:pj===v); };
+const noteProjOk=(arr)=>{ const v=(document.getElementById('noteProj')||{}).value||''; return !v||(v==='__none'?!arr.length:arr.includes(v)); };
 function noteFilteredLogs(){
   const lineId=document.getElementById('noteLine').value;
   const from=document.getElementById('noteFrom').value;
@@ -9395,8 +9434,9 @@ function noteDoPrint(){
   let body;
   if(noteBy==='date') body=dateTables(list,xsAll);
   else if(noteBy==='proj'||noteBy==='projdate'){
-    const pjs=[...new Set(list.map(lg=>noteProjOfLine(lg.lineId)).concat(xsAll.map(noteProjOfExp)))].sort((a,b)=>(a?0:1)-(b?0:1)||a.localeCompare(b,undefined,{numeric:true}));
-    body=pjs.map(pj=>{ const L=list.filter(lg=>noteProjOfLine(lg.lineId)===pj), X=xsAll.filter(e=>noteProjOfExp(e)===pj);
+    const arrs=list.map(lg=>noteProjOfLine(lg.lineId)).concat(xsAll.map(noteProjOfExp));
+    const pjs=[...new Set(arrs.flatMap(a=>a.length?a:['']))].sort((a,b)=>(a?0:1)-(b?0:1)||a.localeCompare(b,undefined,{numeric:true}));
+    body=pjs.map(pj=>{ const L=list.filter(lg=>noteInProj(noteProjOfLine(lg.lineId),pj)), X=xsAll.filter(e=>noteInProj(noteProjOfExp(e),pj));
       const ds=[...new Set(L.map(l=>l.date).concat(X.map(e=>e.date)))].sort(), span=ds.length?(ds[0]===ds[ds.length-1]?ds[0]:ds[0]+' ~ '+ds[ds.length-1]):'';
       const hd=`<div class="note-proj" style="${W}">${esc(pj||'프로젝트 없음')}<small>${esc(span)} · ${[L.length?`배양 ${L.length}건`:'',X.length?`실험 ${X.length}건`:''].filter(Boolean).join(' · ')}</small></div>`;
       return hd+(noteBy==='projdate'?dateTables(L,X):lineTables([...new Set(L.map(l=>l.lineId))])+expTable(X)); }).join('');
@@ -12164,6 +12204,8 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 //  새 기능을 올릴 때 NEWS의 id · date · items만 바꾸면 됨
 // ══════════════════════════════════════════
 const NEWS={id:'2026-11-28d', date:'2026-11-28', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 새 세포 52종 (시리즈 2, 도감 88마리부터)','2026-12-14']], items:[
+  ['<b>프로젝트 여러 개</b>','라인 프로젝트 칩을 누르면 목록에서 골라요'],
+  ['<b>Plate map</b>','Branch 기록에도. 다른 기록은 줄에 마우스를 올리거나 기록 수정 창에서'],
   ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (하루 3마리)'],
   ['<b>PPT figure</b>','같은 약 농도는 범례 한 줄로 묶어요. Plate map을 틀로 저장해 두고 불러와요'],
   ['<b>게임 이어하기</b>','창을 닫아도 하던 판이 남아요. 10일 판 1 · 2 · 3위는 보너스 뽑기 3 · 2 · 1장'],
@@ -13173,7 +13215,7 @@ function renderFig(){
       <span class="panel-act"><button class="btn btn-pri" onclick="figNew()">${ic('plus')}새 Figure</button></span></div>
     <div class="fg-bar">${list.length?`<label class="fg-all"><input type="checkbox" ${pick.length===list.length?'checked':''} onchange="figPickAll(this.checked)"> 전체 선택</label>
       <span class="fg-n">${pick.length}개 골랐어요 · 고른 것마다 슬라이드 한 장</span>
-      <button class="btn btn-out" ${pick.length?'':'disabled'} onclick="figProjMany([..._figPick])">프로젝트 지정</button>
+      <button class="btn btn-out" ${pick.length?'':'disabled'} onclick="figProjMany([..._figPick],this)">프로젝트 지정</button>
       <button class="btn btn-out fg-delsel" ${pick.length?'':'disabled'} onclick="figDelMany([..._figPick])">${ic('trash','ic-sm')}고른 것 삭제</button>
       <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button>`:'<span class="fg-n">Figure 하나에 Experiment Schedule · Plate map · 메모를 같이 넣을 수 있어요. 자동으로 계정에 저장돼서 다른 기기에서도 꺼내 써요.</span>'}</div>
     ${figProjChips('renderFig()')}
@@ -13199,9 +13241,9 @@ function figProjChips(re){ const ps=figProjects(); if(!ps.length) return '';
   const chip=(k,t,c)=>`<button class="fg-pchip${_figProj===k?' on':''}" onclick="_figProj='${esc(jsEsc(k))}';${re}">${esc(t)}${c!=null?` <small>${c}</small>`:''}</button>`;
   return `<div class="fg-pchips">${chip('','전체',figures.length)}${ps.map(k=>chip(k,k,n(k))).join('')}${none?chip('__none','미분류',none):''}</div>`; }
 function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); if(v) f.project=v; else delete f.project; f.updated=Date.now(); saveFigures(); renderFig(); }
-function figProjMany(ids){ ids=ids.filter(id=>figById(id)); if(!ids.length) return;
-  const ps=figProjects(), v=prompt(`고른 figure ${ids.length}개를 넣을 프로젝트 이름${ps.length?`\n(지금 있는 것: ${ps.join(', ')})`:''}\n비우면 미분류`,_figProj&&_figProj!=='__none'?_figProj:'');
-  if(v===null) return; ids.forEach(id=>{ const f=figById(id); if(v.trim()) f.project=v.trim(); else delete f.project; }); _figPick.clear(); saveFigures(); renderFig(); toast(v.trim()?`「${v.trim()}」에 넣었어요`:'미분류로 뺐어요'); }
+function figProjMany(ids,btn){ ids=ids.filter(id=>figById(id)); if(!ids.length) return;
+  const cs=[...new Set(ids.map(id=>(figById(id).project||'').trim()))], cur=cs.length===1&&cs[0]?[cs[0]]:[];
+  projPick(btn||document.activeElement,cur,false,a=>{ const v=a[0]||''; ids.forEach(id=>{ const f=figById(id); if(v) f.project=v; else delete f.project; }); _figPick.clear(); saveFigures(); renderFig(); toast(v?`「${v}」에 넣었어요`:'미분류로 뺐어요'); },figProjects()); }
 function figClose(){ _figEdit=null; _figSel.clear(); renderFig(); }
 // Esc로도 안 닫힘 (닫기 버튼으로만). Esc는 열린 색 고르기 창만 닫음
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_figEdit&&document.querySelector('.fg-cpop')) petPopClose(); });
