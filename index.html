@@ -2274,7 +2274,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         </div>
         <div style="margin-bottom:9px;"><label>프로젝트 (선택)</label><input type="hidden" id="elProject"><button type="button" class="el-proj" id="elProjBtn" onclick="elProjPick(this)"></button><datalist id="projList"></datalist></div>
         <div class="el-mc"><label>MC 주기 따로</label><span><i class="dot d-warn"></i><input type="number" id="elMcW" min="1" max="30" placeholder="3">일</span><span><i class="dot d-due"></i><input type="number" id="elMcD" min="1" max="30" placeholder="4">일</span></div>
-        <div class="hint" style="margin:-4px 0 9px;">파일명에 쓰여서 <b>\ / : * ? " &lt; &gt; |</b> 는 못 써요.</div>
+        <div class="hint" style="margin:-4px 0 9px;"><b>\ / : * ? " &lt; &gt; |</b> 못 씀</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:9px;">
           <div><label>최초 시작 P</label><input type="number" id="elP" value="0" min="0"></div>
           <div><label>누적 d (base)</label><input type="number" id="elBase" value="0" min="0"></div>
@@ -2391,7 +2391,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 <div id="projMgr" class="modal">
   <div class="mbox" style="width:520px;">
     <h2>프로젝트 관리</h2>
-    <div class="mscroll"><p class="set-p" style="margin:0 0 10px;">내 계정에만 저장돼요. 다른 사람은 자기 프로젝트를 따로 만들어요.</p><div class="pj-list"></div>
+    <div class="mscroll"><div class="pj-list"></div>
       <div class="pj-add"><input id="pjNew" placeholder="새 프로젝트 이름" onkeydown="if(event.key==='Enter')projAdd()"><button class="btn btn-pri" onclick="projAdd()">만들기</button></div></div>
     <div class="mfoot"><button class="btn btn-out" style="width:100%;" onclick="document.getElementById('projMgr').classList.remove('open')">닫기</button></div>
   </div>
@@ -2407,7 +2407,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <div class="mbox">
     <h2>휴지통</h2>
     <div class="mscroll">
-      <div style="font-size:.72rem;color:#94A3B8;margin-bottom:9px;line-height:1.4;">삭제한 라인·기록이 여기 보관돼요. 완전 삭제하기 전까지 언제든 복원할 수 있어요.</div>
+      <div style="font-size:.72rem;color:#94A3B8;margin-bottom:9px;line-height:1.4;">완전 삭제 전까지 복원 가능</div>
       <div id="trashList"></div>
     </div>
     <div class="mfoot" style="display:flex;gap:7px;">
@@ -2458,7 +2458,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         <b>이 기기</b><span id="syncLocalInfo"></span>
         <b>클라우드</b><span id="syncCloudInfo"></span>
       </div>
-      <div style="color:var(--sub);font-size:.78rem;">어느 쪽을 골라도 로그인은 유지돼요. 덮어쓰기를 고르면 사라지는 쪽 데이터는 백업 파일(.json)로 자동 저장되고, [데이터 → 백업 불러오기]로 되살릴 수 있어요.</div>
+      <div style="color:var(--sub);font-size:.78rem;">덮어쓰는 쪽은 백업 파일(.json)로 자동 저장</div>
     </div>
     <div class="mfoot" style="display:grid;gap:7px;">
       <button class="btn btn-pri" data-sync="merge">합치기 (권장) · 양쪽 기록 모두 남김</button>
@@ -3233,7 +3233,7 @@ function renderColorModal(){
   const types=getAllTypes();
   const el=document.getElementById('colorList');
   if(!el) return;
-  if(!types.length){ el.innerHTML='<div style="color:#94A3B8;font-size:.82rem;padding:8px 2px;">등록된 종류가 없습니다. Cell Line을 추가하면 여기에 나타나요.</div>'; return; }
+  if(!types.length){ el.innerHTML='<div style="color:#94A3B8;font-size:.82rem;padding:8px 2px;">없음</div>'; return; }
   el.innerHTML=types.map(t=>{
     const idx=typeColors[t]||0;
     const c=PAL[idx];
@@ -3834,12 +3834,12 @@ function slRenderMode(){
   const el=document.getElementById('slMode'), add=document.getElementById('slAddBox'); if(!el) return;
   if(add) add.style.display=_slEdit>=0?'none':'';
   if(_slEdit>=0){
-    el.innerHTML=`<div class="sl-mode edit"><b>${_slEdit+1}번째 줄</b><small>라인 · 특이사항 · 배율을 바꾸고 저장, 또는 이 줄 앞에 새 줄 넣기 · 옮기기</small>
+    el.innerHTML=`<div class="sl-mode edit"><b>${_slEdit+1}번째 줄</b>
       <div class="sl-mags">${ALL_MAGS.map(m=>`<button type="button" class="tbl-btn${_slEditMags.has(m)?' on':''}" onclick="slEditMag('${m}')">${m}</button>`).join('')}</div>
       <div class="sl-mbtn"><button class="btn btn-pri" onclick="slEditSave()">저장</button><button class="btn btn-out" onclick="slInsAt(_slEdit)">이 앞에 넣기</button><button class="btn btn-out sl-mv" title="위로" onclick="slMoveGroup(_slEdit,-1)">↑</button><button class="btn btn-out sl-mv" title="아래로" onclick="slMoveGroup(_slEdit,1)">↓</button><button class="btn btn-ghost" onclick="slModeOff();renderShotLog()">닫기</button></div></div>`;
   } else if(_slIns>=0){
     const gi=slGroups().findIndex(g=>g.items[0].idx===_slIns);
-    el.innerHTML=`<div class="sl-mode ins"><b>${gi>=0?`${gi+1}번째 줄 앞에`:'중간에'} 끼워 넣는 중</b><small>위 버튼으로 넣으면 이 자리에 차례로 들어가요</small><button class="tbl-btn" onclick="slModeOff();renderShotLog()">맨 끝에 넣기로</button></div>`;
+    el.innerHTML=`<div class="sl-mode ins"><b>${gi>=0?`${gi+1}번째 줄 앞에`:'중간에'} 끼워 넣는 중</b><small></small><button class="tbl-btn" onclick="slModeOff();renderShotLog()">맨 끝에 넣기로</button></div>`;
   } else el.innerHTML='';
 }
 function slInsAt(gi){ const g=slGroups()[gi]; if(!g) return; _slEdit=-1; _slIns=g.items[0].idx; slRenderMode(); renderShotLog(); document.getElementById('slLine').focus(); }
@@ -4980,7 +4980,7 @@ function openProjMgr(){ projMgrRender(); document.getElementById('projMgr').clas
 function projMgrRender(){ const m=document.getElementById('projMgr'); if(!m) return;
   const ps=projectsAll(), n=p=>lines.filter(l=>lineProjs(l).includes(p)), act=p=>n(p).filter(l=>!l.isCompleted).length;
   m.querySelector('.pj-list').innerHTML=ps.length?ps.map(p=>{ const c=projColor(p); return `<div class="pj-row"><i style="background:${c.hbg};border-color:${c.bd}"></i><b>${esc(p)}</b><small>진행 중 ${act(p)} · 전체 ${n(p).length}</small>
-    <button class="tbl-btn" onclick="projRename('${jsEsc(p)}')">이름 바꾸기</button><button class="tbl-btn" onclick="projDelete('${jsEsc(p)}')">${ic('trash','ic-sm')}</button></div>`; }).join(''):'<p class="set-p">아직 프로젝트가 없어요. 아래에서 만들어 보세요.</p>'; }
+    <button class="tbl-btn" onclick="projRename('${jsEsc(p)}')">이름 바꾸기</button><button class="tbl-btn" onclick="projDelete('${jsEsc(p)}')">${ic('trash','ic-sm')}</button></div>`; }).join(''):'<p class="set-p">없음</p>'; }
 function projAdd(){ const el=document.getElementById('pjNew'), v=(el.value||'').trim(); if(!v) return; projSave(projSaved().concat([v])); el.value=''; projMgrRender(); updateUI(); }
 function projRename(p){ const v=(prompt('새 이름',p)||'').trim(); if(!v||v===p) return;
   lines.forEach(l=>{ const a=lineProjs(l); if(a.includes(p)) setLineProjs(l,a.map(x=>x===p?v:x)); }); projSave(projSaved().map(x=>x===p?v:x).concat([v])); projMgrRender(); updateUI(); toast(`「${p}」 → 「${v}」`); }
@@ -6748,7 +6748,6 @@ function renderSbFree(){
     </div>
     <div class="fs-info">${!sbFiles.length?'사진을 넣으면 위에서부터 차례로 채워져요.':!left?'모든 사진에 이름이 붙었어요.':!_fsSel?'샘플을 고르면 버튼이 켜져요.':`다음 칸: <b>${nextI+1}번째 사진</b> · 남은 사진 ${left}장`}</div>`;
   el.innerHTML=head+`<div class="fs-body">
-    <div class="hint" style="margin:0 0 7px;line-height:1.55;">샘플을 고르고 버튼을 누르면 이름이 안 붙은 사진에 위에서부터 차례로 붙어요. 4x를 더 찍었으면 <b>+4x</b>를 한 번 더 누르면 되고, 같은 배율이 겹치면 저장할 때 <b>4x (1)</b>처럼 번호가 붙어요. passage를 하면 ✎로 P·시딩 날짜만 고치면 돼요.</div>
     ${chips?`<div class="fs-chips">${chips}</div>`:''}${form}${btns}</div>`;
 }
 
@@ -6849,7 +6848,7 @@ function renderSbarList(){
   if(!sbFiles.length){
     el.innerHTML=`<div class="sb-dgrp"><b>촬영 날짜</b><input type="date" value="${document.getElementById('sbDate').value}" onchange="sbSetDefaultDate(this.value)">
       <select class="sb-dset" onchange="sbPickSet(this.value)">${sbSetOptionsHTML(_sbPendingSet)}</select></div>
-      <div class="sb-empty">아직 추가된 사진이 없습니다. 위 영역에 끌어다 놓으세요.</div>`;
+      `;
     return;
   }
   const barOn = (document.getElementById('sbAddBar')||{}).checked!==false;
@@ -7339,10 +7338,10 @@ function renderPptFigs(){
         <div class="seg-group pf-seg">${[['','안 넣음'],['page','넣기 (한 장)']].map(([k,t])=>`<button class="seg${v===k?' on':''}" onclick="pptSetFig('${f.id}','${k}')">${t}</button>`).join('')}</div>
         <button class="link-btn pf-hide" onclick="pptFigHide('${f.id}',${f.hideInPpt?'false':'true'})">${f.hideInPpt?'다시 보이기':'숨기기'}</button></div>`; };
   el.innerHTML=`<details class="pf-box"${n||recent.length?' open':''}><summary><b>PPT figure 같이 넣기</b> <span>${list.length?(n?`${n}개 넣음`:'Experiment Schedule · Plate map'):'아직 만든 figure가 없어요'}</span></summary>
-    ${list.length?`${figProjChips('renderPptFigs()')}<div class="pf-list">${recent.map(row).join('')||'<div class="pf-hint">최근 2주 안에 고친 figure가 없어요.</div>'}</div>
+    ${list.length?`${figProjChips('renderPptFigs()')}<div class="pf-list">${recent.map(row).join('')||'<div class="pf-hint">최근 2주 없음</div>'}</div>
     ${old.length?`<details class="pf-old"${_pfOldOpen?' open':''} ontoggle="_pfOldOpen=this.open"><summary>이전 · 숨긴 figure ${old.length}개</summary><div class="pf-list">${old.map(row).join('')}</div></details>`:''}
-    <div class="pf-hint">고른 figure는 사진 슬라이드 앞에 한 장씩 들어가요. 숨겨도 PPT figure 페이지에는 그대로 있어요.</div>`
-    :`<div class="pf-hint">왼쪽 도구 → PPT figure에서 Experiment Schedule · Plate map을 만들면 여기서 골라 넣을 수 있어요.</div>`}</details>`;
+`
+    :`<div class="pf-hint">없음</div>`}</details>`;
 }
 function pptRemove(i){ pptFiles.splice(i,1); renderPptList(); }
 function pptClearAll(){ if(pptFiles.length && confirm('추가한 사진 '+pptFiles.length+'장을 모두 지울까요?')){ pptFiles=[]; pptLay=null; pptEdits={}; pptEdKey=null; renderPptList(); } }
@@ -7350,9 +7349,9 @@ function pptClearAll(){ if(pptFiles.length && confirm('추가한 사진 '+pptFil
 function renderPptList(){
   renderPptBar();
   const el=document.getElementById('pptList'); if(!el) return;
-  if(!pptFiles.length){ el.innerHTML='<div class="sb-empty">아직 추가된 사진이 없습니다. 위 영역에 끌어다 놓거나 클릭해서 선택하세요.</div>'; return; }
+  if(!pptFiles.length){ el.innerHTML=''; return; }
   const named=pptFiles.filter(f=>pptParse(f.name).named).length;
-  const head=`<div class="sb-listhd"><span>추가된 사진 <b>${pptFiles.length}</b>장 <span style="color:#94A3B8;">(규칙 이름 ${named} · 기타 ${pptFiles.length-named})</span></span><button class="sb-clear" onclick="pptClearAll()">전체 삭제</button></div>`;
+  const head=`<div class="sb-listhd"><span>추가된 사진 <b>${pptFiles.length}</b>장 </span><button class="sb-clear" onclick="pptClearAll()">전체 삭제</button></div>`;
   el.innerHTML = head + pptFiles.map((f,i)=>{
     const m=pptParse(f.name);
     const tag=m.named?`<span style="font-size:.7rem;color:#4338CA;background:#EEF2FF;border-radius:3px;padding:1px 5px;font-weight:700;">규칙</span>`
@@ -9035,7 +9034,7 @@ function pptPickHtml(){
   const allF=pptNameInfo.flatMap(g=>g.files), allV=k=>[...new Set(allF.map(f=>pptPickVal(f,k)).filter(Boolean))].sort(pptNatCmp);
   const gchips=(k,lab,vals)=>vals.length>1?`<span class="pk-chips"><span class="pl-mut">${lab}</span>${vals.map(v=>`<button type="button" class="pk-chip${S.gflt&&S.gflt[k].has(v)?' on':''}" onclick="pptPickByAll('${k}','${esc(v)}')">${esc(k==='date'?v.slice(2,4)+'.'+v.slice(4,6):k==='well'?'well '+v:v)}</button>`).join('')}</span>`:'';
   const gRow=pptNameInfo.length>1?gchips('well','well',allV('well'))+gchips('mag','배율',allV('mag'))+gchips('date','날짜',allV('date')):'';
-  return `<div class="pk-box" id="plPick"><div class="pk-hd"><b>사진 골라 장 더 만들기</b><span class="pl-mut">고른 사진만으로 덱 맨 뒤에 같은 배치로 장을 더 만들어요. 원래 장은 그대로예요. 칩을 켜면 그 사진만 골라요 (well 1 + 4x = well 1의 4x만). 사진을 눌러 하나씩 넣고 뺄 수도 있어요</span></div>
+  return `<div class="pk-box" id="plPick"><div class="pk-hd"><b>사진 골라 장 더 만들기</b></div>
     ${gRow?`<div class="pk-g pk-all"><div class="pk-gh"><b>모든 실험에 같이</b>${gRow}</div></div>`:''}
     <div class="pk-list">${groups||'<p class="pl-mut">규칙 이름 사진이 없어요</p>'}</div>
     <div class="pk-ft"><label>제목 뒤에 붙일 말 <input id="pkName" maxlength="30" placeholder="비워 두면 원래 제목 그대로" value="${esc(S.name)}"></label><span class="pl-mut">${S.sel.size}장 고름</span>
@@ -9055,7 +9054,6 @@ function pptLayRender(fromHist){
   // (Data meeting 배치 · 열 개수 · 환자별 설정 · 제목 자르기는 뺌: 자동 꽉 채우기로)
   if(model.recs.length){
     const Z=[['page','슬라이드 나누기'],['col','열'],['row','행'],['none','나누지 않음']];
-    h+=`<div class="pl-hint">칩을 끌어서 칸을 옮기거나, 칩 이름을 누른 뒤 칸을 눌러도 돼요. 값을 끌면 순서가 바뀌고, 누르면 빠져요.</div>`;
     h+=`<div class="pl-zones">`+Z.map(([k,lab])=>`<div class="pl-zone" data-z="${k}"><div class="pl-zl">${lab}</div><div class="pl-drop${pptLaySel?' can':''}" data-z="${k}">${L.zones[k].map(pptChipHtml).join('')||'<span class="pl-empty">여기로 끌어오기</span>'}</div></div>`).join('')+`</div>`;
     const matrix=L.zones.col.length&&L.zones.row.length;
     const sel=(key,cur,opts)=>`<select onchange="pptLaySet('${key}',+this.value)">${opts.map(([v,t])=>`<option value="${v}"${cur===v?' selected':''}>${t}</option>`).join('')}</select>`;
@@ -9077,7 +9075,7 @@ function pptLayRender(fromHist){
   const canCut=p=>p.src&&(p.cut||pptPieces(p.src).pieces.length);
   h+=pptNamesHtml();
   h+=pptPicksBar();
-  h+=`<div class="pl-sum"><span>슬라이드 <b>${pages.length}</b>장${notes.length?' · '+notes.join(' · '):''}</span><span class="pl-mut">실험 이름 줄에서 배치를 고르면 그 실험 전체가 바뀌어요. 칠해진 버튼이 지금 상태예요. 썸네일을 누르면 사진, 글자, 회색 메모를 고칠 수 있어요</span></div>`;
+  h+=`<div class="pl-sum"><span>슬라이드 <b>${pages.length}</b>장${notes.length?' · '+notes.join(' · '):''}</span></div>`;
   const used=new Set(pages.flatMap(pptPageFiles)), tray=pptFiles.filter(f=>!used.has(f));
   h+=`<div class="pl-thumbs">`+pages.map((p,i)=>{ const edit=p.key===pptEdKey, D=pptHtmlBackend(edit); pptRenderPage(D,p,th);
     const bar=(p.auto&&!p.pick&&(i===0||(pages[i-1].baseG||pages[i-1].grp)!==(p.baseG||p.grp))?pptExpBar(p,pages):'')+(p.pick&&(i===0||pages[i-1].pick!==p.pick)?`<div class="pk-tag">골라 만든 장${p.pickName?': '+esc(p.pickName):''} <button class="link-btn" onclick="pptPickOpen('${p.pick}')">사진 다시 고르기</button></div>`:'');
@@ -9088,9 +9086,8 @@ function pptLayRender(fromHist){
         ${p.edited?`<button class="link-btn" onclick="pptEdReset()">처음 배치로</button>`:''}
         ${pptHistBtns()}</div>
       ${p.auto?pptRolesHtml(p):''}${pptExpChipsHtml(p,pages)}
-      <div class="pl-hint">사진 · 열 이름 · 행 이름은 끌어서 옮기기 · 글자는 눌러서 고치기 · 빼려면 ×</div>
       <div class="pl-th ed" data-key="${esc(p.key)}">${D.html()}</div>
-      <div class="pl-tray z" data-k="tray"><span>안 넣은 사진 <b>${tray.length}</b>장${tray.length?' — 끌어서 칸에 넣기':' · 뺄 사진은 여기로 끌어도 돼요'}</span>${tray.slice(0,80).map(f=>`<img src="${f.thumb}" draggable="true" data-id="${f.id}" title="${esc(f.name)}" alt="">`).join('')}${tray.length>80?`<span>외 ${tray.length-80}장</span>`:''}</div>
+      <div class="pl-tray z" data-k="tray"><span>안 넣은 사진 <b>${tray.length}</b>장</span>${tray.slice(0,80).map(f=>`<img src="${f.thumb}" draggable="true" data-id="${f.id}" title="${esc(f.name)}" alt="">`).join('')}${tray.length>80?`<span>외 ${tray.length-80}장</span>`:''}</div>
     </div>`;
     const ed=pptRowsCtl(p);
     const md='';
@@ -9168,11 +9165,11 @@ function pptCutEditorHtml(){
   const sep=x=>x.sep==='-'?'<span class="pl-sep">-</span>':'<span class="pl-sep">_</span>';
   const parts=[chip(P.base,0,'base')].concat(P.pieces.map((x,i)=>sep(x)+chip(x.t,i,i<n?'ti':'co')));
   const fileTitle=cur?cur.title:P.base+(P.pieces.length?' '+pptJoin(P.pieces):'');
-  return `<div class="pl-cut"><div class="pl-cut-h"><b>제목 자르기</b> <span class="pl-mut">— 조건(열)이 시작되는 조각을 누르세요. 맨 앞 칸을 누르면 뒤가 전부 조건이 돼요.</span>
+  return `<div class="pl-cut"><div class="pl-cut-h"><b>제목 자르기</b> 
       <button class="link-btn" onclick="pptCutEd=null;pptLayRender()">닫기</button></div>
     <div class="pl-pcs">${parts.join('')}</div>
     <div class="pl-cut-f"><span>제목: <b>${esc(fileTitle)}</b>${cur?(cur.cond.length?` · 조건: <b>${esc(cur.cond.map(x=>x.t).join(' '))}</b>`:''):' <span class="pl-mut">(원래 방식)</span>'}</span>
-      ${cur?`<span class="pl-mut">날짜는 위 '날짜 배치'에서 한 장에 모을 수 있어요 · 다음에도 이대로 만들어져요</span><button class="btn btn-out" onclick="pptCutSet(null)">원래대로</button>`:''}</div></div>`;
+      ${cur?`<button class="btn btn-out" onclick="pptCutSet(null)">원래대로</button>`:''}</div></div>`;
 }
 function pptCutSet(n){
   const P=pptPieces(pptCutEd), cur=pptCutOf(pptCutEd);
@@ -9561,7 +9558,7 @@ function buildHeatmap(){
   });
   const legend=ANA_SEQ.map(c=>`<span class="sw" style="background:${c};"></span>`).join('');
   return `<div style="display:grid;grid-auto-flow:column;grid-auto-columns:12px;grid-template-rows:14px repeat(7,12px);gap:3px;overflow-x:auto;padding-bottom:4px;">${labels}${cells}</div>
-    <div class="ana-legend">적음 ${legend} 많음 &nbsp;·&nbsp; 최근 1년, 날짜별 총 작업 건수</div>`;
+    <div class="ana-legend">적음 ${legend} 많음</div>`;
 }
 
 function bucketCounts(mode){
@@ -9613,7 +9610,7 @@ function buildPassageCycle(){
     (byType[line.type]=byType[line.type]||[]).push(total);
   });
   const types=Object.keys(byType);
-  if(!types.length) return '<div style="color:#94A3B8;font-size:.82rem;">아직 계대(Split) 기록이 충분하지 않습니다.</div>';
+  if(!types.length) return '<div style="color:#94A3B8;font-size:.82rem;">Split 기록 부족</div>';
   const stats=types.map(t=>{
     const arr=byType[t], avg=arr.reduce((a,b)=>a+b,0)/arr.length;
     return {type:t, avg, n:arr.length};
@@ -9665,7 +9662,7 @@ function buildPassageCycleByLine(){
   }).join('');
 
   return `<div style="margin-top:14px;padding-top:11px;border-top:1px solid #E7EEDA;">
-    <div style="font-size:.78rem;font-weight:700;color:var(--tx);margin-bottom:7px;">샘플(환자번호)별 계대 간격 추이 — 막대 1개 = 계대 1회 간격(일), 왼쪽이 먼저</div>
+    <div style="font-size:.78rem;font-weight:700;color:var(--tx);margin-bottom:7px;">계대 간격 (일)</div>
     ${rows}
   </div>`;
 }
@@ -12598,7 +12595,7 @@ function renderMedia(){
     const sug=c.lack>0?(()=>{ const n50=Math.floor(c.lack/50), r=c.lack-n50*50; const parts=[]; let a=n50, b=0; if(r>15) a++; else if(r>0) b=1; if(a) parts.push(`50 ml ${a}개`); if(b) parts.push(`15 ml ${b}개`); return `<div class="md-sug">${ic('drop','ic-sm')}${parts.join(' + ')} 더 만들면 1주일 버텨요</div>`; })():'';
     const det=_mdOpenCalc[d.id]?`<div class="md-scroll"><table class="md-det"><thead><tr><th>라인</th><th>Plate</th><th>Well</th><th>ml/well</th><th>한 번</th></tr></thead><tbody>
         ${c.rows.map(r=>`<tr><td>${esc(lineTag(r.l))}</td><td>${esc(r.plate||'-')}</td><td>${r.w}</td><td>${mdFmt(r.v)}</td><td><b>${mdFmt(r.ml)} ml</b></td></tr>`).join('')}
-        ${c.miss.map(r=>`<tr class="miss"><td>${esc(lineTag(r.l))}</td><td>${esc(r.plate||'plate 없음')}</td><td>${r.w}</td><td colspan="2">양 미설정 → 아래 배지 설정에서 채워 주세요</td></tr>`).join('')}
+        ${c.miss.map(r=>`<tr class="miss"><td>${esc(lineTag(r.l))}</td><td>${esc(r.plate||'plate 없음')}</td><td>${r.w}</td><td colspan="2">양 미설정</td></tr>`).join('')}
         </tbody></table></div>`:'';
     return `<section class="panel sec md-card" style="--mdc:${col}">
       <div class="panel-hd"><span><i class="md-sw"></i>${esc(d.name||'(이름 없음)')}<em class="md-types">${(d.types||[]).map(esc).join(' · ')||'쓰는 종류 없음'}</em></span>
@@ -12620,14 +12617,13 @@ function renderMedia(){
         ${det}
       </div></section>`;
   }).join('');
-  const add=`<button class="md-addcard" onclick="mdNewDef()">${ic('plus')}<b>새 배지 추가</b><small>${mediaDefs.length?'EM, DM처럼 다른 배지를 하나 더 만들어요':'배지 이름 · 쓰는 종류 · plate별 well당 양을 적어 두면 튜브에서 쓴 만큼 자동으로 빠져요'}</small></button>`;
+  const add=`<button class="md-addcard" onclick="mdNewDef()">${ic('plus')}<b>새 배지 추가</b></button>`;
   // 새 배지: 창을 띄워서 처음 설정 → [만들기]를 누르면 닫힘
   const modal=_mdDraft?`<div class="modal open"><div class="mbox md-draft" id="mdDraftCard" style="width:680px;">
       <h2>새 배지 만들기</h2><div class="mscroll">${setHtml(_mdDraft)}</div>
       <div class="mfoot" style="display:flex;gap:8px;"><button class="btn btn-out" style="flex:1;" onclick="_mdDraft=null;renderMedia()">취소</button><button class="btn btn-pri" style="flex:2;" onclick="mdCreateDraft()">만들기</button></div></div></div>`:'';
   el.innerHTML=modal+`<div class="md-grid">${cards}${add}</div>
-    <div class="hint md-hint">· 한 라인 종류는 배지 하나에만 넣을 수 있어요. 같은 종류라도 plate마다 양이 다르면 행을 나눠 주세요 (종류+plate → 모든 종류+plate → 종류+모든 plate → 모두 순서로 찾아요).<br>
-      · Media Change · Split · Reseeding · Seeding은 교체 양, Media Addition은 Addition 양만큼 먼저 만든 튜브부터 빠져요. 만든 지 ${MD_EXPIRE}일 지난 튜브는 그 뒤로는 안 써요.</div>`;
+    `;
 }
 // 새 배지: 점선 칸이 그 자리에서 처음 설정 칸으로 바뀜 → [만들기]
 let _mdDraft=null, _mdSetOpen={};
@@ -13233,7 +13229,7 @@ function renderFig(){
       <span class="fg-n">${pick.length}개 골랐어요 · 고른 것마다 슬라이드 한 장</span>
       <button class="btn btn-out" ${pick.length?'':'disabled'} onclick="figProjMany([..._figPick],this)">프로젝트 지정</button>
       <button class="btn btn-out fg-delsel" ${pick.length?'':'disabled'} onclick="figDelMany([..._figPick])">${ic('trash','ic-sm')}고른 것 삭제</button>
-      <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button>`:'<span class="fg-n">Figure 하나에 Experiment Schedule · Plate map · 메모를 같이 넣을 수 있어요. 자동으로 계정에 저장돼서 다른 기기에서도 꺼내 써요.</span>'}</div>
+      <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button>`:''}</div>
     ${figProjChips('renderFig()')}
     <div class="fg-grid">${list.map(x=>`<div class="fg-card${_figPick.has(x.id)?' on':''}">
       <label class="fg-chk"><input type="checkbox" ${_figPick.has(x.id)?'checked':''} onchange="figPickOne('${x.id}',this.checked)"></label>
@@ -13544,7 +13540,7 @@ function figColorPick(btn,kind,cb,pm){
 }
 // 색 조합 칸: 누르면 모든 조건 · 라인 색이 그 조합으로 (대조군은 회색 · 흰색 쪽, 같은 약 농도는 한 색 진하기). 판 색: 연한 회색 · 흰색 · 옅은 조합 색
 function figPalHtml(f){ const pm=f.plate, cur=figPalOf(pm).id, body=pm.body||'gray';
-  return `<div class="fg-pals"><small>색 조합 <span>누르면 조건 · 라인 색이 한 번에 바뀌어요</span></small><div class="fg-palrow">${FIG_PALS.map(P=>`<button class="fg-pal${P.id===cur&&pm.pal?' on':''}" onclick="figApplyPal('${f.id}','${P.id}');try{localStorage.setItem('orgFigPal','${P.id}')}catch(e){}" title="${esc(P.name)}"><span class="fg-paldots">${[P.ctrl,...P.conds.slice(0,4)].map(c=>`<i style="background:${c}"></i>`).join('')}<i class="rg" style="border-color:${P.rings[0]}"></i></span>${esc(P.name)}</button>`).join('')}</div>
+  return `<div class="fg-pals"><small>색 조합 <span></span></small><div class="fg-palrow">${FIG_PALS.map(P=>`<button class="fg-pal${P.id===cur&&pm.pal?' on':''}" onclick="figApplyPal('${f.id}','${P.id}');try{localStorage.setItem('orgFigPal','${P.id}')}catch(e){}" title="${esc(P.name)}"><span class="fg-paldots">${[P.ctrl,...P.conds.slice(0,4)].map(c=>`<i style="background:${c}"></i>`).join('')}<i class="rg" style="border-color:${P.rings[0]}"></i></span>${esc(P.name)}</button>`).join('')}</div>
     <div class="fg-bodyrow"><small>판 색</small>${[['gray','연한 회색'],['white','흰색'],['tint','옅은 조합 색']].map(([k,t])=>`<button class="fg-bodyb${body===k?' on':''}" onclick="figSetBody('${f.id}','${k}')"><i style="background:${k==='tint'?figMix(figPalOf(pm).rings[0],.95):FIG_BODY[k]}"></i>${t}</button>`).join('')}</div></div>`; }
 function figSetBody(id,k){ const f=figById(id); if(!f||!f.plate) return; if(k==='gray') delete f.plate.body; else f.plate.body=k; figTouch(f); renderFig(); }
 function figCondColorPick(btn,id,cid){ figColorPick(btn,'c',col=>{ const f=figById(id), c=f&&f.plate&&f.plate.conds.find(x=>x.id===cid); if(!c) return; c.color=col; figTouch(f); renderFig(); },(figById(id)||{}).plate); }
@@ -13699,10 +13695,6 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       <div id="sbDrop" class="sb-drop"><svg class="ic"><use href="#i-image"/></svg>사진이나 폴더를 끌어다 놓거나 클릭<br><span style="font-size:.72rem;color:#A1A1AA;">PNG · JPG · TIFF, 폴더 안 하위 폴더까지</span>
         <input type="file" id="sbInput" accept="image/*,.tif,.tiff" multiple style="display:none;">
       </div>
-      <div class="hint" style="margin:8px 0;line-height:1.6;">
-        · 사진(썸네일)을 누르면 색 보정 전/후를 크게 비교할 수 있어요. 라인 종류나 샘플 세부명에 org가 있으면 오가노이드, 아니면 2D로 보정돼요.<br>
-        · 촬영 날짜 옆에서 저장된 순서를 고르면 그 묶음 사진에 바로 채워져요. 사진을 더 넣으면 새 묶음으로 따로 시작하고, "여기부터 다른 날짜"로 직접 나눌 수도 있어요.<br>
-        · 라인을 고르지 않은 사진은 원래 파일 이름 그대로 보정만 해서 <b>날짜_color-matched_N장</b> 폴더에 따로 저장돼요.</div>
       <div id="sbFree" class="fs-box"></div>
       <div id="sbList"></div>
       <div id="sbDirInfo" style="font-size:.74rem;color:#64748B;margin:11px 2px 2px;"></div>
@@ -13724,9 +13716,9 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   <div class="mbox" style="width:620px;">
     <h2>PPT 만들기</h2>
     <div class="mscroll">
-      <div class="hint" style="margin-bottom:10px;">규칙 이름 <code>날짜_환자_타입_(특이사항)_pX_dY_배율</code>은 실험마다 모아서 날짜 · 조건(well) · 배율을 사진 수에 맞춰 슬라이드를 꽉 채워 배치해요. 그 외 이름은 이름 속 단어(조건, 채널, 배율 등)로 나눠요. 행 · 열 바꾸기나 칸 순서는 <b>레이아웃 수정 · 미리보기</b>에서, 같은 실험이 여러 장으로 나뉘면 거기서 장을 눌러 <b>다음 장 붙이기</b>로 합쳐요.</div>
+      <div class="hint" style="margin-bottom:10px;"><code>날짜_환자_타입_(특이사항)_pX_dY_배율</code> 이름은 자동 배치</div>
       <div id="pptFigs"></div>
-      <div id="pptDrop" class="sb-drop"><svg class="ic"><use href="#i-image"/></svg>사진이나 폴더를 끌어다 놓거나 클릭<br><span style="font-size:.72rem;color:#A1A1AA;">여러 번 나눠 추가 가능, 폴더 안 하위 폴더까지</span>
+      <div id="pptDrop" class="sb-drop"><svg class="ic"><use href="#i-image"/></svg>사진 · 폴더 끌어다 놓기
         <input type="file" id="pptInput" accept="image/*,.tif,.tiff" multiple style="display:none;">
       </div>
       <div id="pptLayBar"></div>
@@ -14202,7 +14194,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
 
   <div id="uploadZone">
     <h2>LN2 tank 엑셀 파일을 올려주세요</h2>
-    <p>LN2_tank_STARLAB_ver_...xlsx 파일을 드래그하거나 클릭해서 선택하세요.</p>
+    <p>LN2 tank 엑셀 끌어다 놓기</p>
     <p style="margin-top:14px;"><button class="btn primary" type="button" id="pickBtn">파일 선택</button></p>
     <input type="file" id="fileInput" accept=".xlsx,.xls">
   </div>
@@ -14282,7 +14274,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
     <div id="panel-stock"></div>
   </div>
 
-  <footer>모든 데이터는 브라우저 안에서만 처리되며 서버로 전송되지 않습니다.</footer>
+  <footer>브라우저 안에서만 처리</footer>
 </div>
 
 <script>
@@ -15055,7 +15047,7 @@ function renderUsageSummary(gridList){
     .filter(g => g.records.length);
   if(!groups.length){ el.innerHTML=''; return; }
   el.innerHTML = `<div class="usage-summary">
-    <div class="us-label">cell information 탭 사용 기록 · 참고용이며 개수에는 반영 안 됨 (남은 개수는 박스 칸 기준)</div>
+    <div class="us-label">cell information 사용 기록 (개수엔 안 셈)</div>
     ${groups.map(g=>`
       <div class="us-group">
         <div class="us-name">${g.display} <span class="us-remain">현재 ${g.count}개 남음</span></div>
@@ -15098,7 +15090,7 @@ function renderResults(query){
   countEl.textContent = `${list.length}건`;
   renderCountSummary(list);
   if(!list.length){
-    box.innerHTML = `<div class="empty">일치하는 결과가 없습니다. 다른 검색어나 필터를 시도해보세요.</div>`;
+    box.innerHTML = `<div class="empty">결과 없음</div>`;
     return;
   }
   const MAX_RENDER = 300;
@@ -15140,7 +15132,7 @@ function renderResults(query){
     m.innerHTML = m.innerHTML ? '' : miniMap(STATE.entries[+card.dataset.eidx]);
   }));
   if(list.length>MAX_RENDER){
-    box.innerHTML += `<div class="empty">검색 결과가 많습니다. 검색어를 조금 더 구체적으로 입력하면 정확히 찾을 수 있어요. (${list.length-MAX_RENDER}건 더 있음)</div>`;
+    box.innerHTML += `<div class="empty">${list.length-MAX_RENDER}건 더 있음</div>`;
   }
 }
 
@@ -15225,7 +15217,7 @@ function renderMatchingSection(){
             </tr>`).join('')}
         </tbody>
       </table>
-      <div class="match-note">※ 박스 제목·vial 내용의 키워드(Tumor-org/CAF/PF/PHH-org, Adj 표기)로 자동 분류한 결과라 실제와 다를 수 있어요. vial 이름에 종류가 안 적혀 있으면 박스 제목(CAF_YJ, PF_YJ, PHH-org 등) 기준으로 넣었어. 개수는 박스 칸에 적힌 vial만 세고 cell information 탭은 반영하지 않아. 확실하지 않으면 "박스별 보기"에서 직접 확인해줘. 아래 목록은 같은 조건의 개별 vial이야.</div>
+      <div class="match-note">※ 이름 · 박스 제목으로 자동 분류 (확인 필요하면 박스별 보기)</div>
     </div>
   `;
   el.querySelectorAll('[data-exp]').forEach(btn=>{
@@ -15460,7 +15452,7 @@ function renderBoxDetail(b){
   grid += `</div>`;
   return `<div class="box-detail">
     <div style="font-weight:700; font-size:13.5px; margin-bottom:2px;">${boxLabel(b.box_code)} · ${b.title}</div>
-    <div style="font-size:12px; color:var(--sub);">칸에 마우스를 올리면 내용이 보입니다 · vial ${b.well_count}개${b.rowLabels&&b.rowLabels.includes('?')?' · "?" 행은 엑셀에 행 알파벳이 없는 줄':''}</div>
+    <div style="font-size:12px; color:var(--sub);">vial ${b.well_count}개${b.rowLabels&&b.rowLabels.includes('?')?' · "?" 행은 엑셀에 행 알파벳이 없는 줄':''}</div>
     ${grid}
   </div>`;
 }
@@ -15600,7 +15592,7 @@ function renderStockPanel(){
     const vials=Array.from({length:s.vials},(_,i)=>{ const k=stVialKey(s,i), pl=ST.placed.find(p=>p.key===k);
       return `<span class="vial${pl?' used':''}${ST.pick===k?' picked':''}" draggable="${pl?'false':'true'}" data-key="${k}" title="${pl?escHtml(pl.where):'끌어서 박스 빈 칸에 놓기 (또는 눌러서 고른 뒤 칸 누르기)'}">${vialSVG(col)}</span>`; }).join('');
     return `<div class="src-card${s.ln2Done?' done':''}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><div class="vials">${vials}</div></div>`;
-  }).join('') : `<div class="empty small">앱에 Stock 기록(vial 수 포함)이 없어요. 아래에서 직접 추가할 수 있어요.</div>`;
+  }).join('') : `<div class="empty small">Stock 기록 없음</div>`;
 
   const sheets=[...new Set(STATE.allBoxes.map(b=>b.sheet))];
   let myLine=''; try{ myLine=parent.cclLn2.getMyLine(); }catch(err){}
@@ -15633,7 +15625,7 @@ function renderStockPanel(){
     const inp=(k,label,ta)=>`<label class="ci-f${ta?' wide':''}"><span>${label}</span>${ta?`<textarea data-g="${g.key}" data-k="${k}" rows="3">${escHtml(f[k]||'')}</textarea>`:`<input data-g="${g.key}" data-k="${k}" value="${escHtml(f[k]||'')}">`}</label>`;
     return `<div class="ci-card"><div class="ci-hd"><b>${escHtml(g.src.name)}</b> → ${escHtml(boxLabel(g.code))} · ${escHtml(g.posText)} (${g.items.length} vial)</div>
       <div class="ci-grid">${inp('star','STAR_ID (Cell name) · 박스 칸에도 이 글자',true)}${inp('full','Full name')}${inp('date','Date (YYYY-MM-DD)')}${inp('passage','Passage')}${inp('from','from')}${inp('cat','Catalog number (From)')}${inp('info','Information',true)}${inp('loc','위치',true)}${inp('who','stock한 사람')}${inp('used','사용날짜')}${inp('note','비고')}</div></div>`;
-  }).join('') : `<div class="empty small">바이알을 박스 칸에 넣으면 여기에 Cell information 줄이 자동으로 채워져요.</div>`;
+  }).join('') : `<div class="empty small">없음</div>`;
 
   el.innerHTML=`<div class="st-top">
       <label>내 이니셜 <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="YJ" style="width:70px;"></label>
@@ -15649,7 +15641,7 @@ function renderStockPanel(){
         <div class="st-pick"><select id="stSheet">${(myLine?[myLine]:[]).concat(sheets.filter(n=>n!==myLine)).map(n=>`<option value="${escHtml(n)}" ${n===ST.sel.sheet?'selected':''}>${n===myLine?'★ ':''}${escHtml(n)}</option>`).join('')}</select>
           <button type="button" class="btn st-my${ST.sel.sheet===myLine?' on':''}" id="stMy">${ST.sel.sheet===myLine?'★ 내 라인':'☆ 내 라인으로'}</button>
           <div class="st-boxes">${boxes.map(x=>`<button type="button" class="st-bx${x.box_code===ST.sel.code?' on':''}" data-code="${escHtml(x.box_code)}" title="${escHtml(x.title)}">${escHtml(x.box_code)} <small>${escHtml(x.title)}</small> <em>${x.well_count}${(x.ncols||9)*x.rowLabels.length?'/'+(x.ncols||9)*x.rowLabels.length:''}</em></button>`).join('')}</div></div>
-        ${b?`<div class="st-boxhd"><b>${escHtml(boxLabel(b.box_code))}</b> · ${escHtml(b.title)} <small>바이알을 끌어서 옮기기 · 눌러서 여러 개 고르기 · 빈 칸에서 끌면 네모로 고르기</small></div>${stToolHTML()}${grid}${stOpsHTML()}`:''}
+        ${b?`<div class="st-boxhd"><b>${escHtml(boxLabel(b.box_code))}</b> · ${escHtml(b.title)}</div>${stToolHTML()}${grid}${stOpsHTML()}`:''}
         <h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}
       </main></div>`;
 
@@ -15881,7 +15873,7 @@ function stToolHTML(){
       <button type="button" class="btn" id="stThaw">해동 · 빼기</button>
       <button type="button" class="btn" id="stThawLine">해동 · 새 라인 등록</button>
       <button type="button" class="btn" id="stSelClr">고르기 풀기</button>
-      <small class="st-tip">다른 박스로 옮기려면 그 박스를 열고 빈 칸을 누르세요</small>`:`<small class="st-tip">칸을 눌러 고르면 해동 · 글자 고치기 · 여러 칸 옮기기를 할 수 있어요</small>`}
+      <small class="st-tip">다른 박스: 그 박스 열고 빈 칸</small>`:``}
     ${one?`<div class="st-edtxt"><span>${escHtml(stWhere(one.k))} 글자</span><textarea id="stEdTxt" rows="3">${escHtml(one.text)}</textarea></div>`:''}
     ${n?stCiPanelHTML(cells):(ST.ciShow&&ST.ciShow.length?stCiPanelHTML(ST.ciShow.filter(k=>ST.ed[k]&&ST.ed[k].thaw).map(k=>({k, kind:'thawed', text:ST.ed[k].thaw.text, origin:ST.ed[k].thaw.origin}))):'')}
   </div>`;
