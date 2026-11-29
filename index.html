@@ -1636,6 +1636,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .pd-cols{display:flex;gap:6px;margin:6px 0 2px;} .pd-col{width:22px;height:22px;border-radius:50%;border:2px solid;cursor:pointer;padding:0;} .pd-col.on{box-shadow:0 0 0 2px var(--sur),0 0 0 4px var(--pri);} .dex-lock{font-weight:400;color:var(--mut);font-size:.72rem;margin-left:6px;}
 .adp-list{display:grid;gap:6px;} .adp{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--psoft);} .adp canvas{width:40px;height:40px;image-rendering:pixelated;flex:none;} .adp div{flex:1;display:grid;min-width:0;} .adp small{font-size:.72rem;color:var(--sub);} .adp .btn{flex:none;}
 .pz-nofield{height:auto;max-height:88vh;} .pz-nofield .pz-body{min-height:0;overflow:auto;}
+.dex-n{position:absolute;top:3px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--psoft);border:1px solid var(--pri);color:var(--pri);font-size:.64rem;font-weight:700;line-height:14px;text-align:center;}
 .pz-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;} .pz-strip .dex{flex:none;width:68px;position:relative;} .pz-rep{position:absolute;top:2px;right:2px;font-style:normal;font-size:.6rem;font-weight:700;background:#E0566B;color:#fff;border-radius:6px;padding:0 4px;}
 .pz-side{flex:1;overflow-y:auto;min-height:0;padding-right:4px;} .pz-side .set-row{gap:10px;}
 @media (max-width:900px){ .pz-sidewrap,.pz-side{min-width:0;} .pz-body{grid-template-columns:minmax(0,1fr);grid-template-rows:300px auto;overflow:auto;} .pz-nofield .pz-body{grid-template-rows:auto;} .pz-side{overflow:visible;} .pz-box:not([data-tab="plaza"]) .pz-field{display:none;} .pz-box:not([data-tab="plaza"]) .pz-body{grid-template-rows:auto;} .pz-modal{padding:0;} .pz-box{width:100vw;height:100dvh;max-height:none;border-radius:0;padding:10px 10px 0;} }
@@ -11026,7 +11027,7 @@ function petPanelHTML(){
   const draw=`<div class="set-sec pet-draw"><div><b>오늘의 뽑기</b><small>${can?'':'내일 또 만나요'}</small></div><span class="pd-btns">${tkBtn}<button class="btn ${can?'btn-pri':'btn-out'}" ${can?'':'disabled'} onclick="petGacha()"><svg class="ic"><use href="#i-gift"/></svg>뽑기</button></span></div>`;
   const got=plazaGotHTML();
   const dexCell=k=>{ const o=petSt.owned[k.id];
-      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span></button>`
+      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}</button>`
                : `<div class="dex unk"><i>?</i><span>&nbsp;</span></div>`; };
   const S1=PET_KINDS.filter(k=>!k.gift&&k.s!==2), S2=PET_KINDS.filter(k=>!k.gift&&k.s===2), s2n=S2.filter(k=>petSt.owned[k.id]).length, showS2=ymdLocal(new Date())>=S2_START||s2n;
   const dex=`<div class="set-sec"><h4 class="dex-hd">도감 <span class="mail-n">${petS1Dex()} / ${S1.length}</span>${own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:''}</h4><div class="pet-dex">${S1.map(dexCell).join('')}</div>
@@ -11119,7 +11120,7 @@ function petGiftRule(g){ if(GIFT_RULES[g]) return GIFT_RULES[g]; const n=+g.slic
 function petGiftCheck(){
   const got=[];
   PET_KINDS.filter(k=>k.gift&&!petSt.owned[k.id]).forEach(k=>{ const R=petGiftRule(k.gift); let ok=false; try{ ok=R.have()>=R.need; }catch(e){}
-    if(ok){ petSt.owned[k.id]={n:1,name:'',born:Date.now(),hap:90,fedTs:Date.now(),flowers:0,pats:0}; petSt.active.push(k.id); got.push(k); } });
+    if(ok){ petSt.owned[k.id]={n:1,name:'',born:Date.now(),hap:90,fedTs:Date.now(),flowers:0,pats:0}; got.push(k); } });
   if(!got.length) return;
   savePets(); petSync(); _petRefresh();
   got.forEach((k,i)=>setTimeout(()=>{
@@ -11171,7 +11172,7 @@ async function petGacha(mode){
   const isNew=!petSt.owned[pick.id];
   if(isNew) petSt.owned[pick.id]={n:1,name:'',born:Date.now(),hap:70,fedTs:Date.now(),flowers:0,pats:0,cv:pick.cols?Math.floor(Math.random()*pick.cols.length):0};
   else petSt.owned[pick.id].n=(petSt.owned[pick.id].n||1)+1;
-  if(isNew && petSt.active.length<PET_MAX_WALK) petSt.active.push(pick.id);
+  // 새로 뽑은 세포는 쉬는 상태로 (11/29 유진: 바로 메인 화면에 안 나오게). 산책은 내 세포에서 직접
   savePets();
   const egg=(f)=>{ const x=cv.getContext('2d'); x.clearRect(0,0,48,48); x.save(); x.translate(24,30); x.rotate((f%4<2?-1:1)*0.12*(f>8?2:1));
       x.fillStyle='#FFF6E4'; x.strokeStyle='#E3C9A4'; x.lineWidth=3; x.beginPath(); x.ellipse(0,0,13,16,0,0,Math.PI*2); x.fill(); x.stroke();
@@ -11345,7 +11346,7 @@ async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const 
   const ref=fbDb.collection('adopt').doc(aid);
   try{ if(a.from===u.uid) await ref.delete(); else await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); t.update(ref,{takenBy:u.uid,takenAt:Date.now()}); }); }
   catch(e){ await adoptFetch(); plazaMiniSync(); hubRender(); return toast(e.message==='taken'?'다른 사람이 먼저 데려갔어요':'못 데려왔어요',{warn:true}); }
-  const o=petSt.owned[a.cellId]; if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; if(petSt.active.length<PET_MAX_WALK) petSt.active.push(a.cellId); }
+  const o=petSt.owned[a.cellId]; if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; }
   if(a.from!==u.uid){ const d=petTodayKey(); petSt.adoptDay=petSt.adoptDay&&petSt.adoptDay.d===d?{d,n:(petSt.adoptDay.n||0)+1}:{d,n:1}; }
   savePets(); petSync&&petSync(); _petRefresh(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender(); toast(`${(petKind(a.cellId)||{}).name||'세포'}를 데려왔어요`); }
 // 「도윤이가 · 유진이가 · 하나가」: 받침 있으면 이가, 없으면 가
@@ -11691,7 +11692,7 @@ async function plazaInbox(){
     try{ await d.ref.update({claimed:true, claimedAt:Date.now()}); }catch(e){ continue; }
     let msg='';
     if(p.kind==='flower'){ petSt.flowersAll=(petSt.flowersAll||0)+1; msg='꽃을 보냈어요'; }
-    else if(p.kind==='cell'&&petKind(p.cellId)){ const o=petSt.owned[p.cellId]; if(o) o.n=(o.n||1)+1; else { petSt.owned[p.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0}; petSt.active.push(p.cellId); } msg=`${petKind(p.cellId).name}를 보냈어요`; }
+    else if(p.kind==='cell'&&petKind(p.cellId)){ const o=petSt.owned[p.cellId]; if(o) o.n=(o.n||1)+1; else { petSt.owned[p.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0}; } msg=`${petKind(p.cellId).name}를 보냈어요`; }
     savePets(); got.push({from:p.fromNick||'친구', kind:p.kind, cellId:p.cellId||''});
   }
   if(q.docs.length){ try{ petSync(); _petRefresh(); petGiftCheck(); }catch(e){} }
@@ -11880,11 +11881,11 @@ function pmTick(){
     if(e.msg){ const f=_pm.fs, pad=f*0.55; ctx.font=`600 ${f}px ${getComputedStyle(document.body).fontFamily}`;
       const mw=ctx.measureText(e.msg).width, bw=mw+pad*2, bh=f+pad*1.4, cx=x+_pm.sp/2, by=y-bh-f*0.7+(e._jump||0)*0;
       const bx=Math.max(2,Math.min(_pm.W-bw-2,cx-bw/2));
-      ctx.fillStyle='#FFFFFF'; ctx.strokeStyle='#B9C6D3'; ctx.lineWidth=1;
+      ctx.fillStyle=e.adopt?'#FFF5C2':'#FFFFFF'; ctx.strokeStyle=e.adopt?'#E6CC6E':'#B9C6D3'; ctx.lineWidth=1;   // 풀어준 세포 「날 데려가세요」는 연노랑
       ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx,by,bw,bh,bh/2.4); else ctx.rect(bx,by,bw,bh); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx-f*0.35,by+bh-0.5); ctx.lineTo(cx,by+bh+f*0.55); ctx.lineTo(cx+f*0.35,by+bh-0.5); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(cx-f*0.35,by+bh); ctx.lineTo(cx,by+bh+f*0.55); ctx.lineTo(cx+f*0.35,by+bh); ctx.stroke();
-      ctx.fillStyle='#3B3346'; ctx.textBaseline='middle'; ctx.fillText(e.msg,bx+pad,by+bh/2+0.5); ctx.textBaseline='alphabetic'; }
+      ctx.fillStyle=e.adopt?'#6B5A1E':'#3B3346'; ctx.textBaseline='middle'; ctx.fillText(e.msg,bx+pad,by+bh/2+0.5); ctx.textBaseline='alphabetic'; }
   });
 }
 // 크게 연 광장: 왼쪽 큰 풀밭(모두 이름표), 오른쪽 내 설정 · 랩 목표 · 함께 쓰는 사람
