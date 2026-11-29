@@ -1643,7 +1643,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-rank{display:grid;gap:4px;} .gm-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .gm-rk i{font-style:normal;font-weight:800;width:20px;color:var(--mut);} .gm-rk span{flex:1;} .gm-rk.me{background:var(--psoft);font-weight:700;}
 .pz-prof input{width:170px;}
 .pd-cols{display:flex;gap:6px;margin:6px 0 2px;} .pd-col{width:22px;height:22px;border-radius:50%;border:2px solid;cursor:pointer;padding:0;} .pd-col.on{box-shadow:0 0 0 2px var(--sur),0 0 0 4px var(--pri);} .dex-lock{font-weight:400;color:var(--mut);font-size:.72rem;margin-left:6px;}
-.adp-list{display:grid;gap:6px;} .adp{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--psoft);} .adp canvas{width:40px;height:40px;image-rendering:pixelated;flex:none;} .adp div{flex:1;display:grid;min-width:0;} .adp small{font-size:.72rem;color:var(--sub);} .adp .btn{flex:none;} .adp-taken{background:var(--sur2,var(--hov));} .adp .adp-d{flex:none;font-size:.72rem;color:var(--sub);}
+.adp-list{display:grid;gap:6px;} .adp{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:12px;background:var(--psoft);} .adp canvas{width:40px;height:40px;image-rendering:pixelated;flex:none;} .adp div{flex:1;display:grid;min-width:0;} .adp small{font-size:.72rem;color:var(--sub);} .adp .btn{flex:none;} .adp-tag{font-style:normal;margin-left:6px;padding:0 6px;border-radius:999px;font-size:.66rem;font-weight:600;vertical-align:1px;background:var(--hov);color:var(--sub);} .adp-tag.new{background:#FFF5C2;color:#8A6D1E;} .adp-taken{background:var(--sur2,var(--hov));} .adp .adp-d{flex:none;font-size:.72rem;color:var(--sub);}
 .pz-nofield{height:auto;max-height:88vh;} .pz-nofield .pz-body{min-height:0;overflow:auto;}
 .dex-n{position:absolute;top:3px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--psoft);border:1px solid var(--pri);color:var(--pri);font-size:.64rem;font-weight:700;line-height:14px;text-align:center;}
 .pz-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;} .pz-strip .dex{flex:none;width:68px;position:relative;} .pz-rep{position:absolute;top:2px;right:2px;font-style:normal;font-size:.6rem;font-weight:700;background:#E0566B;color:#fff;border-radius:6px;padding:0 4px;}
@@ -6984,12 +6984,15 @@ async function sbarSaveAll(btn){
   // 폴더 권한은 버튼을 누른 직후에만 물을 수 있어서, 확인 창보다 먼저 폴더부터 받는다
   // (확인 창을 오래 보고 있으면 권한 요청이 조용히 막혀서 저장이 안 되던 문제)
   const useFS = !!window.showDirectoryPicker;
-  let dir=null, pdir=null, pdirName=plainDir;
-  if(useFS){
-    dir = await sbGetDir();   // 기억된 폴더 우선, 없으면 선택
-    if(!dir){ if(_sbDirErr) alert('저장 폴더 권한을 받지 못했어요. [저장]을 한 번 더 눌러 주세요.'); return; }
-  }
-  const MAP=useFS&&sbSort()!=='none'?await sbMapReady([...new Set(named.map(f=>{ const l=sbLine(f.lineId); return l?sbLineDir(l):''; }).filter(Boolean))]):{ok:{},miss:[]};
+  let dir=null, pdir=null, pdirName=plainDir, MAP={ok:{},miss:[]};
+  sbLoading(true,'폴더 여는 중…');   // 11-29 한결쌤: 누르고 폴더 권한 · 고른 폴더를 확인하는 동안 아무 반응이 없어 보임 → 바로 원 돌기
+  try{
+    if(useFS){
+      dir = await sbGetDir();   // 기억된 폴더 우선, 없으면 선택
+      if(!dir){ sbLoading(false); if(_sbDirErr) alert('저장 폴더 권한을 받지 못했어요. [저장]을 한 번 더 눌러 주세요.'); return; }
+    }
+    if(useFS&&sbSort()!=='none') MAP=await sbMapReady([...new Set(named.map(f=>{ const l=sbLine(f.lineId); return l?sbLineDir(l):''; }).filter(Boolean))]);
+  } finally { sbLoading(false); }
   if(!confirm(msg.join('\n\n')+'\n\n틀린 게 있으면 [취소]를 누르고 고쳐주세요.')) return;
   if(useFS){
     if(plain.length){
@@ -10740,7 +10743,7 @@ function petStMergeTab(o){
   const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop()});
   return {m, lost};
 }
-window._petsOut=()=>{ const o={active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
+window._petsOut=()=>{ const o={relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
   Object.entries(petSt.owned).forEach(([id,v])=>{ const x={}; PET_SYNC_F.forEach(f=>{ if(v[f]!=null) x[f]=v[f]; }); o['o:'+id]=x; });
   return o; };
 window._petsIn=p=>{
@@ -10757,6 +10760,7 @@ window._petsIn=p=>{
   if(p.gm&&p.gm.key&&(!petSt.gm||p.gm.key>petSt.gm.key||(p.gm.key===petSt.gm.key&&+p.gm.best>+petSt.gm.best))) petSt.gm={key:p.gm.key,best:+p.gm.best||0};   // 미니게임 최고 점수: 같은 판이면 큰 쪽
   if(p.stampStart&&(!petSt.stampStart||p.stampStart<petSt.stampStart)) petSt.stampStart=p.stampStart;   // 도장판 시작일: 먼저 시작한 기기 날짜
   if(p.lvTk&&p.lvTk>(petSt.lvTk||'')) petSt.lvTk=p.lvTk;
+  ['relDay','adoptDay'].forEach(k=>{ const a=petSt[k], b=p[k]; if(b&&b.d&&(!a||b.d>a.d||(b.d===a.d&&(+b.n||0)>(+a.n||0)))) petSt[k]={d:b.d,n:+b.n||0}; });   // 풀어주기 · 데려가기 하루 수: 같은 날이면 큰 쪽
   if(Array.isArray(p.labWins)) labWinsAdd(p.labWins);
   if(Array.isArray(p.tkKeys)){ const a=petSt.tkKeys||(petSt.tkKeys=[]); p.tkKeys.forEach(k=>{ if(typeof k==='string'&&!a.includes(k)) a.push(k); }); }
   if(p.tkUsed!=null) petSt.tkUsed=Math.max(petSt.tkUsed||0,+p.tkUsed||0);
@@ -11381,22 +11385,28 @@ let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5;   // 데려가
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
 async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
-  try{ const q=await fbDb.collection('adopt').where('from','==',mailUser().uid).limit(60).get(); _adoptMine=q.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.takenBy&&petKind(a.cellId)).sort((a,b)=>(b.takenAt||0)-(a.takenAt||0)); adoptTakenNotice(); }catch(e){} }
+  const td=petTodayKey(), isTd=t=>!!t&&ymdLocal(new Date(t))===td, uid=mailUser().uid;
+  try{ const q=await fbDb.collection('adopt').where('from','==',uid).limit(100).get(); const all=q.docs.map(d=>({id:d.id,...d.data()}));
+    _adoptRelToday=all.filter(a=>isTd(a.ts)).length;   // 계정 기준 오늘 풀어준 수 (11-29 유진: 기기마다 말고 계정마다). 다시 데려온 건 문서가 지워져 안 셈
+    _adoptMine=all.filter(a=>a.takenBy&&petKind(a.cellId)).sort((a,b)=>(b.takenAt||0)-(a.takenAt||0)); adoptTakenNotice(); }catch(e){}
+  try{ const q=await fbDb.collection('adopt').where('takenBy','==',uid).limit(100).get(); _adoptTookToday=q.docs.map(d=>d.data()).filter(a=>a.from!==uid&&isTd(a.takenAt)).length; }catch(e){} }
+let _adoptRelToday=0, _adoptTookToday=0;
+const adoptDayN=(o)=>o&&o.d===petTodayKey()?+o.n||0:0;
 function adoptTaker(a){ const p=(_plaza||[]).find(x=>x.uid===a.takenBy); return (p&&p.nick)||'누군가'; }
 function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getItem('orgAdoptSeen')||'[]'); }catch(e){}
   const nw=_adoptMine.filter(a=>!seen.includes(a.id)); if(!nw.length) return;
   try{ localStorage.setItem('orgAdoptSeen',JSON.stringify(_adoptMine.map(a=>a.id).slice(0,100))); }catch(e){}
   const a=nw[0]; toast(`${nickGa(adoptTaker(a))} ${petKind(a.cellId).name}를 데려갔어요${nw.length>1?` 외 ${nw.length-1}마리`:''}`); }
-function adoptLeft(){ const d=petTodayKey(), a=petSt.adoptDay||{}; return a.d===d?Math.max(0,ADOPT_DAY-(a.n||0)):ADOPT_DAY; }
+function adoptLeft(){ return Math.max(0,ADOPT_DAY-Math.max(adoptDayN(petSt.adoptDay),_adoptTookToday)); }
 async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true});
-  const td=petTodayKey(), rd=petSt.relDay&&petSt.relDay.d===td?petSt.relDay.n||0:0; if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
+  await adoptFetch(); const td=petTodayKey(), rd=Math.max(adoptDayN(petSt.relDay),_adoptRelToday); if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
   if(!confirm(`${petName(id)} 한 마리를 광장에 풀어줄까요?`)) return;
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
-  o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); savePets(); await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
+  o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); savePets(); try{ petSync(); }catch(e){} await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
 async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const a=_adopt.find(x=>x.id===aid); if(!a) return;
   if(a.from===u.uid){ if(!confirm('내가 풀어준 세포예요. 다시 데려올까요?')) return; }
-  else { if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); if(!confirm(`${nickGa(a.nick||'친구')} 풀어준 ${(petKind(a.cellId)||{}).name||'세포'}를 데려갈까요?`)) return; }
+  else { await adoptFetch(); if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); if(!confirm(`${nickGa(a.nick||'친구')} 풀어준 ${(petKind(a.cellId)||{}).name||'세포'}를 데려갈까요?`)) return; }
   const ref=fbDb.collection('adopt').doc(aid);
   try{ if(a.from===u.uid) await ref.delete(); else await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); t.update(ref,{takenBy:u.uid,takenAt:Date.now()}); }); }
   catch(e){ await adoptFetch(); plazaMiniSync(); hubRender(); return toast(e.message==='taken'?'다른 사람이 먼저 데려갔어요':'못 데려왔어요',{warn:true}); }
@@ -11409,7 +11419,7 @@ function adoptHTML(){ if(!mailUser()||!plazaOn()) return ''; const me=mailUser()
   const md=t=>{ const x=new Date(t||0); return `${x.getMonth()+1}/${x.getDate()}`; };
   const M=_adoptMine.slice(0,10), mine=M.length?`<div class="set-sec"><h4>데려간 친구 <span class="mail-n">${_adoptMine.length}</span></h4><div class="adp-list">${M.map(a=>`<div class="adp adp-taken"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc(petKind(a.cellId).name)}</b><small>${esc(nickGa(adoptTaker(a)))} 데려갔어요</small></div><small class="adp-d">${md(a.takenAt)}</small></div>`).join('')}</div></div>`:'';
   if(_adoptErr||!L.length) return mine;
-  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
+  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}${petSt.owned[a.cellId]?'<em class="adp-tag">도감에 있음</em>':'<em class="adp-tag new">새 세포</em>'}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
 // ── 광장 꾸미기: 모두 같이 쓰는 광장. 랩 전체 누적 기록(각자 광장 프로필의 tot를 더함)이 기준을 넘으면 물품이 정해진 자리에 생김
 //    따로 저장하지 않아서 누가 열어도 같은 광장. 자리는 물품마다 고정 (풀밭 위쪽 줄, 왼쪽부터)
 // 2026-11-17부터 센 기록만 (유진: 예전 기록으로 이미 다 깨면 재미없음). 문서 칸 이름도 tot → deco로 바꿔 예전에 올린 누적값은 안 씀
