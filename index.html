@@ -8280,7 +8280,11 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
   const it=gi.map(x=>{ const c=x.clW!=null?x.clW:x.cond, dk0=dayKey(x); return Object.assign({},x,{lc:c,lw:x.clWell||'',lv:x.clWv||0,lk:c+'|'+(x.clWell||''),mg:x.m.mag||'',dk:dayNotes[dk0].size>1?dk0+'|'+(x.note||''):dk0}); });
   const Dk=[...new Map(it.map(x=>[x.dk,x])).values()].sort((a,b)=>pptCmpArr([a.m.date,a.m.passageVal||0],[b.m.date,b.m.passageVal||0])).map(x=>x.dk);
   const conds=[...new Set(it.map(x=>x.lc))].sort((a,b)=>(a===b?0:!a?-1:!b?1:0)||ord(a,b)||pptCondCmp(a.split(' '),b.split(' ')));
-  const lanes=conds.flatMap(c=>[...new Map(it.filter(x=>x.lc===c).map(x=>[x.lk,x])).values()].sort((a,b)=>a.lv-b.lv||pptNatCmp(a.lw,b.lw)).map(x=>({k:x.lk,c,w:x.lw})));
+  const lanes0=conds.flatMap(c=>[...new Map(it.filter(x=>x.lc===c).map(x=>[x.lk,x])).values()].sort((a,b)=>a.lv-b.lv||pptNatCmp(a.lw,b.lw)).map(x=>({k:x.lk,c,w:x.lw})));
+  // 이름 조각을 「장 나누기」로 고른 조건은 다른 조건과 한 장에 섞지 않음 (2026-11-29 한결 쌤: 가로 배열에서 장 나누기가 안 먹힘)
+  const R=pptRolesOf(G), hasPg=Object.values(R).includes('page');
+  lanes0.forEach(l=>{ l.pg=hasPg?[...new Set(it.filter(x=>x.lk===l.k).flatMap(x=>pptCondSplit([x.note,x.cond].filter(Boolean).join(' ')).w.filter(t=>pptRoleOf(R,t)==='page')))].join(' '):''; });
+  const pgAt=[...new Set(lanes0.map(l=>l.pg))], lanes=lanes0.map((l,i)=>[l,i]).sort((a,b)=>pgAt.indexOf(a[0].pg)-pgAt.indexOf(b[0].pg)||a[1]-b[1]).map(a=>a[0]);
   const Mv=[...new Set(it.map(x=>x.mg))].sort((a,b)=>magN(a)-magN(b));
   const nRows=lanes.reduce((s,l)=>s+new Set(it.filter(x=>x.lk===l.k).map(x=>x.mg)).size,0);
   if(!force&&Dk.length<2&&nRows>PPTC.maxRows) return null;   // 하루에 well이 많은 사진은 예전 자동 배치가 더 알맞음
@@ -8298,7 +8302,7 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
     pages.push(Object.assign({kind:'matrix',classic:true,plain:true,fill:true,auto:true,exp:g,pt,src,cut,grp:G,fCaps,nMag:gb?2:Mv.length,msplit:!!gb,
       laneKeys:ls.map(l=>l.k),condT:cs.length===1?cs[0]:'',memo:'',nMv:Mv.length,noTag:Object.fromEntries(gi.filter(x=>x.noWell).map(x=>[x.f.id,1])),lay:'classic'+o.mdir},o)); };
   let i=0;
-  while(i<lanes.length){ const d=dirOf(lanes[i]); let j=i; while(j<lanes.length&&dirOf(lanes[j])===d) j++;
+  while(i<lanes.length){ const d=dirOf(lanes[i]); let j=i; while(j<lanes.length&&dirOf(lanes[j])===d&&lanes[j].pg===lanes[i].pg) j++;
     const run=lanes.slice(i,j); i=j;
     if(d==='v'){   // 세로: 열 = 날짜, 행 = 조건 × 배율
       for(let a=0;a<Dk.length;a+=PPTC.maxCols){ const dc=Dk.slice(a,a+PPTC.maxCols);
