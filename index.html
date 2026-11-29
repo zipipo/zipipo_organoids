@@ -11377,7 +11377,7 @@ function labMissionHTML(){
 let _plaza=null, _plazaErr='', _plazaOff=false;
 // ── 세포 풀어주기 · 데려가기 (11-28 유진: 하루 1번 보내기 대신). Firestore adopt {from, nick, cellId, cv, ts, takenBy:null}
 //    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 데려오기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
-let _adopt=[], _adoptErr=false; const ADOPT_DAY=3, RELEASE_DAY=5;   // 데려가기 하루 3, 풀어주기 하루 5 (11-29 유진)
+let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5;   // 데려가기 하루 4, 풀어주기 하루 5 (11-29 유진)
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
 async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
@@ -12212,7 +12212,7 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 const NEWS={id:'2026-11-28d', date:'2026-11-28', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 새 세포 52종 (시리즈 2, 도감 88마리부터)','2026-12-14']], items:[
   ['<b>프로젝트 여러 개</b>','라인 프로젝트 칩을 누르면 목록에서 골라요'],
   ['<b>Plate map</b>','Branch 기록에도. 다른 기록은 줄에 마우스를 올리거나 기록 수정 창에서'],
-  ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (하루 3마리)'],
+  ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (풀기 하루 5 · 데려가기 하루 4)'],
   ['<b>PPT figure</b>','같은 약 농도는 범례 한 줄로 묶어요. Plate map을 틀로 저장해 두고 불러와요'],
   ['<b>게임 이어하기</b>','창을 닫아도 하던 판이 남아요. 10일 판 1 · 2 · 3위는 보너스 뽑기 3 · 2 · 1장'],
   ['<b>미니게임</b>','세포 · 광장 › 게임. 10일마다 바뀌고 광장 순위가 있어요'],
