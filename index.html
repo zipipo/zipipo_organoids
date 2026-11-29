@@ -11331,7 +11331,7 @@ function labMissionHTML(){
 }
 let _plaza=null, _plazaErr='', _plazaOff=false;
 // ── 세포 풀어주기 · 데려가기 (11-28 유진: 하루 1번 보내기 대신). Firestore adopt {from, nick, cellId, cv, ts, takenBy:null}
-//    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 거두기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
+//    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 데려오기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
 let _adopt=[], _adoptErr=false; const ADOPT_DAY=3;
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
@@ -11363,7 +11363,7 @@ function adoptHTML(){ if(!mailUser()||!plazaOn()) return ''; const me=mailUser()
   const md=t=>{ const x=new Date(t||0); return `${x.getMonth()+1}/${x.getDate()}`; };
   const M=_adoptMine.slice(0,10), mine=M.length?`<div class="set-sec"><h4>데려간 친구 <span class="mail-n">${_adoptMine.length}</span></h4><div class="adp-list">${M.map(a=>`<div class="adp adp-taken"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc(petKind(a.cellId).name)}</b><small>${esc(nickGa(adoptTaker(a)))} 데려갔어요</small></div><small class="adp-d">${md(a.takenAt)}</small></div>`).join('')}</div></div>`:'';
   if(_adoptErr||!L.length) return mine;
-  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'거두기':'데려가기'}</button></div>`).join('')}</div></div>`; }
+  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
 // ── 광장 꾸미기: 모두 같이 쓰는 광장. 랩 전체 누적 기록(각자 광장 프로필의 tot를 더함)이 기준을 넘으면 물품이 정해진 자리에 생김
 //    따로 저장하지 않아서 누가 열어도 같은 광장. 자리는 물품마다 고정 (풀밭 위쪽 줄, 왼쪽부터)
 // 2026-11-17부터 센 기록만 (유진: 예전 기록으로 이미 다 깨면 재미없음). 문서 칸 이름도 tot → deco로 바꿔 예전에 올린 누적값은 안 씀
