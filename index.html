@@ -11651,7 +11651,7 @@ function plazaMe(){
   const rep=plazaRep();
   return { nick:plazaNick().slice(0,12), rep, repName:plazaCellName(rep).slice(0,12), repLv:petLv(rep), repCv:+((petSt.owned[rep]||{}).cv)||0, walk:petSt.active.slice(0,5),
     deco:plazaMyTot(), dex:petDexCount(), gifts, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
-    cells:Object.values(petSt.owned).reduce((a,o)=>a+(+o.n||1),0), n:ls.length, stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), seed:ls.filter(l=>isSeed(l.action)).length, days:new Set(ls.map(l=>l.date)).size,
+    cells:Object.keys(petSt.owned).filter(id=>petKind(id)).length, n:ls.length, stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), seed:ls.filter(l=>isSeed(l.action)).length, days:new Set(ls.map(l=>l.date)).size,
     shot:(()=>{ const t0=new Date(wk+'T00:00:00').getTime(); return shotSets.filter(x=>(x.createdTs||x.updatedTs||0)>=t0).reduce((a,x)=>a+((x.items||[]).length),0)+shotLog.filter(x=>(x.ts||0)>=t0).length; })(),
     gk:(petSt.gm&&petSt.gm.key)||'', gb:(petSt.gm&&+petSt.gm.best)||0, gh:petSt.gmh||{},
     poop:wc.poop||0, pat:wc.pat||0, feed:wc.feed||0, gift:wc.gift||0, visit:wc.visit||0, labWins:(petSt.labWins||[]).slice(-80), ts:Date.now() };
@@ -11689,8 +11689,8 @@ function plazaRender(){
   const me=mailUser(), wk=plazaWeek();
   labCheckWins();
   const others=_plaza.filter(p=>p.uid!==(me&&me.uid)), mine=Object.assign({uid:me&&me.uid},plazaMe());
-  // 세포 왕 순위 (2026-11-23): 가진 세포 수(겹친 것 포함). 예전 버전이라 cells가 없으면 도감 + 도장깨기로 어림
-  const cellsOf=p=>p.cells!=null?+p.cells:(p.dex||0)+((p.gifts||[]).length);
+  // 세포 왕 순위: 가진 세포 종류 수 (11-29 유진: 겹친 것 빼고) = 도감 + 도장깨기. 예전 버전이 올린 cells(겹친 것 포함)는 안 씀
+  const cellsOf=p=>(+p.dex||0)+((p.gifts||[]).length);
   const ranked=[mine].concat(others).sort((a,b)=>cellsOf(b)-cellsOf(a)||(b.ts||0)-(a.ts||0));
   const rankOf=p=>1+ranked.filter(q=>cellsOf(q)>cellsOf(p)).length;
   const nGift=PET_KINDS.filter(k=>k.gift).length, nDex=PET_KINDS.filter(k=>!k.gift).length;
