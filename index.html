@@ -2433,7 +2433,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteTree" checked style="width:auto;"> Tree 같이 인쇄</label></div>
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteOnlyUnprinted" checked onchange="renderNoteList()" style="width:auto;"> 미인쇄만 보기</label></div>
       </div>
-      <div class="note-by"><span>묶어서 출력</span><div id="noteBy"></div><small id="noteByHint"></small></div>
+      <div class="note-by"><span>묶어서 출력</span><div id="noteBy"></div></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span id="noteCount" style="font-size:.78rem;color:var(--sub);"></span>
         <div style="display:flex;gap:6px;">
@@ -9268,7 +9268,7 @@ function noteLineOptions(){
 
 // 연구노트 묶기 (유진 11-28): line = 라인별(예전 그대로) · date = 날짜별 · proj = 프로젝트별(안은 라인별) · projdate = 프로젝트 안에서 날짜별
 let noteBy=(()=>{ try{ return localStorage.getItem('orgNoteBy')||'line'; }catch(e){ return 'line'; } })();
-const NOTE_BY=[['line','라인별'],['date','날짜별'],['proj','프로젝트별'],['projdate','프로젝트 › 날짜']];
+const NOTE_BY=[['line','라인별'],['date','날짜별'],['proj','프로젝트 › 라인'],['projdate','프로젝트 › 날짜']];
 function noteByRender(){ const el=document.getElementById('noteBy'); if(!el) return; el.innerHTML=NOTE_BY.map(([k,t])=>`<button class="${noteBy===k?'on':''}" onclick="noteSetBy('${k}')">${t}</button>`).join('');
   const h=document.getElementById('noteByHint'); if(h) h.textContent={line:'라인마다 표 하나 (Tree 같이)',date:'날짜마다 표 하나, 그날 한 일을 라인 · 실험 모두',proj:'프로젝트 제목 아래 라인마다 표',projdate:'프로젝트 제목 아래 날짜마다 표'}[noteBy]; }
 function noteSetBy(k){ noteBy=k; try{ localStorage.setItem('orgNoteBy',k); }catch(e){} noteByRender(); }
