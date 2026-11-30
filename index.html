@@ -10374,7 +10374,7 @@ const PET_KINDS=[
   {id:'strainer',name:'셀 스트레이너',    shape:'strainer',c:'#F2F7FC',d:'#9FB2C8',a:'#7EB6F0',r:2},
   {id:'parafilm',name:'파라필름',         shape:'parafilm',c:'#F7F7FA',d:'#B3B8C4',a:'#D9DDE6',r:1},
   {id:'coffee', name:'랩 커피',           shape:'coffee',  c:'#FFFFFF',d:'#C9A27E',a:'#B98A64',r:2},
-  // 2번째 시리즈 82종 (11-28 유진 52종 + 11-30 말랑이 친구들 30종): 강아지 · 고양이 · 햄버거 · 나무 … 색이 여러 가지(cols, 뽑을 때 하나, 세포 창에서 바꿈). S2_START부터, 도감 1시리즈 90% 넘으면 뽑기에 나옴
+  // 2번째 시리즈 52종 (11-28 유진): 강아지 · 고양이 · 햄버거 · 나무 … 색이 여러 가지(cols, 뽑을 때 하나, 세포 창에서 바꿈). S2_START부터, 도감 1시리즈 90% 넘으면 뽑기에 나옴
   {id:'s2dog',name:'강아지',shape:'s2dog',c:'#F3D9B8',d:'#B98A5C',a:'#9C6B45',r:1,s:2,cols:[['#F3D9B8','#B98A5C','#9C6B45'],['#FFFFFF','#B8B2AA','#C9A07A'],['#E8C27E','#A9803E','#7A5A30'],['#6B5A50','#3E332D','#2B2420']]},
   {id:'s2cat',name:'고양이',shape:'s2cat',c:'#FFD6A5',d:'#D9925A',a:'#F7A8B8',r:1,s:2,cols:[['#FFD6A5','#D9925A','#F7A8B8'],['#D9D9DE','#8E8E99','#F7A8B8'],['#6E6879','#3E3946','#F7A8B8'],['#FFFFFF','#B9B9C2','#F7A8B8']]},
   {id:'s2rabbit',name:'토끼',shape:'s2rabbit',c:'#FFFFFF',d:'#C9C2CC',a:'#F7B6C8',r:1,s:2,cols:[['#FFFFFF','#C9C2CC','#F7B6C8'],['#EAD8C6','#B39478','#F7B6C8'],['#D8D4E8','#9C96B8','#F7B6C8']]},
@@ -10427,37 +10427,37 @@ const PET_KINDS=[
   {id:'s2dice',name:'주사위',shape:'s2dice',c:'#FFFFFF',d:'#B9B9C6',a:'#F26A7A',r:2,s:2,cols:[['#FFFFFF','#B9B9C6','#F26A7A'],['#FFF3D6','#C9B08A','#5A86C9']]},
   {id:'s2gift',name:'선물 상자',shape:'s2gift',c:'#9FD4F2',d:'#5A94C0',a:'#F7A8C8',r:2,s:2,cols:[['#9FD4F2','#5A94C0','#F7A8C8'],['#F7B6C8','#C47A92','#FFE48A']]},
   {id:'s2balloon',name:'풍선',shape:'s2balloon',c:'#F7A8B8',d:'#C9667A',a:'#8A8A96',r:1,s:2,cols:[['#F7A8B8','#C9667A','#8A8A96'],['#9FD4F2','#5A94C0','#8A8A96'],['#FFE48A','#C9A93E','#8A8A96']]},
-  // 말랑이 친구들 30종 (11-30 유진: 귀여운 세포 많이). 시리즈 2와 같이 나옴
-  {id:'s2mallang',name:'말랑이',shape:'s2mallang',c:'#FFC8D6',d:'#D98AA0',a:'#FFEEF3',r:1,s:2,cols:[['#FFC8D6','#D98AA0','#FFEEF3'],['#BFEEDC','#5FB596','#EFFFF8'],['#DCCBF7','#9C82D6','#F5F0FF'],['#FFF0A8','#D2B54E','#FFFBE0'],['#C4E2FA','#6FA6D6','#F0F8FF'],['#FFD3B6','#D9926A','#FFF1E6']]},
-  {id:'s2mochi',name:'찹쌀 말랑이',shape:'s2mochi',c:'#FFFFFF',d:'#C9C2CC',a:'#F4EEF7',r:1,s:2,cols:[['#FFFFFF','#C9C2CC','#F4EEF7'],['#FFD6E0','#D99AAE','#FFFFFF'],['#D6F0C8','#88B86E','#FFFFFF']]},
-  {id:'s2jelly',name:'젤리 말랑이',shape:'s2jelly',c:'#FF9EB5',d:'#D0607E',a:'#FFE4EC',r:1,s:2,cols:[['#FF9EB5','#D0607E','#FFE4EC'],['#9EE6C8','#4EA884','#E6FFF4'],['#FFD27A','#C99A30','#FFF4D6'],['#B9A6F7','#7A66C9','#F0ECFF']]},
-  {id:'s2bubble',name:'방울 세포',shape:'s2bubble',c:'#C4E2FA',d:'#6FA6D6',a:'#FFFFFF',r:1,s:2,cols:[['#C4E2FA','#6FA6D6','#FFFFFF'],['#FFD6E8','#D98AAE','#FFFFFF'],['#D6F7EC','#6CBFA0','#FFFFFF']]},
-  {id:'s2heartc',name:'하트 세포',shape:'s2heartc',c:'#FFB3C7',d:'#E07595',a:'#FFE1EA',r:2,s:2,cols:[['#FFB3C7','#E07595','#FFE1EA'],['#FFD3A1','#D9925A','#FFF1D6'],['#D7C6F5','#9C82D6','#F5EEFF']]},
-  {id:'s2starc',name:'별 세포',shape:'s2starc',c:'#FFEB8A',d:'#D9B23E',a:'#FFF9D6',r:2,s:2,cols:[['#FFEB8A','#D9B23E','#FFF9D6'],['#C4E2FA','#6FA6D6','#FFFFFF'],['#FFC8D6','#D98AA0','#FFFFFF']]},
-  {id:'s2bean',name:'콩 세포',shape:'s2bean',c:'#C9EBA8',d:'#7FB25A',a:'#F2FFE4',r:1,s:2,cols:[['#C9EBA8','#7FB25A','#F2FFE4'],['#E8C79A','#B48A57','#FFF1DC'],['#FFC8D6','#D98AA0','#FFEEF3']]},
-  {id:'s2dropc',name:'물방울 세포',shape:'s2dropc',c:'#BFE3F7',d:'#6FAFD0',a:'#FFFFFF',r:1,s:2,cols:[['#BFE3F7','#6FAFD0','#FFFFFF'],['#D7C6F5','#9C82D6','#FFFFFF'],['#BFEEDC','#5FB596','#FFFFFF']]},
-  {id:'s2sproutc',name:'새싹 세포',shape:'s2sproutc',c:'#FFF6E4',d:'#CDB48E',a:'#7DC45B',r:1,s:2,cols:[['#FFF6E4','#CDB48E','#7DC45B'],['#FFD6E0','#D99AAE','#7DC45B'],['#C4E2FA','#6FA6D6','#7DC45B']]},
-  {id:'s2bow',name:'리본 세포',shape:'s2bow',c:'#FFF6E4',d:'#CDB48E',a:'#F28AA0',r:1,s:2,cols:[['#FFF6E4','#CDB48E','#F28AA0'],['#DCCBF7','#9C82D6','#FFE48A'],['#C4E2FA','#6FA6D6','#F28AA0'],['#FFC8D6','#D98AA0','#9C82D6']]},
-  {id:'s2nyang',name:'냥냥 세포',shape:'s2nyang',c:'#FFE0C2',d:'#D9A06A',a:'#F7A8B8',r:1,s:2,cols:[['#FFE0C2','#D9A06A','#F7A8B8'],['#E6E6EC','#9A9AA8','#F7A8B8'],['#FFF6E4','#CDB48E','#F7A8B8']]},
-  {id:'s2flowerc',name:'꽃잎 세포',shape:'s2flowerc',c:'#FFF0A8',d:'#D2B54E',a:'#FFB3C7',r:2,s:2,cols:[['#FFF0A8','#D2B54E','#FFB3C7'],['#FFFFFF','#C9C2CC','#B9A6F7'],['#FFE0C2','#D9A06A','#9ED8F0']]},
-  {id:'s2fluffy',name:'복슬 세포',shape:'s2fluffy',c:'#FFFFFF',d:'#C2BCCB',a:'#F4EEF7',r:2,s:2,cols:[['#FFFFFF','#C2BCCB','#F4EEF7'],['#FFE0C2','#C99A60','#FFF3E2'],['#DCCBF7','#9C82D6','#F5F0FF']]},
-  {id:'s2mandu',name:'만두 세포',shape:'s2mandu',c:'#FFF6E4',d:'#CDB48E',a:'#E8D6B6',r:1,s:2,cols:[['#FFF6E4','#CDB48E','#E8D6B6'],['#FFD6E0','#D99AAE','#F7C0CE'],['#D6F0C8','#88B86E','#C2E2AE']]},
-  {id:'s2angel',name:'천사 세포',shape:'s2angel',c:'#FFFFFF',d:'#B9C0D6',a:'#FFE07A',r:3,s:2,cols:[['#FFFFFF','#B9C0D6','#FFE07A'],['#FFE8EF','#D9A0B2','#FFE07A']]},
-  {id:'s2devil',name:'꼬마 악마 세포',shape:'s2devil',c:'#DCCBF7',d:'#8E74C9',a:'#7A5AB8',r:2,s:2,cols:[['#DCCBF7','#8E74C9','#7A5AB8'],['#FFC2C2','#D06868','#C0404E'],['#5E5670','#3A3346','#F28AA0']]},
-  {id:'s2santa',name:'산타 세포',shape:'s2santa',c:'#FFFFFF',d:'#C9C2CC',a:'#F26A7A',r:2,s:2,cols:[['#FFFFFF','#C9C2CC','#F26A7A'],['#FFE0C2','#D9A06A','#F26A7A'],['#FFFFFF','#C9C2CC','#6EBF8A']]},
-  {id:'s2scarf',name:'목도리 세포',shape:'s2scarf',c:'#FFF6E4',d:'#CDB48E',a:'#F26A7A',r:1,s:2,cols:[['#FFF6E4','#CDB48E','#F26A7A'],['#C4E2FA','#6FA6D6','#FFD27A'],['#FFC8D6','#D98AA0','#7FB7E8'],['#BFEEDC','#5FB596','#F7A8C8']]},
-  {id:'s2earmuff',name:'귀마개 세포',shape:'s2earmuff',c:'#FFF6E4',d:'#CDB48E',a:'#F7A8C8',r:2,s:2,cols:[['#FFF6E4','#CDB48E','#F7A8C8'],['#E6E6EC','#9A9AA8','#9ED8F0'],['#FFE0C2','#D9A06A','#FFFFFF']]},
-  {id:'s2sleepy',name:'잠꾸러기 세포',shape:'s2sleepy',c:'#DCCBF7',d:'#9C82D6',a:'#7FA6E8',r:2,s:2,cols:[['#DCCBF7','#9C82D6','#7FA6E8'],['#FFF6E4','#CDB48E','#F28AA0'],['#C4E2FA','#6FA6D6','#FFD27A']]},
-  {id:'s2buddy',name:'짝꿍 세포',shape:'s2buddy',c:'#FFC8D6',d:'#D98AA0',a:'#FFEEF3',r:2,s:2,cols:[['#FFC8D6','#D98AA0','#FFEEF3'],['#BFEEDC','#5FB596','#EFFFF8'],['#FFF0A8','#D2B54E','#FFFBE0']]},
-  {id:'s2baby',name:'아기 세포',shape:'s2baby',c:'#FFE4EC',d:'#D9A0B2',a:'#FFF6F8',r:1,s:2,cols:[['#FFE4EC','#D9A0B2','#FFF6F8'],['#E4F1FB','#8DB3D3','#FFFFFF'],['#FFF6D6','#D2B87A','#FFFFFF']]},
-  {id:'s2clear',name:'투명 세포',shape:'s2clear',c:'#E8F6FD',d:'#8FBFD8',a:'#B9A6F7',r:2,s:2,cols:[['#E8F6FD','#8FBFD8','#B9A6F7'],['#F4FFF0','#9CCB86','#F7A8B8'],['#FFF4F7','#D9A0B2','#9ED8F0']]},
-  {id:'s2tofu',name:'두부 세포',shape:'s2tofu',c:'#FFFFFF',d:'#C9C9D2',a:'#F2F2F6',r:1,s:2,cols:[['#FFFFFF','#C9C9D2','#F2F2F6'],['#FFF3D6','#CDB07A','#FFFFFF'],['#E6F4E0','#9CC48A','#FFFFFF']]},
-  {id:'s2peach',name:'복숭아 말랑이',shape:'s2peach',c:'#FFC9B8',d:'#E0907A',a:'#7DC45B',r:1,s:2,cols:[['#FFC9B8','#E0907A','#7DC45B'],['#FFE0A8','#D9A84E','#7DC45B']]},
-  {id:'s2unicorn',name:'유니콘 세포',shape:'s2unicorn',c:'#FFFFFF',d:'#C2BCCB',a:'#FFD27A',r:3,s:2,cols:[['#FFFFFF','#C2BCCB','#FFD27A'],['#FFE4EC','#D9A0B2','#B9A6F7']]},
-  {id:'s2wiggle',name:'꼬물 세포',shape:'s2wiggle',c:'#C9EBA8',d:'#7FB25A',a:'#F2FFE4',r:1,s:2,cols:[['#C9EBA8','#7FB25A','#F2FFE4'],['#FFC8D6','#D98AA0','#FFEEF3'],['#C4E2FA','#6FA6D6','#F0F8FF']]},
-  {id:'s2stripe',name:'줄무늬 세포',shape:'s2stripe',c:'#FFF6E4',d:'#CDB48E',a:'#9ED8F0',r:2,s:2,cols:[['#FFF6E4','#CDB48E','#9ED8F0'],['#FFFFFF','#C2BCCB','#F7A8B8'],['#FFF0A8','#D2B54E','#B9A6F7']]},
-  {id:'s2sparkle',name:'반짝 세포',shape:'s2sparkle',c:'#FFF6D6',d:'#D9B26A',a:'#FFD84E',r:3,s:2,cols:[['#FFF6D6','#D9B26A','#FFD84E'],['#E8F2FF','#8FA6D6','#FFD84E'],['#FFE8EF','#D99AAE','#FFD84E']]},
-  {id:'s2popcorn',name:'팝콘 세포',shape:'s2popcorn',c:'#FFF6E4',d:'#D2B87A',a:'#FFE07A',r:1,s:2,cols:[['#FFF6E4','#D2B87A','#FFE07A'],['#FFE4EC','#D9A0B2','#FFFFFF']]},
+  // 말랑이 친구들 30종 (11-30 유진: 귀여운 세포 많이, 도감 조건 없이 모두에게). s:3, S3_START부터
+  {id:'s2mallang',name:'말랑이',shape:'s2mallang',c:'#FFC8D6',d:'#D98AA0',a:'#FFEEF3',r:1,s:3,cols:[['#FFC8D6','#D98AA0','#FFEEF3'],['#BFEEDC','#5FB596','#EFFFF8'],['#DCCBF7','#9C82D6','#F5F0FF'],['#FFF0A8','#D2B54E','#FFFBE0'],['#C4E2FA','#6FA6D6','#F0F8FF'],['#FFD3B6','#D9926A','#FFF1E6']]},
+  {id:'s2mochi',name:'찹쌀 말랑이',shape:'s2mochi',c:'#FFFFFF',d:'#C9C2CC',a:'#F4EEF7',r:1,s:3,cols:[['#FFFFFF','#C9C2CC','#F4EEF7'],['#FFD6E0','#D99AAE','#FFFFFF'],['#D6F0C8','#88B86E','#FFFFFF']]},
+  {id:'s2jelly',name:'젤리 말랑이',shape:'s2jelly',c:'#FF9EB5',d:'#D0607E',a:'#FFE4EC',r:1,s:3,cols:[['#FF9EB5','#D0607E','#FFE4EC'],['#9EE6C8','#4EA884','#E6FFF4'],['#FFD27A','#C99A30','#FFF4D6'],['#B9A6F7','#7A66C9','#F0ECFF']]},
+  {id:'s2bubble',name:'방울 세포',shape:'s2bubble',c:'#C4E2FA',d:'#6FA6D6',a:'#FFFFFF',r:1,s:3,cols:[['#C4E2FA','#6FA6D6','#FFFFFF'],['#FFD6E8','#D98AAE','#FFFFFF'],['#D6F7EC','#6CBFA0','#FFFFFF']]},
+  {id:'s2heartc',name:'하트 세포',shape:'s2heartc',c:'#FFB3C7',d:'#E07595',a:'#FFE1EA',r:2,s:3,cols:[['#FFB3C7','#E07595','#FFE1EA'],['#FFD3A1','#D9925A','#FFF1D6'],['#D7C6F5','#9C82D6','#F5EEFF']]},
+  {id:'s2starc',name:'별 세포',shape:'s2starc',c:'#FFEB8A',d:'#D9B23E',a:'#FFF9D6',r:2,s:3,cols:[['#FFEB8A','#D9B23E','#FFF9D6'],['#C4E2FA','#6FA6D6','#FFFFFF'],['#FFC8D6','#D98AA0','#FFFFFF']]},
+  {id:'s2bean',name:'콩 세포',shape:'s2bean',c:'#C9EBA8',d:'#7FB25A',a:'#F2FFE4',r:1,s:3,cols:[['#C9EBA8','#7FB25A','#F2FFE4'],['#E8C79A','#B48A57','#FFF1DC'],['#FFC8D6','#D98AA0','#FFEEF3']]},
+  {id:'s2dropc',name:'물방울 세포',shape:'s2dropc',c:'#BFE3F7',d:'#6FAFD0',a:'#FFFFFF',r:1,s:3,cols:[['#BFE3F7','#6FAFD0','#FFFFFF'],['#D7C6F5','#9C82D6','#FFFFFF'],['#BFEEDC','#5FB596','#FFFFFF']]},
+  {id:'s2sproutc',name:'새싹 세포',shape:'s2sproutc',c:'#FFF6E4',d:'#CDB48E',a:'#7DC45B',r:1,s:3,cols:[['#FFF6E4','#CDB48E','#7DC45B'],['#FFD6E0','#D99AAE','#7DC45B'],['#C4E2FA','#6FA6D6','#7DC45B']]},
+  {id:'s2bow',name:'리본 세포',shape:'s2bow',c:'#FFF6E4',d:'#CDB48E',a:'#F28AA0',r:1,s:3,cols:[['#FFF6E4','#CDB48E','#F28AA0'],['#DCCBF7','#9C82D6','#FFE48A'],['#C4E2FA','#6FA6D6','#F28AA0'],['#FFC8D6','#D98AA0','#9C82D6']]},
+  {id:'s2nyang',name:'냥냥 세포',shape:'s2nyang',c:'#FFE0C2',d:'#D9A06A',a:'#F7A8B8',r:1,s:3,cols:[['#FFE0C2','#D9A06A','#F7A8B8'],['#E6E6EC','#9A9AA8','#F7A8B8'],['#FFF6E4','#CDB48E','#F7A8B8']]},
+  {id:'s2flowerc',name:'꽃잎 세포',shape:'s2flowerc',c:'#FFF0A8',d:'#D2B54E',a:'#FFB3C7',r:2,s:3,cols:[['#FFF0A8','#D2B54E','#FFB3C7'],['#FFFFFF','#C9C2CC','#B9A6F7'],['#FFE0C2','#D9A06A','#9ED8F0']]},
+  {id:'s2fluffy',name:'복슬 세포',shape:'s2fluffy',c:'#FFFFFF',d:'#C2BCCB',a:'#F4EEF7',r:2,s:3,cols:[['#FFFFFF','#C2BCCB','#F4EEF7'],['#FFE0C2','#C99A60','#FFF3E2'],['#DCCBF7','#9C82D6','#F5F0FF']]},
+  {id:'s2mandu',name:'만두 세포',shape:'s2mandu',c:'#FFF6E4',d:'#CDB48E',a:'#E8D6B6',r:1,s:3,cols:[['#FFF6E4','#CDB48E','#E8D6B6'],['#FFD6E0','#D99AAE','#F7C0CE'],['#D6F0C8','#88B86E','#C2E2AE']]},
+  {id:'s2angel',name:'천사 세포',shape:'s2angel',c:'#FFFFFF',d:'#B9C0D6',a:'#FFE07A',r:3,s:3,cols:[['#FFFFFF','#B9C0D6','#FFE07A'],['#FFE8EF','#D9A0B2','#FFE07A']]},
+  {id:'s2devil',name:'꼬마 악마 세포',shape:'s2devil',c:'#DCCBF7',d:'#8E74C9',a:'#7A5AB8',r:2,s:3,cols:[['#DCCBF7','#8E74C9','#7A5AB8'],['#FFC2C2','#D06868','#C0404E'],['#5E5670','#3A3346','#F28AA0']]},
+  {id:'s2santa',name:'산타 세포',shape:'s2santa',c:'#FFFFFF',d:'#C9C2CC',a:'#F26A7A',r:2,s:3,cols:[['#FFFFFF','#C9C2CC','#F26A7A'],['#FFE0C2','#D9A06A','#F26A7A'],['#FFFFFF','#C9C2CC','#6EBF8A']]},
+  {id:'s2scarf',name:'목도리 세포',shape:'s2scarf',c:'#FFF6E4',d:'#CDB48E',a:'#F26A7A',r:1,s:3,cols:[['#FFF6E4','#CDB48E','#F26A7A'],['#C4E2FA','#6FA6D6','#FFD27A'],['#FFC8D6','#D98AA0','#7FB7E8'],['#BFEEDC','#5FB596','#F7A8C8']]},
+  {id:'s2earmuff',name:'귀마개 세포',shape:'s2earmuff',c:'#FFF6E4',d:'#CDB48E',a:'#F7A8C8',r:2,s:3,cols:[['#FFF6E4','#CDB48E','#F7A8C8'],['#E6E6EC','#9A9AA8','#9ED8F0'],['#FFE0C2','#D9A06A','#FFFFFF']]},
+  {id:'s2sleepy',name:'잠꾸러기 세포',shape:'s2sleepy',c:'#DCCBF7',d:'#9C82D6',a:'#7FA6E8',r:2,s:3,cols:[['#DCCBF7','#9C82D6','#7FA6E8'],['#FFF6E4','#CDB48E','#F28AA0'],['#C4E2FA','#6FA6D6','#FFD27A']]},
+  {id:'s2buddy',name:'짝꿍 세포',shape:'s2buddy',c:'#FFC8D6',d:'#D98AA0',a:'#FFEEF3',r:2,s:3,cols:[['#FFC8D6','#D98AA0','#FFEEF3'],['#BFEEDC','#5FB596','#EFFFF8'],['#FFF0A8','#D2B54E','#FFFBE0']]},
+  {id:'s2baby',name:'아기 세포',shape:'s2baby',c:'#FFE4EC',d:'#D9A0B2',a:'#FFF6F8',r:1,s:3,cols:[['#FFE4EC','#D9A0B2','#FFF6F8'],['#E4F1FB','#8DB3D3','#FFFFFF'],['#FFF6D6','#D2B87A','#FFFFFF']]},
+  {id:'s2clear',name:'투명 세포',shape:'s2clear',c:'#E8F6FD',d:'#8FBFD8',a:'#B9A6F7',r:2,s:3,cols:[['#E8F6FD','#8FBFD8','#B9A6F7'],['#F4FFF0','#9CCB86','#F7A8B8'],['#FFF4F7','#D9A0B2','#9ED8F0']]},
+  {id:'s2tofu',name:'두부 세포',shape:'s2tofu',c:'#FFFFFF',d:'#C9C9D2',a:'#F2F2F6',r:1,s:3,cols:[['#FFFFFF','#C9C9D2','#F2F2F6'],['#FFF3D6','#CDB07A','#FFFFFF'],['#E6F4E0','#9CC48A','#FFFFFF']]},
+  {id:'s2peach',name:'복숭아 말랑이',shape:'s2peach',c:'#FFC9B8',d:'#E0907A',a:'#7DC45B',r:1,s:3,cols:[['#FFC9B8','#E0907A','#7DC45B'],['#FFE0A8','#D9A84E','#7DC45B']]},
+  {id:'s2unicorn',name:'유니콘 세포',shape:'s2unicorn',c:'#FFFFFF',d:'#C2BCCB',a:'#FFD27A',r:3,s:3,cols:[['#FFFFFF','#C2BCCB','#FFD27A'],['#FFE4EC','#D9A0B2','#B9A6F7']]},
+  {id:'s2wiggle',name:'꼬물 세포',shape:'s2wiggle',c:'#C9EBA8',d:'#7FB25A',a:'#F2FFE4',r:1,s:3,cols:[['#C9EBA8','#7FB25A','#F2FFE4'],['#FFC8D6','#D98AA0','#FFEEF3'],['#C4E2FA','#6FA6D6','#F0F8FF']]},
+  {id:'s2stripe',name:'줄무늬 세포',shape:'s2stripe',c:'#FFF6E4',d:'#CDB48E',a:'#9ED8F0',r:2,s:3,cols:[['#FFF6E4','#CDB48E','#9ED8F0'],['#FFFFFF','#C2BCCB','#F7A8B8'],['#FFF0A8','#D2B54E','#B9A6F7']]},
+  {id:'s2sparkle',name:'반짝 세포',shape:'s2sparkle',c:'#FFF6D6',d:'#D9B26A',a:'#FFD84E',r:3,s:3,cols:[['#FFF6D6','#D9B26A','#FFD84E'],['#E8F2FF','#8FA6D6','#FFD84E'],['#FFE8EF','#D99AAE','#FFD84E']]},
+  {id:'s2popcorn',name:'팝콘 세포',shape:'s2popcorn',c:'#FFF6E4',d:'#D2B87A',a:'#FFE07A',r:1,s:3,cols:[['#FFF6E4','#D2B87A','#FFE07A'],['#FFE4EC','#D9A0B2','#FFFFFF']]},
   // 선물 친구 (뽑기에는 안 나옴): 응가 100개 치우기 · 꽃 30송이 받기 · 도감 10종마다
   {id:'poopking',name:'응가왕',  shape:'poopking',c:'#C9A27E',d:'#8E6A4C',a:'#FFD24D',r:0,gift:'poop'},
   {id:'heartpal',name:'하트뿅',   shape:'heart',   c:'#FFB3C7',d:'#E07595',a:'#FFE1EA',r:0,gift:'pats200'},
@@ -11141,9 +11141,11 @@ function petPanelHTML(){
   const dexCell=k=>{ const o=petSt.owned[k.id];
       return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}</button>`
                : `<div class="dex unk"><i>?</i><span>&nbsp;</span></div>`; };
-  const S1=PET_KINDS.filter(k=>!k.gift&&k.s!==2), S2=PET_KINDS.filter(k=>!k.gift&&k.s===2), s2n=S2.filter(k=>petSt.owned[k.id]).length, showS2=ymdLocal(new Date())>=S2_START||s2n;
+  const S1=PET_KINDS.filter(k=>!k.gift&&!k.s), S2=PET_KINDS.filter(k=>!k.gift&&k.s===2), s2n=S2.filter(k=>petSt.owned[k.id]).length, showS2=ymdLocal(new Date())>=S2_START||s2n;
+  const S3=PET_KINDS.filter(k=>!k.gift&&k.s===3), s3n=S3.filter(k=>petSt.owned[k.id]).length, showS3=petS3On()||s3n;
   const dex=`<div class="set-sec"><h4 class="dex-hd">도감 <span class="mail-n">${petS1Dex()} / ${S1.length}</span>${own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:''}</h4><div class="pet-dex">${S1.map(dexCell).join('')}</div>
       ${showS2?`<h4 class="dex-hd" style="margin-top:14px;">시리즈 2 <span class="mail-n">${s2n} / ${S2.length}</span>${petS2On()?'':`<small class="dex-lock">도감 ${S2_NEED}마리부터</small>`}</h4><div class="pet-dex">${S2.map(dexCell).join('')}</div>`:''}
+      ${showS3?`<h4 class="dex-hd" style="margin-top:14px;">말랑이 친구들 <span class="mail-n">${s3n} / ${S3.length}</span></h4><div class="pet-dex">${S3.map(dexCell).join('')}</div>`:''}
       <h4 class="dex-hd" style="margin-top:14px;">도장깨기</h4><div class="pet-dex">${PET_KINDS.filter(k=>k.gift&&(!/^lab/.test(k.gift)||plazaOn())).map(k=>{ const o=petSt.owned[k.id];
         const G=petGiftRule(k.gift); let hv=0; try{ hv=G.have(); }catch(e){} const hint=!petFxOn()&&/^(poop|flower)/.test(k.gift)?'끝':`${G.lab} ${Math.min(G.need,hv)}/${G.need}${G.unit||''}`;
         return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span><small class="dex-why">${esc(G.lab)} ${G.need}${esc(G.unit||'')}</small></button>`
@@ -11253,13 +11255,16 @@ function petRename(id){ const v=prompt('세포 이름', petSt.owned[id].name||''
 function petHide(){ petSt.hidden=!petSt.hidden; savePets(); petSync(); _petRefresh(); }
 // 2번째 시리즈: S2_START부터, 1번째 시리즈 도감을 S2_NEED마리 넘게 모은 사람에게만 뽑기에 나옴. 그때부터 보너스 뽑기는 덜 줌 (petTicketGive)
 const S2_START='2026-12-07', S2_NEED=88;   // 11-28 유진: 12/7부터
-const petS1Dex=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); return k&&!k.gift&&k.s!==2; }).length;
+const petS1Dex=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); return k&&!k.gift&&!k.s; }).length;
+// 말랑이 친구들 (s:3, 11-30 유진): S3_START부터 도감 조건 없이 모두에게
+const S3_START=S2_START;
+function petS3On(){ return ymdLocal(new Date())>=S3_START; }
 function petS2On(){ return ymdLocal(new Date())>=S2_START&&petS1Dex()>=S2_NEED; }
 function petPick(){
   // 희귀도: 흔함 62% · 드묾 30% · 아주 드묾 8%. 아직 없는 친구가 조금 더 잘 나옴
   // 희귀도 확률은 그대로, 고를 수 있는 친구가 없는 희귀도는 건너뜀
   // 절반쯤은 아직 없는 친구에서, 나머지는 전체에서 → 가끔 겹치면서 70종 다 모으는 데 평균 100일쯤 (시뮬레이션 4000번)
-  const ALL=PET_KINDS.filter(k=>!k.gift&&(k.s!==2||petS2On())), fresh=ALL.filter(k=>!petSt.owned[k.id]);
+  const ALL=PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))), fresh=ALL.filter(k=>!petSt.owned[k.id]);
   const src=(fresh.length&&Math.random()<.48)?fresh:ALL;
   const W={1:.62,2:.30,3:.08}, tiers=[1,2,3].filter(t=>src.some(k=>k.r===t));
   let rr=Math.random()*tiers.reduce((a,t)=>a+W[t],0), tier=tiers[tiers.length-1];
@@ -12282,9 +12287,9 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 //  업데이트 안내: 올린 날부터 5일 동안 열 때마다 보여줌 (「다시 보지 않기」 체크하면 이 버전은 끝)
 //  새 기능을 올릴 때 NEWS의 id · date · items만 바꾸면 됨
 // ══════════════════════════════════════════
-const NEWS={id:'2026-11-30a', date:'2026-11-30', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 새 세포 82종 (시리즈 2, 도감 88마리부터)','2026-12-14']], items:[
+const NEWS={id:'2026-11-30a', date:'2026-11-30', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
   ['<b>셀 카운터 · 세포 수</b>','세어 둔 세포 수만 넣고 바로 나눠요'],
-  ['<b>말랑이 친구들 30종</b>','12/7부터 시리즈 2와 같이 나와요'],
+  ['<b>말랑이 친구들 30종</b>','12/7부터 모두에게 나와요'],
   ['<b>프로젝트 여러 개</b>','라인 프로젝트 칩을 누르면 목록에서 골라요'],
   ['<b>Plate map</b>','Branch 기록에도. 다른 기록은 줄에 마우스를 올리거나 기록 수정 창에서'],
   ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (풀기 하루 5 · 데려가기 하루 4)'],
