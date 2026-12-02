@@ -8160,6 +8160,34 @@ function pptTablePlan(g,gi,pt,th,gb){
     const cells=rs.map(r=>bc.map((o,ci)=>{ const a=sec.it.filter(x=>rk(x)===r.k&&colOf(x)===band[0]+ci).sort((p,q)=>(p.capT?1:0)-(q.capT?1:0)||(p.m.regionVal||0)-(q.m.regionVal||0)||pptNatCmp(p.f.name,q.f.name)).map(x=>x.f); return a.length?a:null; }));
     return {kind:'matrix',plain:true,fill:true,auto:true,table:true,noMagBadge:Mv.length>1,rowLabels,rowBreaks,colLabels,colGroups,cells,
       grp:gb||g,pt,src,cut,rlFs:8,fCaps:pptCapMap(gi),unit:u,minCols:u,msplit:ms||!!gb,nMag:gb?2:Mv.length,lay:'table'+u+(ms?'m':'')}; };
+  // 가로세로 바꾸기 (12-02 유진): 행 = 조건 × well, 열 = 날짜. 한 장에 날짜 5열 · 4행까지, 날짜 묶음 · 조건 묶음은 장 사이에서 쪼개지 않음
+  if(pptCuts['tdir:'+(gb||g)]==='h'){
+    const pack=(blocks,max)=>{ const a=[]; let cur=[]; blocks.forEach(b=>{ if(cur.length&&cur.length+b.length>max){ a.push(cur); cur=[]; } cur=cur.concat(b); }); if(cur.length) a.push(cur); return a; };
+    const tail=x=>[x.rN.replace(/ /g,'\n'),ms||Mv.length<2?'':x.m.mag].filter(Boolean).join('\n');
+    const out=[];
+    secs.forEach(sec=>{
+      const rsAll=[...new Map(sec.it.map(x=>[rk(x),{k:rk(x),x}])).values()].sort((a,b)=>rowCmp(a.x,b.x));
+      const dB=[]; rsAll.forEach((r,j)=>{ if(j&&dk(rsAll[j-1].x)===dk(r.x)) dB[dB.length-1].push(r); else dB.push([r]); });
+      const used=cols.map((o,ci)=>ci).filter(ci=>sec.it.some(x=>colOf(x)===ci));
+      const cB=[]; used.forEach((ci,j)=>{ if(j&&cols[used[j-1]].c===cols[ci].c) cB[cB.length-1].push(ci); else cB.push([ci]); });
+      const gp=[];
+      pack(cB,PPTC.maxRows).forEach(cis=>pack(dB,PPTC.maxCols).forEach(rs=>{
+        const cells=cis.map(ci=>rs.map(r=>{ const a=sec.it.filter(x=>rk(x)===r.k&&colOf(x)===ci).sort((p,q)=>(p.capT?1:0)-(q.capT?1:0)||(p.m.regionVal||0)-(q.m.regionVal||0)||pptNatCmp(p.f.name,q.f.name)).map(x=>x.f); return a.length?a:null; }));
+        if(!cells.flat().some(Boolean)) return;
+        const multi=rs.some((r,j)=>j&&dk(rs[j-1].x)===dk(r.x));
+        const colLabels=multi?rs.map(r=>tail(r.x)):rs.map(r=>joinRuns(dRuns(r.x),tail(r.x),false));
+        const colGroups=multi?rs.reduce((a,r,i)=>{ const L=a[a.length-1]; if(L&&L.k===dk(r.x)) L.c1=i+1; else a.push({k:dk(r.x),c0:i,c1:i+1,lab:dRuns(r.x).map(t=>Object.assign({},t,{text:t.text.replace(/\n/g,'  ')}))}); return a; },[]).map(({c0,c1,lab})=>({c0,c1,lab})):null;
+        const rowLabels=cis.map((ci,j)=>{ const o=cols[ci], first=j===0||cols[cis[j-1]].c!==o.c; return grouped?(first?[o.c,o.wl].filter(Boolean).join('\n'):(o.wl||'')):((hasW?o.wl:o.c)||''); });
+        const rowBreaks=grouped?cis.map((ci,j)=>j===0||cols[cis[j-1]].c!==cols[ci].c):null;   // 0번도 true: 조건이 한 장에 하나여도 조건 이름은 왼쪽 묶음 칸에
+        gp.push({kind:'matrix',plain:true,fill:true,auto:true,table:true,tdir:'h',noMagBadge:Mv.length>1,rowLabels,rowBreaks,colLabels,colGroups,cells,
+          grp:gb||g,pt,src,cut,rlFs:9,fCaps:pptCapMap(gi),unit:0,minCols:0,msplit:ms||!!gb,nMag:gb?2:Mv.length,lay:'tableT'+(ms?'m':'')}); }));
+      // 이 실험 장끼리 사진 크기 같게
+      const hr=Math.max(...gp.map(q=>q.cells.length)), kc=Math.max(...gp.map(q=>q.colLabels.length));
+      gp.forEach(q=>{ q.slotRows=hr; q.minCols=kc; }); const cw=Math.min(...gp.map(q=>pptMatrixCW(q,th))); gp.forEach(q=>{ q.cwFix=cw; });
+      const t=g+(sec.pg?'  '+sec.pg:'')+(ms&&sec.m?'  '+sec.m:'');
+      gp.forEach(q=>{ q.exp=t; }); out.push(...pptNumber(gp,t)); });
+    return out;
+  }
   // 한 장 행 수: 폭으로 정해지는 사진 크기를 지키는 만큼 (− / + 로 고친 값이 있으면 그것)
   let fit=want, p1=null, cw1=0;
   if(!fit){ const s0=secs[0], b0=bands[0], r0=[...new Map(s0.it.map(x=>[rk(x),{k:rk(x),x}])).values()].sort((a,b)=>rowCmp(a.x,b.x)).slice(0,1);
@@ -8185,6 +8213,7 @@ function pptTablePlan(g,gi,pt,th,gb){
 //    사진 2.44 × 1.38 in 고정. 다음 조건을 이어 붙여 4행까지 채우고, 4행 장은 회색 메모 칸을 뺌
 const PPTC={w:2.44*2.54,h:1.38*2.54,gx:0.13*2.54,gy:0.07*2.54,x0:0.33*2.54,y3:2.25*2.54,y4:1.48*2.54,maxCols:5,maxRows:4,hLab:1.75*2.54,hCols:4};
 const PPT_P_GREEN='059669';
+function pptSetTdir(g,v){ if(v) pptCuts['tdir:'+g]=v; else delete pptCuts['tdir:'+g]; savePptCuts(); pptLayRender(); }
 function pptSetView(g,v){ if(v) pptCuts['view:'+g]=v; else delete pptCuts['view:'+g]; savePptCuts(); pptLayRender(); }
 function pptFlipDir(i){ const p=pptLastPages[i]; if(!p||!p.laneKeys) return; const to=p.mdir==='h'?'':'h';
   p.laneKeys.forEach(k=>{ const q='mdir:'+p.grp+'|'+k; if(to) pptCuts[q]=to; else delete pptCuts[q]; }); savePptCuts(); pptLayRender(); }
@@ -8526,7 +8555,8 @@ function pptExpBar(p,pages){
   const isT=ps.some(x=>x.table);
   if(isT||ps.some(x=>x.tableOK)) out.push(pptSeg('배치',[['날짜별',!isT,`pptSetView('${q}','')`,'한 장에 한 조건, 열 = 날짜, 행 = 배율'],['조건 비교 표',isT,`pptSetView('${q}','table')`,'행 = 날짜, 열 = 조건 × well']]));
   if(ps.some(x=>x.nMag>1)){ const sp=main.some(x=>x.msplit); out.push(pptSeg('배율',[['한 장에 같이',!sp,`pptSetMsplit('${q}',0)`,'4x, 10x, 20x를 같은 장에'],['배율마다 따로 장',sp,`pptSetMsplit('${q}',1)`,'4x 장, 10x 장, 20x 장으로 나눔']])); }
-  if(isT){ const set=+pptCuts['unit:'+G]||0; out.push(pptSeg('한 줄 사진',[['자동',!set,`pptSetUnit('${q}',0)`,'열 수에 맞게']].concat([3,6,9].map(u=>[u+'장',set===u,`pptSetUnit('${q}',${u})`,'한 줄에 '+u+'장'])))); }
+  if(isT) out.push(pptSeg('날짜 방향',[['세로 ↓',pptCuts['tdir:'+G]!=='h',`pptSetTdir('${q}','')`,'행 = 날짜, 열 = 조건 × well'],['가로 →',pptCuts['tdir:'+G]==='h',`pptSetTdir('${q}','h')`,'행 = 조건 × well, 열 = 날짜']]));
+  if(isT&&pptCuts['tdir:'+G]!=='h'){ const set=+pptCuts['unit:'+G]||0; out.push(pptSeg('한 줄 사진',[['자동',!set,`pptSetUnit('${q}',0)`,'열 수에 맞게']].concat([3,6,9].map(u=>[u+'장',set===u,`pptSetUnit('${q}',${u})`,'한 줄에 '+u+'장'])))); }
   const rn=ps.some(x=>x.rareName||Object.keys(x.fCaps||{}).length)?['특이사항']:[];
   if(rn.length){ const cell=pptCuts['rare:'+G]==='cell'; out.push(pptSeg(esc(rn.join(', ')),[['따로 장',!cell,`pptSetRare('${q}','')`,'이 실험 뒤에 따로 장으로'],['같은 칸',cell,`pptSetRare('${q}','cell')`,'같은 날짜, 같은 well 칸에 넣고 사진 아래 글자']])); }
   return `<div class="pl-exp"><b>${esc(pptUndash(G))}</b><span class="pl-mut">${ps.length}장</span>${out.join('')}</div>`;
@@ -12287,7 +12317,8 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 //  업데이트 안내: 올린 날부터 5일 동안 열 때마다 보여줌 (「다시 보지 않기」 체크하면 이 버전은 끝)
 //  새 기능을 올릴 때 NEWS의 id · date · items만 바꾸면 됨
 // ══════════════════════════════════════════
-const NEWS={id:'2026-11-30a', date:'2026-11-30', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
+const NEWS={id:'2026-12-02a', date:'2026-12-02', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
+  ['<b>PPT 조건 비교 표</b>','날짜 방향 세로 ↓ · 가로 →'],
   ['<b>셀 카운터 · 세포 수</b>','세어 둔 세포 수만 넣고 바로 나눠요'],
   ['<b>말랑이 친구들 30종</b>','12/7부터 모두에게 나와요'],
   ['<b>프로젝트 여러 개</b>','라인 프로젝트 칩을 누르면 목록에서 골라요'],
