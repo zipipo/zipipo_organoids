@@ -10762,9 +10762,13 @@ function petGrid(shape, frame){
   }
   return g;
 }
-// 친화도: 쓰다듬을 때마다 1점(o.pats). 10단계. 올라갈수록 꾸밈: Lv.3 볼 하트 · Lv.5 리본 · Lv.8 왕관 · Lv.10 반짝반짝
-const PET_LV=[0,6,15,30,50,80,120,170,240,320];
-const PET_LV_GIFT={3:'볼에 하트',5:'리본',8:'왕관',10:'반짝반짝'};
+// 친화도: 쓰다듬을 때마다 1점(o.pats). 20단계 (12-02 유진: 10 → 20). 올라갈수록 꾸밈: Lv.3 볼 하트 · Lv.5 리본 · Lv.8 왕관 · Lv.10 반짝반짝
+//   Lv.11 – 20: 돌아다니면서 뒤에 이펙트가 남음 (petTrail, 레벨마다 다름: 반짝이 · 하트 · 꽃잎 · 음표 · 비눗방울 · 별 · 무지개 방울 · 눈꽃 · 금빛 꽃 · 무지개 전부)
+const PET_LV=[0,6,15,30,50,80,120,170,240,320,420,540,680,840,1020,1220,1450,1700,1980,2300], PET_LV_MAX=PET_LV.length;
+const PET_LV_GIFT={3:'볼에 하트',5:'리본',8:'왕관',10:'반짝반짝',11:'반짝이 길',12:'하트 길',13:'꽃잎 길',14:'음표 길',15:'비눗방울 길',16:'별 길',17:'무지개 방울 길',18:'눈꽃 길',19:'금빛 꽃 길',20:'무지개 길'};
+// 친화도 합치기 (12-02 유진): 광장에서 이미 있는 세포를 데려오면 그 세포 친화도 +k단계. 그 단계 안에서 채운 만큼은 그대로 (다음 단계 문턱은 넘지 않게)
+function petLvBoost(o,k){ const l0=petLvOf(o.pats||0), l1=Math.min(PET_LV_MAX,l0+k); if(l1<=l0) return [l0,l0];
+  const into=(o.pats||0)-PET_LV[l0-1], span=(PET_LV[l1]!=null?PET_LV[l1]:Infinity)-PET_LV[l1-1]; o.pats=PET_LV[l1-1]+Math.max(0,Math.min(into,span-1)); return [l0,l1]; }
 // 2026-11-24: 밤새 쓰다듬어 Lv.5 · Lv.10 보너스 뽑기로 도감을 다 채운 일이 있어서 막음
 // 친화도는 쓰다듬는 만큼 오름 (11-28 유진: 하루 제한 없앰). Lv.5 · Lv.10 보너스 뽑기도 바로
 function petLvOf(pts){ let l=1; PET_LV.forEach((t,i)=>{ if(pts>=t) l=i+1; }); return l; }
@@ -11027,8 +11031,28 @@ function petPatFx(a, lv){
   else if(lv<=8){ heart('#F06C8F'); P.push({ch:'★',c:'#FFC75F',x:-16,dx:-14,dy:-30,r:-40,z:14,t:1000,d:100},{ch:'★',c:'#FFD86B',x:16,dx:14,dy:-26,r:40,z:11,t:950,d:200}); }
   else if(lv<=9) [0,1,2].forEach(i=>P.push({ch:'♥',c:PFX_RAIN[(i+Math.floor(_rnd(0,5)))%5],x:(i-1)*12,dx:(i-1)*10,dy:-40,s:1.2,z:13,t:1000,d:i*90}));
   else { heart('#F06C8F'); _ring(6,6,(x,y,i)=>P.push({ch:'✦',c:i%2?'#FFD24D':'#FFF0A8',x,y,dx:x*4,dy:y*4-12,z:10,t:900,d:80})); }
+  if(lv>10) for(let i=0;i<3;i++){ const q=petTrailPart(lv); if(q){ q.x=_rnd(-16,16); q.y=_rnd(-8,8); q.d=150+i*90; P.push(q); } }
   petFx(a,P);
 }
+// Lv.11 – 20 이펙트 조각 하나 (돌아다닐 때 뒤에 남는 것 · 쓰다듬기 · 레벨 업에 같이 씀)
+const PET_TRAIL={
+  11:()=>({ch:'✦',c:_rnd(0,1)<.5?'#FFD24D':'#FFF0A8',dy:-_rnd(6,14),z:_rnd(8,12),s:.6,t:900}),
+  12:()=>({ch:'♥',c:_rnd(0,1)<.5?'#F48FA8':'#F9C2CF',dy:-_rnd(14,24),z:_rnd(8,11),t:1000}),
+  13:()=>({ch:'❀',c:_rnd(0,1)<.6?'#F7A8C0':'#FFD3DC',dx:_rnd(-8,8),dy:_rnd(14,24),r:_rnd(-180,180),z:_rnd(8,12),t:1300}),
+  14:()=>({ch:['♪','♫','♬'][Math.floor(_rnd(0,3))],c:['#9B8BD6','#7FB7E8','#F48FA8'][Math.floor(_rnd(0,3))],dx:_rnd(-6,6),dy:-_rnd(16,26),r:_rnd(-20,20),z:_rnd(10,13),t:1200}),
+  15:()=>({cls:'pfx-bub',dx:_rnd(-6,6),dy:-_rnd(18,30),z:_rnd(6,11),t:1400}),
+  16:()=>({ch:'★',c:_rnd(0,1)<.5?'#FFC75F':'#FFE07A',dy:-_rnd(8,16),r:_rnd(-90,90),z:_rnd(8,12),t:1000}),
+  17:()=>({ch:'●',c:PFX_RAIN[Math.floor(_rnd(0,5))],dy:-_rnd(10,20),z:_rnd(5,8),s:.5,t:1100}),
+  18:()=>({ch:'❄',c:_rnd(0,1)<.5?'#9CC9F2':'#CFE6FA',dx:_rnd(-6,6),dy:_rnd(12,22),r:_rnd(-120,120),z:_rnd(9,13),t:1500}),
+  19:()=>(_rnd(0,1)<.5?{ch:'✿',c:'#F2B33D',dx:_rnd(-8,8),dy:_rnd(10,20),r:_rnd(-180,180),z:_rnd(9,12),t:1300}:{ch:'✦',c:'#FFD24D',dy:-_rnd(8,16),z:_rnd(8,11),t:900}),
+  20:()=>{ const f=PET_TRAIL[11+Math.floor(_rnd(0,9))](); if(f.ch&&!f.cls) f.c=PFX_RAIN[Math.floor(_rnd(0,5))]; return f; },
+};
+function petTrailPart(lv){ const f=PET_TRAIL[Math.min(20,lv)]; return f?f():null; }
+// 돌아다니면서 남는 이펙트: 걸을 때 자주, 멈춰 있을 때 가끔. 발 쪽 뒤에서 나옴
+function petTrail(a){ if(petReduce||!petLayer) return; const lv=petLv(a.id); if(lv<11) return;
+  const n=lv>=20?2:1, P=[]; for(let i=0;i<n;i++){ const q=petTrailPart(lv); if(!q) continue; q.x=(a.mode==='walk'?-(a.dir||1)*14:0)+_rnd(-10,10); q.y=_rnd(4,14); q.d=i*120; P.push(q); }
+  if(lv>=20&&a.frame%24===0) P.push({cls:'pfx-ring',c:PFX_RAIN[Math.floor(_rnd(0,5))],s:3,t:900});
+  petFx(a,P); }
 // 레벨 업: Lv마다 다른 효과 + 「Lv.n」 딱지
 function petLvFx(a, lv){
   const P=[{ch:`Lv.${lv}`,cls:'pfx-lv',c:'#C2527A',y:-34,dy:-26,z:13,t:1800,s:1.05}];
@@ -11044,6 +11068,10 @@ function petLvFx(a, lv){
     case 10: [0,280,560].forEach((d,k)=>{ const ox=[-26,24,0][k], oy=[-10,-16,-36][k];
                _ring(10,2,(x,y,i)=>P.push({ch:'●',c:PFX_RAIN[(i+k)%5],x:ox,y:oy,dx:x*16,dy:y*16+10,z:6,s:.6,t:1000,d})); });
              _ring(6,10,(x,y,i)=>P.push({ch:'✦',c:'#FFD24D',x,y,dx:x*3,dy:y*3,z:12,t:1400,d:900+i*40})); break;                                        // 폭죽 세 번 + 반짝
+    default: if(lv>10){   // Lv.11 – 20: 그 단계 이펙트가 동그랗게 터짐, 15 · 20은 폭죽도
+      _ring(12,4,(x,y,i)=>{ const q=petTrailPart(lv)||{}; P.push(Object.assign(q,{x,y,dx:x*10,dy:y*10,t:1300,d:i*30})); });
+      if(lv===15||lv===20) [0,320,640].forEach((d,k)=>{ const ox=[-26,24,0][k], oy=[-10,-16,-36][k]; _ring(10,2,(x,y,i)=>P.push({ch:'●',c:PFX_RAIN[(i+k)%5],x:ox,y:oy,dx:x*16,dy:y*16+10,z:6,s:.6,t:1000,d:400+d})); });
+      if(lv===20) PFX_RAIN.forEach((c,i)=>P.push({cls:'pfx-ring',c,s:5+i*1.3,t:1100,d:1200+i*110})); }
   }
   a.jump=4; petFx(a,P);
 }
@@ -11156,6 +11184,7 @@ function petLoop(now){
     petPlace(a);
     if(now>a.bubbleTo) a.bub.classList.remove('on');
     drawPet(a.cv,a.id,a);
+    if(a.frame%(a.mode==='walk'?3:9)===0) petTrail(a);
     if(a.frame%100===0) petPoopTick(a);
     if(a.frame%300===0){ const o=petSt.owned[a.id]; if(o){ o.hap=Math.max(0,(o.hap||60)-1); savePets(); } }
   });
@@ -11189,9 +11218,9 @@ function petPanelHTML(){
     const walking=petSt.active.includes(id);
     const colRow=K.cols&&K.cols.length>1?`<div class="pd-cols">${K.cols.map((c,i)=>`<button class="pd-col${(+o.cv||0)===i?' on':''}" style="background:${c[0]};border-color:${c[1]}" onclick="petSetCv('${id}',${i})" title="색 ${i+1}"></button>`).join('')}</div>`:'';
     det=`<div class="set-sec pet-det"><div class="pd-hd"><canvas id="petDetCv" width="48" height="48"></canvas><div><b>${esc(petName(id))}</b><small>${esc(K.name)} ${K.gift?'선물':petStars(K.r)} · 함께한 지 ${days}일${o.n>1?` · ${o.n}번 만남`:''}</small></div></div>
-      ${(()=>{ const pts=o.pats||0, l=petLvOf(pts), a0=PET_LV[l-1], a1=PET_LV[l]||a0, pc=l>=10?100:Math.round((pts-a0)/(a1-a0)*100), nx=Object.keys(PET_LV_GIFT).map(Number).find(k=>k>l);
+      ${(()=>{ const pts=o.pats||0, l=petLvOf(pts), a0=PET_LV[l-1], a1=PET_LV[l]||a0, pc=l>=PET_LV_MAX?100:Math.round((pts-a0)/(a1-a0)*100), nx=Object.keys(PET_LV_GIFT).map(Number).find(k=>k>l);
         return `<div class="pm-bars"><label>친화도 <b class="pm-lv">Lv.${l}</b><span><i style="width:${pc}%"></i></span></label></div>
-        <div class="pm-meta">${l>=10?'최고로 친해요!':`Lv.${l+1}까지 ${a1-pts}`}</div>`; })()}
+        <div class="pm-meta">${l>=PET_LV_MAX?'최고로 친해요!':`Lv.${l+1}까지 ${a1-pts}`}</div>`; })()}
       ${colRow}
       <div class="pm-meta">${o.flowers?`<svg class="ic"><use href="#i-flower"/></svg> 꽃 ${o.flowers}　`:''}<svg class="ic"><use href="#i-heart"/></svg> 쓰다듬기 ${o.pats||0}</div>
       <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
@@ -11479,16 +11508,25 @@ function labMissionHTML(){
 let _plaza=null, _plazaErr='', _plazaOff=false;
 // ── 세포 풀어주기 · 데려가기 (11-28 유진: 하루 1번 보내기 대신). Firestore adopt {from, nick, cellId, cv, ts, takenBy:null}
 //    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 데려오기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
-let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5;   // 데려가기 하루 4, 풀어주기 하루 5 (11-29 유진)
+let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5, ADOPT_KEEP=3*864e5, ADOPT_MERGE=3;   // 데려가기 하루 4, 풀어주기 하루 5 (11-29 유진). 3일 안 데려가면 풀어준 사람에게 돌아감 · 이미 있는 세포는 친화도 +3단계로 합침 (12-02 유진)
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
-async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
+async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).filter(a=>Date.now()-(a.ts||0)<=ADOPT_KEEP).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
   const td=petTodayKey(), isTd=t=>!!t&&ymdLocal(new Date(t))===td, uid=mailUser().uid;
   try{ const q=await fbDb.collection('adopt').where('from','==',uid).limit(100).get(); const all=q.docs.map(d=>({id:d.id,...d.data()}));
     _adoptRelToday=all.filter(a=>isTd(a.ts)).length;   // 계정 기준 오늘 풀어준 수 (11-29 유진: 기기마다 말고 계정마다). 다시 데려온 건 문서가 지워져 안 셈
-    _adoptMine=all.filter(a=>a.takenBy&&petKind(a.cellId)).sort((a,b)=>(b.takenAt||0)-(a.takenAt||0)); adoptTakenNotice(); }catch(e){}
+    _adoptMine=all.filter(a=>a.takenBy&&petKind(a.cellId)).sort((a,b)=>(b.takenAt||0)-(a.takenAt||0)); adoptTakenNotice();
+    await adoptReturn(all.filter(a=>!a.takenBy&&Date.now()-(a.ts||0)>ADOPT_KEEP&&petKind(a.cellId))); }catch(e){}
   try{ const q=await fbDb.collection('adopt').where('takenBy','==',uid).limit(100).get(); _adoptTookToday=q.docs.map(d=>d.data()).filter(a=>a.from!==uid&&isTd(a.takenAt)).length; }catch(e){} }
 let _adoptRelToday=0, _adoptTookToday=0;
+// 3일 동안 아무도 안 데려간 내 세포는 문서를 지우고 내게 돌아옴 (그 사이 누가 데려갔으면 그대로)
+async function adoptReturn(list){ if(!list.length) return; const back=[];
+  for(const a of list){ const ref=fbDb.collection('adopt').doc(a.id);
+    try{ await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); t.delete(ref); }); back.push(a); }catch(e){} }
+  if(!back.length) return;
+  back.forEach(a=>{ const o=petSt.owned[a.cellId]; if(o) o.n=(o.n||1)+1; else petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; });
+  savePets(); try{ petSync(); }catch(e){} try{ _petRefresh(); }catch(e){}
+  toast(`풀어준 ${(petKind(back[0].cellId)||{}).name||'세포'}${back.length>1?` 외 ${back.length-1}마리`:''}가 돌아왔어요`); }
 const adoptDayN=(o)=>o&&o.d===petTodayKey()?+o.n||0:0;
 function adoptTaker(a){ const p=(_plaza||[]).find(x=>x.uid===a.takenBy); return (p&&p.nick)||'누군가'; }
 function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getItem('orgAdoptSeen')||'[]'); }catch(e){}
@@ -11506,18 +11544,23 @@ async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const 
   if(a.from===u.uid){ if(!confirm('내가 풀어준 세포예요. 다시 데려올까요?')) return; }
   else { await adoptFetch(); if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); if(!confirm(`${nickGa(a.nick||'친구')} 풀어준 ${(petKind(a.cellId)||{}).name||'세포'}를 데려갈까요?`)) return; }
   const ref=fbDb.collection('adopt').doc(aid);
-  try{ if(a.from===u.uid) await ref.delete(); else await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); t.update(ref,{takenBy:u.uid,takenAt:Date.now()}); }); }
+  try{ if(a.from===u.uid) await ref.delete(); else await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); if(Date.now()-(d.data().ts||0)>ADOPT_KEEP) throw new Error('taken'); t.update(ref,{takenBy:u.uid,takenAt:Date.now()}); }); }
   catch(e){ await adoptFetch(); plazaMiniSync(); hubRender(); return toast(e.message==='taken'?'다른 사람이 먼저 데려갔어요':'못 데려왔어요',{warn:true}); }
-  const o=petSt.owned[a.cellId]; if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; }
+  const o=petSt.owned[a.cellId]; let lvUp=null;
+  if(o&&a.from!==u.uid&&petLvOf(o.pats||0)<PET_LV_MAX){ lvUp=petLvBoost(o,ADOPT_MERGE); }   // 이미 있는 세포: 친화도 +3단계로 합침
+  else if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; }
   if(a.from!==u.uid){ const d=petTodayKey(); petSt.adoptDay=petSt.adoptDay&&petSt.adoptDay.d===d?{d,n:(petSt.adoptDay.n||0)+1}:{d,n:1}; }
-  savePets(); petSync&&petSync(); _petRefresh(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender(); toast(`${(petKind(a.cellId)||{}).name||'세포'}를 데려왔어요`); }
+  savePets(); petSync&&petSync(); _petRefresh(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender();
+  if(lvUp){ const nm=petName(a.cellId); toast(`${nm} 친화도 Lv.${lvUp[0]} → Lv.${lvUp[1]}`); const w=PETS.find(p=>p.id===a.cellId); if(w) setTimeout(()=>{ petLvFx(w,lvUp[1]); petSay(w,`Lv.${lvUp[1]}!`,3000); },300);
+    if(lvUp[0]<5&&lvUp[1]>=5||lvUp[0]<10&&lvUp[1]>=10) setTimeout(petLvTicketScan,1500); }
+  else toast(`${(petKind(a.cellId)||{}).name||'세포'}를 데려왔어요`); }
 // 「도윤이가 · 유진이가 · 하나가」: 받침 있으면 이가, 없으면 가
 function nickGa(n){ const c=String(n).slice(-1).charCodeAt(0); return n+(c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'이가':'가'):'가'); }
 function adoptHTML(){ if(!mailUser()||!plazaOn()) return ''; const me=mailUser().uid, L=_adopt.filter(a=>petKind(a.cellId));
   const md=t=>{ const x=new Date(t||0); return `${x.getMonth()+1}/${x.getDate()}`; };
   const M=_adoptMine.slice(0,10), mine=M.length?`<div class="set-sec"><h4>데려간 친구 <span class="mail-n">${_adoptMine.length}</span></h4><div class="adp-list">${M.map(a=>`<div class="adp adp-taken"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc(petKind(a.cellId).name)}</b><small>${esc(nickGa(adoptTaker(a)))} 데려갔어요</small></div><small class="adp-d">${md(a.takenAt)}</small></div>`).join('')}</div></div>`:'';
   if(_adoptErr||!L.length) return mine;
-  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}${petSt.owned[a.cellId]?'<em class="adp-tag">도감에 있음</em>':'<em class="adp-tag new">새 세포</em>'}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
+  return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}${petSt.owned[a.cellId]?(a.from!==me&&petLv(a.cellId)<PET_LV_MAX?'<em class="adp-tag">Lv +3</em>':'<em class="adp-tag">도감에 있음</em>'):'<em class="adp-tag new">새 세포</em>'}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
 // ── 광장 꾸미기: 모두 같이 쓰는 광장. 랩 전체 누적 기록(각자 광장 프로필의 tot를 더함)이 기준을 넘으면 물품이 정해진 자리에 생김
 //    따로 저장하지 않아서 누가 열어도 같은 광장. 자리는 물품마다 고정 (풀밭 위쪽 줄, 왼쪽부터)
 // 2026-11-17부터 센 기록만 (유진: 예전 기록으로 이미 다 깨면 재미없음). 문서 칸 이름도 tot → deco로 바꿔 예전에 올린 누적값은 안 씀
@@ -12354,7 +12397,8 @@ function closeNews(){
   document.getElementById('newsModal').classList.remove('open');
 }
 // 새 기능 알림창: 기기마다 처음 한 번만 자동으로 (11/29 유진). 다시 보려면 설정 왼쪽 아래 「새로 생긴 기능」
-if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
+// 새 기능 창은 자동으로 안 띄움 (12-02 유진: 이제 닫아). 설정 › 새로 생긴 기능에서만
+// if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
 if(INCU_ONLY){ document.body.classList.add('incu-only'); document.title='Incubator'; const el=document.getElementById('incubator'); if(el) document.body.appendChild(el);
   setInterval(()=>{ try{ renderIncubator(); }catch(e){} },60000); }
 function openIncuWindow(){ window.open(location.pathname+'?incubator','ccl_incubator','width=320,height=300'); }
