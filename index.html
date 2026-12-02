@@ -11550,7 +11550,7 @@ async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const 
   if(o&&a.from!==u.uid&&petLvOf(o.pats||0)<PET_LV_MAX){ lvUp=petLvBoost(o,ADOPT_MERGE); }   // 이미 있는 세포: 친화도 +3단계로 합침
   else if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; }
   if(a.from!==u.uid){ const d=petTodayKey(); petSt.adoptDay=petSt.adoptDay&&petSt.adoptDay.d===d?{d,n:(petSt.adoptDay.n||0)+1}:{d,n:1}; }
-  savePets(); petSync&&petSync(); _petRefresh(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender();
+  savePets(); petSync&&petSync(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender();
   if(lvUp){ const nm=petName(a.cellId); toast(`${nm} 친화도 Lv.${lvUp[0]} → Lv.${lvUp[1]}`); const w=PETS.find(p=>p.id===a.cellId); if(w) setTimeout(()=>{ petLvFx(w,lvUp[1]); petSay(w,`Lv.${lvUp[1]}!`,3000); },300);
     if(lvUp[0]<5&&lvUp[1]>=5||lvUp[0]<10&&lvUp[1]>=10) setTimeout(petLvTicketScan,1500); }
   else toast(`${(petKind(a.cellId)||{}).name||'세포'}를 데려왔어요`); }
@@ -11851,6 +11851,7 @@ function plazaRender(){
   const ranked=[mine].concat(others).sort((a,b)=>cellsOf(b)-cellsOf(a)||(b.ts||0)-(a.ts||0));
   const rankOf=p=>1+ranked.filter(q=>cellsOf(q)>cellsOf(p)).length;
   const nGift=PET_KINDS.filter(k=>k.gift).length, nDex=PET_KINDS.filter(k=>!k.gift).length;
+  const sd=document.getElementById('pzSide'), sk=sd?sd.scrollTop:0;   // 다시 그려도 스크롤 자리 그대로 (12-02 유진: 데려가기 하면 스크롤이 왔다갔다)
   box.innerHTML=`${labMissionHTML()}
     ${plazaDecoHTML()}
     <div class="set-sec"><h4>세포 왕 순위 <span class="mail-n">${others.length+1}명</span></h4><div class="plz-list">${ranked.map(p=>{ const isMe=p===mine, rk=rankOf(p);
@@ -11859,7 +11860,7 @@ function plazaRender(){
       <div class="plz-info"><b>${esc(p.repName?`${p.repName} (${p.nick||'세포 친구'})`:(p.nick||'세포 친구'))}${isMe?' <em class="plz-me">나</em>':''}</b><small>세포 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span>마리 · 도감 ${p.dex||0}/${nDex} · 도장깨기 ${(p.gifts||[]).length}/${nGift} · 이번 주 MC ${p.wk===wk?p.mc||0:0}</small>${p.msg?`<span class="plz-msg">${esc(p.msg)}</span>`:''}</div>
 </div>`; }).join('')}</div>${others.length?'':'<p class="set-p">아직 다른 사람은 없어요.</p>'}</div>`;
   box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0}); });
-  plazaDecoDraw(box);
+  plazaDecoDraw(box); if(sd) sd.scrollTop=sk;
 }
 function plazaHTML(){
   const u=mailUser();
@@ -12131,7 +12132,8 @@ function hubRender(){ const side=document.getElementById('pzSide'), tb=document.
   else if(_hubTab==='stamp') h=stampHTML();
   else if(_hubTab==='game') h=gmHTML();
   else h=adoptHTML()+plazaHTML();
-  side.innerHTML=h; side.scrollTop=keep;
+  side.innerHTML=h; if(_hubTab==='plaza'&&_plaza) try{ plazaRender(); }catch(e){}   // 불러온 광장 목록이 있으면 바로 그려서 높이가 줄었다 늘지 않게
+  side.scrollTop=keep;
   side.querySelectorAll('.adp canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'happy',lv:0,cv:+c.dataset.cv||0}); });
   petPanelDraw(); side.querySelectorAll('.pz-strip canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'})); side.querySelectorAll('.plz-reps canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'}));
   if(_hubTab==='plaza'){ plazaLoad(); if(mailUser()&&fbDb&&!side.dataset.adp){ side.dataset.adp=1; adoptFetch().then(()=>{ delete side.dataset.adp; const sg=_adopt.map(a=>a.id).join()+'|'+_adoptMine.map(a=>a.id).join(); if(_hubTab==='plaza'&&side.dataset.adpSig!==sg){ side.dataset.adpSig=sg; hubRender(); } plazaMiniSync(); }); } }
