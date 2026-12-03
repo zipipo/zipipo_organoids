@@ -2532,7 +2532,7 @@ function ymdLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart
 
 
 const ALL_MAGS  = ['4x','10x','20x'];
-const PLATE_TYPES = ['100pi plate','6 well plate','12 well plate','24 well plate','48 well plate','96 well plate','T75 flask','T225 flask'];
+const PLATE_TYPES = ['100pi plate','150pi plate','6 well plate','12 well plate','24 well plate','48 well plate','96 well plate','T75 flask','T225 flask'];
 const PLATE_OPTS_HTML = '<option value="">-</option>' + PLATE_TYPES.map(p=>`<option value="${p}">${p}</option>`).join('') + '<option value="__custom__">직접 입력...</option>';
 ['elPlate','logPlate','ePlate'].forEach(id=>{const el=document.getElementById(id); if(el) el.innerHTML=PLATE_OPTS_HTML;});
 
