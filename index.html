@@ -2000,6 +2000,11 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 .sl-insmark{font-size:.72rem;font-weight:700;color:var(--pri);padding:3px 8px;border-top:2px dashed var(--pri);}
 /* 촬영 순서 특이사항 태그 */
 .sl-note-tag{display:inline-flex;align-items:center;}
+/* 촬영 순서 자유칸 · DCIM 시작 번호 (2026-12-03) */
+.sl-free{font-size:.62rem;background:#FEF3C7;color:#B45309;padding:1px 6px;border-radius:8px;font-weight:700;margin-right:4px;}
+.sl-start{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:.76rem;color:var(--sub);}
+.sl-start b{color:var(--tx);font-weight:700;} .sl-start input{width:90px;flex:none;height:32px;margin:0;}
+.sl-dcim{font-size:.62rem;background:#E0F2FE;color:#0369A1;padding:1px 6px;border-radius:8px;font-weight:700;}
 .sl-note-x{border:none;background:none;color:var(--mut,#94A3B8);cursor:pointer;font-size:.8rem;padding:0 3px;line-height:1;}
 .sl-note-x:hover{color:#DC2626;}
 /* 라인 나누기 · Tree */
@@ -2515,6 +2520,7 @@ let shotSets    = JSON.parse(localStorage.getItem('orgShotSets')) || [];      //
 let plans       = JSON.parse(localStorage.getItem('orgPlans')) || [];         // 예정 작업 { id, date, action, lineIds, note, done, createdTs }
 let _slRecentIds= JSON.parse(localStorage.getItem('orgSlRecent')||'[]');      // 촬영 순서 기록에서 최근 쓴 라인
 let _slRecentNotes=JSON.parse(localStorage.getItem('orgSlRecentNotes')||'[]'); // 촬영 순서 기록에서 최근 쓴 특이사항
+let shotStartNo=localStorage.getItem('orgShotStartNo')||'';                    // 오늘 순서가 DCIM 「Image ○○」 몇 번부터인지 (기기별, 작성 중 세트에 같이 올라감)
 let freeSamples=JSON.parse(localStorage.getItem('orgFreeSamples')||'[]');   // 라인 등록 없이 사진만 쓸 때 직접 적는 샘플 { id:'fs_…', name, passage, seedDate, kind:'org'|'d2', updatedTs }
 let typeColors  = JSON.parse(localStorage.getItem('orgTypeColors')) || {};    // 종류(type)별로 직접 고른 색상 { type: PAL 인덱스 }
 let mediaDefs = JSON.parse(localStorage.getItem('orgMediaDefs')||'[]');   // 배지 종류·양 설정 (Media 페이지)
@@ -2854,6 +2860,7 @@ function applySyncData(d){
       if(ch) setTimeout(()=>{ try{ plazaPublish(true); plazaMiniSync(); _plazaFormSync(); }catch(e){} },0); }catch(e){}
     updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
   } finally { cloudApplying=false; }
+  setTimeout(()=>{ try{ if(slAdoptRemoteDraft()) syncShotDraft(); slAutoSaveOld(); }catch(e){} },0);
 }
 
 function cloudPushDebounced(){
@@ -3504,6 +3511,8 @@ function openShotLogModal(){
   slRenderRecent();
   slRenderRecentNotes();
   slRenderWellChips();
+  slLineChange();
+  const sn=document.getElementById('slStartNo'); if(sn) sn.value=shotStartNo;
   renderShotLog();
   renderShotSets();
   document.getElementById('shotLogModal').classList.add('open');
@@ -3518,7 +3527,7 @@ function slRenderLineOptions(){
   const active=lines.filter(l=>!l.isCompleted).sort(typeCmp);
   const usage={};
   shotLog.forEach(s=>{ if(s.lineId) usage[s.lineId]=(usage[s.lineId]||0)+1; });
-  sel.innerHTML='<option value="">라인 선택…</option>'+lineOptGroupsHTML(active, l=>{
+  sel.innerHTML='<option value="">라인 선택…</option><option value="'+SL_FREE+'">✎ 자유칸 (이름 직접 적기)</option>'+lineOptGroupsHTML(active, l=>{
     const n=usage[l.id]||0;
     const style=n>0?' style="font-weight:700;background:#EEF2FF;color:#4338CA;"':'';
     const tag=n>0?` (Selected${n>1?' ×'+n:''})`:'';
@@ -3593,9 +3602,78 @@ function slCheckNote(note){
   }
   return true;
 }
+// ── 자유칸 (2026-12-03, 유진: 아직 등록 안 한 것도 이름만 적어 순서를 맞춰 두고 나중에 고치기) ──
+// 적은 이름으로 사진용 샘플(fs_, 직접 입력 묶음)을 찾거나 새로 만든다. fromShot = 촬영 순서 자유칸에서 생긴 것.
+// 줄 이름을 눌러 진짜 라인으로 바꾸면, 아무 데도 안 쓰이게 된 자유칸 샘플은 알아서 지운다 (slPruneFree).
+const SL_FREE='__free';
+function slLineChange(){
+  const v=document.getElementById('slLine').value, f=document.getElementById('slFree');
+  if(f){ f.style.display=v===SL_FREE?'':'none'; if(v===SL_FREE) f.focus(); }
+  slRenderRecent();
+}
+function slPickedLineId(){
+  const sel=document.getElementById('slLine'), v=sel.value;
+  if(!v){ alert('라인을 먼저 선택하세요.'); return null; }
+  if(v!==SL_FREE) return v;
+  const f=document.getElementById('slFree'), name=(f.value||'').trim();
+  if(!name){ alert('자유칸에 이름을 적어주세요.'); f.focus(); return null; }
+  if(FNAME_BAD_RE.test(name)){ alert('이름에 파일명으로 쓸 수 없는 문자(\\ / : * ? " < > |)가 있습니다.'); return null; }
+  let s=freeSamples.find(x=>x.name===name);
+  if(!s){ s={id:FS_PREFIX+uid(), name, passage:'', seedDate:'', kind:'org', fromShot:true, updatedTs:Date.now()}; freeSamples.push(s); saveFreeSamples(); }
+  f.value=''; slRenderLineOptions(); sel.value=s.id; slLineChange();
+  return s.id;
+}
+function slPruneFree(){
+  try{
+    const used=new Set();
+    shotLog.forEach(x=>used.add(x.lineId));
+    shotSets.forEach(z=>(z.items||[]).forEach(x=>used.add(x.lineId)));
+    (typeof sbFiles!=='undefined'?sbFiles:[]).forEach(x=>used.add(x.lineId));
+    const ref=JSON.stringify(typeof figures!=='undefined'?figures:[]);
+    const keep=freeSamples.filter(z=>!z.fromShot||used.has(z.id)||ref.includes(z.id));
+    if(keep.length!==freeSamples.length){ freeSamples=keep; saveFreeSamples(); }
+  }catch(e){}
+}
+// ── DCIM 시작 번호 (2026-12-03, 유진: DCIM에 Image 00 식으로 쌓이니 오늘 몇 번부터인지 적어 두기) ──
+function slSetStartNo(v){
+  shotStartNo=String(v||'').trim();
+  try{ localStorage.setItem('orgShotStartNo', shotStartNo); }catch(e){}
+  syncShotDraft();
+}
+function slClearStartNo(){ shotStartNo=''; try{ localStorage.setItem('orgShotStartNo',''); }catch(e){} const el=document.getElementById('slStartNo'); if(el) el.value=''; }
+const dcimTag=n=>n?`<span class="sl-dcim" title="DCIM 시작 번호">Image ${esc(n)}부터</span>`:'';
+// 저장된 순서(작성 중 포함)의 시작 번호 고치기. 다른 기기의 작성 중 순서면 그 기기가 다음에 열 때 받아 감(ext)
+function slSetSetStartNo(id){
+  const s=shotSets.find(x=>x.id===id); if(!s) return;
+  const v=prompt(`「${s.name}」 DCIM 시작 번호 (Image 뒤 숫자)`, s.startNo||'');
+  if(v===null) return;
+  s.startNo=v.trim(); s.updatedTs=Date.now();
+  if(s.draft){
+    if(s.id===localStorage.getItem('orgShotDraftId')){ shotStartNo=s.startNo; try{ localStorage.setItem('orgShotStartNo',shotStartNo); }catch(e){} const el=document.getElementById('slStartNo'); if(el) el.value=shotStartNo; }
+    else s.ext=Date.now();
+  }
+  saveShotSets(); renderShotSets();
+}
+// 다른 기기(PC 등)에서 고친 이 기기의 작성 중 순서를 받아 와 큐로 삼는다. s.ext = 다른 곳에서 고친 시각
+function slAdoptRemoteDraft(){
+  try{
+    const id=localStorage.getItem('orgShotDraftId'); if(!id) return false;
+    const s=shotSets.find(x=>x.id===id); if(!s||!s.ext) return false;
+    const seen=+(localStorage.getItem('orgShotDraftSeen')||0);
+    if(s.ext<=seen) return false;
+    localStorage.setItem('orgShotDraftSeen', String(s.ext));
+    const date=shotSetDate(s), ts=(shotLog[0]&&shotLog[0].ts)||s.createdTs||Date.now();
+    shotLog=s.items.map(it=>({lineId:it.lineId, mag:it.mag, note:it.note||'', ts, ...(date?{date}:{})}));
+    localStorage.setItem('orgShotLog', JSON.stringify(shotLog));
+    if(s.startNo!=null){ shotStartNo=s.startNo; localStorage.setItem('orgShotStartNo', shotStartNo); }
+    try{ renderShotLog(); slRenderLineOptions(); const el=document.getElementById('slStartNo'); if(el) el.value=shotStartNo; }catch(e){}
+    toast('다른 기기에서 고친 촬영 순서를 받아 왔어요');
+    return true;
+  }catch(e){ return false; }
+}
 function slAdd(mag){
-  const lineId=document.getElementById('slLine').value;
-  if(!lineId) return alert('라인을 먼저 선택하세요.');
+  const lineId=slPickedLineId();
+  if(!lineId) return;
   const note=document.getElementById('slNote').value.trim();
   if(!slCheckNote(note)) return;
   slPut([{lineId, mag, note, ts:Date.now()}]);
@@ -3605,8 +3683,8 @@ function slAdd(mag){
   saveShotLog(); renderShotLog(); slRenderRecent(); slRenderLineOptions();
 }
 function slAddSet(){
-  const lineId=document.getElementById('slLine').value;
-  if(!lineId) return alert('라인을 먼저 선택하세요.');
+  const lineId=slPickedLineId();
+  if(!lineId) return;
   const note=document.getElementById('slNote').value.trim();
   if(!slCheckNote(note)) return;
   const ts=Date.now();
@@ -3616,10 +3694,10 @@ function slAddSet(){
   _slTouchRecentNote(note);
   saveShotLog(); renderShotLog(); slRenderRecent(); slRenderLineOptions();
 }
-function slRemove(i){ slModeOff(); shotLog.splice(i,1); saveShotLog(); renderShotLog(); slRenderLineOptions(); }
+function slRemove(i){ slModeOff(); shotLog.splice(i,1); saveShotLog(); slPruneFree(); renderShotLog(); slRenderLineOptions(); }
 // 여러 인덱스(같은 줄에 묶인 컷들)를 한번에 지울 때, 인덱스가 앞에서부터 밀리지 않도록 큰 인덱스부터 제거
-function slRemoveGroup(idxs){ slModeOff(); [...idxs].sort((a,b)=>b-a).forEach(i=>shotLog.splice(i,1)); saveShotLog(); renderShotLog(); slRenderLineOptions(); }
-function slClear(){ if(shotLog.length && confirm('기록 '+shotLog.length+'개를 모두 지울까요?')){ slModeOff(); shotLog=[]; saveShotLog(); renderShotLog(); slRenderLineOptions(); } }
+function slRemoveGroup(idxs){ slModeOff(); [...idxs].sort((a,b)=>b-a).forEach(i=>shotLog.splice(i,1)); saveShotLog(); slPruneFree(); renderShotLog(); slRenderLineOptions(); }
+function slClear(){ if(shotLog.length && confirm('기록 '+shotLog.length+'개를 모두 지울까요?')){ slModeOff(); shotLog=[]; slClearStartNo(); saveShotLog(); slPruneFree(); renderShotLog(); slRenderLineOptions(); } }
 
 // ── 촬영 순서 세트(재사용 템플릿) ──────────────────────────
 // 촬영 순서는 날짜마다 달라지지만, 자주 반복되는 순서(요일별 루틴 등)는
@@ -3665,17 +3743,19 @@ function syncShotDraft(){
   const id=shotDraftId(), idx=shotSets.findIndex(x=>x.id===id);
   const items=shotLog.map(s=>({lineId:s.lineId, mag:s.mag, note:s.note||''}));
   const sig=shotItemsSig(items);
-  const dup=items.length && shotSets.some(x=>!x.draft && shotItemsSig(x.items)===sig);
+  const dupSet=items.length ? shotSets.find(x=>!x.draft && shotItemsSig(x.items)===sig) : null, dup=!!dupSet;
+  if(dupSet && shotStartNo && !dupSet.startNo) dupSet.startNo=shotStartNo;   // 같은 순서가 저장돼 있으면 시작 번호는 그쪽으로
   if(!items.length || dup){
     if(idx<0) return;
     shotSets.splice(idx,1);
   } else {
-    if(idx>=0 && shotItemsSig(shotSets[idx].items)===sig) return;
+    if(idx>=0 && shotItemsSig(shotSets[idx].items)===sig && (shotSets[idx].startNo||'')===shotStartNo) return;
     const date=shotLog[0].date || ymdLocal(new Date(shotLog[0].ts||Date.now()));
     const dev=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'폰':'PC';
     const now=Date.now();
     const d={id, draft:true, name:shotSetDefaultName(date, items.length)+` · ${dev}`, items,
       createdTs:idx>=0?shotSets[idx].createdTs:now, updatedTs:now};
+    if(shotStartNo) d.startNo=shotStartNo;
     if(idx>=0) shotSets[idx]=d; else shotSets.push(d);
   }
   saveShotSets();
@@ -3698,6 +3778,7 @@ function dedupeShotSets(){
     // 둘 중 하나라도 사진 이름 바꿔 저장에 쓰였으면 남는 쪽에 그 표시를 넘겨준다
     const ps=Math.max(shotSetSavedTs(cur), shotSetSavedTs(s));
     if(ps) better.photoSavedTs=ps;
+    if(!better.startNo && (cur.startNo||s.startNo)) better.startNo=cur.startNo||s.startNo;
     keep.set(k,better);
   });
   if(keep.size+drafts.length===shotSets.length) return false;
@@ -3720,13 +3801,17 @@ function slSaveAsSet(){
   const name=prompt('이 촬영 순서를 세트로 저장합니다. 이름을 입력하세요:', defName);
   if(name===null) return;
   const items=shotLog.map(s=>({lineId:s.lineId, mag:s.mag, note:s.note||''}));
-  shotSets.push({id:uid(), name:(name.trim()||defName), items, createdTs:Date.now(), updatedTs:Date.now()});
+  shotSets.push({id:uid(), name:(name.trim()||defName), items, createdTs:Date.now(), updatedTs:Date.now(), ...(shotStartNo?{startNo:shotStartNo}:{})});
   dedupeShotSets(); saveShotSets(); renderShotSets();
   // 세트로 저장했으니 오늘 쌓아둔 작업 큐는 비운다 (다음 촬영을 위해 새로 쌓기 시작)
+  slClearStartNo();
   shotLog=[]; saveShotLog(); renderShotLog(); slRenderLineOptions();
 }
 // 자정이 지나면 어제까지 쌓아 둔 촬영 순서를 그날 날짜 이름으로 알아서 세트 저장하고 비움 (직접 저장 안 해도 됨)
 function slAutoSaveOld(){
+  // 계정으로 맞춰 쓰는 기기면 클라우드를 받은 뒤에 (다른 기기에서 고친 순서를 먼저 받아 오게)
+  try{ if(!cloudReady && localStorage.getItem('orgCloudBase')) return; }catch(e){}
+  slAdoptRemoteDraft();
   if(!shotLog.length) return;
   const t0=ymdLocal(new Date()), last=shotLog.reduce((m,x)=>Math.max(m,x.ts||0),0);
   const day=shotLog[0].date || ymdLocal(new Date(last||Date.now()));
@@ -3734,7 +3819,8 @@ function slAutoSaveOld(){
   const items=shotLog.map(x=>({lineId:x.lineId, mag:x.mag, note:x.note||''}));
   const sig=shotItemsSig(items);
   if(!shotSets.some(x=>!x.draft && shotItemsSig(x.items)===sig))
-    shotSets.push({id:uid(), name:shotSetDefaultName(day, items.length), items, createdTs:last, updatedTs:last});
+    shotSets.push({id:uid(), name:shotSetDefaultName(day, items.length), items, createdTs:last, updatedTs:last, ...(shotStartNo?{startNo:shotStartNo}:{})});
+  slClearStartNo();
   shotLog=[]; saveShotLog(); dedupeShotSets(); saveShotSets();
   try{ renderShotSets(); renderShotLog(); slRenderLineOptions(); }catch(e){}
   toast(`${day.slice(5).replace('-','/')} 촬영 순서를 저장했어요`);
@@ -3746,6 +3832,7 @@ function slLoadSet(id){
   const doLoad=(replace)=>{
     const loaded=shotSetToQueue(s);
     shotLog = replace ? loaded : [...shotLog, ...loaded];
+    if(s.startNo && (replace || !shotStartNo)){ shotStartNo=s.startNo; try{ localStorage.setItem('orgShotStartNo',shotStartNo); }catch(e){} const el=document.getElementById('slStartNo'); if(el) el.value=shotStartNo; }
     saveShotLog(); renderShotLog(); slRenderRecent(); slRenderLineOptions();
   };
   const replace = shotLog.length
@@ -3757,14 +3844,14 @@ function slLoadSet(id){
 function slDeleteAllSets(){
   const del=shotSets.filter(s=>!s.draft); if(!del.length) return toast('지울 저장된 순서가 없어요.');
   if(!confirm(`저장된 촬영 순서 ${del.length}개를 모두 지울까요?\n지금 작성 중인 순서는 남아요. 지운 건 되돌릴 수 없어요.`)) return;
-  shotSets=shotSets.filter(s=>s.draft); saveShotSets(); renderShotSets();
+  shotSets=shotSets.filter(s=>s.draft); saveShotSets(); slPruneFree(); renderShotSets();
   toast(`촬영 순서 ${del.length}개를 지웠어요`);
 }
 function slDeleteSet(id){
   const s=shotSets.find(x=>x.id===id); if(!s) return;
   if(!confirm(`세트 "${s.name}"을(를) 삭제할까요?`)) return;
   shotSets=shotSets.filter(x=>x.id!==id);
-  saveShotSets(); renderShotSets();
+  saveShotSets(); slPruneFree(); renderShotSets();
 }
 // 사진을 실제로 저장할 때마다(=그날 그 순서로 진짜 촬영을 마쳤다는 뜻) 자동으로 목록에 기록해 둔다.
 // 파일이 자동으로 쌓이듯, 사용자가 따로 이름 붙여 저장하지 않아도 날짜(+오전/오후)별 기록이 쌓인다.
@@ -3778,9 +3865,10 @@ function archiveShotOrderFromSbFiles(date, files){
   const autoKey=date+'_'+session;
   const items=files.map(f=>({lineId:f.lineId, mag:f.mag, note:f.note||''}));
   const name=shotSetDefaultName(date, items.length);
+  const startNo=files.map(f=>f.setId&&shotSets.find(x=>x.id===f.setId)).map(x=>x&&x.startNo).find(Boolean)||'';
   const existing=shotSets.find(s=>s.autoKey===autoKey);
-  if(existing){ existing.items=items; existing.name=name; existing.updatedTs=now; existing.photoSavedTs=now; }
-  else { shotSets.push({id:uid(), name, items, autoKey, createdTs:now, updatedTs:now, photoSavedTs:now}); }
+  if(existing){ existing.items=items; existing.name=name; existing.updatedTs=now; existing.photoSavedTs=now; if(startNo) existing.startNo=startNo; }
+  else { shotSets.push({id:uid(), name, items, autoKey, createdTs:now, updatedTs:now, photoSavedTs:now, ...(startNo?{startNo}:{})}); }
   dedupeShotSets(); saveShotSets();
 }
 function renderShotSets(){
@@ -3797,15 +3885,17 @@ function renderShotSets(){
     const saved=!!shotSetSavedTs(s);
     return `<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid ${saved?'#BBF7D0':'#E2E8F0'};${saved?'border-left:3px solid #22C55E;':''}border-radius:6px;margin-bottom:6px;background:${saved?'#F0FDF4':'#fff'};">
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:700;font-size:.79rem;display:flex;align-items:center;gap:6px;">${esc(s.name)} ${tag}${saved?SAVED_BADGE:''}</div>
+        <div style="font-weight:700;font-size:.79rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${esc(s.name)} ${tag}${saved?SAVED_BADGE:''}${dcimTag(s.startNo)}</div>
         <div style="font-size:.71rem;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tsKo(s.updatedTs)} 저장 · ${s.items.length}컷 · ${esc(uniq.join(', '))}</div>
       </div>
+      <button class="tbl-btn" title="DCIM 시작 번호 (Image 뒤 숫자)" onclick="slSetSetStartNo('${s.id}')">번호</button>
       <button class="tbl-btn" onclick="slLoadSet('${s.id}')">불러오기</button>
       <button class="tbl-btn" style="color:#DC2626;" onclick="slDeleteSet('${s.id}')">삭제</button>
     </div>`;
   }).join('');
 }
 // 예전 버전에서 쌓아 두고 저장 안 한 순서도 열자마자 작성 중 세트로 올라가게
+slAdoptRemoteDraft();
 syncShotDraft();
 
 // 연속으로 같은 라인에 기록된 항목은 한 줄로 묶어서 보여줌 (세트로 넣었든 개별로 이어 넣었든 동일하게 묶임)
@@ -3846,14 +3936,14 @@ function slInsAt(gi){ const g=slGroups()[gi]; if(!g) return; _slEdit=-1; _slIns=
 function slEditStart(gi){
   const g=slGroups()[gi]; if(!g) return;
   _slIns=-1; _slEdit=gi; _slEditMags=new Set(g.items.map(it=>it.mag));
-  document.getElementById('slLine').value=g.lineId; document.getElementById('slNote').value=g.items.find(it=>it.note)?.note||'';
+  document.getElementById('slLine').value=g.lineId; slLineChange(); document.getElementById('slNote').value=g.items.find(it=>it.note)?.note||'';
   slRenderRecent(); slRenderWellChips(); slRenderMode(); renderShotLog();
 }
 function slEditMag(m){ if(_slEditMags.has(m)) _slEditMags.delete(m); else _slEditMags.add(m); slRenderMode(); }
 function slEditSave(){
   const g=slGroups()[_slEdit]; if(!g) return slModeOff();
-  const lineId=document.getElementById('slLine').value, note=document.getElementById('slNote').value.trim();
-  if(!lineId) return alert('라인을 고르세요.');
+  const lineId=slPickedLineId(), note=document.getElementById('slNote').value.trim();
+  if(!lineId) return;
   if(!_slEditMags.size) return alert('배율을 하나 이상 고르세요. 줄을 지우려면 오른쪽 ×를 누르세요.');
   if(!slCheckNote(note)) return;
   const first=g.items[0], before=shotLog.slice(), _slEdit0=_slEdit;
@@ -3861,7 +3951,7 @@ function slEditSave(){
   shotLog.splice(first.idx, g.items.length, ...items);
   document.getElementById('slNote').value='';
   _slTouchRecent(lineId); _slTouchRecentNote(note);
-  slModeOff(); saveShotLog(); renderShotLog(); slRenderRecent(); slRenderLineOptions();
+  slModeOff(); saveShotLog(); renderShotLog(); slRenderRecent(); slRenderLineOptions(); setTimeout(slPruneFree, 8000);   // 되돌리기 시간 뒤에
   toast(`${_slEdit0+1}번째 줄을 고쳤어요`,{undo:()=>{ shotLog=before; saveShotLog(); renderShotLog(); slRenderLineOptions(); }});
 }
 // 줄 통째로 위 · 아래로
@@ -3889,7 +3979,7 @@ function renderShotLog(){
     return `${_slIns===first.idx?insMark:''}<div class="sl-row${_slEdit===gi?' editing':''}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid #F1F5F9;font-size:.78rem;flex-wrap:wrap;">
       <span class="sl-no">${gi+1}</span>
       <span style="color:#94A3B8;min-width:64px;">${timeStr}</span>
-      <span class="sl-lab" style="flex:1;font-weight:600;" title="눌러서 고치기 · 옮기기 · 앞에 넣기" onclick="slEditStart(${gi})">${dateTag}${esc(label)}${note?' · '+esc(note):''}</span>
+      <span class="sl-lab" style="flex:1;font-weight:600;" title="눌러서 고치기 · 옮기기 · 앞에 넣기" onclick="slEditStart(${gi})">${dateTag}${isFreeId(g.lineId)?'<span class="sl-free" title="자유칸: 눌러서 라인으로 바꿀 수 있어요">자유</span>':''}${esc(label)}${note?' · '+esc(note):''}</span>
       <span style="display:flex;gap:4px;flex-wrap:wrap;">${magsHtml}</span>
       <button type="button" title="이 줄(순서 중간 포함) 전체 삭제" onclick="slRemoveGroup([${groupIdxs}])" style="flex:none;background:#FEE2E2;color:#DC2626;border:none;border-radius:5px;width:24px;height:24px;font-size:.9rem;font-weight:700;cursor:pointer;">×</button>
     </div>`;
@@ -12362,7 +12452,9 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 //  업데이트 안내: 올린 날부터 5일 동안 열 때마다 보여줌 (「다시 보지 않기」 체크하면 이 버전은 끝)
 //  새 기능을 올릴 때 NEWS의 id · date · items만 바꾸면 됨
 // ══════════════════════════════════════════
-const NEWS={id:'2026-12-02a', date:'2026-12-02', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
+const NEWS={id:'2026-12-03a', date:'2026-12-03', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
+  ['<b>촬영 순서 자유칸</b>','라인 칸에서 「✎ 자유칸」을 골라 이름을 적어요. 나중에 줄을 눌러 라인으로 바꿔요'],
+  ['<b>DCIM 시작 번호</b>','촬영 순서에 Image 몇 번부터인지 적어 둬요. 저장된 순서는 「번호」로 고쳐요'],
   ['<b>PPT 조건 비교 표</b>','날짜 방향 세로 ↓ · 가로 →'],
   ['<b>셀 카운터 · 세포 수</b>','세어 둔 세포 수만 넣고 바로 나눠요'],
   ['<b>말랑이 친구들 30종</b>','12/7부터 모두에게 나와요'],
@@ -13918,7 +14010,8 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
     <div class="mscroll">
       <div id="slRecent" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;"></div>
       <div id="slMode"></div>
-      <select id="slLine" style="height:38px;margin-bottom:8px;" onchange="slRenderRecent()"></select>
+      <select id="slLine" style="height:38px;margin-bottom:8px;" onchange="slLineChange()"></select>
+      <input id="slFree" placeholder="자유칸 이름 (나중에 라인으로 고칠 수 있어요)" style="display:none;margin-bottom:8px;">
       <div id="slAddBox"><button class="btn btn-pri" style="width:100%;height:40px;margin-bottom:8px;" onclick="slAddSet()"><svg class="ic"><use href="#i-scope"/></svg>4x·10x·20x 세트 한번에 추가</button>
       <div style="display:flex;gap:8px;margin-bottom:10px;">
         <button class="btn btn-out" style="flex:1;" onclick="slAdd('4x')">+4x</button>
@@ -13928,6 +14021,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       <div id="slWellChips" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;"></div>
       <div id="slRecentNotes" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;max-height:132px;overflow-y:auto;"></div>
       <input id="slNote" placeholder="특이사항 (다음 1건에만)" style="margin-bottom:10px;" oninput="slRenderWellChips()">
+      <div class="sl-start"><b>DCIM</b><span>Image</span><input id="slStartNo" inputmode="numeric" placeholder="번호" oninput="slSetStartNo(this.value)"><span>부터 오늘 촬영</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
         <span style="font-size:.76rem;font-weight:700;color:#475569;">오늘 순서</span>
         <button class="tbl-btn" style="flex:none;color:#DC2626;" onclick="slClear()">전체 삭제</button>
