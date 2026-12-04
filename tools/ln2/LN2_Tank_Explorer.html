@@ -451,6 +451,9 @@ function parseBigLine(ws, sheetName, diagnostics){
           blankStreak=0; lastRow=r; continue;
         }
         const isLetter = /^[A-Za-z]{1,2}$/.test(label);
+        // 박스 아래에 빈 줄을 두고 적은 범례(예: 3-YJ 「환자 번호 색」 HCC13 … HCC43)는 박스가 아님.
+        // 행 알파벳 줄을 읽은 뒤 빈 줄 다음에 알파벳 없는 줄이 나오면 박스가 끝난 것으로 봄
+        if(rowHasContent && !isLetter && rowLabels.length && blankStreak>=1) break;
         if(!rowHasContent && !isLetter){
           if(isCode){ lastRow=r; for(let c=labelCol;c<=c1;c++) mark(r,c); continue; }
           blankStreak++;
