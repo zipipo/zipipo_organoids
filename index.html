@@ -272,6 +272,10 @@ td{padding:6px 8px;border-bottom:1px solid var(--bd);font-size:.78rem;vertical-a
 .fg-pchip{border:1px solid var(--bd2);background:var(--sur);border-radius:99px;font:inherit;font-size:.74rem;font-weight:600;color:var(--sub);padding:4px 11px;cursor:pointer;} .fg-pchip small{color:var(--mut);font-weight:500;}
 .fg-pchip.on{background:var(--tx);border-color:var(--tx);color:var(--sur);} .fg-pchip.on small{color:var(--sur);opacity:.7;}
 .fg-ptag{display:inline-block;background:#EFEBFA;color:#4B3F86;border-radius:4px;padding:0 5px;margin-right:5px;font-weight:600;}
+.fg-pchip i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pb);box-shadow:inset 0 0 0 1.5px var(--pc);margin-right:5px;vertical-align:-1px;}
+.fg-view{margin:10px 14px 0;display:inline-flex;}
+.fg-ghd{display:flex;align-items:center;gap:8px;padding:14px 14px 0;font-size:.82rem;} .fg-ghd small{color:var(--mut);font-size:.72rem;}
+.fg-gchip{padding:3px 11px;border-radius:999px;font-weight:700;background:var(--gb,var(--hov));box-shadow:inset 0 0 0 1px var(--gc,var(--bd));}
 .fg-proj{display:flex;align-items:center;gap:6px;margin:0;font-size:.76rem;color:var(--sub);} .fg-proj input{height:34px;width:150px;} .fg-projb{height:34px;min-width:120px;width:auto;}
 .pl-pttab{display:grid;grid-template-columns:70px 78px 70px 180px;gap:6px 10px;align-items:center;font-size:.76rem;margin:8px 0 4px;}
 .pl-pttab.s{grid-template-columns:70px 78px 70px 180px minmax(130px,260px);} .pl-pttab.m{grid-template-columns:70px 78px 70px 180px 120px;} .pl-pttab.s.m{grid-template-columns:70px 78px 70px 180px minmax(130px,260px) 120px;}
@@ -13660,12 +13664,12 @@ function renderFig(){
       <button class="btn btn-out fg-delsel" ${pick.length?'':'disabled'} onclick="figDelMany([..._figPick])">${ic('trash','ic-sm')}고른 것 삭제</button>
       <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button>`:''}</div>
     ${figProjChips('renderFig()')}
-    <div class="fg-grid">${list.map(x=>`<div class="fg-card${_figPick.has(x.id)?' on':''}">
+    ${figViewBar()}${figGridHTML(list,x=>`<div class="fg-card${_figPick.has(x.id)?' on':''}">
       <label class="fg-chk"><input type="checkbox" ${_figPick.has(x.id)?'checked':''} onchange="figPickOne('${x.id}',this.checked)"></label>
       <div class="fg-th" onclick="_figEdit='${x.id}';_figSel.clear();renderFig()"><img src="${figThumb(x)}" alt=""></div>
-      <div class="fg-meta"><b title="${esc(x.name||'')}">${esc(x.name||'')}</b><small>${x.project?`<span class="fg-ptag">${esc(x.project)}</span>`:''}${x.deck&&figDeckOf(x).length>1?`<span class="fg-dtag">${figDeckOf(x).indexOf(x)+1}/${figDeckOf(x).length}장</span>`:''}${figKindText(x)}</small></div>
+      <div class="fg-meta"><b title="${esc(x.name||'')}">${esc(x.name||'')}</b><small>${x.project&&_figView!=='proj'?figPtag(x.project):''}${x.deck&&figDeckOf(x).length>1?`<span class="fg-dtag">${figDeckOf(x).indexOf(x)+1}/${figDeckOf(x).length}장</span>`:''}${figKindText(x)}</small></div>
       <div class="fg-acts"><button class="tbl-btn" onclick="figCopy('${x.id}')">복사</button><button class="tbl-btn" onclick="figPng('${x.id}')">PNG</button><button class="tbl-btn" onclick="figDup('${x.id}')" title="복사본을 만들어 다음 장으로 고쳐 쓰기">복제</button><button class="tbl-btn" onclick="figDel('${x.id}')">${ic('trash','ic-sm')}</button></div>
-    </div>`).join('')}</div></section>`;
+    </div>`)}</section>`;
   // 편집 창은 body에 한 번만 만들고 안쪽만 바꿈 (다시 만들면 열리는 효과가 매번 다시 나와서 깜빡임)
   let m=document.getElementById('figModal');
   if(!f){ if(m) m.remove(); return; }
@@ -13674,12 +13678,24 @@ function renderFig(){
   figDrawPreview(f); const s2=m.querySelector('.fg-side'); if(s2) s2.scrollTop=keep;
 }
 // 프로젝트로 나눠 두기: f.project (글자). 목록 위 칩으로 거르기 (_figProj: '' 전체 · '__none' 미분류 · 이름)
+// 목록 보기 (12-05 유진): 최근(고친 순) · 날짜별 · 프로젝트별. 프로젝트 태그는 그 프로젝트 색
+let _figView=(()=>{ try{ return localStorage.getItem('orgFigView')||'recent'; }catch(e){ return 'recent'; } })();
+function figSetView(v){ _figView=v; try{ localStorage.setItem('orgFigView',v); }catch(e){} renderFig(); }
+function figViewBar(){ return `<div class="fg-view seg-group">${[['recent','최근'],['date','날짜별'],['proj','프로젝트별']].map(([k,t])=>`<button class="seg${_figView===k?' on':''}" onclick="figSetView('${k}')">${t}</button>`).join('')}</div>`; }
+function figPtag(p){ const c=projColor(p); return `<span class="fg-ptag" style="background:${c.hbg};color:${c.ht};box-shadow:inset 0 0 0 1px ${c.bd}">${esc(p)}</span>`; }
+function figGridHTML(list,card){ const grid=a=>`<div class="fg-grid">${a.map(card).join('')}</div>`;
+  if(_figView==='date'){ const by={}; list.forEach(f=>{ const d=f.date||ymdLocal(new Date(f.created||Date.now())); (by[d]=by[d]||[]).push(f); }); const wd=['일','월','화','수','목','금','토'];
+    return Object.keys(by).sort().reverse().map(d=>`<div class="fg-ghd"><b>${d.replace(/-/g,'.')}</b><small>${wd[new Date(d+'T00:00:00').getDay()]} · ${by[d].length}</small></div>`+grid(by[d])).join(''); }
+  if(_figView==='proj'){ const by={}; list.forEach(f=>{ const k=(f.project||'').trim(); (by[k]=by[k]||[]).push(f); });
+    return Object.keys(by).sort((a,b)=>(a?0:1)-(b?0:1)||a.localeCompare(b,undefined,{numeric:true})).map(k=>{ const c=k?projColor(k):null, a=by[k].sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(x.deckOrd||0)-(y.deckOrd||0));
+      return `<div class="fg-ghd"${c?` style="--gc:${c.bd};--gb:${c.hbg}"`:''}><span class="fg-gchip">${esc(k||'미분류')}</span><small>${a.length}</small></div>`+grid(a); }).join(''); }
+  return grid(list); }
 let _figProj='';
 function figProjects(){ return [...new Set(figures.map(f=>(f.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})); }
 const figInProj=f=>!_figProj||(_figProj==='__none'?!(f.project||'').trim():(f.project||'').trim()===_figProj);
 function figProjChips(re){ const ps=figProjects(); if(!ps.length) return '';
   const n=k=>figures.filter(f=>k==='__none'?!(f.project||'').trim():(f.project||'').trim()===k).length, none=n('__none');
-  const chip=(k,t,c)=>`<button class="fg-pchip${_figProj===k?' on':''}" onclick="_figProj='${esc(jsEsc(k))}';${re}">${esc(t)}${c!=null?` <small>${c}</small>`:''}</button>`;
+  const chip=(k,t,c)=>{ const pc=k&&k!=='__none'?projColor(k):null; return `<button class="fg-pchip${_figProj===k?' on':''}"${pc?` style="--pc:${pc.bd};--pb:${pc.hbg}"`:''} onclick="_figProj='${esc(jsEsc(k))}';${re}">${pc?'<i></i>':''}${esc(t)}${c!=null?` <small>${c}</small>`:''}</button>`; };
   return `<div class="fg-pchips">${chip('','전체',figures.length)}${ps.map(k=>chip(k,k,n(k))).join('')}${none?chip('__none','미분류',none):''}</div>`; }
 function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); figDeckOf(f).forEach(x=>{ if(v) x.project=v; else delete x.project; x.updated=Date.now(); }); saveFigures(); renderFig(); }   // 같은 슬라이드 묶음은 같이
 // 12-05 유진: 글자 칸(datalist)은 값이 있으면 그 이름과 겹치는 것만 보여서 다른 프로젝트를 못 골랐음 → 라인 프로젝트와 같은 고르기 창, 목록 = 앱 프로젝트 전체 + figure에 쓴 것
