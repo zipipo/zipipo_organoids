@@ -855,7 +855,14 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 
 /* 타임라인 */
 .tl-wrap{background:var(--sur);border:1px solid var(--bd);border-radius:8px;margin-bottom:8px;overflow:hidden;}
-.tl-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 10px;min-height:46px;background:var(--tf,var(--sur))!important;color:var(--tx)!important;font-weight:500;font-size:.84rem;}
+.tl-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 12px;min-height:42px;background:var(--sur)!important;color:var(--tx)!important;font-weight:500;font-size:.84rem;}
+.tl-hdr.tl-open{background:var(--tf,var(--sur))!important;}   /* 접힌 줄은 흰 바탕(가볍게), 펼친 것만 종류 색 */
+.tl-peek{display:inline-flex;gap:8px;align-items:center;min-width:0;overflow:hidden;margin-left:4px;} .tl-hdr.tl-open .tl-peek{display:none;}
+.tl-pk{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:var(--mut);white-space:nowrap;} .tl-pk .badge{font-size:.62rem;padding:0 5px;height:16px;line-height:16px;}
+.tl-more td{text-align:center;padding:6px!important;background:var(--sur);} .tl-more .link-btn{font-size:.74rem;}
+.tl-wrap{margin-bottom:5px!important;box-shadow:none!important;}
+.tl-body td{padding:6px 10px;} .tl-body th{padding:6px 10px;background:transparent;}
+@media (max-width:820px){ .tl-peek .tl-pk:nth-child(n+2){display:none;} }
 .tl-hdr:hover{filter:brightness(.985);}
 .tl-wrap{position:relative;}
 .tl-wrap::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tl,transparent);z-index:1;}
@@ -871,6 +878,7 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 .tl-n{font-size:.72rem;color:var(--mut);background:var(--hov);border-radius:4px;padding:1px 6px;}
 .tl-act{display:flex;gap:2px;opacity:.0;transition:opacity .12s;}
 .tl-wrap:hover .tl-act{opacity:1;}
+@media (min-width:821px){ .tl-hdr{position:relative;flex-wrap:nowrap;} .tl-meta{flex-wrap:nowrap;} .tl-act{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--sur);box-shadow:-14px 0 12px var(--sur);border-radius:8px;pointer-events:none;} .tl-wrap:hover .tl-act{pointer-events:auto;} .tl-hdr.tl-open .tl-act{background:var(--tf,var(--sur));box-shadow:-14px 0 12px var(--tf,var(--sur));} }   /* 숨은 버튼이 자리를 차지해 줄이 두 줄로 늘던 것 */
 .tl-body{border-top:1px solid var(--bd2);transition:max-height .3s var(--ease);}
 .tl-body.col{border-top-color:transparent;}
 table{background:var(--sur);}
@@ -4312,7 +4320,7 @@ function lmapOpen(logId){
 // 라인 맵 전부 시간순 PPT (한 장에 맵 하나)
 function lmapPpt(lineId){ const ms=lmapsOfLine(lineId), ln=lineById(lineId); if(!ms.length) return toast('이 라인에 만든 Plate map이 없어요. 기록 표 Plate 칸의 「+ map」으로 만들어요.',{warn:true});
   figPpt(ms.map(f=>f.id),`${ln?lineTag(ln):''} Plate map ${ymd6(ms[0].date)}-${ymd6(ms[ms.length-1].date)}`); }
-function buildLogTable(line){
+function buildLogTable(line,limit){
   const lgs=logs.filter(lg=>lg.lineId===line.id).sort((a,b)=>{
     const af=isFin(a.action),bf=isFin(b.action);
     if(af&&!bf) return -1;if(!af&&bf) return 1;
@@ -4324,9 +4332,10 @@ function buildLogTable(line){
   // 이 라인을 고른 실험 기록: 날짜만 (P · d 없음), 같은 날이면 배양 기록 위에
   const ex=(typeof exps!=='undefined'?exps:[]).filter(e=>(e.lineIds||[]).includes(line.id)).sort((a,b)=>b.date.localeCompare(a.date));
   const exRow=e=>`<tr class="lg-row ex-row" onclick="expOpen('${e.id}')" title="클릭해서 수정"><td style="color:var(--sub)">${e.date}</td><td><span class="badge ex-badge">${esc(e.name)}</span></td><td colspan="6"><span class="mcell">${esc([(e.fields||[]).filter(f=>f.v).map(f=>f.k+' '+f.v).join(' · '),e.memo||''].filter(Boolean).join(' / ')||'-')}</span></td></tr>`;
-  let xi=0;
+  let xi=0, shown=0; const lim=limit&&!_tlAll.has(line.id)?limit:1e9, total=lgs.length+ex.length;
   lgs.forEach(lg=>{
-    while(xi<ex.length&&!isFin(lg.action)&&ex[xi].date>=lg.date) rows+=exRow(ex[xi++]);
+    while(xi<ex.length&&!isFin(lg.action)&&ex[xi].date>=lg.date){ if(shown++<lim) rows+=exRow(ex[xi]); xi++; }
+    if(shown++>=lim) return;
     rows+=`<tr class="lg-row" onclick="openLogModal('${lg.id}')" title="클릭해서 수정">
       <td style="color:var(--sub)">${lg.date}</td>
       <td><span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span></td>
@@ -4338,7 +4347,9 @@ function buildLogTable(line){
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
     </tr>`;
   });
-  while(xi<ex.length) rows+=exRow(ex[xi++]);
+  while(xi<ex.length){ if(shown++<lim) rows+=exRow(ex[xi]); xi++; }
+  if(total>lim) rows+=`<tr class="tl-more"><td colspan="8"><button class="link-btn" onclick="event.stopPropagation();tlShowAll('${line.id}')">이전 기록 ${total-lim}개 더 보기</button></td></tr>`;
+  else if(limit&&_tlAll.has(line.id)&&total>limit) rows+=`<tr class="tl-more"><td colspan="8"><button class="link-btn" onclick="event.stopPropagation();tlShowAll('${line.id}',1)">최근 ${limit}개만</button></td></tr>`;
   return `<table><thead><tr>
     <th style="width:104px">Date</th><th style="width:188px">Action</th>
     <th style="width:104px">P / D</th><th style="width:12%">Plate</th><th style="width:10%">Ratio</th>
@@ -4346,6 +4357,12 @@ function buildLogTable(line){
     <th>Memo</th>
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
+// 12-05 유진: 배양 라인이 무거움 → 펼치면 최근 6줄만, 나머지는 「더 보기」. 접힌 채로도 최근 기록 3개가 칩으로 보임
+const TL_RECENT=6; const _tlAll=new Set();
+function tlShowAll(id,off){ off?_tlAll.delete(id):_tlAll.add(id); document.querySelectorAll(`[id^="tl_${id}"]`).forEach(b=>{ const ln=lineById(id); if(ln) b.innerHTML=buildLogTable(ln,TL_RECENT); }); }
+const _tlAbbr=a=>({'Media Change':'MC','Media Addition':'MA'})[a]||a;
+function tlPeek(line){ const ls=logs.filter(l=>l.lineId===line.id).sort((a,b)=>b.date.localeCompare(a.date)||(b.seq||0)-(a.seq||0)).slice(0,3);
+  return ls.map(l=>`<span class="tl-pk"><span class="badge ${badgeCls(l.action)}">${esc(_tlAbbr(actLabel(l.action)))}</span>${l.date.slice(5).replace('-','/')}</span>`).join(''); }
 // 라인의 (최초기록일, 최초~최종 기록일 범위) — 정렬·카드 표시 공용
 function lineFirstDate(line){
   const s=logs.filter(l=>l.lineId===line.id).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];
@@ -4386,10 +4403,10 @@ function renderTimelines(containerId,showDone){
         <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`;
     }
     const curPlate=latestPlate(line);
-    const table=buildLogTable(line);
+    const table=buildLogTable(line,TL_RECENT);
 
     const bid='tl_'+line.id+(seenTL.has(line.id)?'_'+seenTL.size:''); seenTL.add(line.id);
-    const collapsed = tlCollapsed.hasOwnProperty(line.id) ? tlCollapsed[line.id] : showDone;
+    const collapsed = tlCollapsed.hasOwnProperty(line.id) ? tlCollapsed[line.id] : true;   // 처음엔 접어 두고 최근 기록 칩만
     const maxH=collapsed?'0px':'9999px';
 
     const nLogs=logs.filter(l=>l.lineId===line.id).length;
@@ -4403,6 +4420,7 @@ function renderTimelines(containerId,showDone){
           <span class="tl-pd"><b>P${line.passage}</b> ${calcDayStr(line)}${(w=>w?`<span class="pd-w">${w} well</span>`:'')(parseInt(latestWell(line))||0)}</span>
           ${curPlate?`<span class="tl-plate">${esc(curPlate)}</span>`:''}
           <button class="tl-proj${line.project?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
+          <span class="tl-peek">${tlPeek(line)}</span>
         </div>
         <div class="tl-act" onclick="event.stopPropagation()">
           <button class="btn btn-ghost" onclick="startLogForLine('${line.id}')">${ic('plus')}기록</button>
