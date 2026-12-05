@@ -465,6 +465,8 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 .fg-actpop{width:230px;} .fg-actl{display:flex;flex-direction:column;gap:2px;margin:6px 0;} .fg-acti{display:flex;align-items:center;gap:8px;border:none;background:none;font:inherit;font-size:.8rem;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--tx);text-align:left;} .fg-acti:hover{background:var(--hov);} .fg-acti i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);} .fg-actreset{font-size:.74rem;}
 .tbl-btn.sl-wchip{background:#E2F4E8;border-color:#BBE0C8;color:#2F6B4B;} .tbl-btn.sl-wchip:hover{background:#D3EEDC;} .tbl-btn.sl-wchip.on{background:#BFE6CF;border-color:#8FCDA9;color:#1E5437;font-weight:700;}   /* 늘 있는 well 1 – 10은 최근 칩과 다른 색 (12-05) */
 body[data-theme="dark"] .tbl-btn.sl-wchip{background:#24382C;border-color:#3C5A47;color:#B8E2C8;}
+.tbl-btn.sl-pchip{background:#E3EEFB;border-color:#BFD5F0;color:#2F527D;} .tbl-btn.sl-pchip:hover{background:#D5E5F8;} .tbl-btn.sl-pchip.on{background:#C3DAF5;border-color:#93B8E6;color:#1E3F66;font-weight:700;}   /* plate 1 – 4 고정 칩 (12-05) */
+body[data-theme="dark"] .tbl-btn.sl-pchip{background:#243246;border-color:#3C5270;color:#BCD4F2;}
 .adp-fold>summary{list-style:none;cursor:pointer;} .adp-fold>summary::-webkit-details-marker{display:none;} .adp-fold>summary h4{display:inline-flex;align-items:center;gap:6px;} .adp-fold>summary h4::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-left:2px;opacity:.6;transition:transform .15s;} .adp-fold[open]>summary h4::after{transform:rotate(45deg);}
 .note-sheet{position:relative;border:.5pt dashed #A1A1AA;padding:2mm;box-sizing:content-box;margin:0 0 9mm;}
 #notePrintArea table{min-width:0!important;}   /* 폰 화면용 min-width 640px이 인쇄 폭(15.6 cm = 590px)을 넘기지 않게 */
@@ -3619,12 +3621,13 @@ function slRenderRecentNotes(){
     `<span class="sl-note-tag"><button type="button" class="tbl-btn" title="클릭하면 특이사항 칸에 채워집니다" onclick="slPickRecentNote(${i})">${esc(n)}</button><button type="button" class="sl-note-x" title="이 태그 지우기" onclick="slRemoveRecentNote(${i})">×</button></span>`
   ).join('') : '';
 }
-// well 1 ~ 10은 늘 쓰는 특이사항이라 지워지지 않는 고정 칩으로 (최근 칩과 따로)
+// plate 1 ~ 4, well 1 ~ 10은 늘 쓰는 특이사항이라 지워지지 않는 고정 칩으로 (최근 칩과 따로)
 function slRenderWellChips(){
   const el=document.getElementById('slWellChips'); if(!el) return;
   const cur=(document.getElementById('slNote').value||'').trim();
-  el.innerHTML=Array.from({length:10},(_,i)=>'well '+(i+1)).map(w=>
-    `<button type="button" class="tbl-btn sl-wchip${cur===w?' on':''}" title="특이사항 칸에 채워요" onclick="document.getElementById('slNote').value='${w}';slRenderWellChips()">${w}</button>`).join('');
+  const chip=(w,c)=>`<button type="button" class="tbl-btn ${c}${cur===w?' on':''}" title="특이사항 칸에 채워요" onclick="document.getElementById('slNote').value='${w}';slRenderWellChips()">${w}</button>`;
+  el.innerHTML=Array.from({length:4},(_,i)=>chip('plate '+(i+1),'sl-pchip')).join('')
+    +Array.from({length:10},(_,i)=>chip('well '+(i+1),'sl-wchip')).join('');
 }
 function slPickRecentNote(i){
   const n=_slRecentNotes[i];
@@ -3634,7 +3637,7 @@ function slPickRecentNote(i){
 function _slTouchRecentNote(note){
   slRenderWellChips();
   if(!note) return;
-  if(/^well \d+$/.test(note)) return;   // 고정 칩에 있으니 최근 칩에는 안 쌓음
+  if(/^(well|plate) \d+$/.test(note)) return;   // 고정 칩에 있으니 최근 칩에는 안 쌓음
   // 개수 제한 없이 계속 남긴다. 최근 쓴 게 앞으로 오고, 지우는 건 태그 옆 × 로만
   _slRecentNotes=[note, ..._slRecentNotes.filter(n=>n!==note)];
   saveSlRecentNotes();
