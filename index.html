@@ -13250,7 +13250,10 @@ const figFont=()=>getComputedStyle(document.body).fontFamily||'Pretendard, sans-
 const figSp=t=>String(t==null?'':t).replace(/_/g,' ');   // 그림 · PPT에 들어가는 글자는 _ 대신 띄어쓰기
 // 일정 색 (12-05 유진): 액션마다 기본 색을 미리 골라 둠(설정 orgFigActC ↔ prefs fac) → 새로 넣는 기록은 그 색, 하나씩은 따로 고침. 처음 값은 우유빛 파스텔(PAL bg)
 const FIG_ACT_KEYS=['Seeding','Split','Reseeding','Media Change','Stock','Fixation','Harvest','Observation','기타'];
-const FIG_ACT_MILK={'Seeding':PAL[18].bg,'Split':PAL[5].bg,'Reseeding':PAL[32].bg,'Media Change':PAL[26].bg,'Stock':PAL[38].bg,'Fixation':PAL[29].bg,'Harvest':PAL[2].bg,'Observation':PAL[9].bg,'기타':PAL[49].bg};
+// 12-05 유진: 주황 · 하늘색은 칙칙해서 빼고 뽀얀 파스텔로 (민트 · 분홍 · 라일락 · 레몬 · 페리윙클 · 회보라 · 로즈 · 연두 · 모브)
+const FIG_ACT_MILK={'Seeding':PAL[19].bg,'Split':PAL[37].bg,'Reseeding':PAL[33].bg,'Media Change':PAL[11].bg,'Stock':PAL[30].bg,'Fixation':PAL[48].bg,'Harvest':PAL[40].bg,'Observation':PAL[14].bg,'기타':PAL[49].bg};
+// 예전 기본 색(main: PAL bd, 12-05 첫 판: PAL bg) → 지금 기본 색으로 바꿀 때 알아보는 표
+const FIG_ACT_OLD=new Set([18,5,32,26,38,29,2,9,51,49].flatMap(i=>[PAL[i].bd,PAL[i].bg]).map(c=>c.toLowerCase()));
 const FIG_MILK=[0,3,7,11,14,16,19,22,25,27,30,32,34,36,38,40,44,49,51].map(i=>PAL[i].bg);   // 프로젝트 색처럼 맑은 파스텔
 function figActUser(){ try{ const o=JSON.parse(localStorage.getItem('orgFigActC')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
 function figActKey(a){
@@ -13270,7 +13273,7 @@ function figActColor(a){ const k=figActKey(a); return figActUser()[k]||FIG_ACT_M
 let _figPalIdx=null;
 function figPillColors(c){ if(!_figPalIdx){ _figPalIdx={}; PAL.forEach(p=>['bg','bd','hbg','tx'].forEach(k=>{ _figPalIdx[p[k].toLowerCase()]=p; })); }
   const p=_figPalIdx[String(c||'').toLowerCase()];
-  return p?{fill:_mix(p.bg,'#FFFFFF',.35),stroke:p.bd,ink:p.ht}:{fill:figMix(c,.82),stroke:c,ink:figDark(c)}; }
+  return p?{fill:_mix(p.bg,'#FFFFFF',.45),stroke:_mix(p.bd,p.bg,.3),ink:_mix(p.ht,'#2F3338',.3)}:{fill:figMix(c,.82),stroke:c,ink:figDark(c)}; }   // 뽀얗게: 바탕은 흰색을 더, 테두리는 연하게
 function figActDefaults(btn,fid){ if(!document.body.contains(btn)) btn=document.querySelector('.fg-ph .link-btn[onclick^="figActDefaults"]')||btn; if(typeof petPopClose==='function') petPopClose(); document.getElementById('figActPop')?.remove(); const u=figActUser();
   const m=document.createElement('div'); m.id='figActPop'; m.className='pet-pop fg-actpop';
   m.innerHTML=`<b>일정 기본 색</b><div class="fg-actl">${FIG_ACT_KEYS.map(k=>`<button class="fg-acti" data-k="${esc(k)}"><i style="background:${u[k]||FIG_ACT_MILK[k]}"></i>${esc(k==='기타'?'직접 넣은 것':k)}</button>`).join('')}</div><button class="link-btn fg-actreset">처음 색으로</button>`;
@@ -13335,7 +13338,12 @@ function figNorm(f){
   f.kind='fig'; f._nameEdited=true; f.memo=f.memo||'';
   return f;
 }
-function figNormAll(){ let ch=false; figures.forEach(f=>{ if(f.kind!=='fig'){ figNorm(f); ch=true; } }); if(ch) saveFigures(); }
+// 기본 색 바뀜(12-05): 직접 고르지 않은 알약 중 예전 기본 색 · 프로젝트 계열(toneV) 색이면 지금 기본 색으로 한 번 바꿈
+function figActMigrate(f){ if(!f||f.actV===2) return false; const tone=!!f.toneV; f.actV=2; delete f.toneV;
+  if(f.sched) (f.sched.tracks||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.colorSet) return; if(!tone&&!FIG_ACT_OLD.has(String(it.color||'').toLowerCase())) return;   // 직접 고른 색(예전 판은 표시가 없음)은 그대로
+    const lg=it.logId&&logs.find(l=>l.id===it.logId); it.color=figActColor(lg?lg.action:it.label); }));
+  return true; }
+function figNormAll(){ let ch=false; figures.forEach(f=>{ if(figActMigrate(f)) ch=true; if(f.kind!=='fig'){ figNorm(f); ch=true; } }); if(ch) saveFigures(); }
 
 // ══ 그리기 ══
 // Experiment Schedule: 줄(라인)마다 한 줄, 날짜 축은 모든 줄이 같은 비율. 이름표가 길면 두 줄로, 붙으면 위아래 번갈아, 그래도 모자라면 축을 길게
