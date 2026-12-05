@@ -1089,6 +1089,13 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .fg-eacts{display:flex;gap:6px;}
 .fg-ed{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;align-items:start;}
 .fg-modal{align-items:center;padding:3vh 3vw;} .fg-mbox{width:min(1280px,92vw);height:min(860px,88vh);max-width:none;display:flex;flex-direction:column;padding:16px 18px;}
+.fg-slides{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-2px 0 10px;padding:6px 8px;border:1px solid var(--bd2);border-radius:10px;background:var(--hov);}
+.fg-sl-l{font-size:.72rem;font-weight:700;color:var(--sub);margin-right:2px;}
+.fg-sl{position:relative;height:44px;border:1.5px solid var(--bd);border-radius:7px;background:var(--sur);padding:2px;cursor:pointer;font:inherit;font-size:.74rem;color:var(--sub);}
+.fg-sl img{height:100%;display:block;border-radius:4px;} .fg-sl i{position:absolute;left:3px;top:3px;font-style:normal;font-size:.62rem;font-weight:800;background:var(--sur);border-radius:4px;padding:0 4px;color:var(--tx);}
+.fg-sl.on{border-color:var(--pri);box-shadow:0 0 0 2px var(--psoft);} .fg-sl.add{padding:0 10px;border-style:dashed;} .fg-sl.add:hover{color:var(--pri);border-color:var(--pri);}
+.fg-sl-mv{display:inline-flex;gap:4px;align-items:center;margin-left:auto;} .fg-sl-mv .link-btn{font-size:.72rem;margin-left:4px;}
+.fg-dtag{display:inline-block;font-size:.66rem;padding:0 5px;border-radius:4px;background:var(--psoft);margin-right:4px;}
 .fg-ttl{margin-bottom:8px;} .fg-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--bd2);margin-bottom:10px;}
 .fg-tab{display:inline-flex;align-items:center;gap:5px;border:1px solid transparent;border-bottom:none;background:none;font:inherit;font-size:.78rem;font-weight:600;color:var(--sub);padding:7px 12px;border-radius:8px 8px 0 0;cursor:pointer;margin-bottom:-1px;}
 .fg-tab.dropl,.fg-stab.dropl{box-shadow:inset 3px 0 0 #2563EB;} .fg-tab.dropr,.fg-stab.dropr{box-shadow:inset -3px 0 0 #2563EB;}
@@ -13596,7 +13603,24 @@ function figDelMany(ids,all){
   const del=new Set(ids); figures=figures.filter(f=>!del.has(f.id)); ids.forEach(id=>_figPick.delete(id)); if(del.has(_figEdit)) _figEdit=null;
   saveFigures(); renderFig(); toast(`figure ${ids.length}개를 지웠어요`);
 }
-function figDup(id){ const f=figById(id); if(!f) return; const g=JSON.parse(JSON.stringify(f)); g.id=uid(); g.created=g.updated=Date.now(); g.name=f.name+' (복사)'; g._nameEdited=true; figures.unshift(g); saveFigures(); renderFig(); }
+function figDup(id){ const f=figById(id); if(!f) return; const g=JSON.parse(JSON.stringify(f)); g.id=uid(); g.created=g.updated=Date.now(); g.name=f.name+' (복사)'; g._nameEdited=true; delete g.deck; delete g.deckOrd; figures.unshift(g); saveFigures(); renderFig(); }
+// 한 창에서 슬라이드 여러 장 (12-05 유진: 한 장 다 차서 닫고 새로 만들면 앞에 뭐 했는지 까먹음). 같은 묶음 = f.deck, 순서 = deckOrd
+function figDeckOf(f){ if(!f||!f.deck) return f?[f]:[]; return figures.filter(x=>x.deck===f.deck).sort((a,b)=>(a.deckOrd||0)-(b.deckOrd||0)||(a.created||0)-(b.created||0)); }
+function figSlideAdd(id,copy){ const f=figById(id); if(!f) return; if(!f.deck){ f.deck=f.id; f.deckOrd=0; }
+  const deck=figDeckOf(f), now=Date.now(); let g;
+  if(copy){ g=JSON.parse(JSON.stringify(f)); delete g._nameEdited; delete g._titleEdited; delete g.src; }
+  else { g={kind:'fig',date:f.date,memo:'',sched:null,plate:null};   // 빈 장: 라인 · 프로젝트 · plate 규격 · 조건 · 색은 이어서, 칠한 것 · 고른 기록은 비움
+    if(f.sched) g.sched={zero:f.sched.zero||'',showDate:f.sched.showDate,showPD:f.sched.showPD,logMemo:f.sched.logMemo,tracks:(f.sched.tracks||[]).map(t=>({id:uid(),lineId:t.lineId,label:t.label||'',zero:t.zero,items:[]}))};
+    if(f.plate){ const pm=JSON.parse(JSON.stringify(f.plate)); pm.plates=pm.plates.map(pl=>({id:uid(),name:'',format:pl.format,wells:{}})); g.plate=pm; } }
+  g.id=uid(); g.created=g.updated=now; g.deck=f.deck; g.deckOrd=Math.max(...deck.map(x=>x.deckOrd||0))+1; if(f.project) g.project=f.project;
+  figures.unshift(g); figTouch(g); _figEdit=g.id; _figSel.clear(); _figTab=''; renderFig(); toast(`슬라이드 ${deck.length+1}장째`); }
+function figSlideGo(id){ _figEdit=id; _figSel.clear(); _figTab=''; _figAxis=null; _figBrush=null; renderFig(); }
+function figSlideMove(id,dir){ const f=figById(id), d=figDeckOf(f), i=d.indexOf(f), j=i+dir; if(j<0||j>=d.length) return; d.splice(i,1); d.splice(j,0,f); d.forEach((x,k)=>x.deckOrd=k); saveFigures(); renderFig(); }
+function figSlideOut(id){ const f=figById(id); if(!f||!f.deck) return; const d=figDeckOf(f).filter(x=>x!==f); delete f.deck; delete f.deckOrd; if(d.length===1){ delete d[0].deck; delete d[0].deckOrd; } saveFigures(); renderFig(); toast('이 장을 묶음에서 뺐어요 (지워지진 않아요)'); }
+function figSlideStrip(f){ const d=figDeckOf(f);
+  return `<div class="fg-slides"><span class="fg-sl-l">슬라이드</span>${d.map((x,i)=>`<button class="fg-sl${x.id===f.id?' on':''}" onclick="figSlideGo('${x.id}')" title="${esc(x.name||'')}"><img src="${figThumb(x)}" alt=""><i>${i+1}</i></button>`).join('')}
+    <button class="fg-sl add" onclick="figSlideAdd('${f.id}')" title="같은 라인 · 조건으로 빈 장">+ 새 슬라이드</button><button class="fg-sl add" onclick="figSlideAdd('${f.id}',1)" title="이 장 그대로 복사해서 다음 장">+ 이 장 복사</button>
+    ${d.length>1?`<span class="fg-sl-mv"><button class="tbl-btn" onclick="figSlideMove('${f.id}',-1)" title="앞으로">‹</button><button class="tbl-btn" onclick="figSlideMove('${f.id}',1)" title="뒤로">›</button><button class="link-btn" onclick="figSlideOut('${f.id}')">이 장 묶음에서 빼기</button></span>`:''}</div>`; }
 
 // ── 내보내기 ──
 async function figBlob(f){ const {canvas}=figRender(f,2); return await new Promise(r=>canvas.toBlob(r,'image/png')); }
@@ -13639,7 +13663,7 @@ function renderFig(){
     <div class="fg-grid">${list.map(x=>`<div class="fg-card${_figPick.has(x.id)?' on':''}">
       <label class="fg-chk"><input type="checkbox" ${_figPick.has(x.id)?'checked':''} onchange="figPickOne('${x.id}',this.checked)"></label>
       <div class="fg-th" onclick="_figEdit='${x.id}';_figSel.clear();renderFig()"><img src="${figThumb(x)}" alt=""></div>
-      <div class="fg-meta"><b title="${esc(x.name||'')}">${esc(x.name||'')}</b><small>${x.project?`<span class="fg-ptag">${esc(x.project)}</span>`:''}${figKindText(x)}</small></div>
+      <div class="fg-meta"><b title="${esc(x.name||'')}">${esc(x.name||'')}</b><small>${x.project?`<span class="fg-ptag">${esc(x.project)}</span>`:''}${x.deck&&figDeckOf(x).length>1?`<span class="fg-dtag">${figDeckOf(x).indexOf(x)+1}/${figDeckOf(x).length}장</span>`:''}${figKindText(x)}</small></div>
       <div class="fg-acts"><button class="tbl-btn" onclick="figCopy('${x.id}')">복사</button><button class="tbl-btn" onclick="figPng('${x.id}')">PNG</button><button class="tbl-btn" onclick="figDup('${x.id}')" title="복사본을 만들어 다음 장으로 고쳐 쓰기">복제</button><button class="tbl-btn" onclick="figDel('${x.id}')">${ic('trash','ic-sm')}</button></div>
     </div>`).join('')}</div></section>`;
   // 편집 창은 body에 한 번만 만들고 안쪽만 바꿈 (다시 만들면 열리는 효과가 매번 다시 나와서 깜빡임)
@@ -13714,7 +13738,8 @@ function figEditor(f){
     <label class="fg-name">이름<input value="${esc(f.name||'')}" onchange="figSetName('${f.id}',this.value)"></label>
     <label class="fg-proj">프로젝트<input list="figProjList" value="${esc(f.project||'')}" placeholder="미분류" onchange="figSetProject('${f.id}',this.value)"><datalist id="figProjList">${figProjects().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
     <span class="fg-saved" title="고칠 때마다 계정에 저장돼요">${ic('check','ic-sm')}자동 저장</span>
-    <span class="fg-eacts"><button class="btn btn-out" onclick="figCopy('${f.id}')">이미지 복사</button><button class="btn btn-out" onclick="figPng('${f.id}')">PNG</button><button class="btn btn-pri" onclick="figPpt(['${f.id}'])">PPT</button></span></div>
+    <span class="fg-eacts"><button class="btn btn-out" onclick="figCopy('${f.id}')">이미지 복사</button><button class="btn btn-out" onclick="figPng('${f.id}')">PNG</button><button class="btn btn-pri" onclick="figPpt(${esc(JSON.stringify(figDeckOf(f).map(x=>x.id)))})">PPT${figDeckOf(f).length>1?` ${figDeckOf(f).length}장`:''}</button></span></div>
+  ${figSlideStrip(f)}
   <div class="fg-row2 fg-ttl"><label class="fg-f">제목<input value="${esc(f.title||'')}" placeholder="비우면 라인 이름" onchange="figSetTitle('${f.id}',this.value)"></label>
     <label class="fg-f fg-fdate">날짜<input type="date" value="${f.date||''}" onchange="figSet('${f.id}','date',this.value)"></label></div>
   <div class="fg-tabs">${tabs.map(([k,t])=>`<button class="fg-tab${k===_figTab?' on':''}" onclick="figSetTab('${k}')"${k==='memo'?'':` draggable="true" title="끌어서 순서 바꾸기" ondragstart="_figTabDrag='${k}'" ondragover="figTabOver(event)" ondragleave="figTabLeave(event)" ondrop="figTabDrop(event,'${f.id}','${k}')"`}>${k==='sched'?ic('timeline','ic-sm'):k==='memo'?ic('edit','ic-sm'):ic('dish','ic-sm')}${esc(t)}</button>`).join('')}
