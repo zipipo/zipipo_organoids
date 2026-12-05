@@ -6089,7 +6089,8 @@ function setTab(t, instant){
     closeSide();
   };
   // 지원하는 브라우저에서는 탭 전환을 부드러운 모핑 전환으로
-  if(!instant && document.startViewTransition && curTab!==t) document.startViewTransition(apply); else apply();
+  // 탭을 빨리 넘기면 앞 전환이 건너뛰어지며 promise가 거부됨 → 콘솔 오류로만 남아서 받아 둠 (12-05 점검)
+  if(!instant && document.startViewTransition && curTab!==t){ const vt=document.startViewTransition(apply); [vt.ready,vt.finished,vt.updateCallbackDone].forEach(p=>p&&p.catch(()=>{})); } else apply();
   try{ localStorage.setItem('orgTab',t); }catch(e){}
 }
 function renderPageSub(){
@@ -9633,7 +9634,6 @@ const ANA_SEQ_DARK=['#26262C','#33384A','#44506A','#5A6B8C','#7A8CB0','#A3B2D2']
 const anaSeq=()=>document.body.dataset.theme==='dark'?ANA_SEQ_DARK:ANA_SEQ_LIGHT;   // 단일(파랑) 시퀀셜 램프 — 0단계는 회색(값 없음)
 
 // toISOString()은 UTC 기준이라 KST(UTC+9) 자정~오전9시 사이엔 하루 밀려서 나옴 — 로컬 날짜 그대로 포맷
-function ymdLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 function buildHeatmap(){
   const counts={};
@@ -10843,7 +10843,6 @@ function petGrid(shape, frame){
     case 'cryo':   rect(5,1,11,4,'a'); rect(4,4,12,4,'a'); rect(5,5,11,13,'b'); rect(6,14,10,14,'b'); line(6,12,10,12,'a'); break;
     case 'ln2':    ell(8,10,6.4,5.2,'b'); rect(2,8,14,12,'b'); rect(6,2,10,5,'b'); rect(5,1,11,2,'a'); line(3,13,13,13,'a'); break;
     case 'beaker': rect(3,3,12,13,'b'); set(2,3,'b'); rect(4,10,11,13,'a'); set(12,6,'a'); set(12,8,'a'); break;
-    case 'erlen':  rect(6,1,10,4,'b'); for(let y=5;y<=13;y++){ const hw=2+(y-5)*.62; rect(Math.round(8-hw),y,Math.round(8+hw),y,y>=11?'a':'b'); } rect(5,0,11,0,'b'); break;
     case 'hemo':   rect(0,5,15,13,'b'); rect(3,6,12,7,'a'); rect(3,12,12,12,'a'); for(let x=3;x<=12;x+=3) set(x,11,'a'); break;
     case 'tipbox': rect(2,7,13,14,'b'); rect(2,5,13,6,'a'); for(let x=3;x<=12;x+=2){ set(x,4,'a'); set(x,3,'a'); } break;
     case 'incub':  rect(2,2,13,14,'b'); rect(4,5,12,12,'a'); rect(4,3,6,3,'a'); set(13,8,'a'); set(13,9,'a'); break;
@@ -15152,7 +15151,7 @@ function passesFacets(e){
   if(filterState.dateTo && !(e.date && e.date.slice(0,7)<=filterState.dateTo)) return false;
   if(filterState.maxPassage>0 && !(e.pNum!=null && e.pNum<=filterState.maxPassage)) return false;
   if(filterState.hcc.trim()){
-    const wanted = new Set(filterState.hcc.split(',').map(s=>s.trim()).filter(Boolean).map(s=>'HCC'+s.replace(/^hcc/i,'')));
+    const wanted = new Set(filterState.hcc.split(',').map(s=>s.trim()).filter(Boolean).map(s=>extractHCC(/^\d/.test(s)?'HCC'+s:s)).filter(Boolean));   // 「2」「02」「HCC02」 모두 같은 환자
     const hcc = extractHCC(e.raw);
     if(!hcc || !wanted.has(hcc)) return false;
   }
@@ -15271,7 +15270,7 @@ function classifyEntry(e){
 }
 function extractHCC(raw){
   const m = String(raw).match(/HCC\s?0*(\d{1,3})/i);
-  return m ? 'HCC'+m[1] : null;
+  return m ? 'HCC'+String(+m[1]).padStart(2,'0') : null;   // HCC02처럼 두 자리 (랩 표기, 12-05 점검)
 }
 
 // 검색 결과 개수 요약을 맨 위에: 모두 몇 vial · 환자 몇 명 · 종류별 · 사람별 · passage별

@@ -746,7 +746,7 @@ function passesFacets(e){
   if(filterState.boxes.size && !filterState.boxes.has(e.box_code)) return false;
   if(filterState.cats.size && ![...filterState.cats].some(c=>e.cats.has(c))) return false;
   if(filterState.hcc.trim()){
-    const wanted = new Set(filterState.hcc.split(',').map(s=>s.trim()).filter(Boolean).map(s=>'HCC'+s.replace(/^hcc/i,'')));
+    const wanted = new Set(filterState.hcc.split(',').map(s=>s.trim()).filter(Boolean).map(s=>extractHCC(/^\d/.test(s)?'HCC'+s:s)).filter(Boolean));
     const hcc = extractHCC(e.raw);
     if(!hcc || !wanted.has(hcc)) return false;
   }
@@ -863,7 +863,7 @@ function classifyEntry(e){
 }
 function extractHCC(raw){
   const m = String(raw).match(/HCC\s?0*(\d{1,3})/i);
-  return m ? 'HCC'+m[1] : null;
+  return m ? 'HCC'+String(+m[1]).padStart(2,'0') : null;
 }
 
 function renderPassageSummary(gridList){
