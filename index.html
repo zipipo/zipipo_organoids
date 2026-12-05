@@ -13754,6 +13754,7 @@ function figSchedEditor(f){
   return `<div class="fg-part"><div class="fg-ph"><b>Experiment Schedule</b>
       <label class="fg-ck"><input type="checkbox" ${sc.showDate!==false?'checked':''} onchange="figSchedSet('${f.id}','showDate',this.checked)">날짜</label>
       <label class="fg-ck" title="눈금 아래 작게: passage와 organoid 기준 day"><input type="checkbox" ${sc.showPD!==false?'checked':''} onchange="figSchedSet('${f.id}','showPD',this.checked)">P · d</label>
+      <label class="fg-ck" title="고른 기록의 메모를 그림에 같이 (아래 칸에서 고칠 수 있어요)"><input type="checkbox" ${sc.logMemo?'checked':''} onchange="figLogMemo('${f.id}',this.checked)">메모</label>
       <button class="link-btn fg-drop" onclick="figDropPart('${f.id}','sched')">빼기</button></div>
     <div class="fg-stabs">${tracks.map((x,i)=>`<button class="fg-stab${x.id===_figTrk?' on':''}" onclick="figTrkTab('${f.id}','${x.id}')" draggable="true" title="끌어서 순서 바꾸기" ondragstart="_figTabDrag='trk:${x.id}'" ondragover="figTabOver(event)" ondragleave="figTabLeave(event)" ondrop="figTabDrop(event,'${f.id}','trk:${x.id}')"><i>${i+1}</i>${esc(nm(x))}</button>`).join('')}${canAdd?`<button class="fg-stab add" onclick="figTrackAdd('${f.id}')" title="같은 실험의 다른 라인">+ 줄</button>`:''}</div>
     ${t?figTrackEditor(f,t,tracks.length):''}</div>`;
@@ -13790,16 +13791,21 @@ function figTrackAdd(id){ const f=figById(id); if(!f||!f.sched) return;
 function figTrackDel(id,tid){ const f=figById(id); if(!f||!f.sched) return; f.sched.tracks=f.sched.tracks.filter(t=>t.id!==tid); figTouch(f); renderFig(); }
 function figTrackSet(id,tid,k,v){ const f=figById(id), t=figTrack(f,tid); if(!t) return; t[k]=v; if(k==='lineId'){ t.items=(t.items||[]).filter(it=>!it.logId); delete t.zero; } figTouch(f); renderFig(); }   // 라인을 바꾸면 Day 0도 새 라인 seeding 날로
 // 줄 이름 (12-05 유진): 라인 기본 이름이 칸에 들어가 있고 고칠 수 있게. 기본 이름 그대로거나 비우면 저장 안 함(라인을 바꾸면 이름도 따라감)
+// 기록 메모 같이 넣기 (12-05 유진): 켜면 고른 기록의 메모가 그림 메모 칸에 들어가고(noteAuto), 고치면 내 글로 남음. 끄면 자동으로 들어간 것만 뺌
+const figLogMemoOf=lg=>lg?[lg.details&&!/split/i.test(lg.action)?lg.details:'',lg.memo||''].filter(Boolean).join(' · '):'';
+function figMemoFill(f,it){ if(!f.sched||!f.sched.logMemo||!it.logId||(it.note&&!it.noteAuto)) return; const m=figLogMemoOf(logs.find(l=>l.id===it.logId)); if(m){ it.note=m; it.noteAuto=true; } }
+function figLogMemo(id,on){ const f=figById(id); if(!f||!f.sched) return; f.sched.logMemo=on;
+  (f.sched.tracks||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(on) figMemoFill(f,it); else if(it.noteAuto){ delete it.note; delete it.noteAuto; } })); figTouch(f); renderFig(); }
 function figTrackLabel(id,tid,v){ const f=figById(id), t=figTrack(f,tid); if(!t) return; v=v.trim(); const l=lineById(t.lineId); t.label=(!v||(l&&v===lineTag(l)))?'':v; figTouch(f); renderFig(); }
 function figTrackPick(id,tid,logId,on){
   const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items||[];
-  if(on){ const lg=logs.find(l=>l.id===logId); if(lg&&!t.items.some(i=>i.logId===logId)) t.items.push({id:uid(),logId,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}); }
+  if(on){ const lg=logs.find(l=>l.id===logId); if(lg&&!t.items.some(i=>i.logId===logId)){ const it={id:uid(),logId,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}; figMemoFill(f,it); t.items.push(it); } }
   else t.items=t.items.filter(it=>it.logId!==logId);
   figTouch(f); renderFig();
 }
 function figTrackAll(id,tid,on){
   const f=figById(id), t=figTrack(f,tid); if(!t||!t.lineId) return; t.items=t.items||[];
-  if(on) logs.filter(l=>l.lineId===t.lineId).forEach(lg=>{ if(!t.items.some(i=>i.logId===lg.id)) t.items.push({id:uid(),logId:lg.id,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}); });
+  if(on) logs.filter(l=>l.lineId===t.lineId).forEach(lg=>{ if(!t.items.some(i=>i.logId===lg.id)){ const it={id:uid(),logId:lg.id,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}; figMemoFill(f,it); t.items.push(it); } });
   else t.items=t.items.filter(it=>!it.logId);
   figTouch(f); renderFig();
 }
@@ -13807,7 +13813,7 @@ function figTrackAddItem(id,tid){ const f=figById(id), t=figTrack(f,tid); if(!t)
   const d=figDayAdd(figTrackZero(f,t),parseInt(dv)||0);
   const ac=figActColor(lab); t.items=t.items||[]; t.items.push({id:uid(),date:d,label:lab,color:ac===FIG_ACT['기타']?PAL[2].bd:ac}); figTouch(f); renderFig(); }
 function figItemSet(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.label=v; figTouch(f); renderFig(); }
-function figItemNote(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.note=v.trim(); figTouch(f); renderFig(); }
+function figItemNote(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.note=v.trim(); delete it.noteAuto; figTouch(f); renderFig(); }
 function figItemDel(id,tid,iid){ const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items.filter(x=>x.id!==iid); figTouch(f); renderFig(); }
 
 // Plate map 편집
