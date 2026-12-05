@@ -463,6 +463,7 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 /* ═══ NOTEBOOK PRINT (실제 작업 기록 표를 그대로, 폭만 줄여서 인쇄) ═══ */
 #notePrintArea{display:none;}
 .fg-actpop{width:230px;} .fg-actl{display:flex;flex-direction:column;gap:2px;margin:6px 0;} .fg-acti{display:flex;align-items:center;gap:8px;border:none;background:none;font:inherit;font-size:.8rem;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--tx);text-align:left;} .fg-acti:hover{background:var(--hov);} .fg-acti i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);} .fg-actreset{font-size:.74rem;}
+button,.tbl-btn,select,label,#shotLogModal *{touch-action:manipulation;}   /* 빨리 두 번 눌러도 화면이 확대되지 않게 (12-05 유진: 촬영 순서 well 1 · 4x 연타) */
 .tbl-btn.sl-wchip{background:#E2F4E8;border-color:#BBE0C8;color:#2F6B4B;} .tbl-btn.sl-wchip:hover{background:#D3EEDC;} .tbl-btn.sl-wchip.on{background:#BFE6CF;border-color:#8FCDA9;color:#1E5437;font-weight:700;}   /* 늘 있는 well 1 – 10은 최근 칩과 다른 색 (12-05) */
 body[data-theme="dark"] .tbl-btn.sl-wchip{background:#24382C;border-color:#3C5A47;color:#B8E2C8;}
 .tbl-btn.sl-pchip{background:#E3EEFB;border-color:#BFD5F0;color:#2F527D;} .tbl-btn.sl-pchip:hover{background:#D5E5F8;} .tbl-btn.sl-pchip.on{background:#C3DAF5;border-color:#93B8E6;color:#1E3F66;font-weight:700;}   /* plate 1 – 4 고정 칩 (12-05) */
