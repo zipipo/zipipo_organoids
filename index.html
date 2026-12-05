@@ -458,6 +458,7 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 
 /* ═══ NOTEBOOK PRINT (실제 작업 기록 표를 그대로, 폭만 줄여서 인쇄) ═══ */
 #notePrintArea{display:none;}
+.fg-actpop{width:230px;} .fg-actl{display:flex;flex-direction:column;gap:2px;margin:6px 0;} .fg-acti{display:flex;align-items:center;gap:8px;border:none;background:none;font:inherit;font-size:.8rem;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--tx);text-align:left;} .fg-acti:hover{background:var(--hov);} .fg-acti i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);} .fg-actreset{font-size:.74rem;}
 .note-sheet{position:relative;border:.5pt dashed #A1A1AA;padding:2mm;box-sizing:content-box;margin:0 0 9mm;}
 #notePrintArea table{min-width:0!important;}   /* 폰 화면용 min-width 640px이 인쇄 폭(15.6 cm = 590px)을 넘기지 않게 */
 .note-sheet>.note-group:last-child{margin-bottom:0;}
@@ -2668,7 +2669,7 @@ const syncClone = d => JSON.parse(JSON.stringify(d));
 // 펫은 Google 계정에 같이 저장 (펫 코드가 뒤에 있어서 window._petsOut / _petsIn으로 이어 줌)
 function localSync(){ return syncClone(pickSync({lines,logs,stockChecks,trash,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,mediaDefs,mediaTubes,figures,exps,tlCollapsed,typeColors,pptCuts,pets:window._petsOut?window._petsOut():{}, prefs:_prefsOut()})); }
 // 이니셜처럼 기기마다 다시 입력하기 귀찮은 설정은 계정에 같이 저장
-function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp;
+function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp; const fac=localStorage.getItem('orgFigActC'); if(fac&&fac!=='{}') o.fac=fac;
   [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
 const syncHas = d => d.lines.length>0 || d.logs.length>0 || d.freeSamples.length>0;
 
@@ -2894,6 +2895,7 @@ function applySyncData(d){
     if(d.prefs&&d.prefs.font&&d.prefs.font!==document.documentElement.dataset.font) try{ setFont(d.prefs.font); }catch(e){}
     if(d.prefs&&d.prefs.myLine) try{ localStorage.setItem('orgMyLine',d.prefs.myLine); }catch(e){}
     if(d.prefs&&d.prefs.projects) try{ localStorage.setItem('orgProjects',d.prefs.projects); }catch(e){}
+    if(d.prefs&&typeof d.prefs.fac==='string') try{ JSON.parse(d.prefs.fac); localStorage.setItem('orgFigActC',d.prefs.fac); }catch(e){}
     if(d.prefs&&typeof d.prefs.figt==='string'&&d.prefs.figt!==localStorage.getItem('orgFigTpl')) try{ const inc=JSON.parse(d.prefs.figt), cur=JSON.parse(localStorage.getItem('orgFigTpl')||'[]'), m=new Map(); cur.concat(inc).forEach(x=>x&&x.id&&(!m.has(x.id)||(x.ts||0)>(m.get(x.id).ts||0))&&m.set(x.id,x)); localStorage.setItem('orgFigTpl',JSON.stringify([...m.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40))); }catch(e){}
     if(d.prefs&&typeof d.prefs.cnth==='string'&&d.prefs.cnth!==localStorage.getItem('orgCntHist')) try{ const inc=JSON.parse(d.prefs.cnth), cur=JSON.parse(localStorage.getItem('orgCntHist')||'[]'), m=new Map(); cur.concat(inc).forEach(x=>x&&x.id&&m.set(x.id,x)); const all=[...m.values()].sort((a,b)=>b.ts-a.ts).slice(0,60); localStorage.setItem('orgCntHist',JSON.stringify(all)); if(typeof cntHist!=='undefined'){ cntHist=all; if(curTab==='cnt') cntHistRender(); } }catch(e){}
     if(d.prefs&&typeof d.prefs.mcr==='string'&&d.prefs.mcr!==localStorage.getItem('orgMcRule')) try{ JSON.parse(d.prefs.mcr); localStorage.setItem('orgMcRule',d.prefs.mcr); }catch(e){}
@@ -13134,7 +13136,7 @@ function figApplyPal(id,pal){ const f=figById(id); if(!f||!f.plate) return; cons
 // 같은 약 농도 단계: 낮은 농도 = 아주 옅게 → 높은 농도 = 조합 색 그대로
 function figTintStep(base,j,n){ if(n<2) return base; return figMix(base,.62*(1-j/(n-1))); }
 
-const FIG_ACT={'Seeding':PAL[18].bd,'Split':PAL[5].bd,'Reseeding':PAL[32].bd,'Media Change':PAL[26].bd,'Stock':PAL[38].bd,'Fixation':PAL[29].bd,'Harvest':PAL[2].bd,'Observation':PAL[9].bd,'기타':PAL[51].bd};
+// (예전 기본 색 FIG_ACT = PAL bd 중간 톤 → 12-05부터 FIG_ACT_MILK · 사용자 기본 색)
 // 한 장(16:9)에 글씨가 읽히게 들어가는 최대: 일정 줄 · plate 장수 (둘 다 넣으면 줄어듦)
 const FIG_MAX={tracks:5,plates:4,tracksWith:3,platesWith:2};
 const figMaxTracks=f=>f.plate?FIG_MAX.tracksWith:FIG_MAX.tracks, figMaxPlates=f=>f.sched?FIG_MAX.platesWith:FIG_MAX.plates;
@@ -13143,17 +13145,38 @@ function saveFigures(){ localStorage.setItem('orgFigures',JSON.stringify(figures
 const figById=id=>figures.find(f=>f.id===id);
 const figFont=()=>getComputedStyle(document.body).fontFamily||'Pretendard, sans-serif';
 const figSp=t=>String(t==null?'':t).replace(/_/g,' ');   // 그림 · PPT에 들어가는 글자는 _ 대신 띄어쓰기
-function figActColor(a){
-  if(!a) return FIG_ACT['기타'];
-  if(isSeed(a)||/seed/i.test(a)) return FIG_ACT['Seeding'];
-  if(/split/i.test(a)) return FIG_ACT['Split'];
-  if(/reseed/i.test(a)) return FIG_ACT['Reseeding'];
-  if(/media|^mc\b/i.test(a)) return FIG_ACT['Media Change'];
-  if(/stock/i.test(a)) return FIG_ACT['Stock'];
-  if(/fix/i.test(a)) return FIG_ACT['Fixation'];
-  if(/harvest/i.test(a)) return FIG_ACT['Harvest'];
-  if(/observ/i.test(a)) return FIG_ACT['Observation'];
-  return FIG_ACT['기타'];
+// 일정 색 (12-05 유진): 액션마다 기본 색을 미리 골라 둠(설정 orgFigActC ↔ prefs fac) → 새로 넣는 기록은 그 색, 하나씩은 따로 고침. 처음 값은 우유빛 파스텔(PAL bg)
+const FIG_ACT_KEYS=['Seeding','Split','Reseeding','Media Change','Stock','Fixation','Harvest','Observation','기타'];
+const FIG_ACT_MILK={'Seeding':PAL[18].bg,'Split':PAL[5].bg,'Reseeding':PAL[32].bg,'Media Change':PAL[26].bg,'Stock':PAL[38].bg,'Fixation':PAL[29].bg,'Harvest':PAL[2].bg,'Observation':PAL[9].bg,'기타':PAL[49].bg};
+const FIG_MILK=[0,3,7,11,14,16,19,22,25,27,30,32,34,36,38,40,44,49,51].map(i=>PAL[i].bg);   // 프로젝트 색처럼 맑은 파스텔
+function figActUser(){ try{ const o=JSON.parse(localStorage.getItem('orgFigActC')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+function figActKey(a){
+  if(!a) return '기타';
+  if(isSeed(a)||(/seed/i.test(a)&&!/reseed/i.test(a))) return 'Seeding';
+  if(/split/i.test(a)) return 'Split';
+  if(/reseed/i.test(a)) return 'Reseeding';
+  if(/media|^mc\b/i.test(a)) return 'Media Change';
+  if(/stock/i.test(a)) return 'Stock';
+  if(/fix/i.test(a)) return 'Fixation';
+  if(/harvest/i.test(a)) return 'Harvest';
+  if(/observ/i.test(a)) return 'Observation';
+  return '기타';
+}
+function figActColor(a){ const k=figActKey(a); return figActUser()[k]||FIG_ACT_MILK[k]; }
+// 알약 색: 팔레트 색이면 그 색의 맑은 바탕 · 테두리 · 진한 글자(탁한 갈색 글자 없이), 아니면 예전처럼 섞어서
+let _figPalIdx=null;
+function figPillColors(c){ if(!_figPalIdx){ _figPalIdx={}; PAL.forEach(p=>['bg','bd','hbg','tx'].forEach(k=>{ _figPalIdx[p[k].toLowerCase()]=p; })); }
+  const p=_figPalIdx[String(c||'').toLowerCase()];
+  return p?{fill:_mix(p.bg,'#FFFFFF',.35),stroke:p.bd,ink:p.ht}:{fill:figMix(c,.82),stroke:c,ink:figDark(c)}; }
+function figActDefaults(btn,fid){ if(!document.body.contains(btn)) btn=document.querySelector('.fg-ph .link-btn[onclick^="figActDefaults"]')||btn; if(typeof petPopClose==='function') petPopClose(); document.getElementById('figActPop')?.remove(); const u=figActUser();
+  const m=document.createElement('div'); m.id='figActPop'; m.className='pet-pop fg-actpop';
+  m.innerHTML=`<b>일정 기본 색</b><div class="fg-actl">${FIG_ACT_KEYS.map(k=>`<button class="fg-acti" data-k="${esc(k)}"><i style="background:${u[k]||FIG_ACT_MILK[k]}"></i>${esc(k==='기타'?'직접 넣은 것':k)}</button>`).join('')}</div><button class="link-btn fg-actreset">처음 색으로</button>`;
+  document.body.appendChild(m); const rc=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,rc.bottom+6))+'px';
+  const apply=(k,col)=>{ const o=figActUser(), old=o[k]||FIG_ACT_MILK[k]; if(col) o[k]=col; else delete o[k]; try{ localStorage.setItem('orgFigActC',JSON.stringify(o)); }catch(e){} cloudPushDebounced();
+    const f=figById(fid); if(f&&f.sched){ (f.sched.tracks||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.colorSet) return; const lg=it.logId&&logs.find(l=>l.id===it.logId); if(figActKey(lg?lg.action:it.label)===k) it.color=col||FIG_ACT_MILK[k]; })); figTouch(f); renderFig(); } };
+  m.querySelectorAll('.fg-acti').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.k; figColorPick(b,'t',col=>{ apply(k,col); figActDefaults(btn,fid); }); });
+  m.querySelector('.fg-actreset').onclick=()=>{ FIG_ACT_KEYS.forEach(k=>apply(k,'')); figActDefaults(btn,fid); };
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.fg-cpop'))){ m.remove(); document.removeEventListener('pointerdown',off); } }),0);
 }
 function figActLabel(lg){
   const a=lg.action||'';
@@ -13388,9 +13411,9 @@ function figDrawSched(D,L,ox,oy,sc,hl,geo){
       // 이름표 (아래층: 축 바로 위 / 위층: 아래층 위, 축까지 점선)
       let bottom=ay-40; if(T.lv[i]===1){ bottom=ay-40-T.h0-14; D.line(x,bottom,x,ay-th-4,{color:'#C4C9CF',width:1.5,dash:true}); }
       let py=bottom-g.h;
-      g.pills.forEach(pl=>{ const c=pl.it.color||FIG_ACT['기타'];
-        D.rrect(x-pl.w/2,py,pl.w,pl.h,Math.min(pl.h/2,22),{fill:figMix(c,.82),stroke:c,width:2});
-        pl.ls.forEach((l,li)=>D.text(l,x,py+8+15+li*30+1,{size:24,weight:700,color:figDark(c),align:'center',base:'middle'})); py+=pl.h+8; });
+      g.pills.forEach(pl=>{ const pc=figPillColors(pl.it.color||figActColor(''));
+        D.rrect(x-pl.w/2,py,pl.w,pl.h,Math.min(pl.h/2,22),{fill:pc.fill,stroke:pc.stroke,width:2});
+        pl.ls.forEach((l,li)=>D.text(l,x,py+8+15+li*30+1,{size:24,weight:700,color:pc.ink,align:'center',base:'middle'})); py+=pl.h+8; });
       D.text(`Day ${g.d}`,x,ay+th+8,{size:26,weight:800,align:'center'});
       let yy=ay+th+42;
       if(g.pd){ figDrawRuns(D,g.pd,x,yy,{size:17,weight:600,color:'#6B727B',align:'center'}); yy+=24; }
@@ -13755,6 +13778,7 @@ function figSchedEditor(f){
       <label class="fg-ck"><input type="checkbox" ${sc.showDate!==false?'checked':''} onchange="figSchedSet('${f.id}','showDate',this.checked)">날짜</label>
       <label class="fg-ck" title="눈금 아래 작게: passage와 organoid 기준 day"><input type="checkbox" ${sc.showPD!==false?'checked':''} onchange="figSchedSet('${f.id}','showPD',this.checked)">P · d</label>
       <label class="fg-ck" title="고른 기록의 메모를 그림에 같이 (아래 칸에서 고칠 수 있어요)"><input type="checkbox" ${sc.logMemo?'checked':''} onchange="figLogMemo('${f.id}',this.checked)">메모</label>
+      <button class="link-btn" onclick="figActDefaults(this,'${f.id}')" title="액션마다 기본 색 정하기">기본 색</button>
       <button class="link-btn fg-drop" onclick="figDropPart('${f.id}','sched')">빼기</button></div>
     <div class="fg-stabs">${tracks.map((x,i)=>`<button class="fg-stab${x.id===_figTrk?' on':''}" onclick="figTrkTab('${f.id}','${x.id}')" draggable="true" title="끌어서 순서 바꾸기" ondragstart="_figTabDrag='trk:${x.id}'" ondragover="figTabOver(event)" ondragleave="figTabLeave(event)" ondrop="figTabDrop(event,'${f.id}','trk:${x.id}')"><i>${i+1}</i>${esc(nm(x))}</button>`).join('')}${canAdd?`<button class="fg-stab add" onclick="figTrackAdd('${f.id}')" title="같은 실험의 다른 라인">+ 줄</button>`:''}</div>
     ${t?figTrackEditor(f,t,tracks.length):''}</div>`;
@@ -13811,7 +13835,7 @@ function figTrackAll(id,tid,on){
 }
 function figTrackAddItem(id,tid){ const f=figById(id), t=figTrack(f,tid); if(!t) return; const dv=document.getElementById('figAddDay_'+tid).value, lab=document.getElementById('figAddLab_'+tid).value.trim(); if(dv===''||!lab) return toast('Day와 이름을 적어 주세요.',{warn:true});
   const d=figDayAdd(figTrackZero(f,t),parseInt(dv)||0);
-  const ac=figActColor(lab); t.items=t.items||[]; t.items.push({id:uid(),date:d,label:lab,color:ac===FIG_ACT['기타']?PAL[2].bd:ac}); figTouch(f); renderFig(); }
+  t.items=t.items||[]; t.items.push({id:uid(),date:d,label:lab,color:figActColor(lab)}); figTouch(f); renderFig(); }
 function figItemSet(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.label=v; figTouch(f); renderFig(); }
 function figItemNote(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.note=v.trim(); delete it.noteAuto; figTouch(f); renderFig(); }
 function figItemDel(id,tid,iid){ const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items.filter(x=>x.id!==iid); figTouch(f); renderFig(); }
@@ -13918,12 +13942,13 @@ function figCondAdd(id){
 let _figColorCb=null;
 function figColorPick(btn,kind,cb,pm){
   if(typeof petPopClose==='function') petPopClose();
-  const key=kind==='l'?'tx':kind==='t'?'bd':'bg', P=pm?figPalOf(pm):null;
+  const key=kind==='l'?'tx':'bg', P=pm?figPalOf(pm):null;   // 일정(t)도 맑은 파스텔(bg) 쪽 (12-05)
   const sw=c=>`<button class="cc-sw" style="background:${c}" data-c="${c}" title="${c}"></button>`;
   const top=P?(kind==='l'?`<small class="cc-lab">${esc(P.name)} 조합</small><div class="cc-swatches">${P.rings.map(sw).join('')}</div>`
     :`<small class="cc-lab">흰색 · 연한 회색</small><div class="cc-swatches">${FIG_NEUTRAL.map(sw).join('')}</div><small class="cc-lab">${esc(P.name)} 조합</small><div class="cc-swatches">${[P.ctrl,...P.conds].filter((c,i,a)=>a.indexOf(c)===i).map(sw).join('')}</div>`):'';
   const m=document.createElement('div'); m.id='petPop'; m.className='pet-pop fg-cpop';
-  m.innerHTML=`<b>색 고르기</b>${top}${top?'<small class="cc-lab">모든 색</small>':''}<div class="cc-swatches">${PAL.map(p=>sw(p[key])).join('')}</div>`;
+  const milk=kind==='t'?`<small class="cc-lab">우유빛 파스텔</small><div class="cc-swatches">${FIG_MILK.map(sw).join('')}</div><small class="cc-lab">모든 색</small>`:'';
+  m.innerHTML=`<b>색 고르기</b>${top}${milk}${top?'<small class="cc-lab">모든 색</small>':''}<div class="cc-swatches">${PAL.map(p=>sw(p[key])).join('')}</div>`;
   document.body.appendChild(m); _figColorCb=cb;
   const rc=btn.getBoundingClientRect(), mw=m.offsetWidth, mh=m.offsetHeight;
   m.style.left=Math.max(8,Math.min(innerWidth-mw-8,rc.left))+'px';
@@ -13938,7 +13963,7 @@ function figPalHtml(f){ const pm=f.plate, cur=figPalOf(pm).id, body=pm.body||'gr
 function figSetBody(id,k){ const f=figById(id); if(!f||!f.plate) return; if(k==='gray') delete f.plate.body; else f.plate.body=k; figTouch(f); renderFig(); }
 function figCondColorPick(btn,id,cid){ figColorPick(btn,'c',col=>{ const f=figById(id), c=f&&f.plate&&f.plate.conds.find(x=>x.id===cid); if(!c) return; c.color=col; figTouch(f); renderFig(); },(figById(id)||{}).plate); }
 function figLineColorPick(btn,id,lid){ figColorPick(btn,'l',col=>{ const f=figById(id), x=f&&f.plate&&(f.plate.lines||[]).find(y=>y.id===lid); if(!x) return; x.color=col; figTouch(f); renderFig(); },(figById(id)||{}).plate); }
-function figTlColorPick(btn,id,tid,iid){ figColorPick(btn,'t',col=>{ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.color=col; figTouch(f); renderFig(); }); }
+function figTlColorPick(btn,id,tid,iid){ figColorPick(btn,'t',col=>{ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.color=col; it.colorSet=true; figTouch(f); renderFig(); }); }
 function figCondName(id,cid,v){ const f=figById(id), c=f&&f.plate&&f.plate.conds.find(x=>x.id===cid); if(!c) return; c.name=v; figTouch(f); renderFig(); }
 function figCondDel(id,cid){ const f=figById(id); if(!f||!f.plate) return; f.plate.conds=f.plate.conds.filter(x=>x.id!==cid); f.plate.plates.forEach(pl=>{ Object.values(pl.wells||{}).forEach(w=>{ if(w.c===cid) delete w.c; }); ['rowC','colC'].forEach(k=>Object.keys(pl[k]||{}).forEach(x=>{ if(pl[k][x]===cid) delete pl[k][x]; })); }); figTouch(f); renderFig(); }
 // 고르기: 끌기 = 사각형 / Shift = 이어서 범위 더하기 / Ctrl(⌘) = 한 칸씩 / 행 글자 · 열 번호 = 그 줄 전체 (Shift면 더하기)
