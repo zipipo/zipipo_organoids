@@ -13186,7 +13186,7 @@ function figLineAt(line,date){
 // 라인 정보: 등록된 라인이면 그날 P · d, 직접 적은 라인이면 적은 그대로
 function figLn(x,date){
   const l=lineById(x.id);
-  if(l){ const at=figLineAt(l,date); return {tag:figSp(lineTag(l)),pid:l.patientId,pd:`P${at.p} · ${at.d}`,p:`P${at.p}`,type:l.type}; }
+  if(l){ const at=figLineAt(l,date); return {tag:figSp(x.label||lineTag(l)),pid:l.patientId,pd:`P${at.p} · ${at.d}`,p:`P${at.p}`,type:l.type}; }
   if(x.custom) return {tag:figSp(x.name),pid:String(x.name||'').split(/[_\s]/)[0],pd:[x.p?'P'+String(x.p).replace(/^p/i,''):'',x.d||''].filter(Boolean).join(' · '),p:x.p?'P'+String(x.p).replace(/^p/i,''):'',type:''};
   return null;
 }
@@ -13772,7 +13772,7 @@ function figTrackEditor(f,t,n){
   const custom=items.filter(it=>!it.logId).sort((a,b)=>a.date.localeCompare(b.date)).map(it=>`<div class="fg-lg on"><div class="fg-lgl">${when(it.date)}<div class="fg-lgt"><b>${esc(it.label)}</b></div><button class="tbl-btn" style="margin-left:auto;" onclick="figItemDel(${T},'${it.id}')">${ic('x','ic-sm')}</button></div>${edit(it)}</div>`).join('');
   return `<div class="fg-track">
     <div class="fg-row2"><label class="fg-f">라인<select onchange="figTrackSet(${T},'lineId',this.value)">${figLineOptsHtml(t.lineId,null,'<option value="">라인 없이</option>')}</select></label>
-      <label class="fg-f">줄 이름<input value="${esc(t.label||'')}" placeholder="${esc(line?lineTag(line):'예: Tumor-org')}" onchange="figTrackSet(${T},'label',this.value.trim())"></label></div>
+      <label class="fg-f">줄 이름<input value="${esc(t.label||(line?lineTag(line):''))}" placeholder="예: Tumor-org" onchange="figTrackLabel(${T},this.value)"></label></div>
     <div class="fg-row2"><label class="fg-f fg-fdate">Day 0<input type="date" value="${z}" onchange="figTrackSet(${T},'zero',this.value)"></label>
       <small class="fg-zsrc">${t.zero&&t.zero!==figLineZero(t)?(figLineZero(t)?`<button class="link-btn" onclick="figTrackSet(${T},'zero','')">지금 d0으로</button>`:''):figLineZero(t)?'라인 지금 d0':''}</small>
       ${n>1?`<button class="link-btn fg-drop" style="margin-bottom:8px;" onclick="figTrackDel(${T})">이 줄 빼기</button>`:''}</div>
@@ -13789,6 +13789,8 @@ function figTrackAdd(id){ const f=figById(id); if(!f||!f.sched) return;
   if(f.sched.tracks.length>=figMaxTracks(f)) return toast(`한 장에는 일정 ${figMaxTracks(f)}줄까지예요${f.plate?' (Plate map이 같이 있어서)':''}. 더 넣으려면 Figure를 복제해서 다음 장으로 만들어 주세요.`,{warn:true}); const nt={id:uid(),lineId:'',label:'',items:[]}; f.sched.tracks.push(nt); _figTrk=nt.id; figTouch(f); renderFig(); }
 function figTrackDel(id,tid){ const f=figById(id); if(!f||!f.sched) return; f.sched.tracks=f.sched.tracks.filter(t=>t.id!==tid); figTouch(f); renderFig(); }
 function figTrackSet(id,tid,k,v){ const f=figById(id), t=figTrack(f,tid); if(!t) return; t[k]=v; if(k==='lineId'){ t.items=(t.items||[]).filter(it=>!it.logId); delete t.zero; } figTouch(f); renderFig(); }   // 라인을 바꾸면 Day 0도 새 라인 seeding 날로
+// 줄 이름 (12-05 유진): 라인 기본 이름이 칸에 들어가 있고 고칠 수 있게. 기본 이름 그대로거나 비우면 저장 안 함(라인을 바꾸면 이름도 따라감)
+function figTrackLabel(id,tid,v){ const f=figById(id), t=figTrack(f,tid); if(!t) return; v=v.trim(); const l=lineById(t.lineId); t.label=(!v||(l&&v===lineTag(l)))?'':v; figTouch(f); renderFig(); }
 function figTrackPick(id,tid,logId,on){
   const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items||[];
   if(on){ const lg=logs.find(l=>l.id===logId); if(lg&&!t.items.some(i=>i.logId===logId)) t.items.push({id:uid(),logId,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}); }
@@ -13836,7 +13838,7 @@ function figPlateEditor(f,pi){
     ${_figBrush?`<button class="tbl-btn" onclick="_figBrush=null;renderFig()">내려놓기</button>`:''}
     <button class="tbl-btn" onclick="figSelAll('${f.id}',${pi})">전체</button>${st?`<button class="tbl-btn" onclick="figSelNone()">풀기</button><button class="tbl-btn" onclick="figClearSel('${f.id}')">비우기</button>`:''}</div>
   <div class="fg-part">${step(2,'라인',`<small>어느 well에 seeding · 테두리 색</small>`)}
-    <div class="fg-chips">${(pm.lines||[]).map(x=>{ const L=figLn(x,date); return L?`<span class="fg-chip${figBrushOn('l',x.id)}" style="--rc:${x.color}"><button class="rc" onclick="figLineColorPick(this,'${f.id}','${x.id}')" title="색"><i class="ring"></i></button><button onclick="figPick('${f.id}','l','${x.id}')">${esc(L.tag)}</button><button class="x" onclick="figPlLineDel('${f.id}','${x.id}')" title="빼기">×</button></span>`:''; }).join('')}
+    <div class="fg-chips">${(pm.lines||[]).map(x=>{ const L=figLn(x,date); return L?`<span class="fg-chip${figBrushOn('l',x.id)}" style="--rc:${x.color}"><button class="rc" onclick="figLineColorPick(this,'${f.id}','${x.id}')" title="색"><i class="ring"></i></button><button onclick="figPick('${f.id}','l','${x.id}')">${esc(L.tag)}</button><button class="x" onclick="figPlLineName('${f.id}','${x.id}')" title="그림에 들어갈 이름 고치기">${ic('edit','ic-sm')}</button><button class="x" onclick="figPlLineDel('${f.id}','${x.id}')" title="빼기">×</button></span>`:''; }).join('')}
       <select class="fg-addsel" onchange="figPlLineAdd('${f.id}',this.value)">${figLineOptsHtml('',used,'<option value="">+ 라인</option><option value="__custom">직접 입력</option>')}</select></div></div>
   <div class="fg-part">${step(3,'조건',`<small>${ax?'이 줄 전체 조건':'처리 · well 안 색'}</small>`)}
     <div class="fg-conds">${(pm.conds||[]).map(cd=>`<div class="fg-cd${figBrushOn('c',cd.id)}"><button class="fg-dot" style="background:${cd.color}" onclick="figCondColorPick(this,'${f.id}','${cd.id}')" title="색"></button>
@@ -13871,6 +13873,9 @@ function figPlLineAdd(id,lid){
   _figSel.forEach(k=>{ const o=figWellOf(f,k,true); if(o) o.w.l=ent.id; });
   figTouch(f); renderFig();
 }
+function figPlLineName(id,lid){ const f=figById(id), x=f&&f.plate&&(f.plate.lines||[]).find(y=>y.id===lid); if(!x) return; const l=lineById(x.id), def=l?lineTag(l):'';
+  const v=prompt('그림에 들어갈 라인 이름',x.custom?x.name:(x.label||def)); if(v==null) return; const t=v.trim();
+  if(x.custom){ if(t) x.name=t; } else if(!t||t===def) delete x.label; else x.label=t; figTouch(f); renderFig(); }
 function figPlLineDel(id,lid){ const f=figById(id); if(!f||!f.plate) return; f.plate.lines=f.plate.lines.filter(x=>x.id!==lid); f.plate.plates.forEach(pl=>Object.values(pl.wells||{}).forEach(w=>{ if(w.l===lid) delete w.l; })); figTouch(f); renderFig(); }
 // 칠하기: 고른 칸이 이미 모두 그 조건 · 라인이면 다시 누를 때 뺌. 행 · 열을 골랐으면 조건 · 글자는 그 줄 전체로
 function figAssign(id,k,v){
