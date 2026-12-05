@@ -1049,6 +1049,12 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .fg-part{border:1px solid var(--bd2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sur);}
 .fg-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .fg-ph b{font-size:.84rem;} .fg-ph small{font-size:.68rem;color:var(--mut);}
 .fg-drop{margin-left:auto;font-size:.72rem;color:var(--due);} .fg-phacts{margin-left:auto;display:flex;gap:10px;} .fg-phacts .link-btn{font-size:.72rem;} .fg-phacts .fg-drop{margin-left:0;}
+.dex{position:relative;} .dex-sh{position:absolute;left:4px;top:4px;color:#E0A81E;display:flex;} .dex-sh .ic{width:12px;height:12px;} .dex.sh{background:linear-gradient(135deg,#FFF0F7,#F0F7FF 60%,#F6FFF2);}
+.pg-card.shiny{background:linear-gradient(135deg,#FFE9F3,#FFF7DB 35%,#E3FBEF 65%,#E6F0FF);} .pg-sh{color:#C0841A;font-weight:800;}
+.dex.lab{cursor:default;} .dex.lab canvas{opacity:.42;filter:saturate(.6);} .dex.lab span{color:var(--mut,#94A3B8);}
+.dex-sub{margin:12px 0 6px;font-size:.8rem;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px;}
+.sem-badge{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 8px;border-radius:99px;background:#FFF4D6;border:1px solid #F1DDA0;color:#8A6A12;font-size:.7rem;font-weight:700;} .sem-badge .ic{width:11px;height:11px;}
+.lab-bar{height:10px;border-radius:99px;background:var(--hov);overflow:hidden;} .lab-bar i{display:block;height:100%;background:linear-gradient(90deg,#CDEBB8,#A8D5B0);border-radius:99px;}
 .fg-autol{display:flex;gap:6px;margin:8px 0 4px;} .fg-autoh{color:var(--sub);font-size:.72rem;} .fg-exp{white-space:nowrap;font-size:.78rem;}
 .fg-addparts{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .fg-addparts .fg-addpart:nth-child(3){grid-column:1 / -1;}
 .fg-grow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line,#EEF0F2);} .fg-grow span{flex:1;font-weight:600;font-size:.86rem;} .fg-grow small{color:var(--sub);font-size:.74rem;} .fg-gadd{margin-top:8px;height:34px;width:100%;}
@@ -11022,6 +11028,15 @@ function petLvBoost(o,k){ const l0=petLvOf(o.pats||0), l1=Math.min(PET_LV_MAX,l0
 function petLvOf(pts){ let l=1; PET_LV.forEach((t,i)=>{ if(pts>=t) l=i+1; }); return l; }
 function petLv(id){ const o=petSt&&petSt.owned&&petSt.owned[id]; return o?petLvOf(o.pats||0):0; }
 const PET_FACE_DX={sperm:-3};
+// 반짝이 색: 칠한 칸마다 색상을 대각선 따라 무지개로 돌리고 맑게 (탁해지지 않게 픽셀로)
+function petShinyPx(ctx,W,H){ let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const i=(y*W+x)*4; if(!d[i+3]) continue;
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b); let l=(mx+mn)/2, s=0;
+    if(mx!==mn) s=l>.5?(mx-mn)/(2-mx-mn):(mx-mn)/(mx+mn);
+    const h=(.92+(x+y)/(W+H)*.75)%1; s=Math.max(.55,Math.min(.9,s+.25)); l=l<.45?l*1.05:Math.min(.92,l*.6+.38);
+    const q=l<.5?l*(1+s):l+s-l*s, pp=2*l-q, f=t=>{ t=(t+1)%1; return t<1/6?pp+(q-pp)*6*t:t<.5?q:t<2/3?pp+(q-pp)*(2/3-t)*6:pp; };
+    d[i]=Math.round(f(h+1/3)*255); d[i+1]=Math.round(f(h)*255); d[i+2]=Math.round(f(h-1/3)*255); }
+  ctx.putImageData(im,0,0); }
 function drawPet(cv, kindId, st){
   let K=PET_KINDS.find(k=>k.id===kindId)||PET_KINDS[0];
   if(K.cols){ const own=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null, vi=st.cv!=null?+st.cv:own?+own.cv||0:0; const c=K.cols[vi]; if(vi>0&&c) K=Object.assign({},K,{c:c[0],d:c[1],a:c[2]}); }   // 색 여러 가지 (2번째 시리즈)
@@ -11034,6 +11049,9 @@ function drawPet(cv, kindId, st){
     if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{ const yy=y+dy, xx=x+dx; return yy>=0&&yy<PET_N&&xx>=0&&xx<PET_N&&g[yy][xx]; })) P(x,y,K.d);
   }
   if(st.silhouette){ ctx.globalCompositeOperation='source-in'; ctx.fillStyle='#CBD2DC'; ctx.fillRect(0,0,cv.width,cv.height); ctx.globalCompositeOperation='source-over'; return; }
+  // 반짝이 (12-05 유진, 뽑기 3%): 몸에 무지갯빛 · 둘레에 반짝임. st.sh로 정하고, 없으면 내 세포(남의 세포는 st.lv가 와서 끔)
+  const own0=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null, shiny=st.sh!=null?!!st.sh:st.lv!=null?false:!!(own0&&own0.sh>0&&!own0.shOff);
+  if(shiny) petShinyPx(ctx,cv.width,cv.height);
   const ink='#3B3346', ey=9, fx=PET_FACE_DX[K.shape]||0;   // 얼굴이 몸 가운데가 아닌 모양은 얼굴을 옮김 (정자: 머리 쪽, 11-28 제보)
   if(st.mode==='faint') [6+fx,10+fx].forEach(x=>{ P(x,ey-1,ink); P(x+1,ey,ink); P(x+1,ey-1,ink); P(x,ey,ink); });   // 쓰러짐: 꽉 감은 눈
   else if(st.mode==='sleep'||(st.blink>0)) [6+fx,10+fx].forEach(x=>{ P(x,ey,ink); P(x+1,ey,ink); });
@@ -11046,6 +11064,7 @@ function drawPet(cv, kindId, st){
   if(lv>=5){ const bx=lv>=8?13:12, c='#F28AA0'; P(bx-1,2,c); P(bx+1,2,c); P(bx-1,1,c); P(bx+1,3,c); P(bx,2,'#D9607A'); }
   if(lv>=8){ const c='#F5C542'; [5,6,7,8,9].forEach(x=>P(x,2,c)); P(5,1,c); P(7,1,c); P(9,1,c); P(7,0,'#FFE37A'); }
   if(lv>=10&&(st.frame||0)%2===0){ const c='#FFE37A'; [[1,1],[14,4],[1,12],[14,13]].forEach(([x,y])=>{ P(x,y,c); }); }
+  if(shiny){ const f2=(st.frame||0)%2, sp=f2?[[2,3],[13,12]]:[[13,2],[2,12]]; sp.forEach(([x,y])=>{ P(x,y,'#FFFFFF'); P(x-1,y,'#FFE37A'); P(x+1,y,'#FFE37A'); P(x,y-1,'#FFE37A'); P(x,y+1,'#FFE37A'); }); }
   if(!['stamp','doorpal','phage','tardi','antibody','pcrtube','gel','vortex','hood','dome','parafilm','coffee','flask','sperm','trophy','ice','camera','loupe','rainbow','pipette','conical','etube','cryo','glove','wellplate','petri','hemo','scope','tipbox','incub','labnote','bottle','ln2','centri','beaker','erlen','s2octo','s2ghost','s2slime','s2balloon','s2cloud','s2whale','s2dice','s2gift','s2moon'].includes(K.shape)){ const f=st.mode==='walk'?(st.frame||0)%2:0; P(5+f,15,K.d); P(10-f,15,K.d); }
 }
 function petItemSprite(type){
@@ -11072,11 +11091,11 @@ if(!petSt){
 }
 function savePets(){ try{ localStorage.setItem('orgPets', JSON.stringify(petSt)); }catch(e){} if(typeof cloudPushDebounced==='function') cloudPushDebounced(); }
 // 계정 동기화: 위치 · 기분 · 응가 시각처럼 기기마다 다른 값은 빼고, 펫마다 키를 따로 둬서 합칠 때 덜 부딪히게
-const PET_SYNC_F=['n','name','born','fedTs','flowers','pats','poops','lastPoop','pd','cv'];
+const PET_SYNC_F=['n','name','born','fedTs','flowers','pats','poops','lastPoop','pd','cv','sh','shOff'];
 // 한 세포 기록 합치기: 들어온 값을 쓰되 쓰다듬은 수 · 꽃 수는 큰 쪽, 오늘 쓰다듬은 횟수(pd)는 늦은 날 · 큰 쪽
 function petOwnedMerge(loc, inc){
   const o=Object.assign({hap:60}, loc||{}, inc||{}); if(!loc) return o;
-  ['pats','flowers'].forEach(f=>{ o[f]=Math.max(+loc[f]||0, +(inc||{})[f]||0); });
+  ['pats','flowers','sh'].forEach(f=>{ o[f]=Math.max(+loc[f]||0, +(inc||{})[f]||0); }); if(!o.sh) delete o.sh;
   const a=loc.pd, b=(inc||{}).pd; if(a||b) o.pd=(!b||(a&&a.d>b.d))?a:(!a||b.d>a.d)?b:{d:a.d,n:Math.max(a.n||0,b.n||0)};
   return o;
 }
@@ -11088,7 +11107,7 @@ function petStMergeTab(o){
   const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop()});
   return {m, lost};
 }
-window._petsOut=()=>{ const o={relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
+window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
   Object.entries(petSt.owned).forEach(([id,v])=>{ const x={}; PET_SYNC_F.forEach(f=>{ if(v[f]!=null) x[f]=v[f]; }); o['o:'+id]=x; });
   return o; };
 window._petsIn=p=>{
@@ -11101,6 +11120,7 @@ window._petsIn=p=>{
   if(p.hidden!=null) petSt.hidden=!!p.hidden;
   if(p.giftStart&&p.giftStart!==petSt.giftStart){ if(!petSt.giftStart||p.giftStart>petSt.giftStart){ petSt.giftStart=p.giftStart; petSt.cleaned=p.cleaned||0; petSt.flowersAll=p.flowersAll||0; petSt.patsAll=p.patsAll||0; petSt.fedAll=p.fedAll||0; } }
   if(p.labDone) petSt.labDone=p.labDone;
+  if(p.sem1&&p.sem1.d&&(!petSt.sem1||p.sem1.d<petSt.sem1.d)) petSt.sem1=p.sem1;   // 1학기 배지: 먼저 찍은 기기 값
   if(p.gmh&&typeof p.gmh==='object'){ petSt.gmh=petSt.gmh||{}; Object.entries(p.gmh).forEach(([k,v])=>{ if(+v>(+petSt.gmh[k]||0)) petSt.gmh[k]=+v; }); }
   if(p.gm&&p.gm.key&&(!petSt.gm||p.gm.key>petSt.gm.key||(p.gm.key===petSt.gm.key&&+p.gm.best>+petSt.gm.best))) petSt.gm={key:p.gm.key,best:+p.gm.best||0};   // 미니게임 최고 점수: 같은 판이면 큰 쪽
   if(p.stampStart&&(!petSt.stampStart||p.stampStart<petSt.stampStart)) petSt.stampStart=p.stampStart;   // 도장판 시작일: 먼저 시작한 기기 날짜
@@ -11447,17 +11467,24 @@ function petPanelHTML(){
   const draw=`<div class="set-sec pet-draw"><div><b>오늘의 뽑기</b><small>${can?'':'내일 또 만나요'}</small></div><span class="pd-btns">${tkBtn}<button class="btn ${can?'btn-pri':'btn-out'}" ${can?'':'disabled'} onclick="petGacha()"><svg class="ic"><use href="#i-gift"/></svg>뽑기</button></span></div>`;
   const got=plazaGotHTML();
   const dexCell=k=>{ const o=petSt.owned[k.id];
-      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}</button>`
+      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}${o.sh?' sh':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}${o.sh?' · 반짝이':''}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}${o.sh?`<i class="dex-sh">${ic('sparkle','ic-sm')}</i>`:''}</button>`
                : `<div class="dex unk"><i>?</i><span>&nbsp;</span></div>`; };
   const S1=PET_KINDS.filter(k=>!k.gift&&!k.s), S2=PET_KINDS.filter(k=>!k.gift&&k.s===2), s2n=S2.filter(k=>petSt.owned[k.id]).length, showS2=ymdLocal(new Date())>=S2_START||s2n;
   const S3=PET_KINDS.filter(k=>!k.gift&&k.s===3), s3n=S3.filter(k=>petSt.owned[k.id]).length, showS3=petS3On()||s3n;
-  const dex=`<div class="set-sec"><h4 class="dex-hd">도감 <span class="mail-n">${petS1Dex()} / ${S1.length}</span>${own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:''}</h4><div class="pet-dex">${S1.map(dexCell).join('')}</div>
+  const walkBtns=own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:'';
+  if(semOn()){ petSemSnap(); }
+  const lab=semOn()?labDexMap():null, labN=lab?S1.filter(k=>lab[k.id]).length:0;
+  const labCell=k=>petSt.owned[k.id]?dexCell(k):lab[k.id]?`<div class="dex lab" title="연구실에서 ${lab[k.id]}명이 만났어요"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(k.name)}</span></div>`:dexCell(k);
+  const s1b=petSt.sem1?`<span class="sem-badge" title="1학기에 모은 도감">${ic('sparkle','ic-sm')}1학기 ${petSt.sem1.dex}종</span>`:'';
+  const dexSem=semOn()?`<div class="set-sec"><h4 class="dex-hd">이번 학기 도감 <span class="mail-n">${s2n+s3n} / ${(petS2On()?S2.length:0)+S3.length}</span>${s1b}${walkBtns}</h4>
+      ${S3.length?`<h5 class="dex-sub">말랑이 친구들 <span class="mail-n">${s3n} / ${S3.length}</span></h5><div class="pet-dex">${S3.map(dexCell).join('')}</div>`:''}
+      ${showS2?`<h5 class="dex-sub">시리즈 2 <span class="mail-n">${s2n} / ${S2.length}</span>${petS2On()?'':`<small class="dex-lock">연구실 도감 ${S2_NEED}종부터</small>`}</h5><div class="pet-dex">${S2.map(dexCell).join('')}</div>`:''}
+      <h4 class="dex-hd" style="margin-top:16px;">연구실 도감 <span class="mail-n">${labN} / ${S1.length}</span><small class="dex-lock">내 친구 ${petS1Dex()}</small></h4><div class="pet-dex">${S1.map(labCell).join('')}</div>`:'';
+  const dex=dexSem?dexSem+`
+      <h4 class="dex-hd" style="margin-top:14px;">도장깨기</h4><div class="pet-dex">${_petGiftCells()}</div></div>`:`<div class="set-sec"><h4 class="dex-hd">도감 <span class="mail-n">${petS1Dex()} / ${S1.length}</span>${own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:''}</h4><div class="pet-dex">${S1.map(dexCell).join('')}</div>
       ${showS2?`<h4 class="dex-hd" style="margin-top:14px;">시리즈 2 <span class="mail-n">${s2n} / ${S2.length}</span>${petS2On()?'':`<small class="dex-lock">도감 ${S2_NEED}마리부터</small>`}</h4><div class="pet-dex">${S2.map(dexCell).join('')}</div>`:''}
       ${showS3?`<h4 class="dex-hd" style="margin-top:14px;">말랑이 친구들 <span class="mail-n">${s3n} / ${S3.length}</span></h4><div class="pet-dex">${S3.map(dexCell).join('')}</div>`:''}
-      <h4 class="dex-hd" style="margin-top:14px;">도장깨기</h4><div class="pet-dex">${PET_KINDS.filter(k=>k.gift&&(!/^lab/.test(k.gift)||plazaOn())&&(petFxOn()||!/^(poop|flower)/.test(k.gift)||petSt.owned[k.id])).map(k=>{ const o=petSt.owned[k.id];   // 12-05 유진: 끝난 응가 · 꽃 칸은 「끝」 말고 아예 안 보이게(받은 건 그대로)
-        const G=petGiftRule(k.gift); let hv=0; try{ hv=G.have(); }catch(e){} const hint=`${G.lab} ${Math.min(G.need,hv)}/${G.need}${G.unit||''}`;
-        return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span><small class="dex-why">${esc(G.lab)} ${G.need}${esc(G.unit||'')}</small></button>`
-                 : `<div class="dex unk"><i>?</i><span>${hint}</span></div>`; }).join('')}</div>
+      <h4 class="dex-hd" style="margin-top:14px;">도장깨기</h4><div class="pet-dex">${_petGiftCells()}</div>
 </div>`;
   let det='';
   const id=_petSel&&petSt.owned[_petSel]?_petSel:own[0];
@@ -11466,19 +11493,24 @@ function petPanelHTML(){
     const full=Math.max(0,Math.round(100-Math.min(100,(Date.now()-(o.fedTs||0))/PET_FULL_MS*100)));
     const walking=petSt.active.includes(id);
     const colRow=K.cols&&K.cols.length>1?`<div class="pd-cols">${K.cols.map((c,i)=>`<button class="pd-col${(+o.cv||0)===i?' on':''}" style="background:${c[0]};border-color:${c[1]}" onclick="petSetCv('${id}',${i})" title="색 ${i+1}"></button>`).join('')}</div>`:'';
-    det=`<div class="set-sec pet-det"><div class="pd-hd"><canvas id="petDetCv" width="48" height="48"></canvas><div><b>${esc(petName(id))}</b><small>${esc(K.name)} ${K.gift?'선물':petStars(K.r)} · 함께한 지 ${days}일${o.n>1?` · ${o.n}번 만남`:''}</small></div></div>
+    det=`<div class="set-sec pet-det"><div class="pd-hd"><canvas id="petDetCv" width="48" height="48"></canvas><div><b>${esc(petName(id))}</b><small>${esc(K.name)} ${K.gift?'선물':petStars(K.r)}${o.sh?` · 반짝이${o.sh>1?' '+o.sh:''}`:''} · 함께한 지 ${days}일${o.n>1?` · ${o.n}번 만남`:''}</small></div></div>
       ${(()=>{ const pts=o.pats||0, l=petLvOf(pts), a0=PET_LV[l-1], a1=PET_LV[l]||a0, pc=l>=PET_LV_MAX?100:Math.round((pts-a0)/(a1-a0)*100), nx=Object.keys(PET_LV_GIFT).map(Number).find(k=>k>l);
         return `<div class="pm-bars"><label>친화도 <b class="pm-lv">Lv.${l}</b><span><i style="width:${pc}%"></i></span></label></div>
         <div class="pm-meta">${l>=PET_LV_MAX?'최고로 친해요!':`Lv.${l+1}까지 ${a1-pts}`}</div>`; })()}
       ${colRow}
       <div class="pm-meta">${o.flowers&&petFxOn()?`<svg class="ic"><use href="#i-flower"/></svg> 꽃 ${o.flowers}　`:''}<svg class="ic"><use href="#i-heart"/></svg> 쓰다듬기 ${o.pats||0}</div>
-      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
+      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${o.sh?`<button class="btn btn-out" onclick="petShToggle('${id}')"><svg class="ic"><use href="#i-sparkle"/></svg>${o.shOff?'반짝이로':'보통 모습으로'}</button>`:''}${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
   }
   const tg=`<div class="set-sec"><label class="set-row"><span><b>홈 화면에 세포 보이기</b></span><input type="checkbox" class="set-tg" ${petSt.hidden?'':'checked'} onchange="petHide()"></label></div>`;
   _pp={got,draw,det,dex,tg};
   return got+draw+det+dex+tg;
 }
 let _pp={};
+// 도장깨기 칸 (12-05 유진: 끝난 응가 · 꽃 칸은 「끝」 말고 아예 안 보이게, 받은 건 그대로)
+function _petGiftCells(){ return PET_KINDS.filter(k=>k.gift&&(!/^lab/.test(k.gift)||plazaOn())&&(petFxOn()||!/^(poop|flower)/.test(k.gift)||petSt.owned[k.id])).map(k=>{ const o=petSt.owned[k.id];
+    const G=petGiftRule(k.gift); let hv=0; try{ hv=G.have(); }catch(e){} const hint=`${G.lab} ${Math.min(G.need,hv)}/${G.need}${G.unit||''}`;
+    return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span><small class="dex-why">${esc(G.lab)} ${G.need}${esc(G.unit||'')}</small></button>`
+             : `<div class="dex unk"><i>?</i><span>${hint}</span></div>`; }).join(''); }
 function petPanelDraw(){
   const c=document.getElementById('petDetCv'); if(c&&_petSel) drawPet(c,_petSel,{frame:0,mode:'happy'});
   document.querySelectorAll('.pet-dex canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'}));
@@ -11560,6 +11592,7 @@ function petWalk(id){
   savePets(); petSync(); _petRefresh();
 }
 function petRename(id){ const v=prompt('세포 이름', petSt.owned[id].name||''); if(v===null) return; petSt.owned[id].name=v.trim().slice(0,12); savePets(); PETS.forEach(p=>{ if(p.id===id&&p.nm) p.nm.textContent=petName(id); }); _petRefresh(); }
+function petShToggle(id){ const o=petSt.owned[id]; if(!o||!o.sh) return; if(o.shOff) delete o.shOff; else o.shOff=true; savePets(); try{ petSync(); plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); }
 function petHide(){ petSt.hidden=!petSt.hidden; savePets(); petSync(); _petRefresh(); }
 // 2번째 시리즈: S2_START부터, 1번째 시리즈 도감을 S2_NEED마리 넘게 모은 사람에게만 뽑기에 나옴. 그때부터 보너스 뽑기는 덜 줌 (petTicketGive)
 const S2_START='2026-12-07', S2_NEED=88;   // 11-28 유진: 12/7부터
@@ -11567,13 +11600,34 @@ const petS1Dex=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); re
 // 말랑이 친구들 (s:3, 11-30 유진): S3_START부터 도감 조건 없이 모두에게
 const S3_START=S2_START;
 function petS3On(){ return ymdLocal(new Date())>=S3_START; }
-function petS2On(){ return ymdLocal(new Date())>=S2_START&&petS1Dex()>=S2_NEED; }
+// ── 새 학기 (12-05 유진, 12/7부터) ──
+// 기본 도감 98종 = 연구실 공동 도감: 광장에 올린 모두의 기본 도감을 합침 (누가 만나든 랩 칸이 채워짐)
+// 시리즈 2 · 말랑이 친구들 = 이번 학기 도감, 각자 0부터. 키우던 세포는 그대로, 1학기 기록은 배지로(petSt.sem1)
+// 시리즈 2는 연구실 도감이 S2_NEED종 넘으면 모두에게 열림
+const SEM_START=S2_START, semOn=()=>ymdLocal(new Date())>=SEM_START;
+const petS1Ids=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); return k&&!k.gift&&!k.s; });
+function labDexMap(){ const m={}, me=mailUser(), add=a=>(Array.isArray(a)?a:[]).forEach(id=>{ if(typeof id==='string') m[id]=(m[id]||0)+1; });
+  let list=typeof _plaza!=='undefined'&&_plaza; if(!list){ const c=plazaCache(); list=c&&Array.isArray(c.list)?c.list:[]; }
+  list.forEach(p=>{ if(!me||p.uid!==me.uid) add(p.s1); }); add(petS1Ids()); return m; }
+function labDexCount(){ const m=labDexMap(); return PET_KINDS.filter(k=>!k.gift&&!k.s&&m[k.id]).length; }
+const semKinds=()=>PET_KINDS.filter(k=>!k.gift&&(k.s===2||k.s===3));
+const petSemCount=()=>semKinds().filter(k=>petSt.owned[k.id]).length;
+function petSemSnap(){ if(!semOn()||petSt.sem1) return; petSt.sem1={d:petTodayKey(),dex:petS1Dex(),gifts:PET_KINDS.filter(k=>k.gift&&petSt.owned[k.id]).length}; savePets(); }
+function petS2On(){ return ymdLocal(new Date())>=S2_START&&(petS1Dex()>=S2_NEED||labDexCount()>=S2_NEED); }
 function petPick(tk){
+  if(semOn()){ petSemSnap();   // 새 학기: 70%는 이번 학기 도감에서, 30%는 연구실 도감에서 (랩이 아직 못 만난 친구가 절반쯤)
+    const SEM=PET_KINDS.filter(k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&!petSt.owned[k.id]));
+    if(SEM.length&&Math.random()<.7) return petPickFrom(SEM);
+    const S1=PET_KINDS.filter(k=>!k.gift&&!k.s), lab=labDexMap(), unk=S1.filter(k=>!lab[k.id]);
+    return petPickFrom(unk.length&&Math.random()<.5?unk:S1); }
+  return petPickFrom(PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&k.s&&!petSt.owned[k.id])));
+}
+function petPickFrom(ALL){
   // 희귀도: 흔함 62% · 드묾 30% · 아주 드묾 8%. 아직 없는 친구가 조금 더 잘 나옴
   // 희귀도 확률은 그대로, 고를 수 있는 친구가 없는 희귀도는 건너뜀
   // 절반쯤은 아직 없는 친구에서, 나머지는 전체에서 → 가끔 겹치면서 70종 다 모으는 데 평균 100일쯤 (시뮬레이션 4000번)
   // 12-05 유진: 새 도감(시리즈 2 · 말랑이 친구들)은 하루 1번 뽑기로만 새로 만남. 보너스 뽑기에서는 이미 있는 친구만(채우기용)
-  const ALL=PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&k.s&&!petSt.owned[k.id])), fresh=ALL.filter(k=>!petSt.owned[k.id]);
+  const fresh=ALL.filter(k=>!petSt.owned[k.id]);
   const src=(fresh.length&&Math.random()<.48)?fresh:ALL;
   const W={1:.62,2:.30,3:.08}, tiers=[1,2,3].filter(t=>src.some(k=>k.r===t));
   let rr=Math.random()*tiers.reduce((a,t)=>a+W[t],0), tier=tiers[tiers.length-1];
@@ -11584,6 +11638,7 @@ function petPick(tk){
 // 희귀도 별: 동글동글한 노란 별 (못 채운 칸은 연한 별)
 function petStars(r){ const st=on=>`<svg class="pstar${on?' on':''}" viewBox="0 0 24 24"><path d="M12 2.8c.5 0 .9.3 1.1.7l2.2 4.6 5 .7c1 .1 1.3 1.3.6 2l-3.6 3.5.9 5c.2 1-.9 1.7-1.7 1.2L12 18.1l-4.5 2.4c-.9.5-1.9-.3-1.7-1.2l.9-5-3.6-3.5c-.7-.7-.3-1.9.6-2l5-.7 2.2-4.6c.2-.4.6-.7 1.1-.7z"/></svg>`;
   return `<span class="pstars">${[1,2,3].map(i=>st(i<=r)).join('')}</span>`; }
+const PET_SHINY=.03;   // 반짝이 확률 (12-05 유진: 3%)
 async function petGacha(mode){
   const tk=mode==='ticket';
   if(_pgBusy||(tk?petTickets()<1:!petCanDraw())) return;
@@ -11593,11 +11648,12 @@ async function petGacha(mode){
   ov.innerHTML=`<div class="pg-card"><div class="pg-ball"><canvas id="pgCv" width="48" height="48"></canvas></div><b id="pgName">두근두근…</b><small id="pgSub"> </small><div class="pm-btns" id="pgBtns" style="visibility:hidden;"><button class="btn btn-pri" id="pgOk">반가워!</button></div></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('#pgCv'); let i=0, n=0;
-  const pick=petPick(tk);
+  const pick=petPick(tk), shiny=Math.random()<PET_SHINY;
   if(tk) petSt.tkUsed=(petSt.tkUsed||0)+1; else petSt.lastDraw=petTodayKey();
   const isNew=!petSt.owned[pick.id];
   if(isNew) petSt.owned[pick.id]={n:1,name:'',born:Date.now(),hap:70,fedTs:Date.now(),flowers:0,pats:0,cv:pick.cols?Math.floor(Math.random()*pick.cols.length):0};
   else petSt.owned[pick.id].n=(petSt.owned[pick.id].n||1)+1;
+  if(shiny){ const o=petSt.owned[pick.id]; o.sh=(o.sh||0)+1; delete o.shOff; }
   // 새로 뽑은 세포는 쉬는 상태로 (11/29 유진: 바로 메인 화면에 안 나오게). 산책은 내 세포에서 직접
   savePets();
   const egg=(f)=>{ const x=cv.getContext('2d'); x.clearRect(0,0,48,48); x.save(); x.translate(24,30); x.rotate((f%4<2?-1:1)*0.12*(f>8?2:1));
@@ -11606,10 +11662,11 @@ async function petGacha(mode){
       if(f>12){ x.strokeStyle='#C9A47A'; x.lineWidth=2; x.beginPath(); x.moveTo(-12,-2); x.lineTo(-6,-6); x.lineTo(-1,0); x.lineTo(5,-6); x.lineTo(12,-2); x.stroke(); }
       x.restore(); };
   const t=setInterval(()=>{ egg(n);
-    if(++n>16){ clearInterval(t); drawPet(cv,pick.id,{frame:0,mode:'happy'});
-      ov.querySelector('#pgName').textContent=`${pick.name}${isNew?'(이)가 나왔어요!':'를 또 만났어요'}`;
+    if(++n>16){ clearInterval(t); drawPet(cv,pick.id,{frame:0,mode:'happy',sh:shiny});
+      ov.querySelector('#pgName').textContent=shiny?`반짝이 ${pick.name}${isNew?'(이)가 나왔어요!':'를 만났어요!'}`:`${pick.name}${isNew?'(이)가 나왔어요!':'를 또 만났어요'}`;
+      if(shiny) ov.querySelector('.pg-card').classList.add('shiny');
       if(isNew) setTimeout(petGiftCheck,2200);   // 도감 10종마다 숫자 친구
-      ov.querySelector('#pgSub').innerHTML=`${petStars(pick.r)}${isNew?' 도감에 새로 등록':' 다시 만나서 반가워요'}`;
+      ov.querySelector('#pgSub').innerHTML=`${petStars(pick.r)}${shiny?' <b class="pg-sh">반짝이</b>':''}${isNew?' 도감에 새로 등록':shiny?'':' 다시 만나서 반가워요'}`;
       if(!isNew){ const o=petSt.owned[pick.id]; o.hap=Math.min(100,(o.hap||60)+10); savePets(); }
       ov.querySelector('#pgBtns').style.visibility='visible'; } }, 90);
   ov.querySelector('#pgOk').onclick=()=>{ ov.remove(); _petSel=pick.id; petSync(); _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} const a=PETS.find(p=>p.id===pick.id); if(a) petSay(a,'안녕! 잘 부탁해',3000); };
@@ -11784,7 +11841,7 @@ function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getI
   try{ localStorage.setItem('orgAdoptSeen',JSON.stringify(_adoptMine.map(a=>a.id).slice(0,100))); }catch(e){}
   const a=nw[0]; toast(`${nickGa(adoptTaker(a))} ${petKind(a.cellId).name}를 데려갔어요${nw.length>1?` 외 ${nw.length-1}마리`:''}`); }
 function adoptLeft(){ return Math.max(0,ADOPT_DAY-Math.max(adoptDayN(petSt.adoptDay),_adoptTookToday)); }
-async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true});
+async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true}); if((o.n||1)-(o.sh||0)<1) return toast('반짝이는 풀어줄 수 없어요',{warn:true});
   await adoptFetch(); const td=petTodayKey(), rd=Math.max(adoptDayN(petSt.relDay),_adoptRelToday); if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
@@ -12054,8 +12111,8 @@ function plazaMe(){
   const wk=plazaWeek(), ls=logs.filter(l=>(l.date||'')>=wk), wc=petWk();
   const gifts=PET_KINDS.filter(k=>k.gift&&petSt.owned[k.id]).map(k=>k.id);
   const rep=plazaRep();
-  return { nick:plazaNick().slice(0,12), rep, repName:plazaCellName(rep).slice(0,12), repLv:petLv(rep), repCv:+((petSt.owned[rep]||{}).cv)||0, walk:petSt.active.slice(0,5),
-    deco:plazaMyTot(), dex:petDexCount(), gifts, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
+  return { nick:plazaNick().slice(0,12), rep, repName:plazaCellName(rep).slice(0,12), repLv:petLv(rep), repCv:+((petSt.owned[rep]||{}).cv)||0, repSh:(o=>o&&o.sh>0&&!o.shOff?1:0)(petSt.owned[rep]), sh:Object.values(petSt.owned).reduce((a,o)=>a+(+o.sh||0),0), walk:petSt.active.slice(0,5),
+    deco:plazaMyTot(), dex:petDexCount(), gifts, s1:petS1Ids(), sem:petSemCount(), b1:petSt.sem1?+petSt.sem1.dex||0:0, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
     cells:Object.keys(petSt.owned).filter(id=>petKind(id)).length, n:ls.length, stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), seed:ls.filter(l=>isSeed(l.action)).length, days:new Set(ls.map(l=>l.date)).size,
     shot:(()=>{ const t0=new Date(wk+'T00:00:00').getTime(); return shotSets.filter(x=>(x.createdTs||x.updatedTs||0)>=t0).reduce((a,x)=>a+((x.items||[]).length),0)+shotLog.filter(x=>(x.ts||0)>=t0).length; })(),
     gk:(petSt.gm&&petSt.gm.key)||'', gb:(petSt.gm&&+petSt.gm.best)||0, gh:petSt.gmh||{},
@@ -12095,19 +12152,20 @@ function plazaRender(){
   labCheckWins();
   const others=_plaza.filter(p=>p.uid!==(me&&me.uid)), mine=Object.assign({uid:me&&me.uid},plazaMe());
   // 세포 왕 순위: 가진 세포 종류 수 (11-29 유진: 겹친 것 빼고) = 도감 + 도장깨기. 예전 버전이 올린 cells(겹친 것 포함)는 안 씀
-  const cellsOf=p=>(+p.dex||0)+((p.gifts||[]).length);
+  const SEM=semOn(), nSem=semKinds().length, cellsOf=SEM?(p=>+p.sem||0):(p=>(+p.dex||0)+((p.gifts||[]).length));   // 새 학기부터는 이번 학기 도감 수로
   const ranked=[mine].concat(others).sort((a,b)=>cellsOf(b)-cellsOf(a)||(b.ts||0)-(a.ts||0));
   const rankOf=p=>1+ranked.filter(q=>cellsOf(q)>cellsOf(p)).length;
   const nGift=PET_KINDS.filter(k=>k.gift).length, nDex=PET_KINDS.filter(k=>!k.gift).length;
   const sd=document.getElementById('pzSide'), sk=sd?sd.scrollTop:0;   // 다시 그려도 스크롤 자리 그대로 (12-02 유진: 데려가기 하면 스크롤이 왔다갔다)
   box.innerHTML=`${labMissionHTML()}
     ${plazaDecoHTML()}
-    <div class="set-sec"><h4>세포 왕 순위 <span class="mail-n">${others.length+1}명</span></h4><div class="plz-list">${ranked.map(p=>{ const isMe=p===mine, rk=rankOf(p);
+    ${SEM?`<div class="set-sec"><h4>연구실 도감 <span class="mail-n">${labDexCount()} / ${PET_KINDS.filter(k=>!k.gift&&!k.s).length}</span></h4><div class="lab-bar"><i style="width:${Math.round(labDexCount()/PET_KINDS.filter(k=>!k.gift&&!k.s).length*100)}%"></i></div></div>`:''}
+    <div class="set-sec"><h4>${SEM?'이번 학기 순위':'세포 왕 순위'} <span class="mail-n">${others.length+1}명</span></h4><div class="plz-list">${ranked.map(p=>{ const isMe=p===mine, rk=rankOf(p);
       return `<div class="plz-card${isMe?' me':''}"><span class="plz-rank r${Math.min(rk,4)}">${rk}위</span>
-      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" width="48" height="48"></canvas>
-      <div class="plz-info"><b>${esc(p.repName?`${p.repName} (${p.nick||'세포 친구'})`:(p.nick||'세포 친구'))}${isMe?' <em class="plz-me">나</em>':''}</b><small>세포 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span>마리 · 도감 ${p.dex||0}/${nDex} · 도장깨기 ${(p.gifts||[]).length}/${nGift} · 이번 주 MC ${p.wk===wk?p.mc||0:0}</small>${p.msg?`<span class="plz-msg">${esc(p.msg)}</span>`:''}</div>
+      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" data-sh="${p.repSh?1:0}" width="48" height="48"></canvas>
+      <div class="plz-info"><b>${esc(p.repName?`${p.repName} (${p.nick||'세포 친구'})`:(p.nick||'세포 친구'))}${isMe?' <em class="plz-me">나</em>':''}</b><small>${SEM?`이번 학기 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span> / ${nSem}${p.sh?` · 반짝이 ${p.sh}`:''}${p.b1?` · 1학기 ${p.b1}종`:''}`:`세포 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span>마리 · 도감 ${p.dex||0}/${nDex} · 도장깨기 ${(p.gifts||[]).length}/${nGift}`} · 이번 주 MC ${p.wk===wk?p.mc||0:0}</small>${p.msg?`<span class="plz-msg">${esc(p.msg)}</span>`:''}</div>
 </div>`; }).join('')}</div>${others.length?'':'<p class="set-p">아직 다른 사람은 없어요.</p>'}</div>`;
-  box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0}); });
+  box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0,sh:c.dataset.sh==='1'}); });
   plazaDecoDraw(box); if(sd) sd.scrollTop=sk;
 }
 function plazaHTML(){
@@ -12123,7 +12181,7 @@ async function plazaSend(to,kind,cellId){
   const st=_plazaDay();
   if(kind==='flower') return;   // 꽃 보내기는 뺌 (유진)
   if(kind==='cell'&&st.cell>=1) return toast('세포는 하루에 1번 보낼 수 있어요',{warn:true});
-  if(kind==='cell'){ const o=petSt.owned[cellId]; if(!o||(o.n||1)<2) return toast('겹친 세포(2마리 이상)만 보낼 수 있어요',{warn:true}); }
+  if(kind==='cell'){ const o=petSt.owned[cellId]; if(!o||(o.n||1)<2) return toast('겹친 세포(2마리 이상)만 보낼 수 있어요',{warn:true}); if((o.n||1)-(o.sh||0)<1) return toast('반짝이는 보낼 수 없어요',{warn:true}); }
   try{
     await fbDb.collection('presents').add({from:u.uid, fromNick:plazaNick(), to, kind, cellId:cellId||'', ts:Date.now(), claimed:false});
     if(kind==='flower') st.flower++; else { st.cell++; petSt.owned[cellId].n=(petSt.owned[cellId].n||2)-1; petWkAdd('gift'); }
@@ -12253,7 +12311,7 @@ function plazaDance(){ const last=_pmDance&&_pmDance.move; let mv; do{ mv=PM_MOV
 function pmSetEnts(ppl){
   const keep=new Map(_pm.ents.map(e=>[e.uid,e]));
   _pm.ents=ppl.map(p=>{ const e=keep.get(p.uid)||{uid:p.uid,x:0,y:0,dir:1,off:document.createElement('canvas')};
-    e.rep=p.rep; e.lab=p.adopt?(p.repName||(petKind(p.rep)||{}).name||''):`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`;   /* 풀어준 세포는 이름만 */ e.me=!!p.me; e.lv=+p.repLv||0; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
+    e.rep=p.rep; e.lab=p.adopt?(p.repName||(petKind(p.rep)||{}).name||''):`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`;   /* 풀어준 세포는 이름만 */ e.me=!!p.me; e.lv=+p.repLv||0; e.sh=!!p.repSh; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
 }
 function plazaMiniStop(){ if(_pm.t){ clearInterval(_pm.t); _pm.t=null; } }
 function plazaMiniTick(){ pmWith(_pmMini,pmTick); }
@@ -12316,7 +12374,7 @@ function pmTick(){
     e._mode=mode; e._jump=jump/q; });
   // 아래쪽(앞)에 있는 세포를 나중에 그림
   _pm.ents.slice().sort((a,b)=>a.y-b.y).forEach(e=>{
-    drawPet(e.off,e.rep,{frame:_pm.frame>>1,mode:e._mode,jump:e._jump,lv:e.lv,cv:e.cv});
+    drawPet(e.off,e.rep,{frame:_pm.frame>>1,mode:e._mode,jump:e._jump,lv:e.lv,cv:e.cv,sh:e.sh});
     const x=Math.round(e.x), y=Math.round(e.y);
     ctx.save(); if(e.dir<0){ ctx.translate(x+_pm.sp,y); ctx.scale(-1,1); ctx.drawImage(e.off,0,0,_pm.sp,_pm.sp); } else ctx.drawImage(e.off,x,y,_pm.sp,_pm.sp); ctx.restore();
     if(e._mode==='sleep'&&_pm.frame%10<6){ ctx.fillStyle='#7C8A9C'; ctx.font=`700 ${_pm.fs}px sans-serif`; ctx.fillText('z',x+_pm.sp-4*_pm.k,y+4*_pm.k); }
