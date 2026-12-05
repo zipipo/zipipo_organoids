@@ -458,6 +458,25 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 
 /* ═══ NOTEBOOK PRINT (실제 작업 기록 표를 그대로, 폭만 줄여서 인쇄) ═══ */
 #notePrintArea{display:none;}
+.note-sheet{position:relative;border:.5pt dashed #A1A1AA;padding:2mm;box-sizing:content-box;margin:0 0 9mm;}
+#notePrintArea table{min-width:0!important;}   /* 폰 화면용 min-width 640px이 인쇄 폭(15.6 cm = 590px)을 넘기지 않게 */
+.note-sheet>.note-group:last-child{margin-bottom:0;}
+.note-sheet .ns-no{position:absolute;right:0;bottom:-4.5mm;font-size:6pt;color:#A1A1AA;}
+#notePrintArea .note-group-hd .cont{font-size:6.5pt;font-weight:500;opacity:.75;margin-left:6px;}
+#notePrintArea.slot th,#notePrintArea.slot td{color:#18181B;border-color:#D4D4D8;font-size:7.2pt;}
+#notePrintArea.slot th{font-size:6.8pt;} #notePrintArea.slot .nd{color:#52525B;}
+@media print{ #notePrintArea .note-sheet{break-after:page;page-break-after:always;} #notePrintArea .note-sheet:last-child{break-after:auto;page-break-after:auto;} }
+.note-rng{display:flex;gap:4px;flex-wrap:wrap;margin:-2px 0 10px;} .note-rng button{padding:4px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);font:inherit;font-size:.76rem;cursor:pointer;color:var(--sub);} .note-rng button.on{background:var(--psoft);color:var(--tx);font-weight:700;border-color:transparent;}
+.note-day{border:1px solid var(--bd2,var(--bd));border-radius:10px;margin-bottom:6px;background:var(--sur);}
+.note-day>summary{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;list-style:none;font-size:.8rem;} .note-day>summary::-webkit-details-marker{display:none;}
+.note-day>summary input{width:auto;flex:none;margin:0;} .note-day>summary small{color:var(--mut);font-size:.72rem;}
+.nd-sum{display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0;} .nd-sum span{font-size:.68rem;padding:1px 7px;border-radius:999px;background:var(--hov);color:var(--sub);} .nd-sum span.x{background:#EFEBFA;color:#4B3F86;}
+.nd-n{font-style:normal;font-size:.7rem;color:var(--pri);font-weight:700;}
+.note-day .fold-ic{color:var(--mut);transition:transform .15s;display:inline-flex;} .note-day[open] .fold-ic{transform:rotate(90deg);}
+.nd-body{padding:0 8px 6px;border-top:1px solid var(--bd2,var(--bd));}
+.note-lr{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #F1F5F9;font-size:.78rem;flex-wrap:wrap;} .note-lr:last-child{border-bottom:none;}
+.note-lr input{width:auto;flex:none;} .note-lr .ln{font-weight:600;width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .note-lr .dd{color:var(--sub);width:40px;flex:none;}
+.note-lr .t{flex:1;min-width:60px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .note-lr .ok,.note-exr .ok{font-size:.68rem;color:#16A34A;font-weight:700;flex:none;} .note-lr .tbl-btn,.note-exr .tbl-btn{flex:none;font-size:.68rem;height:24px;padding:0 8px;} .note-lr{padding:3px 4px;}
 .note-by{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-2px 0 10px;font-size:.78rem;} .note-by>span{font-weight:700;color:var(--sub);} .note-by small{color:var(--mut);font-size:.72rem;}
 #noteBy{display:flex;gap:4px;flex-wrap:wrap;} #noteBy button{padding:5px 11px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);font:inherit;font-size:.78rem;cursor:pointer;color:inherit;} #noteBy button.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);font-weight:700;}
 .note-proj{font-weight:800;font-size:11pt;margin:2px 0 4px;padding:2px 0 3px;border-bottom:2px solid #27272A;color:#27272A;}
@@ -2442,19 +2461,19 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <div class="mbox" style="width:700px;">
     <h2>연구노트 인쇄</h2>
     <div class="mscroll">
-      <div style="font-size:.76rem;color:#94A3B8;margin-bottom:9px;line-height:1.5;">
-        선택한 작업 기록을 화면에 보이는 표 그대로(라인별 Date/Action/P·D/Plate/Ratio/Well/Stock/Memo), 실험노트에 오려 붙이기 좋게 폭만 줄여서 인쇄합니다. 인쇄(또는 PDF 저장) 후에는 자동으로 "인쇄됨"으로 표시되어, 다음번엔 아직 안 붙인 기록만 골라 이어서 뽑을 수 있어요.
-      </div>
+      
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:11px 13px;margin-bottom:11px;">
         <div><label>프로젝트</label><select id="noteProj" onchange="renderNoteList()" style="height:32px;"></select></div>
         <div><label>라인</label><select id="noteLine" onchange="renderNoteList()" style="height:32px;"></select></div>
-        <div><label>시작일</label><input type="date" id="noteFrom" onchange="renderNoteList()" style="height:32px;"></div>
-        <div><label>종료일</label><input type="date" id="noteTo" onchange="renderNoteList()" style="height:32px;"></div>
-        <div><label>붙일 폭 (cm)</label><input type="number" id="noteWidth" value="17" min="6" max="20" step="0.5" style="height:32px;width:70px;"></div>
+        <div><label>시작일</label><input type="date" id="noteFrom" onchange="noteRng='custom';renderNoteList()" style="height:32px;"></div>
+        <div><label>종료일</label><input type="date" id="noteTo" onchange="noteRng='custom';renderNoteList()" style="height:32px;"></div>
+        <div><label>붙일 칸</label><select id="noteSize" onchange="noteSizeSet(this.value)" style="height:32px;"><option value="slot">연구노트 18 × 19 cm</option><option value="free">폭 직접</option></select></div>
+        <div id="noteWidthBox" hidden><label>폭 (cm)</label><input type="number" id="noteWidth" value="17" min="6" max="20" step="0.5" style="height:32px;width:70px;"></div>
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteTree" checked style="width:auto;"> Tree 같이 인쇄</label></div>
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteOnlyUnprinted" checked onchange="renderNoteList()" style="width:auto;"> 미인쇄만 보기</label></div>
       </div>
       <div class="note-by"><span>묶어서 출력</span><div id="noteBy"></div></div>
+      <div class="note-rng" id="noteRng"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
         <span id="noteCount" style="font-size:.78rem;color:var(--sub);"></span>
         <div style="display:flex;gap:6px;">
@@ -2466,7 +2485,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
     </div>
     <div class="mfoot" style="display:flex;gap:8px;">
       <button class="btn btn-out" style="flex:1;" onclick="closeNoteModal()">닫기</button>
-      <button class="btn btn-pri" style="flex:2;" onclick="noteDoPrint()">인쇄 / PDF 저장</button>
+      <button class="btn btn-pri" style="flex:2;" id="notePrintBtn" onclick="noteDoPrint()">인쇄 / PDF 저장</button>
     </div>
   </div>
 </div>
@@ -9443,33 +9462,55 @@ function noteFilteredExps(){
   return exps.filter(e=>!(lineId&&!(e.lineIds||[]).includes(lineId))&&!(from&&e.date<from)&&!(to&&e.date>to)&&!(onlyUn&&e.printed)&&noteProjOk(noteProjOfExp(e))).sort((a,b)=>a.date.localeCompare(b.date)||(a.created||0)-(b.created||0));
 }
 function noteExpToggle(id){ const e=expById(id); if(!e) return; e.printed=!e.printed; saveExps(); renderNoteList(); }
+// 12-05 유진: 고를 게 너무 많고 하나씩 눌러야 해서 번거로움 → 기간 칩 + 날짜별로 접어 두고 날짜 체크 하나로 그날 전부
+const NOTE_RNG=[['today','오늘'],['week','이번 주'],['lweek','지난주'],['month','이번 달'],['all','전체']];
+let noteRng=(()=>{ try{ return localStorage.getItem('orgNoteRng')||'all'; }catch(e){ return 'all'; } })();
+function noteRngApply(k){ const t=new Date(); t.setHours(0,0,0,0); const f=d=>ymdLocal(d); let a='',b='';
+  if(k==='today'){ a=b=f(t); }
+  else if(k==='week'||k==='lweek'){ const m=new Date(t); m.setDate(t.getDate()-((t.getDay()+6)%7)-(k==='lweek'?7:0)); const e=new Date(m); e.setDate(m.getDate()+6); a=f(m); b=k==='week'?f(t):f(e); }
+  else if(k==='month'){ a=f(new Date(t.getFullYear(),t.getMonth(),1)); b=f(t); }
+  document.getElementById('noteFrom').value=a; document.getElementById('noteTo').value=b; }
+function noteSetRng(k){ noteRng=k; try{ localStorage.setItem('orgNoteRng',k); }catch(e){} if(k!=='custom') noteRngApply(k); renderNoteList(); }
+function noteRngRender(){ const el=document.getElementById('noteRng'); if(!el) return;
+  el.innerHTML=NOTE_RNG.map(([k,t])=>`<button class="${noteRng===k?'on':''}" onclick="noteSetRng('${k}')">${t}</button>`).join('')+(noteRng==='custom'?'<button class="on">직접</button>':''); }
+let _noteOpenDays=new Set();
+function noteDayToggle(d,on){ document.querySelectorAll(`.note-day[data-d="${d}"] .note-chk,.note-day[data-d="${d}"] .note-exp-chk`).forEach(c=>c.checked=on); noteDaySync(); }
+function noteDaySync(){ document.querySelectorAll('.note-day').forEach(g=>{ const cs=[...g.querySelectorAll('.note-chk,.note-exp-chk')], n=cs.filter(c=>c.checked).length, h=g.querySelector('.nd-all');
+    if(h){ h.checked=n===cs.length&&n>0; h.indeterminate=n>0&&n<cs.length; } const k=g.querySelector('.nd-n'); if(k) k.textContent=n===cs.length?'':`${n}/${cs.length}`; });
+  const all=[...document.querySelectorAll('.note-chk:checked,.note-exp-chk:checked')].length, pb=document.getElementById('notePrintBtn'); if(pb) pb.textContent=all?`인쇄 / PDF 저장 · ${all}건`:'인쇄 / PDF 저장'; }
 function renderNoteList(){
+  noteRngRender();
   const list=noteFilteredLogs(), xl=noteFilteredExps();
   document.getElementById('noteCount').textContent=`배양 ${list.length}건${xl.length?` · 실험 ${xl.length}건`:''}`;
   const el=document.getElementById('noteList');
-  const exHtml=xl.length?`<div class="note-exhd">실험 기록</div>`+xl.map(e=>`<div class="note-exr">
-      <input type="checkbox" class="note-exp-chk" data-id="${e.id}" ${e.printed?'':'checked'}>
-      <span class="d">${esc(e.date)}</span><b>${esc(e.name)}</b><span class="t">${esc([expLineNames(e).join(' · '),expShort(e)].filter(Boolean).join(' / '))}</span>
-      ${e.printed?'<span class="ok">인쇄됨</span>':''}<button class="tbl-btn" onclick="noteExpToggle('${e.id}')">${e.printed?'미인쇄로 표시':'인쇄됨으로 표시'}</button></div>`).join(''):'';
-  if(!list.length&&!xl.length){ el.innerHTML='<div style="color:#94A3B8;font-size:.85rem;padding:10px 0;">조건에 맞는 기록이 없습니다.</div>'; return; }
-  el.innerHTML=exHtml+list.map(lg=>{
-    const line=lines.find(l=>l.id===lg.lineId);
-    const label=line?lineTag(line):'(삭제된 라인)';
-    return `<div style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #F1F5F9;font-size:.78rem;flex-wrap:wrap;">
-      <input type="checkbox" class="note-chk" data-id="${lg.id}" style="width:auto;flex-shrink:0;" ${lg.printedToNotebook?'':'checked'}>
-      <span style="color:var(--sub);width:78px;flex-shrink:0;">${esc(lg.date)}</span>
-      <span style="font-weight:600;width:130px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(label)}</span>
-      <span class="pb ${pCls(lg.passage)}" style="flex-shrink:0;">P${lg.passage}</span>
-      <span style="color:var(--sub);width:50px;flex-shrink:0;">${esc(lg.dayInfo||'-')}</span>
-      <span class="badge ${badgeCls(lg.action)}" style="flex-shrink:0;">${esc(actLabel(lg.action))}</span>
-      <span style="flex:1;min-width:60px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(lg.details||'')}</span>
-      ${lg.printedToNotebook?'<span style="font-size:.68rem;color:#16A34A;font-weight:700;flex-shrink:0;">인쇄됨</span>':''}
-      <button class="tbl-btn" style="flex-shrink:0;" onclick="noteToggleManual('${lg.id}')">${lg.printedToNotebook?'미인쇄로 표시':'인쇄됨으로 표시'}</button>
-    </div>`;
-  }).join('');
+  if(!list.length&&!xl.length){ el.innerHTML='<div style="color:#94A3B8;font-size:.85rem;padding:10px 0;">조건에 맞는 기록이 없습니다.</div>'; noteDaySync(); return; }
+  const exRow=e=>`<div class="note-exr">
+      <input type="checkbox" class="note-exp-chk" data-id="${e.id}" ${e.printed?'':'checked'} onchange="noteDaySync()">
+      <b>${esc(e.name)}</b><span class="t">${esc([expLineNames(e).join(' · '),expShort(e)].filter(Boolean).join(' / '))}</span>
+      ${e.printed?'<span class="ok">인쇄됨</span>':''}<button class="tbl-btn" onclick="noteExpToggle('${e.id}')">${e.printed?'미인쇄로':'인쇄됨으로'}</button></div>`;
+  const lgRow=lg=>{ const line=lines.find(l=>l.id===lg.lineId), label=line?lineTag(line):'(삭제된 라인)';
+    return `<div class="note-lr">
+      <input type="checkbox" class="note-chk" data-id="${lg.id}" ${lg.printedToNotebook?'':'checked'} onchange="noteDaySync()">
+      <span class="ln">${esc(label)}</span>
+      <span class="pb ${pCls(lg.passage)}">P${lg.passage}</span><span class="dd">${esc(lg.dayInfo||'-')}</span>
+      <span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span>
+      <span class="t">${esc(lg.details||'')}</span>
+      ${lg.printedToNotebook?'<span class="ok">인쇄됨</span>':''}
+      <button class="tbl-btn" onclick="noteToggleManual('${lg.id}')">${lg.printedToNotebook?'미인쇄로':'인쇄됨으로'}</button></div>`; };
+  const days=[...new Set(list.map(l=>l.date).concat(xl.map(e=>e.date)))].sort().reverse(), wd=['일','월','화','수','목','금','토'];
+  const openAll=days.length<=2;
+  el.innerHTML=days.map(d=>{ const L=list.filter(l=>l.date===d), X=xl.filter(e=>e.date===d);
+    const cnt={}; L.forEach(l=>{ const a=actLabel(l.action); cnt[a]=(cnt[a]||0)+1; });
+    const sum=Object.entries(cnt).map(([a,n])=>`<span>${esc(a)}${n>1?' '+n:''}</span>`).join('')+(X.length?`<span class="x">실험${X.length>1?' '+X.length:''}</span>`:'');
+    const dt=new Date(d+'T00:00:00');
+    return `<details class="note-day" data-d="${d}" ${openAll||_noteOpenDays.has(d)?'open':''} ontoggle="_noteOpenDays[this.open?'add':'delete']('${d}')">
+      <summary><input type="checkbox" class="nd-all" onclick="event.stopPropagation()" onchange="noteDayToggle('${d}',this.checked)">
+        <b>${d.slice(5).replace('-','.')}</b><small>${wd[dt.getDay()]}</small><span class="nd-sum">${sum}</span><em class="nd-n"></em><span class="fold-ic">${ic('right')}</span></summary>
+      <div class="nd-body">${X.map(exRow).join('')}${L.map(lgRow).join('')}</div></details>`; }).join('');
+  noteDaySync();
 }
 
-function noteSelectAll(checked){ document.querySelectorAll('.note-chk,.note-exp-chk').forEach(c=>c.checked=checked); }
+function noteSelectAll(checked){ document.querySelectorAll('.note-chk,.note-exp-chk').forEach(c=>c.checked=checked); noteDaySync(); }
 
 function noteToggleManual(id){
   const lg=logs.find(l=>l.id===id); if(!lg) return;
@@ -9477,8 +9518,11 @@ function noteToggleManual(id){
   updateUI(); renderNoteList();
 }
 
+function noteSizeSet(v){ try{ localStorage.setItem('orgNoteSize',v); }catch(e){} const b=document.getElementById('noteWidthBox'); if(b) b.hidden=v!=='free'; }
 function openNoteModal(){
   noteProjOptions(); noteByRender();
+  const ns=(()=>{ try{ return localStorage.getItem('orgNoteSize')||'slot'; }catch(e){ return 'slot'; } })(); document.getElementById('noteSize').value=ns; noteSizeSet(ns);
+  if(noteRng!=='custom') noteRngApply(noteRng);
   noteLineOptions();
   renderNoteList();
   document.getElementById('noteModal').classList.add('open');
@@ -9497,7 +9541,8 @@ const NOTE_CLR={
 function noteDoPrint(){
   const ids=[...document.querySelectorAll('.note-chk:checked')].map(c=>c.dataset.id), xids=[...document.querySelectorAll('.note-exp-chk:checked')].map(c=>c.dataset.id);
   if(!ids.length&&!xids.length){ alert('인쇄할 기록을 선택하세요.'); return; }
-  const widthCm=parseFloat(document.getElementById('noteWidth').value)||17;
+  const slot=document.getElementById('noteSize').value!=='free';   // 18 × 19 칸: 사방 1 cm 여백 (자르는 선 16 × 17 cm, 안쪽 내용 15.6 × 16.6 cm)
+  const widthCm=slot?NOTE_SLOT.w:(parseFloat(document.getElementById('noteWidth').value)||17);
   const list=ids.map(id=>logs.find(l=>l.id===id)).filter(Boolean);
 
   // 실제 화면 타임라인과 같은 표(Date/Action/P·D/Plate/Ratio/Well/Stock/Memo)를 그대로, 라인별로 묶어서 출력
@@ -9594,11 +9639,41 @@ function noteDoPrint(){
   // Tree가 폭보다 넓으면 줄여서 한 줄에 맞춤 (재려고 잠깐 화면 밖에 펼침)
   pa.style.cssText='display:block;position:absolute;left:-99999px;top:0;';
   pa.querySelectorAll('.note-tree-in').forEach(t=>{ const w=t.parentElement.clientWidth, sw=t.scrollWidth; if(sw>w) t.style.zoom=(w/sw).toFixed(3); });
+  pa.classList.toggle('slot',slot); if(slot) notePaginate(pa);
   pa.style.cssText='';
   _notePrintIds=ids; _notePrintX=xids;
   setTimeout(()=>window.print(),50);
 }
 let _notePrintX=null;
+// 연구노트 18 × 19 cm 칸에 붙이기: 내용을 15.6 × 16.6 cm 장으로 나눔(표는 줄 단위로 이어서, 머리줄 다시), 장마다 2 mm 밖에 자르는 점선 → 잘라서 붙이면 사방 1 cm 여백
+const NOTE_SLOT={w:15.6,h:16.6};
+function notePaginate(pa){
+  const maxH=(NOTE_SLOT.h+.4-.35)*96/2.54, units=[...pa.children]; pa.innerHTML='';
+  let sh=null; const sheets=[];
+  const newSheet=()=>{ sh=document.createElement('div'); sh.className='note-sheet'; sh.style.width=NOTE_SLOT.w+'cm'; pa.appendChild(sh); sheets.push(sh); };
+  const fits=()=>sh.scrollHeight<=maxH;
+  const cont=g=>{ const h=g.querySelector('.note-group-hd'); if(h&&!h.querySelector('.cont')) h.insertAdjacentHTML('beforeend','<span class="cont">이어서</span>'); };
+  newSheet();
+  units.forEach((u,ui)=>{
+    sh.appendChild(u);
+    const nx0=units[ui+1];
+    if(fits()&&nx0&&sh.children.length>1&&(u.classList.contains('note-tree')||u.classList.contains('note-proj'))){   // Tree · 프로젝트 제목은 다음 표 첫 줄과 같은 장에
+      const t=nx0.cloneNode(true), tb0=t.querySelector('tbody'); if(tb0) [...tb0.rows].slice(1).forEach(r=>r.remove());
+      sh.appendChild(t); const ok=fits(); t.remove(); if(!ok){ sh.removeChild(u); newSheet(); sh.appendChild(u); }
+    }
+    if(fits()) return;
+    const tb=u.querySelector('tbody');
+    if(!tb||tb.rows.length<2){ if(sh.children.length>1){ sh.removeChild(u); newSheet(); sh.appendChild(u); }
+      if(!fits()) u.style.zoom=Math.max(.5,maxH/sh.scrollHeight).toFixed(3); return; }
+    const rows=[...tb.rows]; tb.innerHTML=''; let cur=u, ct=tb;
+    rows.forEach(r=>{ ct.appendChild(r); if(fits()) return; ct.removeChild(r);
+      if(!ct.rows.length){ if(sh.children.length>1){ sh.removeChild(cur); newSheet(); sh.appendChild(cur); } ct.appendChild(r); return; }
+      const nx=cur.cloneNode(true); nx.querySelector('tbody').innerHTML=''; cont(nx); newSheet(); sh.appendChild(nx); cur=nx; ct=nx.querySelector('tbody'); ct.appendChild(r); });
+  });
+  sheets.forEach((x,i)=>{ const last=x.lastElementChild; if(last&&last.classList.contains('note-proj')&&sheets[i+1]) sheets[i+1].prepend(last); });   // 프로젝트 제목만 장 끝에 남지 않게
+  sheets.filter(x=>!x.children.length).forEach(x=>x.remove());
+  const all=[...pa.querySelectorAll('.note-sheet')]; if(all.length>1) all.forEach((x,i)=>x.insertAdjacentHTML('beforeend',`<span class="ns-no">${i+1} / ${all.length}</span>`));
+}
 window.addEventListener('afterprint',()=>{
   if((_notePrintIds && _notePrintIds.length)||(_notePrintX&&_notePrintX.length)){
     const n=(_notePrintIds||[]).length+(_notePrintX||[]).length;
