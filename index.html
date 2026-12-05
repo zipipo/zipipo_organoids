@@ -463,6 +463,8 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 /* ═══ NOTEBOOK PRINT (실제 작업 기록 표를 그대로, 폭만 줄여서 인쇄) ═══ */
 #notePrintArea{display:none;}
 .fg-actpop{width:230px;} .fg-actl{display:flex;flex-direction:column;gap:2px;margin:6px 0;} .fg-acti{display:flex;align-items:center;gap:8px;border:none;background:none;font:inherit;font-size:.8rem;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--tx);text-align:left;} .fg-acti:hover{background:var(--hov);} .fg-acti i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);} .fg-actreset{font-size:.74rem;}
+.tbl-btn.sl-wchip{background:#E2F4E8;border-color:#BBE0C8;color:#2F6B4B;} .tbl-btn.sl-wchip:hover{background:#D3EEDC;} .tbl-btn.sl-wchip.on{background:#BFE6CF;border-color:#8FCDA9;color:#1E5437;font-weight:700;}   /* 늘 있는 well 1 – 10은 최근 칩과 다른 색 (12-05) */
+body[data-theme="dark"] .tbl-btn.sl-wchip{background:#24382C;border-color:#3C5A47;color:#B8E2C8;}
 .note-sheet{position:relative;border:.5pt dashed #A1A1AA;padding:2mm;box-sizing:content-box;margin:0 0 9mm;}
 #notePrintArea table{min-width:0!important;}   /* 폰 화면용 min-width 640px이 인쇄 폭(15.6 cm = 590px)을 넘기지 않게 */
 .note-sheet>.note-group:last-child{margin-bottom:0;}
@@ -3621,7 +3623,7 @@ function slRenderWellChips(){
   const el=document.getElementById('slWellChips'); if(!el) return;
   const cur=(document.getElementById('slNote').value||'').trim();
   el.innerHTML=Array.from({length:10},(_,i)=>'well '+(i+1)).map(w=>
-    `<button type="button" class="tbl-btn" style="${cur===w?'background:#EEF2FF;color:#4338CA;border-color:#C7D2FE;':''}" title="특이사항 칸에 채워요" onclick="document.getElementById('slNote').value='${w}';slRenderWellChips()">${w}</button>`).join('');
+    `<button type="button" class="tbl-btn sl-wchip${cur===w?' on':''}" title="특이사항 칸에 채워요" onclick="document.getElementById('slNote').value='${w}';slRenderWellChips()">${w}</button>`).join('');
 }
 function slPickRecentNote(i){
   const n=_slRecentNotes[i];
