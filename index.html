@@ -272,7 +272,7 @@ td{padding:6px 8px;border-bottom:1px solid var(--bd);font-size:.78rem;vertical-a
 .fg-pchip{border:1px solid var(--bd2);background:var(--sur);border-radius:99px;font:inherit;font-size:.74rem;font-weight:600;color:var(--sub);padding:4px 11px;cursor:pointer;} .fg-pchip small{color:var(--mut);font-weight:500;}
 .fg-pchip.on{background:var(--tx);border-color:var(--tx);color:var(--sur);} .fg-pchip.on small{color:var(--sur);opacity:.7;}
 .fg-ptag{display:inline-block;background:#EFEBFA;color:#4B3F86;border-radius:4px;padding:0 5px;margin-right:5px;font-weight:600;}
-.fg-proj{display:flex;align-items:center;gap:6px;margin:0;font-size:.76rem;color:var(--sub);} .fg-proj input{height:34px;width:150px;}
+.fg-proj{display:flex;align-items:center;gap:6px;margin:0;font-size:.76rem;color:var(--sub);} .fg-proj input{height:34px;width:150px;} .fg-projb{height:34px;min-width:120px;width:auto;}
 .pl-pttab{display:grid;grid-template-columns:70px 78px 70px 180px;gap:6px 10px;align-items:center;font-size:.76rem;margin:8px 0 4px;}
 .pl-pttab.s{grid-template-columns:70px 78px 70px 180px minmax(130px,260px);} .pl-pttab.m{grid-template-columns:70px 78px 70px 180px 120px;} .pl-pttab.s.m{grid-template-columns:70px 78px 70px 180px minmax(130px,260px) 120px;}
 .pl-pt{display:contents;} .pl-pt.hd>span{font-size:.68rem;color:var(--mut);font-weight:600;} .pl-pt select{height:28px;font-size:.74rem;width:100%;min-width:0;}
@@ -13681,7 +13681,9 @@ function figProjChips(re){ const ps=figProjects(); if(!ps.length) return '';
   const n=k=>figures.filter(f=>k==='__none'?!(f.project||'').trim():(f.project||'').trim()===k).length, none=n('__none');
   const chip=(k,t,c)=>`<button class="fg-pchip${_figProj===k?' on':''}" onclick="_figProj='${esc(jsEsc(k))}';${re}">${esc(t)}${c!=null?` <small>${c}</small>`:''}</button>`;
   return `<div class="fg-pchips">${chip('','전체',figures.length)}${ps.map(k=>chip(k,k,n(k))).join('')}${none?chip('__none','미분류',none):''}</div>`; }
-function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); if(v) f.project=v; else delete f.project; f.updated=Date.now(); saveFigures(); renderFig(); }
+function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); figDeckOf(f).forEach(x=>{ if(v) x.project=v; else delete x.project; x.updated=Date.now(); }); saveFigures(); renderFig(); }   // 같은 슬라이드 묶음은 같이
+// 12-05 유진: 글자 칸(datalist)은 값이 있으면 그 이름과 겹치는 것만 보여서 다른 프로젝트를 못 골랐음 → 라인 프로젝트와 같은 고르기 창, 목록 = 앱 프로젝트 전체 + figure에 쓴 것
+function figProjPick(btn,id){ const f=figById(id); if(!f) return; projPick(btn,f.project?[f.project]:[],false,a=>figSetProject(id,a[0]||''),figProjects()); }
 function figProjMany(ids,btn){ ids=ids.filter(id=>figById(id)); if(!ids.length) return;
   const cs=[...new Set(ids.map(id=>(figById(id).project||'').trim()))], cur=cs.length===1&&cs[0]?[cs[0]]:[];
   projPick(btn||document.activeElement,cur,false,a=>{ const v=a[0]||''; ids.forEach(id=>{ const f=figById(id); if(v) f.project=v; else delete f.project; }); _figPick.clear(); saveFigures(); renderFig(); toast(v?`「${v}」에 넣었어요`:'미분류로 뺐어요'); },figProjects()); }
@@ -13736,7 +13738,7 @@ function figEditor(f){
       <textarea class="fg-memo" rows="6" placeholder="예: 3×10⁴ cells/well, CM 1.5 ml" onchange="figSet('${f.id}','memo',this.value)">${esc(f.memo||'')}</textarea></div>`;
   return `<div class="fg-ehd"><button class="btn btn-out" onclick="figClose()">${ic('x','ic-sm')}닫기</button>
     <label class="fg-name">이름<input value="${esc(f.name||'')}" onchange="figSetName('${f.id}',this.value)"></label>
-    <label class="fg-proj">프로젝트<input list="figProjList" value="${esc(f.project||'')}" placeholder="미분류" onchange="figSetProject('${f.id}',this.value)"><datalist id="figProjList">${figProjects().map(p=>`<option value="${esc(p)}">`).join('')}</datalist></label>
+    <span class="fg-proj">프로젝트<button type="button" class="el-proj fg-projb" onclick="figProjPick(this,'${f.id}')">${f.project?(c=>`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(f.project)}</span>`)(projColor(f.project)):`<span class="pj-ph">${ic('folder','ic-sm')}미분류</span>`}</button></span>
     <span class="fg-saved" title="고칠 때마다 계정에 저장돼요">${ic('check','ic-sm')}자동 저장</span>
     <span class="fg-eacts"><button class="btn btn-out" onclick="figCopy('${f.id}')">이미지 복사</button><button class="btn btn-out" onclick="figPng('${f.id}')">PNG</button><button class="btn btn-pri" onclick="figPpt(${esc(JSON.stringify(figDeckOf(f).map(x=>x.id)))})">PPT${figDeckOf(f).length>1?` ${figDeckOf(f).length}장`:''}</button></span></div>
   ${figSlideStrip(f)}
