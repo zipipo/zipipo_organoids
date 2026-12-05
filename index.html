@@ -465,6 +465,7 @@ body[data-theme="dark"] .fs-chip button{color:var(--tx);}
 .fg-actpop{width:230px;} .fg-actl{display:flex;flex-direction:column;gap:2px;margin:6px 0;} .fg-acti{display:flex;align-items:center;gap:8px;border:none;background:none;font:inherit;font-size:.8rem;padding:5px 6px;border-radius:7px;cursor:pointer;color:var(--tx);text-align:left;} .fg-acti:hover{background:var(--hov);} .fg-acti i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);} .fg-actreset{font-size:.74rem;}
 .tbl-btn.sl-wchip{background:#E2F4E8;border-color:#BBE0C8;color:#2F6B4B;} .tbl-btn.sl-wchip:hover{background:#D3EEDC;} .tbl-btn.sl-wchip.on{background:#BFE6CF;border-color:#8FCDA9;color:#1E5437;font-weight:700;}   /* 늘 있는 well 1 – 10은 최근 칩과 다른 색 (12-05) */
 body[data-theme="dark"] .tbl-btn.sl-wchip{background:#24382C;border-color:#3C5A47;color:#B8E2C8;}
+.adp-fold>summary{list-style:none;cursor:pointer;} .adp-fold>summary::-webkit-details-marker{display:none;} .adp-fold>summary h4{display:inline-flex;align-items:center;gap:6px;} .adp-fold>summary h4::after{content:'';width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin-left:2px;opacity:.6;transition:transform .15s;} .adp-fold[open]>summary h4::after{transform:rotate(45deg);}
 .note-sheet{position:relative;border:.5pt dashed #A1A1AA;padding:2mm;box-sizing:content-box;margin:0 0 9mm;}
 #notePrintArea table{min-width:0!important;}   /* 폰 화면용 min-width 640px이 인쇄 폭(15.6 cm = 590px)을 넘기지 않게 */
 .note-sheet>.note-group:last-child{margin-bottom:0;}
@@ -11752,13 +11753,11 @@ function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getI
 function adoptLeft(){ return Math.max(0,ADOPT_DAY-Math.max(adoptDayN(petSt.adoptDay),_adoptTookToday)); }
 async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true});
   await adoptFetch(); const td=petTodayKey(), rd=Math.max(adoptDayN(petSt.relDay),_adoptRelToday); if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
-  if(!confirm(`${petName(id)} 한 마리를 광장에 풀어줄까요?`)) return;
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
   o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); savePets(); try{ petSync(); }catch(e){} await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
 async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const a=_adopt.find(x=>x.id===aid); if(!a) return;
-  if(a.from===u.uid){ if(!confirm('내가 풀어준 세포예요. 다시 데려올까요?')) return; }
-  else { await adoptFetch(); if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); if(!confirm(`${nickGa(a.nick||'친구')} 풀어준 ${(petKind(a.cellId)||{}).name||'세포'}를 데려갈까요?`)) return; }
+  if(a.from!==u.uid){ await adoptFetch(); if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); }   // 12-05 유진: 묻지 말고 누르면 바로
   const ref=fbDb.collection('adopt').doc(aid);
   try{ if(a.from===u.uid) await ref.delete(); else await fbDb.runTransaction(async t=>{ const d=await t.get(ref); if(!d.exists||d.data().takenBy) throw new Error('taken'); if(Date.now()-(d.data().ts||0)>ADOPT_KEEP) throw new Error('taken'); t.update(ref,{takenBy:u.uid,takenAt:Date.now()}); }); }
   catch(e){ await adoptFetch(); plazaMiniSync(); hubRender(); return toast(e.message==='taken'?'다른 사람이 먼저 데려갔어요':'못 데려왔어요',{warn:true}); }
@@ -11774,7 +11773,7 @@ async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const 
 function nickGa(n){ const c=String(n).slice(-1).charCodeAt(0); return n+(c>=0xAC00&&c<=0xD7A3?((c-0xAC00)%28?'이가':'가'):'가'); }
 function adoptHTML(){ if(!mailUser()||!plazaOn()) return ''; const me=mailUser().uid, L=_adopt.filter(a=>petKind(a.cellId));
   const md=t=>{ const x=new Date(t||0); return `${x.getMonth()+1}/${x.getDate()}`; };
-  const M=_adoptMine.slice(0,10), mine=M.length?`<div class="set-sec"><h4>데려간 친구 <span class="mail-n">${_adoptMine.length}</span></h4><div class="adp-list">${M.map(a=>`<div class="adp adp-taken"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc(petKind(a.cellId).name)}</b><small>${esc(nickGa(adoptTaker(a)))} 데려갔어요</small></div><small class="adp-d">${md(a.takenAt)}</small></div>`).join('')}</div></div>`:'';
+  const M=_adoptMine.slice(0,10), mine=M.length?`<details class="set-sec adp-fold"><summary><h4>내가 푼 세포 데려간 친구 <span class="mail-n">${_adoptMine.length}</span></h4></summary><div class="adp-list">${M.map(a=>`<div class="adp adp-taken"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc(petKind(a.cellId).name)}</b><small>${esc(nickGa(adoptTaker(a)))} 데려갔어요</small></div><small class="adp-d">${md(a.takenAt)}</small></div>`).join('')}</div></details>`:'';
   if(_adoptErr||!L.length) return mine;
   return mine+`<div class="set-sec"><h4>풀어준 세포 <span class="mail-n">${L.length}</span></h4><div class="adp-list">${L.map(a=>`<div class="adp"><canvas data-k="${esc(a.cellId)}" data-cv="${+a.cv||0}" width="48" height="48"></canvas><div><b>${esc((petKind(a.cellId)||{}).name||'')}${petSt.owned[a.cellId]?(a.from!==me&&petLv(a.cellId)<PET_LV_MAX?'<em class="adp-tag">Lv +3</em>':'<em class="adp-tag">도감에 있음</em>'):'<em class="adp-tag new">새 세포</em>'}</b><small>${esc(nickGa(a.nick||'친구'))} 풀어준 세포예요</small></div><button class="btn ${a.from===me?'btn-out':'btn-pri'}" onclick="plazaAdopt('${a.id}')">${a.from===me?'데려오기':'데려가기'}</button></div>`).join('')}</div></div>`; }
 // ── 광장 꾸미기: 모두 같이 쓰는 광장. 랩 전체 누적 기록(각자 광장 프로필의 tot를 더함)이 기준을 넘으면 물품이 정해진 자리에 생김
