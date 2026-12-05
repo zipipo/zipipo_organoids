@@ -2493,8 +2493,6 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         <div><label>라인</label><select id="noteLine" onchange="renderNoteList()" style="height:32px;"></select></div>
         <div><label>시작일</label><input type="date" id="noteFrom" onchange="noteRng='custom';renderNoteList()" style="height:32px;"></div>
         <div><label>종료일</label><input type="date" id="noteTo" onchange="noteRng='custom';renderNoteList()" style="height:32px;"></div>
-        <div><label>붙일 칸</label><select id="noteSize" onchange="noteSizeSet(this.value)" style="height:32px;"><option value="slot">연구노트 18 × 19 cm</option><option value="free">폭 직접</option></select></div>
-        <div id="noteWidthBox" hidden><label>폭 (cm)</label><input type="number" id="noteWidth" value="17" min="6" max="20" step="0.5" style="height:32px;width:70px;"></div>
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteTree" checked style="width:auto;"> Tree 같이 인쇄</label></div>
         <div style="padding-bottom:6px;"><label style="display:flex;align-items:center;gap:5px;cursor:pointer;margin:0;font-size:.78rem;"><input type="checkbox" id="noteOnlyUnprinted" checked onchange="renderNoteList()" style="width:auto;"> 미인쇄만 보기</label></div>
       </div>
@@ -9556,10 +9554,8 @@ function noteToggleManual(id){
   updateUI(); renderNoteList();
 }
 
-function noteSizeSet(v){ try{ localStorage.setItem('orgNoteSize',v); }catch(e){} const b=document.getElementById('noteWidthBox'); if(b) b.hidden=v!=='free'; }
 function openNoteModal(){
   noteProjOptions(); noteByRender();
-  const ns=(()=>{ try{ return localStorage.getItem('orgNoteSize')||'slot'; }catch(e){ return 'slot'; } })(); document.getElementById('noteSize').value=ns; noteSizeSet(ns);
   if(noteRng!=='custom') noteRngApply(noteRng);
   noteLineOptions();
   renderNoteList();
@@ -9579,8 +9575,8 @@ const NOTE_CLR={
 function noteDoPrint(){
   const ids=[...document.querySelectorAll('.note-chk:checked')].map(c=>c.dataset.id), xids=[...document.querySelectorAll('.note-exp-chk:checked')].map(c=>c.dataset.id);
   if(!ids.length&&!xids.length){ alert('인쇄할 기록을 선택하세요.'); return; }
-  const slot=document.getElementById('noteSize').value!=='free';   // 18 × 19 칸: 사방 1 cm 여백 (자르는 선 16 × 17 cm, 안쪽 내용 15.6 × 16.6 cm)
-  const widthCm=slot?NOTE_SLOT.w:(parseFloat(document.getElementById('noteWidth').value)||17);
+  // 늘 연구노트 18 × 19 칸에 맞춤 (12-05 유진: 고르는 칸 없이 기본으로). 사방 1 cm 여백: 자르는 선 16 × 17 cm, 안쪽 내용 15.6 × 16.6 cm
+  const slot=true, widthCm=NOTE_SLOT.w;
   const list=ids.map(id=>logs.find(l=>l.id===id)).filter(Boolean);
 
   // 실제 화면 타임라인과 같은 표(Date/Action/P·D/Plate/Ratio/Well/Stock/Memo)를 그대로, 라인별로 묶어서 출력
