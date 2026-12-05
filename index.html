@@ -13205,18 +13205,28 @@ function figActKey(a){
   if(/observ/i.test(a)) return 'Observation';
   return '기타';
 }
-function figActColor(a){ const k=figActKey(a); return figActUser()[k]||FIG_ACT_MILK[k]; }
+// 12-05 유진: 일정 기본 색은 그림의 프로젝트 색 계열로 자동 (액션마다 진하기만 다르게). 「기본 색」에서 직접 고른 색이 있으면 그게 먼저
+const FIG_TONE_T={'Media Change':0,'Observation':.14,'기타':.26,'Split':.4,'Reseeding':.5,'Stock':.6,'Harvest':.7,'Seeding':.82,'Fixation':.94};
+let _figToneIdx={};
+function figProjTone(proj,k){ const pc=projColor(proj), t=FIG_TONE_T[k]!=null?FIG_TONE_T[k]:.26;
+  const fill=t<.5?_mix(_mix(pc.bg,'#FFFFFF',.45),pc.bg,t*2):_mix(pc.bg,pc.bd,(t-.5)*1.7);
+  _figToneIdx[fill.toLowerCase()]={fill, stroke:_mix(pc.bd,pc.ht,.15+t*.45), ink:pc.ht};
+  return fill; }
+function figActColor(a,f){ const k=figActKey(a), u=figActUser()[k]; if(u) return u; return f&&f.project?figProjTone(f.project,k):FIG_ACT_MILK[k]; }
+// 직접 고르지 않은 알약 색을 지금 기본(프로젝트 색 계열)으로 다시 칠함
+function figRetone(f){ if(!f||!f.sched) return; (f.sched.tracks||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.colorSet) return; const lg=it.logId&&logs.find(l=>l.id===it.logId); it.color=figActColor(lg?lg.action:it.label,f); })); f.toneV=1; }
 // 알약 색: 팔레트 색이면 그 색의 맑은 바탕 · 테두리 · 진한 글자(탁한 갈색 글자 없이), 아니면 예전처럼 섞어서
 let _figPalIdx=null;
-function figPillColors(c){ if(!_figPalIdx){ _figPalIdx={}; PAL.forEach(p=>['bg','bd','hbg','tx'].forEach(k=>{ _figPalIdx[p[k].toLowerCase()]=p; })); }
+function figPillColors(c){ const tn=_figToneIdx[String(c||'').toLowerCase()]; if(tn) return tn; if(!_figPalIdx){ _figPalIdx={}; PAL.forEach(p=>['bg','bd','hbg','tx'].forEach(k=>{ _figPalIdx[p[k].toLowerCase()]=p; })); }
+  if(!_figToneIdx._all){ _figToneIdx._all=1; try{ projectsAll().forEach(q=>FIG_ACT_KEYS.forEach(k=>figProjTone(q,k))); }catch(e){} const t2=_figToneIdx[String(c||'').toLowerCase()]; if(t2) return t2; }
   const p=_figPalIdx[String(c||'').toLowerCase()];
   return p?{fill:_mix(p.bg,'#FFFFFF',.35),stroke:p.bd,ink:p.ht}:{fill:figMix(c,.82),stroke:c,ink:figDark(c)}; }
 function figActDefaults(btn,fid){ if(!document.body.contains(btn)) btn=document.querySelector('.fg-ph .link-btn[onclick^="figActDefaults"]')||btn; if(typeof petPopClose==='function') petPopClose(); document.getElementById('figActPop')?.remove(); const u=figActUser();
-  const m=document.createElement('div'); m.id='figActPop'; m.className='pet-pop fg-actpop';
-  m.innerHTML=`<b>일정 기본 색</b><div class="fg-actl">${FIG_ACT_KEYS.map(k=>`<button class="fg-acti" data-k="${esc(k)}"><i style="background:${u[k]||FIG_ACT_MILK[k]}"></i>${esc(k==='기타'?'직접 넣은 것':k)}</button>`).join('')}</div><button class="link-btn fg-actreset">처음 색으로</button>`;
+  const m=document.createElement('div'); m.id='figActPop'; m.className='pet-pop fg-actpop'; const f0=figById(fid);
+  m.innerHTML=`<b>일정 기본 색</b><div class="fg-actl">${FIG_ACT_KEYS.map(k=>`<button class="fg-acti" data-k="${esc(k)}"><i style="background:${u[k]||(f0&&f0.project?figProjTone(f0.project,k):FIG_ACT_MILK[k])}"></i>${esc(k==='기타'?'직접 넣은 것':k)}</button>`).join('')}</div><button class="link-btn fg-actreset">${f0&&f0.project?'프로젝트 색으로':'처음 색으로'}</button>`;
   document.body.appendChild(m); const rc=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,rc.bottom+6))+'px';
-  const apply=(k,col)=>{ const o=figActUser(), old=o[k]||FIG_ACT_MILK[k]; if(col) o[k]=col; else delete o[k]; try{ localStorage.setItem('orgFigActC',JSON.stringify(o)); }catch(e){} cloudPushDebounced();
-    const f=figById(fid); if(f&&f.sched){ (f.sched.tracks||[]).forEach(t=>(t.items||[]).forEach(it=>{ if(it.colorSet) return; const lg=it.logId&&logs.find(l=>l.id===it.logId); if(figActKey(lg?lg.action:it.label)===k) it.color=col||FIG_ACT_MILK[k]; })); figTouch(f); renderFig(); } };
+  const apply=(k,col)=>{ const o=figActUser(); if(col) o[k]=col; else delete o[k]; try{ localStorage.setItem('orgFigActC',JSON.stringify(o)); }catch(e){} cloudPushDebounced();
+    const f=figById(fid); if(f&&f.sched){ figRetone(f); figTouch(f); renderFig(); } };
   m.querySelectorAll('.fg-acti').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const k=b.dataset.k; figColorPick(b,'t',col=>{ apply(k,col); figActDefaults(btn,fid); }); });
   m.querySelector('.fg-actreset').onclick=()=>{ FIG_ACT_KEYS.forEach(k=>apply(k,'')); figActDefaults(btn,fid); };
   setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.fg-cpop'))){ m.remove(); document.removeEventListener('pointerdown',off); } }),0);
@@ -13683,6 +13693,7 @@ function renderFig(){
   const el=document.getElementById('figContent'); if(!el) return;
   figNormAll();
   const f=_figEdit&&figById(_figEdit);
+  if(f&&f.project&&!f.toneV){ figRetone(f); saveFigures(); }   // 예전 그림도 한 번은 프로젝트 색 계열로
   // 편집은 새 창(팝업)에서: 다시 그릴 때 왼쪽 칸 스크롤 위치는 그대로
   const side=document.querySelector('#figModal .fg-side'), keep=side?side.scrollTop:0;
   if(_figProj&&!figures.some(figInProj)) _figProj='';   // 고른 프로젝트에 남은 게 없으면 전체로
@@ -13729,12 +13740,12 @@ function figProjChips(re){ const ps=figProjects(); if(!ps.length) return '';
   const n=k=>figures.filter(f=>k==='__none'?!(f.project||'').trim():(f.project||'').trim()===k).length, none=n('__none');
   const chip=(k,t,c)=>{ const pc=k&&k!=='__none'?projColor(k):null; return `<button class="fg-pchip${_figProj===k?' on':''}"${pc?` style="--pc:${pc.bd};--pb:${pc.hbg}"`:''} onclick="_figProj='${esc(jsEsc(k))}';${re}">${pc?'<i></i>':''}${esc(t)}${c!=null?` <small>${c}</small>`:''}</button>`; };
   return `<div class="fg-pchips">${chip('','전체',figures.length)}${ps.map(k=>chip(k,k,n(k))).join('')}${none?chip('__none','미분류',none):''}</div>`; }
-function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); figDeckOf(f).forEach(x=>{ if(v) x.project=v; else delete x.project; x.updated=Date.now(); }); saveFigures(); renderFig(); }   // 같은 슬라이드 묶음은 같이
+function figSetProject(id,v){ const f=figById(id); if(!f) return; v=v.trim(); figDeckOf(f).forEach(x=>{ if(v) x.project=v; else delete x.project; x.updated=Date.now(); figRetone(x); }); saveFigures(); renderFig(); }   // 같은 슬라이드 묶음은 같이
 // 12-05 유진: 글자 칸(datalist)은 값이 있으면 그 이름과 겹치는 것만 보여서 다른 프로젝트를 못 골랐음 → 라인 프로젝트와 같은 고르기 창, 목록 = 앱 프로젝트 전체 + figure에 쓴 것
 function figProjPick(btn,id){ const f=figById(id); if(!f) return; projPick(btn,f.project?[f.project]:[],false,a=>figSetProject(id,a[0]||''),figProjects()); }
 function figProjMany(ids,btn){ ids=ids.filter(id=>figById(id)); if(!ids.length) return;
   const cs=[...new Set(ids.map(id=>(figById(id).project||'').trim()))], cur=cs.length===1&&cs[0]?[cs[0]]:[];
-  projPick(btn||document.activeElement,cur,false,a=>{ const v=a[0]||''; ids.forEach(id=>{ const f=figById(id); if(v) f.project=v; else delete f.project; }); _figPick.clear(); saveFigures(); renderFig(); toast(v?`「${v}」에 넣었어요`:'미분류로 뺐어요'); },figProjects()); }
+  projPick(btn||document.activeElement,cur,false,a=>{ const v=a[0]||''; ids.forEach(id=>{ const f=figById(id); if(v) f.project=v; else delete f.project; figRetone(f); }); _figPick.clear(); saveFigures(); renderFig(); toast(v?`「${v}」에 넣었어요`:'미분류로 뺐어요'); },figProjects()); }
 function figClose(){ _figEdit=null; _figSel.clear(); renderFig(); }
 // Esc로도 안 닫힘 (닫기 버튼으로만). Esc는 열린 색 고르기 창만 닫음
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&_figEdit&&document.querySelector('.fg-cpop')) petPopClose(); });
@@ -13898,19 +13909,19 @@ function figLogMemo(id,on){ const f=figById(id); if(!f||!f.sched) return; f.sche
 function figTrackLabel(id,tid,v){ const f=figById(id), t=figTrack(f,tid); if(!t) return; v=v.trim(); const l=lineById(t.lineId); t.label=(!v||(l&&v===lineTag(l)))?'':v; figTouch(f); renderFig(); }
 function figTrackPick(id,tid,logId,on){
   const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items||[];
-  if(on){ const lg=logs.find(l=>l.id===logId); if(lg&&!t.items.some(i=>i.logId===logId)){ const it={id:uid(),logId,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}; figMemoFill(f,it); t.items.push(it); } }
+  if(on){ const lg=logs.find(l=>l.id===logId); if(lg&&!t.items.some(i=>i.logId===logId)){ const it={id:uid(),logId,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action,f)}; figMemoFill(f,it); t.items.push(it); } }
   else t.items=t.items.filter(it=>it.logId!==logId);
   figTouch(f); renderFig();
 }
 function figTrackAll(id,tid,on){
   const f=figById(id), t=figTrack(f,tid); if(!t||!t.lineId) return; t.items=t.items||[];
-  if(on) logs.filter(l=>l.lineId===t.lineId).forEach(lg=>{ if(!t.items.some(i=>i.logId===lg.id)){ const it={id:uid(),logId:lg.id,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action)}; figMemoFill(f,it); t.items.push(it); } });
+  if(on) logs.filter(l=>l.lineId===t.lineId).forEach(lg=>{ if(!t.items.some(i=>i.logId===lg.id)){ const it={id:uid(),logId:lg.id,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action,f)}; figMemoFill(f,it); t.items.push(it); } });
   else t.items=t.items.filter(it=>!it.logId);
   figTouch(f); renderFig();
 }
 function figTrackAddItem(id,tid){ const f=figById(id), t=figTrack(f,tid); if(!t) return; const dv=document.getElementById('figAddDay_'+tid).value, lab=document.getElementById('figAddLab_'+tid).value.trim(); if(dv===''||!lab) return toast('Day와 이름을 적어 주세요.',{warn:true});
   const d=figDayAdd(figTrackZero(f,t),parseInt(dv)||0);
-  t.items=t.items||[]; t.items.push({id:uid(),date:d,label:lab,color:figActColor(lab)}); figTouch(f); renderFig(); }
+  t.items=t.items||[]; t.items.push({id:uid(),date:d,label:lab,color:figActColor(lab,f)}); figTouch(f); renderFig(); }
 function figItemSet(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.label=v; figTouch(f); renderFig(); }
 function figItemNote(id,tid,iid,v){ const f=figById(id), t=figTrack(f,tid), it=t&&t.items.find(x=>x.id===iid); if(!it) return; it.note=v.trim(); delete it.noteAuto; figTouch(f); renderFig(); }
 function figItemDel(id,tid,iid){ const f=figById(id), t=figTrack(f,tid); if(!t) return; t.items=t.items.filter(x=>x.id!==iid); figTouch(f); renderFig(); }
