@@ -1049,6 +1049,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .fg-part{border:1px solid var(--bd2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sur);}
 .fg-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .fg-ph b{font-size:.84rem;} .fg-ph small{font-size:.68rem;color:var(--mut);}
 .fg-drop{margin-left:auto;font-size:.72rem;color:var(--due);} .fg-phacts{margin-left:auto;display:flex;gap:10px;} .fg-phacts .link-btn{font-size:.72rem;} .fg-phacts .fg-drop{margin-left:0;}
+.fg-autol{display:flex;gap:6px;margin:8px 0 4px;} .fg-autoh{color:var(--sub);font-size:.72rem;} .fg-exp{white-space:nowrap;font-size:.78rem;}
 .fg-addparts{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .fg-addparts .fg-addpart:nth-child(3){grid-column:1 / -1;}
 .fg-grow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line,#EEF0F2);} .fg-grow span{flex:1;font-weight:600;font-size:.86rem;} .fg-grow small{color:var(--sub);font-size:.74rem;} .fg-gadd{margin-top:8px;height:34px;width:100%;}
 .fg-addpart{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:2px dashed var(--bd);border-radius:10px;background:transparent;font:inherit;color:var(--sub);cursor:pointer;}
@@ -13710,7 +13711,7 @@ function figDelMany(ids,all){
   const del=new Set(ids); figures=figures.filter(f=>!del.has(f.id)); ids.forEach(id=>_figPick.delete(id)); if(del.has(_figEdit)) _figEdit=null;
   saveFigures(); renderFig(); toast(`figure ${ids.length}개를 지웠어요`);
 }
-function figDup(id){ const f=figById(id); if(!f) return; const g=JSON.parse(JSON.stringify(f)); g.id=uid(); g.created=g.updated=Date.now(); g.name=f.name+' (복사)'; g._nameEdited=true; delete g.deck; delete g.deckOrd; figures.unshift(g); saveFigures(); renderFig(); }
+function figDup(id){ const f=figById(id); if(!f) return; const g=JSON.parse(JSON.stringify(f)); g.id=uid(); g.created=g.updated=Date.now(); g.name=f.name+' (복사)'; g._nameEdited=true; delete g.deck; delete g.deckOrd; delete g.exp; figures.unshift(g); saveFigures(); renderFig(); }
 // 한 창에서 슬라이드 여러 장 (12-05 유진: 한 장 다 차서 닫고 새로 만들면 앞에 뭐 했는지 까먹음). 같은 묶음 = f.deck, 순서 = deckOrd
 function figDeckOf(f){ if(!f||!f.deck) return f?[f]:[]; return figures.filter(x=>x.deck===f.deck).sort((a,b)=>(a.deckOrd||0)-(b.deckOrd||0)||(a.created||0)-(b.created||0)); }
 function figSlideAdd(id,copy){ const f=figById(id); if(!f) return; if(!f.deck){ f.deck=f.id; f.deckOrd=0; }
@@ -13861,6 +13862,7 @@ function figEditor(f){
   return `<div class="fg-ehd"><button class="btn btn-out" onclick="figClose()">${ic('x','ic-sm')}닫기</button>
     <label class="fg-name">이름<input value="${esc(f.name||'')}" onchange="figSetName('${f.id}',this.value)"></label>
     <span class="fg-proj">프로젝트<button type="button" class="el-proj fg-projb" onclick="figProjPick(this,'${f.id}')">${f.project?(c=>`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(f.project)}</span>`)(projColor(f.project)):`<span class="pj-ph">${ic('folder','ic-sm')}미분류</span>`}</button></span>
+    ${(()=>{ const d0=figDeckOf(f)[0], e=(f.exp&&expById(f.exp))||(d0&&d0.exp&&expById(d0.exp)); return e?`<button class="link-btn fg-exp" onclick="expOpen('${e.id}')" title="이 Figure를 만든 실험 기록">실험 · ${esc(e.name)}</button>`:''; })()}
     <span class="fg-saved" title="고칠 때마다 계정에 저장돼요">${ic('check','ic-sm')}자동 저장</span>
     <span class="fg-eacts"><button class="btn btn-out" onclick="figCopy('${f.id}')">이미지 복사</button><button class="btn btn-out" onclick="figPng('${f.id}')">PNG</button><button class="btn btn-pri" onclick="figPpt(${esc(JSON.stringify(figDeckOf(f).map(x=>x.id)))})">PPT${figDeckOf(f).length>1?` ${figDeckOf(f).length}장`:''}</button></span></div>
   ${figSlideStrip(f)}
@@ -14020,7 +14022,7 @@ function figPlateEditor(f,pi){
   <div class="fg-part">${step(2,'라인',`<small>어느 well에 seeding · 테두리 색</small>`)}
     <div class="fg-chips">${(pm.lines||[]).map(x=>{ const L=figLn(x,date); return L?`<span class="fg-chip${figBrushOn('l',x.id)}" style="--rc:${x.color}"><button class="rc" onclick="figLineColorPick(this,'${f.id}','${x.id}')" title="색"><i class="ring"></i></button><button onclick="figPick('${f.id}','l','${x.id}')">${esc(L.tag)}</button><button class="x" onclick="figPlLineName('${f.id}','${x.id}')" title="그림에 들어갈 이름 고치기">${ic('edit','ic-sm')}</button><button class="x" onclick="figPlLineDel('${f.id}','${x.id}')" title="빼기">×</button></span>`:''; }).join('')}
       <select class="fg-addsel" onchange="figPlLineAdd('${f.id}',this.value)">${figLineOptsHtml('',used,'<option value="">+ 라인</option><option value="__custom">직접 입력</option>')}</select></div></div>
-  <div class="fg-part">${step(3,'조건',`<small>${ax?'이 줄 전체 조건':'처리 · well 안 색'}</small>`)}
+  <div class="fg-part">${step(3,'조건',`<small>${ax?'이 줄 전체 조건':'처리 · well 안 색'}</small>${(pm.conds||[]).length?`<span class="fg-phacts"><button class="link-btn" onclick="figAutoPick(this,'${f.id}',${pi})" title="라인 × 조건을 well에 차례로">자동 배치</button></span>`:''}`)}
     <div class="fg-conds">${(pm.conds||[]).map(cd=>`<div class="fg-cd${figBrushOn('c',cd.id)}"><button class="fg-dot" style="background:${cd.color}" onclick="figCondColorPick(this,'${f.id}','${cd.id}')" title="색"></button>
       <input value="${esc(cd.name)}" onchange="figCondName('${f.id}','${cd.id}',this.value)"><button class="btn btn-out fg-apply" onclick="figPick('${f.id}','c','${cd.id}')">${figBrushOn('c',cd.id)?'붓 내려놓기':'칠하기'}</button><button class="tbl-btn" onclick="figCondDel('${f.id}','${cd.id}')">${ic('x','ic-sm')}</button></div>`).join('')}</div>
     <div class="fg-add"><input id="figCondNew" placeholder="새 조건 · 여러 개는 쉼표 (0, 1, 10 µM)" onkeydown="if(event.key==='Enter')figCondAdd('${f.id}')"><button class="btn btn-out" onclick="figCondAdd('${f.id}')">추가</button></div>
@@ -14078,6 +14080,38 @@ function figClearSel(id){ const f=figById(id); if(!f) return;
   _figSel.forEach(k=>{ const o=figWellOf(f,k); if(o) delete o.pl.wells[o.wk]; }); figTouch(f); renderFig(); }
 function figSelAll(id,only){ const f=figById(id); if(!f||!f.plate) return; _figSel.clear(); _figAxis=null; f.plate.plates.forEach((pl,pi)=>{ if(only!=null&&pi!==only) return; const [R,C]=FIG_FORMATS[pl.format]; for(let i=0;i<R;i++) for(let j=0;j<C;j++) _figSel.add(pi+':'+String.fromCharCode(65+i)+(j+1)); }); renderFig(); }
 // 조건 더하기: 한 개면 그대로, 쉼표로 여러 개면 한 색의 진하기 차이로 (예: 「Cis 0, 1, 10 µM」 → Cis 0 µM · Cis 1 µM · Cis 10 µM)
+// 조건 비교 틀 자동 배치 (12-05): 라인마다 줄을 나눠 받고, 그 안에서 조건마다 well n개씩 차례로. 칠해 둔 well은 지우고 새로
+function figAutoFit(f,pi){ const pl=f.plate.plates[pi], [R,C]=FIG_FORMATS[pl.format], K=Math.max(1,(f.plate.conds||[]).length), Ln=Math.max(1,(f.plate.lines||[]).length);
+  return [1,2,3,4,6].filter(n=>Math.ceil(K*n/C)*Ln<=R); }
+function figAutoLay(id,pi,n){ const f=figById(id); if(!f||!f.plate) return; document.getElementById('figAutoPop')?.remove();
+  const pm=f.plate, pl=pm.plates[pi], [R,C]=FIG_FORMATS[pl.format], conds=pm.conds||[], lns=(pm.lines||[]).length?pm.lines:[null];
+  if(!conds.length) return toast('조건을 먼저 넣어 주세요.',{warn:true});
+  const per=Math.ceil(conds.length*n/C); if(per*lns.length>R) return toast('이 plate에는 칸이 모자라요. 더 큰 plate나 well 수를 줄여 주세요.',{warn:true});
+  if(Object.keys(pl.wells||{}).length&&!confirm('칠해 둔 well을 지우고 자동으로 배치할까요?')) return;
+  pl.wells={}; delete pl.rowC; delete pl.colC;
+  lns.forEach((x,li)=>{ let k=0; conds.forEach(cd=>{ for(let r=0;r<n;r++,k++){ const row=li*per+Math.floor(k/C), col=k%C; const w={c:cd.id}; if(x) w.l=x.id; pl.wells[String.fromCharCode(65+row)+(col+1)]=w; } }); });
+  _figSel.clear(); figTouch(f); renderFig(); toast(`라인 ${lns[0]?lns.length:0}개 × 조건 ${conds.length}개 × well ${n}개씩 배치했어요`); }
+function figAutoPick(btn,id,pi){ document.getElementById('figAutoPop')?.remove(); const f=figById(id); if(!f||!f.plate) return;
+  if(!(f.plate.conds||[]).length) return toast('조건을 먼저 넣어 주세요.',{warn:true});
+  const ns=figAutoFit(f,pi); if(!ns.length) return toast('이 plate에는 라인 × 조건이 다 안 들어가요. 더 큰 plate로 바꿔 주세요.',{warn:true});
+  const m=document.createElement('div'); m.id='figAutoPop'; m.className='pet-pop fg-actpop';
+  m.innerHTML=`<b>조건마다 well 몇 개씩</b><div class="fg-autol">${ns.map(n=>`<button class="tbl-btn" onclick="figAutoLay('${id}',${pi},${n})">${n}개</button>`).join('')}</div><small class="fg-autoh">라인마다 줄을 나눠서, 조건 순서대로</small>`;
+  document.body.appendChild(m); const rc=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=Math.max(8,Math.min(innerHeight-m.offsetHeight-8,rc.bottom+6))+'px';
+  setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',off); } }),0); }
+// 실험 기록 → Figure 묶음 (12-05 유진: 실험 하나 = 슬라이드 묶음). 실험 날짜 = Day 0, 그날부터 기록이 일정에 들어가고, 라인이 plate map에. 실험 내용은 메모로
+function expFigOf(id){ return figures.find(f=>f.exp===id); }
+function expFig(id){ const e=expById(id); if(!e) return;
+  let f=expFigOf(id);
+  if(!f){ const now=Date.now(), ls=(e.lineIds||[]).filter(x=>lineById(x));
+    f={id:uid(),kind:'fig',date:e.date,memo:String(e.memo||'').trim(),sched:null,plate:null,grow:null,created:now,exp:id,title:e.name,_titleEdited:true,name:`${ymd6(e.date)} ${e.name}`,_nameEdited:true};
+    const pj=[...new Set(ls.map(x=>(lineById(x).project||'').trim()).filter(Boolean))]; if(pj.length===1) f.project=pj[0];
+    figures.unshift(f);
+    f.sched={zero:e.date,showDate:true,tracks:(ls.length?ls.slice(0,FIG_MAX.tracksWith):['']).map(x=>({id:uid(),lineId:x,label:'',zero:x?e.date:'',items:[]}))};
+    f.sched.tracks.forEach(t=>{ if(!t.lineId) return; logs.filter(l=>l.lineId===t.lineId&&l.date>=e.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.seq||0)-(b.seq||0)).forEach(lg=>t.items.push({id:uid(),logId:lg.id,date:lg.date,label:figActLabel(lg),color:figActColor(lg.action,f)})); });
+    if(ls.length){ const keep=bulkLines; bulkLines=ls; figAddPlate(f.id,true); bulkLines=keep; f.plate.lines=f.plate.lines.filter(x=>ls.includes(x.id)); }
+    figTouch(f); toast('실험 기록으로 Figure를 만들었어요'); }
+  expClose(); setTab('fig'); _figEdit=f.id; _figSel.clear(); _figTab=''; renderFig(); }
+function expToFig(){ const d=_expD; if(!d) return; expSave(); if(d.id&&expById(d.id)) expFig(d.id); }
 function figCondAdd(id){
   const f=figById(id); if(!f||!f.plate) return; const inp=document.getElementById('figCondNew'), v=(inp&&inp.value||'').trim();
   const cs=f.plate.conds, base=figPalNext(f.plate,'c');
@@ -14208,7 +14242,7 @@ function expRender(){
       <label class="ex-f">내용<textarea id="exMemo" rows="8" placeholder="자유롭게 (엔터로 줄바꿈)&#10;예: Y-27632 10 mM, 50 µL × 20개, Lot A123, -20℃ 2번 칸" oninput="_expD.memo=this.value">${esc(d.memo||'')}</textarea></label>
     </div>
     <div class="mfoot ex-foot">${d.id?`<button class="btn btn-out ex-del" onclick="expDel('${d.id}')">${ic('trash','ic-sm')}삭제</button>`:''}
-      <button class="btn btn-out" onclick="expClose()">닫기</button><button class="btn btn-pri" onclick="expSave()">저장</button></div>`;
+      <button class="btn btn-out" onclick="expClose()">닫기</button><button class="btn btn-out" onclick="expToFig()" title="이 실험으로 Figure 슬라이드 묶음 (저장하고 열어요)">${ic('chart','ic-sm')}${d.id&&expFigOf(d.id)?'Figure 열기':'Figure 만들기'}</button><button class="btn btn-pri" onclick="expSave()">저장</button></div>`;
   const q=document.getElementById('exPastQ'); if(q&&_expPast&&document.activeElement!==q&&_expQ) { q.focus(); q.setSelectionRange(q.value.length,q.value.length); }
 }
 // 지난 기록: 최근 것부터, 이름 · 내용으로 찾기. 누르면 이름 · 내용(· 라인)을 그대로 가져옴 (날짜는 지금 고른 날)
