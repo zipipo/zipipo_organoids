@@ -11103,6 +11103,7 @@ window.addEventListener('storage',e=>{ if(e.key!=='orgPets'||!e.newValue) return
 function petTickets(){ return Math.max(0,(petSt.tkKeys||[]).length-(petSt.tkUsed||0)); }
 function petTicketGive(key,why,quiet){ const a=petSt.tkKeys||(petSt.tkKeys=[]); if(a.includes(key)) return false;
   if(petS2On()&&/^(cu:|visit:|lv5:|work:)/.test(key)) return false;   // 2번째 시리즈부터는 보너스를 아껴서 (11-28 유진: 좀 어렵게)
+  if(/^lv\d+:/.test(key)&&ymdLocal(new Date())>=S2_START) return false;   // 12-05 유진: 새 업데이트(12/7)부터 쓰다듬기 친화도로는 보너스 안 줌
   a.push(key); savePets();
   if(!quiet) toast(`보너스 뽑기 1장 · ${why}`); try{ _petRefresh(); if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} return true; }
 // 깜짝 선물 시간: 주마다 평일 하루 10–17시 중 2시간 (주 번호로 정해서 모두 같음, 미리 안 알려 줌). 그 사이에 앱을 열어 두면 선물
@@ -11536,11 +11537,12 @@ const petS1Dex=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); re
 const S3_START=S2_START;
 function petS3On(){ return ymdLocal(new Date())>=S3_START; }
 function petS2On(){ return ymdLocal(new Date())>=S2_START&&petS1Dex()>=S2_NEED; }
-function petPick(){
+function petPick(tk){
   // 희귀도: 흔함 62% · 드묾 30% · 아주 드묾 8%. 아직 없는 친구가 조금 더 잘 나옴
   // 희귀도 확률은 그대로, 고를 수 있는 친구가 없는 희귀도는 건너뜀
   // 절반쯤은 아직 없는 친구에서, 나머지는 전체에서 → 가끔 겹치면서 70종 다 모으는 데 평균 100일쯤 (시뮬레이션 4000번)
-  const ALL=PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))), fresh=ALL.filter(k=>!petSt.owned[k.id]);
+  // 12-05 유진: 새 도감(시리즈 2 · 말랑이 친구들)은 하루 1번 뽑기로만 새로 만남. 보너스 뽑기에서는 이미 있는 친구만(채우기용)
+  const ALL=PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&k.s&&!petSt.owned[k.id])), fresh=ALL.filter(k=>!petSt.owned[k.id]);
   const src=(fresh.length&&Math.random()<.48)?fresh:ALL;
   const W={1:.62,2:.30,3:.08}, tiers=[1,2,3].filter(t=>src.some(k=>k.r===t));
   let rr=Math.random()*tiers.reduce((a,t)=>a+W[t],0), tier=tiers[tiers.length-1];
@@ -11560,7 +11562,7 @@ async function petGacha(mode){
   ov.innerHTML=`<div class="pg-card"><div class="pg-ball"><canvas id="pgCv" width="48" height="48"></canvas></div><b id="pgName">두근두근…</b><small id="pgSub"> </small><div class="pm-btns" id="pgBtns" style="visibility:hidden;"><button class="btn btn-pri" id="pgOk">반가워!</button></div></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('#pgCv'); let i=0, n=0;
-  const pick=petPick();
+  const pick=petPick(tk);
   if(tk) petSt.tkUsed=(petSt.tkUsed||0)+1; else petSt.lastDraw=petTodayKey();
   const isNew=!petSt.owned[pick.id];
   if(isNew) petSt.owned[pick.id]={n:1,name:'',born:Date.now(),hap:70,fedTs:Date.now(),flowers:0,pats:0,cv:pick.cols?Math.floor(Math.random()*pick.cols.length):0};
