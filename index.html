@@ -1049,7 +1049,8 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .fg-part{border:1px solid var(--bd2);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--sur);}
 .fg-ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .fg-ph b{font-size:.84rem;} .fg-ph small{font-size:.68rem;color:var(--mut);}
 .fg-drop{margin-left:auto;font-size:.72rem;color:var(--due);} .fg-phacts{margin-left:auto;display:flex;gap:10px;} .fg-phacts .link-btn{font-size:.72rem;} .fg-phacts .fg-drop{margin-left:0;}
-.fg-addparts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fg-addparts{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .fg-addparts .fg-addpart:nth-child(3){grid-column:1 / -1;}
+.fg-grow{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line,#EEF0F2);} .fg-grow span{flex:1;font-weight:600;font-size:.86rem;} .fg-grow small{color:var(--sub);font-size:.74rem;} .fg-gadd{margin-top:8px;height:34px;width:100%;}
 .fg-addpart{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 8px;border:2px dashed var(--bd);border-radius:10px;background:transparent;font:inherit;color:var(--sub);cursor:pointer;}
 .fg-addpart:hover{background:var(--hov);color:var(--tx);} .fg-addpart b{font-size:.8rem;} .fg-addpart small{font-size:.66rem;color:var(--mut);} .fg-addpart .ic{width:18px;height:18px;}
 .fg-track{border:1px solid var(--bd2);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;} .fg-track.closed{padding:4px 8px;}
@@ -13552,24 +13553,82 @@ function figDrawPlates(D,L,ox,oy,f,sel,hl){
   return geo;
 }
 // 한 Figure 전체 배치: 제목 → Experiment Schedule → Plate map → 메모
+// ── 성장 곡선 (12-05 유진): 라인마다 기록의 최종 well · dome 수를 날짜 축에. passage가 오른 날은 점 위에 새 P
+// f.grow = {metric:'well'|'dome', align:true면 라인마다 첫 기록 = Day 0, lines:[{id,color}]}
+const GROW_COLS=['#E07A95','#4FA37A','#5E8FD6','#E08F3E','#9A78D0','#3FA3A3'], GROW_MAX=6;
+function figGrowSeries(lineId,metric){
+  const out=[]; logs.filter(l=>l.lineId===lineId).sort((a,b)=>a.date.localeCompare(b.date)||(a.seq||0)-(b.seq||0)).forEach(lg=>{
+    const raw=metric==='dome'?lg.domes:lg.finalWells, v=parseFloat(String(raw==null?'':raw).replace(/[^0-9.]/g,''));
+    const up=isPassageUp(lg.action), p=parseP(lg.passage)+(up?1:0);
+    if(!isFinite(v)){ if(up&&out.length) out[out.length-1].pUp=out[out.length-1].pUp||null; return; }
+    const pt={date:lg.date,v,p,pUp:up||!out.length?`P${p}`:null};
+    if(out.length&&out[out.length-1].date===lg.date) out[out.length-1]=Object.assign(pt,{pUp:pt.pUp||out[out.length-1].pUp}); else out.push(pt); });
+  return out; }
+function figGrowNice(max){ if(max<=0) return {top:1,step:1}; const raw=max/5, m=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(x=>x*m).find(x=>x>=raw)||10*m; return {top:Math.ceil(max/st)*st,step:st}; }
+function figGrowLayout(g){
+  const ss=(g.lines||[]).map((x,i)=>{ const l=lineById(x.id); if(!l) return null; return {x,l,name:figSp(x.label||lineTag(l)),color:x.color||GROW_COLS[i%GROW_COLS.length],pts:figGrowSeries(l.id,g.metric)}; }).filter(Boolean);
+  const all=ss.flatMap(s=>s.pts);
+  const unit=g.metric==='dome'?'dome':'well';
+  if(!all.length) return {empty:true,W:900,H:110,ss,unit};
+  const dayOf=(s,d)=>Math.round((new Date(d)-new Date(s.pts[0].date))/864e5);
+  let x0,x1; if(g.align){ x0=0; x1=Math.max(1,...ss.filter(s=>s.pts.length).map(s=>dayOf(s,s.pts[s.pts.length-1].date))); }
+  else { const ds=all.map(p=>p.date).sort(); x0=new Date(ds[0]).getTime()/864e5; x1=Math.max(x0+1,new Date(ds[ds.length-1]).getTime()/864e5); }
+  const ny=figGrowNice(Math.max(...all.map(p=>p.v)));
+  const legW=ss.length?Math.max(...ss.map(s=>figMeasure(s.name,21,700)))+60:0;
+  const LM=86, TM=56, PW=980, PH=360, BM=64;
+  return {ss,unit,x0,x1,ny,LM,TM,PW,PH,BM,legW,dayOf,W:LM+PW+(legW?40+legW:20),H:TM+PH+BM};
+}
+function figDrawGrow(D,L,ox,oy,g){
+  D.text(`Growth (${L.unit} 수)`,ox,oy,{size:24,weight:700});
+  if(L.empty){ D.text('성장 곡선: 라인을 넣어 주세요 (기록에 최종 '+L.unit+' 수가 있어야 그려져요)',ox,oy+56,{size:22,weight:500,color:'#A0A6AD',base:'middle'}); return; }
+  const px=ox+L.LM, py=oy+L.TM, X=v=>px+(v-L.x0)/(L.x1-L.x0)*L.PW, Y=v=>py+L.PH-v/L.ny.top*L.PH;
+  for(let v=0;v<=L.ny.top+1e-9;v+=L.ny.step){ const y=Y(v); D.line(px,y,px+L.PW,y,{color:v?'#ECEEF1':'#3A3F45',width:v?1.5:3}); D.text(String(+v.toFixed(2)),px-14,y,{size:19,weight:600,color:'#6B727B',align:'right',base:'middle'}); }
+  D.line(px,py-6,px,py+L.PH,{color:'#3A3F45',width:3});
+  const span=L.x1-L.x0, st=[1,2,3,5,7,10,14,21,28,30,60].find(s=>span/s<=8)||Math.ceil(span/8);
+  for(let v=Math.ceil(L.x0/st)*st;v<=L.x1+1e-9;v+=st){ const x=X(v); D.line(x,py+L.PH,x,py+L.PH+8,{color:'#3A3F45',width:2});
+    const lab=g.align?`Day ${v}`:(d=>`${d.getMonth()+1}/${d.getDate()}`)(new Date(v*864e5));
+    D.text(lab,x,py+L.PH+14,{size:19,weight:600,color:'#6B727B',align:'center'}); }
+  L.ss.forEach(s=>{ if(!s.pts.length) return; const xs=s.pts.map(p=>X(g.align?L.dayOf(s,p.date):new Date(p.date).getTime()/864e5));
+    for(let i=1;i<s.pts.length;i++){ D.line(xs[i-1],Y(s.pts[i-1].v),xs[i],Y(s.pts[i-1].v),{color:s.color,width:4,cap:'round'}); D.line(xs[i],Y(s.pts[i-1].v),xs[i],Y(s.pts[i].v),{color:s.color,width:4,cap:'round'}); }
+    s.pts.forEach((p,i)=>{ D.circle(xs[i],Y(p.v),7,{fill:s.color,stroke:'#FFFFFF',width:2.5});
+      if(p.pUp) i?D.text(p.pUp,xs[i],Y(p.v)-14,{size:18,weight:800,color:figPColor(p.pUp),align:'center',base:'bottom'}):D.text(p.pUp,xs[i]+10,Y(p.v)-6,{size:18,weight:800,color:figPColor(p.pUp),align:'left',base:'bottom'}); }); });   // 첫 점은 오른쪽 위 (축 숫자 · Day 0 맞출 때 겹치지 않게)
+  const lx=px+L.PW+40; L.ss.forEach((s,i)=>{ const y=py+12+i*40; D.line(lx,y,lx+30,y,{color:s.color,width:5,cap:'round'}); D.circle(lx+15,y,6,{fill:s.color,stroke:'#FFFFFF',width:2}); D.text(s.name,lx+42,y,{size:21,weight:700,base:'middle'}); });
+}
+function figAddGrow(id,quiet){ const f=figById(id); if(!f) return; const sel=figKnownLines(f);
+  f.grow={metric:'well',align:false,lines:sel.slice(0,GROW_MAX).map((x,i)=>({id:x,color:GROW_COLS[i%GROW_COLS.length]}))};
+  if(sel.length&&!sel.some(x=>figGrowSeries(x,'well').length)&&sel.some(x=>figGrowSeries(x,'dome').length)) f.grow.metric='dome';
+  if(!quiet){ figTouch(f); renderFig(); } }
+function figGrowSet(id,k,v){ const f=figById(id); if(!f||!f.grow) return; f.grow[k]=v; figTouch(f); renderFig(); }
+function figGrowLine(id,i,lineId){ const f=figById(id); if(!f||!f.grow) return; const a=f.grow.lines;
+  if(lineId==null){ a.splice(i,1); } else if(lineId&&!a.some(x=>x.id===lineId)&&a.length<GROW_MAX){ const used=new Set(a.map(x=>x.color)); a.push({id:lineId,color:GROW_COLS.find(c=>!used.has(c))||GROW_COLS[a.length%GROW_COLS.length]}); }
+  figTouch(f); renderFig(); }
+function figGrowColor(btn,id,i){ const f=figById(id); if(!f||!f.grow||!f.grow.lines[i]) return; figColorPick(btn,'l',c=>{ f.grow.lines[i].color=c; figTouch(f); renderFig(); }); }
+function figGrowEditor(f){ const g=f.grow, ex=new Set(g.lines.map(x=>x.id));
+  return `<div class="fg-part"><div class="fg-ph"><b>성장 곡선</b>
+      <span class="seg-group"><button class="seg${g.metric!=='dome'?' on':''}" onclick="figGrowSet('${f.id}','metric','well')">well</button><button class="seg${g.metric==='dome'?' on':''}" onclick="figGrowSet('${f.id}','metric','dome')">dome</button></span>
+      <label class="fg-ck" title="라인마다 첫 기록을 Day 0으로 맞춰서 나란히"><input type="checkbox" ${g.align?'checked':''} onchange="figGrowSet('${f.id}','align',this.checked)">Day 0 맞추기</label>
+      <button class="link-btn fg-drop" onclick="figDropPart('${f.id}','grow')">빼기</button></div>
+    ${g.lines.map((x,i)=>{ const l=lineById(x.id), n=l?figGrowSeries(l.id,g.metric).length:0; return `<div class="fg-grow"><button class="fg-dot" style="background:${x.color}" onclick="figGrowColor(this,'${f.id}',${i})" title="색"></button><span>${esc(l?lineTag(l):'(지운 라인)')}</span><small>${n?`점 ${n}개`:`${g.metric==='dome'?'dome':'well'} 수 기록 없음`}</small><button class="tbl-btn" onclick="figGrowLine('${f.id}',${i})" title="빼기">${ic('x','ic-sm')}</button></div>`; }).join('')}
+    ${g.lines.length<GROW_MAX?`<select class="fg-gadd" onchange="figGrowLine('${f.id}',-1,this.value)">${figLineOptsHtml('',ex,'<option value="">+ 라인 넣기</option>')}</select>`:''}</div>`; }
 function figLayout(f){
   figNorm(f);
   const px=60, date=f.date||ymdLocal(new Date());
-  const SL=f.sched?figSchedLayout(f.sched):null, PL=f.plate?figPlateLayout(f.plate,date,f):null;
+  const SL=f.sched?figSchedLayout(f.sched):null, PL=f.plate?figPlateLayout(f.plate,date,f):null, GL=f.grow?figGrowLayout(f.grow):null;
   const titleW=figMeasure(figSp(f.title),34,700);
-  const W=Math.max(1100,titleW+2*px,SL?SL.W+2*px:0,PL?PL.W+2*px:0);
+  const W=Math.max(1100,titleW+2*px,SL?SL.W+2*px:0,PL?PL.W+2*px:0,GL?GL.W+2*px:0);
   const mc=figMeas(); mc.font=`500 22px ${figFont()}`;
   const memoLines=f.memo&&f.memo.trim()?String(f.memo).split('\n').flatMap(l=>figWrap(mc,l,W-2*px-40)):[];
   const sub=[f.date?f.date.replace(/-/g,'.'):'',PL&&PL.plates.length?figPlateFmtText(PL.plates):''].filter(Boolean).join(' · ');
   let H=30+44+(sub?34:0)+20;
   // 위에서 아래 순서는 편집 창 탭 순서 (탭을 끌어 바꿈): f.plateFirst면 Plate map이 먼저
-  let ySched, yPlate;
+  let ySched, yPlate, yGrow;
   if(f.plateFirst){ yPlate=H; if(PL) H+=PL.H+40; ySched=H; if(SL) H+=SL.H+40; }
   else { ySched=H; if(SL) H+=SL.H+40; yPlate=H; if(PL) H+=PL.H+40; }
+  yGrow=H; if(GL) H+=GL.H+40;   // 성장 곡선은 맨 아래 (메모 위)
   const yMemo=H; if(memoLines.length) H+=memoLines.length*32+36+30;
-  if(!SL&&!PL&&!memoLines.length) H+=120;
+  if(!SL&&!PL&&!GL&&!memoLines.length) H+=120;
   H+=10;
-  return {W,H,px,SL,PL,sub,memoLines,ySched,yPlate,yMemo};
+  return {W,H,px,SL,PL,GL,sub,memoLines,ySched,yPlate,yGrow,yMemo};
 }
 // sel = 고른 well (화면에서만), hl = 지금 고치는 곳 테두리 {track} 또는 {plate} (화면에서만)
 function figDraw(D,f,L,sel,hl){
@@ -13579,16 +13638,17 @@ function figDraw(D,f,L,sel,hl){
   if(L.SL) figDrawSched(D,L.SL,L.px,L.ySched,f.sched,hl,sgeo);
   const geo=L.PL?figDrawPlates(D,L.PL,L.px,L.yPlate,f,sel,hl):[];
   if(L.SL){ geo.push(...sgeo); geo.push({area:'sched',x:0,y:L.ySched-10,w:L.W,h:L.SL.H+20}); }
+  if(L.GL){ figDrawGrow(D,L.GL,L.px,L.yGrow,f.grow); geo.push({area:'grow',x:0,y:L.yGrow-10,w:L.W,h:L.GL.H+20}); if(hl&&hl.grow) D.rrect(L.px-14,L.yGrow-12,L.W-2*L.px+28,L.GL.H+20,14,{stroke:'#2563EB',width:2.5,dash:true}); }
   if(L.memoLines.length) geo.push({area:'memo',x:0,y:L.yMemo,w:L.W,h:L.memoLines.length*32+36});
   if(L.memoLines.length){ const bh=L.memoLines.length*32+36; D.rrect(L.px,L.yMemo,L.W-2*L.px,bh,12,{fill:'#F5F6F8'});
     L.memoLines.forEach((l,i)=>D.text(l,L.px+20,L.yMemo+18+i*32,{size:22,weight:500,color:'#2B3036'})); }
-  if(!L.SL&&!L.PL&&!L.memoLines.length) D.text('왼쪽에서 Experiment Schedule · Plate map을 넣어 주세요',L.px,L.ySched+30,{size:24,weight:500,color:'#A0A6AD'});
+  if(!L.SL&&!L.PL&&!L.GL&&!L.memoLines.length) D.text('왼쪽에서 Experiment Schedule · Plate map · 성장 곡선을 넣어 주세요',L.px,L.ySched+30,{size:24,weight:500,color:'#A0A6AD'});
   return geo;
 }
 // live = 편집 창 미리보기 (고른 well · 고치는 곳 테두리까지). 복사 · PNG · 썸네일에는 안 그림
 function figRender(f,scale,live){
   scale=scale||1; const L=figLayout(f), {c,ctx}=figCanvas(L.W,L.H,scale);
-  const on=live&&_figEdit===f.id, hl=on?(_figTab==='sched'?{track:_figTrk}:_figTab.startsWith('plate:')?{plate:+_figTab.split(':')[1]}:null):null;
+  const on=live&&_figEdit===f.id, hl=on?(_figTab==='sched'?{track:_figTrk}:_figTab==='grow'?{grow:1}:_figTab.startsWith('plate:')?{plate:+_figTab.split(':')[1]}:null):null;
   const geo=figDraw(figCanvasD(ctx),f,L,on?_figSel:null,hl);
   return {canvas:c,geo};
 }
@@ -13605,6 +13665,7 @@ function figLineInfos(f){
   const date=f.date||ymdLocal(new Date()), out=[];
   if(f.plate) (f.plate.lines||[]).forEach(x=>{ const L=figLnF(x,date,f); if(L) out.push(L); });
   if(f.sched) (f.sched.tracks||[]).forEach(t=>{ const L=t.lineId&&figLn({id:t.lineId},date); if(L&&!out.some(o=>o.tag===L.tag)) out.push(L); });
+  if(f.grow) (f.grow.lines||[]).forEach(x=>{ const L=figLn({id:x.id},date); if(L&&!out.some(o=>o.tag===L.tag)) out.push(L); });
   return out;
 }
 function figAutoTitle(f){
@@ -13613,7 +13674,7 @@ function figAutoTitle(f){
   if(ls.length){ const pids=[...new Set(ls.map(l=>l.pid))], ty=[...new Set(ls.map(l=>l.type).filter(Boolean))]; return [pids.join(' · '),ty.join(' · ')].filter(Boolean).join('  '); }
   return f.plate?figPlateFmtText(f.plate.plates||[]):'Figure';
 }
-function figKindText(f){ return f.sched&&f.plate?'Schedule · Plate map':f.sched?'Experiment Schedule':f.plate?'Plate map':'Figure'; }
+function figKindText(f){ const a=[f.sched?(f.plate||f.grow?'Schedule':'Experiment Schedule'):'',f.plate?'Plate map':'',f.grow?'Growth':''].filter(Boolean); return a.join(' · ')||'Figure'; }
 function figAutoName(f){
   const d=ymd6(f.date||ymdLocal(new Date(f.created||Date.now())));
   const pids=[...new Set(figLineInfos(f).map(l=>l.pid).filter(Boolean))];
@@ -13625,7 +13686,7 @@ function figTouch(f){ if(!f._nameEdited) f.name=figAutoName(f); if(!f._titleEdit
 function figNew(what){
   const now=Date.now(), f={id:uid(),kind:'fig',date:ymdLocal(new Date()),memo:'',sched:null,plate:null,created:now};
   figures.unshift(f);
-  if(what==='sched') figAddSched(f.id,true); else if(what==='plate') figAddPlate(f.id,true);
+  if(what==='sched') figAddSched(f.id,true); else if(what==='plate') figAddPlate(f.id,true); else if(what==='grow') figAddGrow(f.id,true);
   figTouch(f); _figEdit=f.id; _figSel.clear(); renderFig();
 }
 function figAddSched(id,quiet){ const f=figById(id); if(!f) return; const sel=figKnownLines(f);
@@ -13634,14 +13695,14 @@ function figAddSched(id,quiet){ const f=figById(id); if(!f) return; const sel=fi
   if(!quiet){ figTouch(f); renderFig(); } }
 // 라인은 한 번만 정하게: Figure에 이미 들어간 라인(일정 줄 · plate)을 먼저, 없으면 메인에서 고른 라인
 function figKnownLines(f){ const a=[]; const add=x=>{ if(x&&lineById(x)&&!a.includes(x)) a.push(x); };
-  if(f.sched) (f.sched.tracks||[]).forEach(t=>add(t.lineId)); if(f.plate) (f.plate.lines||[]).forEach(x=>add(x.id)); if(!a.length) bulkLines.forEach(add); return a; }
+  if(f.sched) (f.sched.tracks||[]).forEach(t=>add(t.lineId)); if(f.plate) (f.plate.lines||[]).forEach(x=>add(x.id)); if(f.grow) (f.grow.lines||[]).forEach(x=>add(x.id)); if(!a.length) bulkLines.forEach(add); return a; }
 function figAddPlate(id,quiet){ const f=figById(id); if(!f) return; const sel=figKnownLines(f);
   if(f.sched&&(f.sched.tracks||[]).length>FIG_MAX.tracksWith) return toast(`일정이 ${f.sched.tracks.length}줄이라 plate까지 넣으면 한 장에 너무 작아져요. 일정을 ${FIG_MAX.tracksWith}줄까지 줄이거나 Figure를 따로 만들어 주세요.`,{warn:true});
   const P0=FIG_PALS.find(p=>p.id===(localStorage.getItem('orgFigPal')||'pastel'))||FIG_PALS[1];   // 마지막에 고른 조합 (처음은 파스텔)
   f.plate={pal:P0.id,conds:[{id:uid(),name:'Control',color:P0.ctrl}],lines:sel.slice(0,P0.rings.length).map((x,i)=>({id:x,color:P0.rings[i]})),plates:[{id:uid(),name:'',format:'24',wells:{}}]};
   if(sel.length){ const m=String(latestPlate(lineById(sel[0]))||'').match(/(\d+)\s*well/); if(m&&FIG_FORMATS[m[1]]) f.plate.plates[0].format=m[1]; }
   if(!quiet){ figTouch(f); renderFig(); } }
-function figDropPart(id,part){ const f=figById(id); if(!f) return; if(!confirm(part==='sched'?'Experiment Schedule을 이 Figure에서 뺄까요?':'Plate map을 이 Figure에서 뺄까요?')) return; f[part]=null; _figSel.clear(); figTouch(f); renderFig(); }
+function figDropPart(id,part){ const f=figById(id); if(!f) return; if(!confirm(part==='sched'?'Experiment Schedule을 이 Figure에서 뺄까요?':part==='grow'?'성장 곡선을 이 Figure에서 뺄까요?':'Plate map을 이 Figure에서 뺄까요?')) return; f[part]=null; _figSel.clear(); figTouch(f); renderFig(); }
 function figDel(id){ const f=figById(id); if(!f||!confirm(`「${f.name}」을 지울까요?`)) return; figures=figures.filter(x=>x.id!==id); _figPick.delete(id); if(_figEdit===id) _figEdit=null; saveFigures(); renderFig(); if(f.src) try{ updateUI(); }catch(e){} }
 function figDelMany(ids,all){
   ids=ids.filter(id=>figById(id)); if(!ids.length) return;
@@ -13655,9 +13716,10 @@ function figDeckOf(f){ if(!f||!f.deck) return f?[f]:[]; return figures.filter(x=
 function figSlideAdd(id,copy){ const f=figById(id); if(!f) return; if(!f.deck){ f.deck=f.id; f.deckOrd=0; }
   const deck=figDeckOf(f), now=Date.now(); let g;
   if(copy){ g=JSON.parse(JSON.stringify(f)); delete g._nameEdited; delete g._titleEdited; delete g.src; }
-  else { g={kind:'fig',date:f.date,memo:'',sched:null,plate:null};   // 빈 장: 라인 · 프로젝트 · plate 규격 · 조건 · 색은 이어서, 칠한 것 · 고른 기록은 비움
+  else { g={kind:'fig',date:f.date,memo:'',sched:null,plate:null,grow:null};   // 빈 장: 라인 · 프로젝트 · plate 규격 · 조건 · 색은 이어서, 칠한 것 · 고른 기록은 비움
     if(f.sched) g.sched={zero:f.sched.zero||'',showDate:f.sched.showDate,showPD:f.sched.showPD,logMemo:f.sched.logMemo,tracks:(f.sched.tracks||[]).map(t=>({id:uid(),lineId:t.lineId,label:t.label||'',zero:t.zero,items:[]}))};
-    if(f.plate){ const pm=JSON.parse(JSON.stringify(f.plate)); pm.plates=pm.plates.map(pl=>({id:uid(),name:'',format:pl.format,wells:{}})); g.plate=pm; } }
+    if(f.plate){ const pm=JSON.parse(JSON.stringify(f.plate)); pm.plates=pm.plates.map(pl=>({id:uid(),name:'',format:pl.format,wells:{}})); g.plate=pm; }
+    if(f.grow) g.grow=JSON.parse(JSON.stringify(f.grow)); }
   g.id=uid(); g.created=g.updated=now; g.deck=f.deck; g.deckOrd=Math.max(...deck.map(x=>x.deckOrd||0))+1; if(f.project) g.project=f.project;
   figures.unshift(g); figTouch(g); _figEdit=g.id; _figSel.clear(); _figTab=''; renderFig(); toast(`슬라이드 ${deck.length+1}장째`); }
 function figSlideGo(id){ _figEdit=id; _figSel.clear(); _figTab=''; _figAxis=null; _figBrush=null; renderFig(); }
@@ -13771,14 +13833,14 @@ function figLineOptsHtml(sel,exclude,first){
 // 편집 창: 위에 탭(Experiment Schedule · Plate 1 · Plate 2 · 메모) → 왼쪽엔 고른 것 하나만. 미리보기에서 누른 곳으로도 탭이 바뀜
 let _figTab='';
 function figTabs(f){ const t=[], S=f.sched?[['sched','Experiment Schedule']]:[], P=f.plate?f.plate.plates.map((p,i)=>['plate:'+i,p.name||`Plate ${i+1}`]):[];
-  t.push(...(f.plateFirst?P.concat(S):S.concat(P))); t.push(['memo','메모']); return t; }
+  t.push(...(f.plateFirst?P.concat(S):S.concat(P))); if(f.grow) t.push(['grow','성장 곡선']); t.push(['memo','메모']); return t; }
 // 탭 끌어 순서 바꾸기: plate끼리는 plate 순서, Schedule ↔ Plate는 위아래 순서(f.plateFirst). 메모는 늘 맨 끝
 let _figTabDrag=null;
 function figTabDrop(ev,id,to){ ev.preventDefault(); document.querySelectorAll('.fg-tab.dropl,.fg-tab.dropr,.fg-stab.dropl,.fg-stab.dropr').forEach(x=>x.classList.remove('dropl','dropr'));
   const from=_figTabDrag; _figTabDrag=null; const f=figById(id); if(!f||!from||from===to) return;
   const r=ev.currentTarget.getBoundingClientRect(), after=ev.clientX>r.left+r.width/2;
   if(from.startsWith('trk:')){ if(!to.startsWith('trk:')) return; const ts=f.sched.tracks, a=ts.findIndex(t=>t.id===from.slice(4)); if(a<0) return; const [t]=ts.splice(a,1); let b=ts.findIndex(x=>x.id===to.slice(4)); if(b<0) return; ts.splice(b+(after?1:0),0,t); figTouch(f); renderFig(); return; }
-  if(to==='memo'||from==='memo'||to.startsWith('trk:')) return;
+  if(to==='memo'||from==='memo'||to==='grow'||from==='grow'||to.startsWith('trk:')) return;
   if(from==='sched'||to==='sched'){   // 탭 줄에서 옮긴 뒤 Schedule이 맨 앞이 아니면 Plate map이 먼저
     const ks=figTabs(f).map(t=>t[0]).filter(k=>k!=='memo'); ks.splice(ks.indexOf(from),1); ks.splice(ks.indexOf(to)+(after?1:0),0,from); f.plateFirst=ks[0]!=='sched'; }
   else { const ps=f.plate.plates, a=+from.split(':')[1]; let b=+to.split(':')[1]; const [p]=ps.splice(a,1); if(a<b) b--; ps.splice(b+(after?1:0),0,p); _figTab='plate:'+ps.indexOf(p); _figSel.clear(); }
@@ -13792,8 +13854,9 @@ function figEditor(f){
   const canSched=!f.sched&&!(f.plate&&f.plate.plates.length>FIG_MAX.platesWith), canPlate=!f.plate||f.plate.plates.length<figMaxPlates(f);
   let body='';
   if(_figTab==='sched') body=figSchedEditor(f);
+  else if(_figTab==='grow') body=figGrowEditor(f);
   else if(_figTab.startsWith('plate:')) body=figPlateEditor(f,+_figTab.split(':')[1]);
-  else body=(!f.sched&&!f.plate?`<div class="fg-addparts"><button class="fg-addpart" onclick="figAddSched('${f.id}');figSetTab('sched')">${ic('timeline')}<b>+ Experiment Schedule</b><small>기록을 골라 날짜 축 위에</small></button><button class="fg-addpart" onclick="figAddPlateTab('${f.id}')">${ic('dish')}<b>+ Plate map</b><small>well마다 라인 · 조건 칠하기</small></button></div>`:'')+`<div class="fg-part"><div class="fg-ph"><b>메모</b><small>Figure 맨 아래에 들어가요 (cell 수 등)</small></div>
+  else body=(!f.sched&&!f.plate?`<div class="fg-addparts"><button class="fg-addpart" onclick="figAddSched('${f.id}');figSetTab('sched')">${ic('timeline')}<b>+ Experiment Schedule</b><small>기록을 골라 날짜 축 위에</small></button><button class="fg-addpart" onclick="figAddPlateTab('${f.id}')">${ic('dish')}<b>+ Plate map</b><small>well마다 라인 · 조건 칠하기</small></button><button class="fg-addpart" onclick="figAddGrow('${f.id}');figSetTab('grow')">${ic('chart')}<b>+ 성장 곡선</b><small>라인별 well · dome 수 변화</small></button></div>`:'')+`<div class="fg-part"><div class="fg-ph"><b>메모</b><small>Figure 맨 아래에 들어가요 (cell 수 등)</small></div>
       <textarea class="fg-memo" rows="6" placeholder="예: 3×10⁴ cells/well, CM 1.5 ml" onchange="figSet('${f.id}','memo',this.value)">${esc(f.memo||'')}</textarea></div>`;
   return `<div class="fg-ehd"><button class="btn btn-out" onclick="figClose()">${ic('x','ic-sm')}닫기</button>
     <label class="fg-name">이름<input value="${esc(f.name||'')}" onchange="figSetName('${f.id}',this.value)"></label>
@@ -13803,9 +13866,10 @@ function figEditor(f){
   ${figSlideStrip(f)}
   <div class="fg-row2 fg-ttl"><label class="fg-f">제목<input value="${esc(f.title||'')}" placeholder="비우면 라인 이름" onchange="figSetTitle('${f.id}',this.value)"></label>
     <label class="fg-f fg-fdate">날짜<input type="date" value="${f.date||''}" onchange="figSet('${f.id}','date',this.value)"></label></div>
-  <div class="fg-tabs">${tabs.map(([k,t])=>`<button class="fg-tab${k===_figTab?' on':''}" onclick="figSetTab('${k}')"${k==='memo'?'':` draggable="true" title="끌어서 순서 바꾸기" ondragstart="_figTabDrag='${k}'" ondragover="figTabOver(event)" ondragleave="figTabLeave(event)" ondrop="figTabDrop(event,'${f.id}','${k}')"`}>${k==='sched'?ic('timeline','ic-sm'):k==='memo'?ic('edit','ic-sm'):ic('dish','ic-sm')}${esc(t)}</button>`).join('')}
+  <div class="fg-tabs">${tabs.map(([k,t])=>`<button class="fg-tab${k===_figTab?' on':''}" onclick="figSetTab('${k}')"${k==='memo'||k==='grow'?'':` draggable="true" title="끌어서 순서 바꾸기" ondragstart="_figTabDrag='${k}'" ondragover="figTabOver(event)" ondragleave="figTabLeave(event)" ondrop="figTabDrop(event,'${f.id}','${k}')"`}>${k==='sched'?ic('timeline','ic-sm'):k==='memo'?ic('edit','ic-sm'):k==='grow'?ic('chart','ic-sm'):ic('dish','ic-sm')}${esc(t)}</button>`).join('')}
     ${canSched?`<button class="fg-tab add" onclick="figAddSched('${f.id}');figSetTab('sched')">+ Experiment Schedule</button>`:''}
-    ${canPlate?`<button class="fg-tab add" onclick="figAddPlateTab('${f.id}')">+ Plate</button>`:''}</div>
+    ${canPlate?`<button class="fg-tab add" onclick="figAddPlateTab('${f.id}')">+ Plate</button>`:''}
+    ${f.grow?'':`<button class="fg-tab add" onclick="figAddGrow('${f.id}');figSetTab('grow')">+ 성장 곡선</button>`}</div>
   <div class="fg-ed"><div class="fg-side">${body}
   </div><div class="fg-main"><div id="figPrev" class="fg-prev${f.plate?' fg-plate':''}"></div></div></div>`;
 }
