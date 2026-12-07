@@ -1696,7 +1696,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .pg-ball canvas{width:72px;height:72px;image-rendering:pixelated;}
 .pg-card b{display:block;font-size:.95rem;margin-bottom:4px;} .pg-card small{display:block;color:var(--sub);font-size:.72rem;min-height:1em;margin-bottom:12px;}
 .pg-card .pm-btns{justify-content:center;}
-.tf-fps{display:flex;justify-content:center;gap:6px;margin:-4px 0 14px;} .tf-fp{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;border:1px solid var(--bd);background:var(--sur);font-size:.74rem;font-weight:600;color:var(--tx);cursor:pointer;} .tf-fp i{width:10px;height:10px;border-radius:50%;background:var(--fc);box-shadow:0 0 6px var(--fc);} .tf-fp.on{border-color:var(--fd);background:color-mix(in srgb,var(--fc) 22%,#fff);}
+.tf-pal{justify-content:center;gap:4px;margin:-2px auto 14px;max-width:238px;} .tf-pal .cc-sw{width:18px;height:18px;}
 .tf-ball{transition:background .3s,box-shadow .3s;} .tf-ball.tf-run{animation:tfPulse .44s ease-in-out infinite;background:color-mix(in srgb,var(--fc) 28%,#fff);} .tf-ball.tf-ok{background:color-mix(in srgb,var(--fc) 30%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--fc) 35%,transparent),0 0 30px var(--fc);animation:tfPop .35s ease-out;} .tf-ball.tf-no{background:#F2F0F4;}
 @keyframes tfPulse{0%,100%{transform:scale(1) rotate(0);box-shadow:0 0 0 0 transparent;}25%{transform:scale(1.04) rotate(-3deg);}50%{transform:scale(1.07) rotate(0);box-shadow:0 0 22px var(--fc);}75%{transform:scale(1.04) rotate(3deg);}}
 @keyframes tfPop{0%{transform:scale(.8);}60%{transform:scale(1.12);}100%{transform:scale(1);}}
@@ -11038,14 +11038,15 @@ function petShinyPx(ctx,W,H){ let im; try{ im=ctx.getImageData(0,0,W,H); }catch(
     d[i]=Math.round(f(h+1/3)*255); d[i+1]=Math.round(f(h)*255); d[i+2]=Math.round(f(h-1/3)*255); }
   ctx.putImageData(im,0,0); }
 // ── Transfection (12-07 유진): 겹친 세포 2마리 + 고른 형광 → 성공하면 형광 세포 1마리, 실패하면 2마리 다 떠남. 꾸미기라 도감 · 순위엔 안 들어감
-// o.fp = {g,r,b: 형광 세포 수} (n 안에 포함), o.fpOn = 지금 보이는 형광('' = 기본). 반짝이(sh)처럼 n 중 일부
-const FP_KINDS={g:{n:'GFP',c:'#86E8A8',d:'#2E9C62',w:'초록'},r:{n:'mCherry',c:'#FF9DBB',d:'#D2507E',w:'분홍'},b:{n:'BFP',c:'#AEB4FF',d:'#5A63D8',w:'파랑'}};
+// o.fp = {p12: 그 색 형광 세포 수, …} (n 안에 포함), o.fpOn = 지금 보이는 형광('' = 기본). 반짝이(sh)처럼 n 중 일부
+// 12-07 유진: 형광 색은 CCL 우유빛 파스텔 팔레트(PAL)에서 직접 고름. 키 = 'p' + PAL 번호
+const fpCol=k=>{ const m=/^p(\d+)$/.exec(k||''), P=m&&PAL[+m[1]]; return P?{c:_mix(P.bg,P.bd,.22),d:P.bd,sw:P.bg}:null; };
 const FP_OK=.65;   // 성공 확률
 const petFpSum=o=>Object.values((o&&o.fp)||{}).reduce((a,v)=>a+(+v||0),0);
 const petPlain=o=>(o.n||1)-(+o.sh||0)-petFpSum(o);   // 반짝이 · 형광 아닌 보통 세포 수
-const petFpLook=o=>o&&o.fpOn&&o.fp&&o.fp[o.fpOn]>0?o.fpOn:'';
+const petFpLook=o=>o&&o.fpOn&&fpCol(o.fpOn)&&o.fp&&o.fp[o.fpOn]>0?o.fpOn:'';
 const petCanTf=o=>!!o&&(o.n||1)>=3&&petPlain(o)>=2;   // 넣을 2마리 + 남는 1마리
-function petFluorPx(ctx,W,H,key){ const F=FP_KINDS[key]; if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
+function petFluorPx(ctx,W,H,key){ const F=fpCol(key); if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), C=hx(F.c), D=hx(F.d), Wh=[255,255,255], mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   const on=new Uint8Array(W*H); for(let i=0;i<W*H;i++) on[i]=d[i*4+3]>0?1:0;
   for(let i=0;i<W*H;i++){ const j=i*4; if(on[i]){ const L=(.3*d[j]+.59*d[j+1]+.11*d[j+2])/255, c=L>.78?mx(C,Wh,Math.max(0,L-.9)*2.5):mx(D,C,Math.max(0,Math.min(1,(L-.4)/.38))); d[j]=c[0]; d[j+1]=c[1]; d[j+2]=c[2]; continue; }
@@ -11614,32 +11615,34 @@ function petWalk(id){
 function petRename(id){ const v=prompt('세포 이름', petSt.owned[id].name||''); if(v===null) return; petSt.owned[id].name=v.trim().slice(0,12); savePets(); PETS.forEach(p=>{ if(p.id===id&&p.nm) p.nm.textContent=petName(id); }); _petRefresh(); }
 // 모습 고르기: 기본 · 반짝이 · 형광 (가진 것만)
 function petLookRow(id){ const o=petSt.owned[id]; if(!o) return '';
-  const L=[['','기본','#FFFFFF']].concat(o.sh?[['sh','반짝이','linear-gradient(135deg,#FFD6E8,#FFF3C4,#D6F5E4,#DCE6FF)']]:[], Object.keys(FP_KINDS).filter(k=>o.fp&&o.fp[k]>0).map(k=>[k,FP_KINDS[k].n+(o.fp[k]>1?' '+o.fp[k]:''),FP_KINDS[k].c]));
+  const L=[['','기본','#FFFFFF']].concat(o.sh?[['sh','반짝이','linear-gradient(135deg,#FFD6E8,#FFF3C4,#D6F5E4,#DCE6FF)']]:[], Object.keys(o.fp||{}).filter(k=>fpCol(k)&&o.fp[k]>0).map(k=>[k,'형광'+(o.fp[k]>1?' '+o.fp[k]:''),fpCol(k).c]));
   if(L.length<2) return ''; const cur=petFpLook(o)||(o.sh&&!o.shOff?'sh':'');
   return `<div class="pd-looks">${L.map(([k,t,c])=>`<button class="pd-look${cur===k?' on':''}" onclick="petSetLook('${id}','${k}')"><i style="background:${c}"></i>${t}</button>`).join('')}</div>`; }
 function petSetLook(id,k){ const o=petSt.owned[id]; if(!o) return;
-  o.fpOn=FP_KINDS[k]&&o.fp&&o.fp[k]>0?k:'';
+  o.fpOn=fpCol(k)&&o.fp&&o.fp[k]>0?k:'';
   if(o.sh){ if(k==='sh') delete o.shOff; else o.shOff=true; }
   savePets(); try{ petSync(); plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); }
-let _tfPick='g';
+let _tfPick='';
 function petTfOpen(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!petCanTf(o)) return toast('보통 세포가 3마리 넘게 있어야 해요 (넣을 2마리 + 남을 1마리)',{warn:true});
   const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='tfOv';
   ov.innerHTML=`<div class="pg-card tf-card"><div class="pg-ball tf-ball"><canvas id="tfCv" width="48" height="48"></canvas></div><b id="tfName">${esc(petName(id))} Transfection</b><small id="tfSub">성공: 형광 1마리 · 실패: 2마리 떠남</small>
-    <div class="tf-fps" id="tfFps">${Object.entries(FP_KINDS).map(([k,F])=>`<button class="tf-fp${_tfPick===k?' on':''}" data-k="${k}" style="--fc:${F.c};--fd:${F.d}" onclick="_tfPick='${k}';document.querySelectorAll('.tf-fp').forEach(b=>b.classList.toggle('on',b.dataset.k==='${k}'));document.querySelector('.tf-ball').style.setProperty('--fc','${F.c}')"><i></i>${F.n}</button>`).join('')}</div>
+    <div class="cc-swatches tf-pal" id="tfFps">${PAL.map((P,i)=>`<button class="cc-sw${_tfPick==='p'+i?' cc-sel':''}" style="background:${P.bg}" data-k="p${i}" onclick="petTfPick(this)"></button>`).join('')}</div>
     <div class="pm-btns" id="tfBtns"><button class="btn btn-out" onclick="document.getElementById('tfOv').remove()">그만두기</button><button class="btn btn-pri" onclick="petTfGo('${id}')"><svg class="ic"><use href="#i-flask"/></svg>2마리 넣기</button></div></div>`;
-  document.body.appendChild(ov); ov.querySelector('.tf-ball').style.setProperty('--fc',FP_KINDS[_tfPick].c);
+  document.body.appendChild(ov); if(!fpCol(_tfPick)) _tfPick='p'+Math.floor(Math.random()*PAL.length); petTfPick(ov.querySelector(`.tf-pal [data-k="${_tfPick}"]`));
   drawPet(ov.querySelector('#tfCv'),id,{frame:0,mode:'idle',fp:'',sh:false}); }
+function petTfPick(btn){ if(!btn) return; _tfPick=btn.dataset.k; document.querySelectorAll('.tf-pal .cc-sw').forEach(b=>b.classList.toggle('cc-sel',b===btn));
+  const F=fpCol(_tfPick), ball=document.querySelector('.tf-ball'); if(ball&&F){ ball.style.setProperty('--fc',F.c); ball.style.setProperty('--fd',F.d); } }
 function petTfGo(id){ const o=petSt.owned[id], ov=document.getElementById('tfOv'); if(!ov||!petCanTf(o)) return;
-  const k=_tfPick, F=FP_KINDS[k], ok=Math.random()<FP_OK;
+  const k=_tfPick, F=fpCol(k), ok=Math.random()<FP_OK; if(!F) return;
   // 결과는 먼저 저장 (창을 닫아도 그대로)
   if(ok){ o.n=(o.n||1)-1; o.fp=Object.assign({},o.fp||{}); o.fp[k]=(+o.fp[k]||0)+1; o.fpOn=k; } else o.n=(o.n||1)-2;
   savePets(); try{ petSync(); }catch(e){}
   const cv=ov.querySelector('#tfCv'), ball=ov.querySelector('.tf-ball'); ov.querySelector('#tfFps').remove(); ov.querySelector('#tfBtns').style.visibility='hidden';
-  ov.querySelector('#tfName').textContent='두근두근…'; ov.querySelector('#tfSub').textContent=`${F.n} 넣는 중`; ball.classList.add('tf-run');
+  ov.querySelector('#tfName').textContent='두근두근…'; ov.querySelector('#tfSub').textContent='유전자 넣는 중'; ball.classList.add('tf-run');
   let n=0; const t=setInterval(()=>{ n++;
     drawPet(cv,id,{frame:n,mode:n%6<3?'idle':'happy',fp:n>12&&n%4<2?k:'',sh:false,jump:n%3===0?1:0});
     if(n<26) return; clearInterval(t); ball.classList.remove('tf-run'); ball.classList.add(ok?'tf-ok':'tf-no');
-    if(ok){ drawPet(cv,id,{frame:0,mode:'happy',fp:k}); ov.querySelector('#tfName').textContent=`뿅! ${F.n} 발현 성공`; ov.querySelector('#tfSub').textContent=`${F.w}으로 빛나는 ${petName(id)}`; }
+    if(ok){ drawPet(cv,id,{frame:0,mode:'happy',fp:k}); ov.querySelector('#tfName').textContent='뿅! 발현 성공'; ov.querySelector('#tfSub').textContent=`새 색으로 빛나는 ${petName(id)}`; }
     else { drawPet(cv,id,{frame:0,mode:'faint',fp:'',sh:false}); cv.style.opacity=.35; ov.querySelector('#tfName').textContent='발현 안 됨…'; ov.querySelector('#tfSub').textContent='세포 2마리가 떠났어요'; }
     const b=ov.querySelector('#tfBtns'); b.innerHTML=`<button class="btn btn-pri">${ok?'반가워!':'다음엔 꼭'}</button>`; b.style.visibility='visible';
     b.querySelector('button').onclick=()=>{ ov.remove(); _petSel=id; try{ plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} };
@@ -12230,7 +12233,7 @@ function plazaRender(){
     ${SEM?`<div class="set-sec"><h4>연구실 도감 <span class="mail-n">${labDexCount()} / ${PET_KINDS.filter(k=>!k.gift&&!k.s).length}</span></h4><div class="lab-bar"><i style="width:${Math.round(labDexCount()/PET_KINDS.filter(k=>!k.gift&&!k.s).length*100)}%"></i></div></div>`:''}
     <div class="set-sec"><h4>${SEM?'시즌 2 순위':'세포 왕 순위'} <span class="mail-n">${others.length+1}명</span></h4><div class="plz-list">${ranked.map(p=>{ const isMe=p===mine, rk=rankOf(p);
       return `<div class="plz-card${isMe?' me':''}"><span class="plz-rank r${Math.min(rk,4)}">${rk}위</span>
-      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" data-sh="${p.repSh?1:0}" data-fp="${FP_KINDS[p.repFp]?p.repFp:''}" width="48" height="48"></canvas>
+      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" data-sh="${p.repSh?1:0}" data-fp="${fpCol(p.repFp)?p.repFp:''}" width="48" height="48"></canvas>
       <div class="plz-info"><b>${esc(p.repName?`${p.repName} (${p.nick||'세포 친구'})`:(p.nick||'세포 친구'))}${isMe?' <em class="plz-me">나</em>':''}</b><small>${SEM?`시즌 2 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span> / ${nSem}${p.sh?` · 반짝이 ${p.sh}`:''}${p.b1?` · 시즌 1 ${p.b1}종`:''}`:`세포 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span>마리 · 도감 ${p.dex||0}/${nDex} · 도장깨기 ${(p.gifts||[]).length}/${nGift}`} · 이번 주 MC ${p.wk===wk?p.mc||0:0}</small>${p.msg?`<span class="plz-msg">${esc(p.msg)}</span>`:''}</div>
 </div>`; }).join('')}</div>${others.length?'':'<p class="set-p">아직 다른 사람은 없어요.</p>'}</div>`;
   box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0,sh:c.dataset.sh==='1',fp:c.dataset.fp||''}); });
@@ -12379,7 +12382,7 @@ function plazaDance(){ const last=_pmDance&&_pmDance.move; let mv; do{ mv=PM_MOV
 function pmSetEnts(ppl){
   const keep=new Map(_pm.ents.map(e=>[e.uid,e]));
   _pm.ents=ppl.map(p=>{ const e=keep.get(p.uid)||{uid:p.uid,x:0,y:0,dir:1,off:document.createElement('canvas')};
-    e.rep=p.rep; e.lab=p.adopt?(p.repName||(petKind(p.rep)||{}).name||''):`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`;   /* 풀어준 세포는 이름만 */ e.me=!!p.me; e.lv=+p.repLv||0; e.sh=!!p.repSh; e.fp=FP_KINDS[p.repFp]?p.repFp:''; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
+    e.rep=p.rep; e.lab=p.adopt?(p.repName||(petKind(p.rep)||{}).name||''):`${p.repName||(petKind(p.rep)||{}).name||''} (${p.nick||'?'})`;   /* 풀어준 세포는 이름만 */ e.me=!!p.me; e.lv=+p.repLv||0; e.sh=!!p.repSh; e.fp=fpCol(p.repFp)?p.repFp:''; e.msg=String(p.msg||'').trim(); e.adopt=p.adopt||''; e.cv=+p.cv||+p.repCv||0; e.off.width=e.off.height=PET_N*PET_PX; return e; });
 }
 function plazaMiniStop(){ if(_pm.t){ clearInterval(_pm.t); _pm.t=null; } }
 function plazaMiniTick(){ pmWith(_pmMini,pmTick); }
