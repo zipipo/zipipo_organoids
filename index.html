@@ -11061,7 +11061,7 @@ function petFluorPx(ctx,W,H,key){ const F=fpCol(key); if(!F) return; let im; try
   ctx.putImageData(im,0,0); }
 function drawPet(cv, kindId, st){
   let K=PET_KINDS.find(k=>k.id===kindId)||PET_KINDS[0];
-  if(K.cols){ const own=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null, vi=st.cv!=null?+st.cv:own?+own.cv||0:0; const c=K.cols[vi]; if(vi>0&&c) K=Object.assign({},K,{c:c[0],d:c[1],a:c[2]}); }   // 색 여러 가지 (2번째 시리즈)
+  if(K.cols){ const own=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null, vi=st.cv!=null&&typeof st.cv!=='object'?+st.cv:own?+own.cv||0:0; /* 12-07 유진: 홈에서 걷는 세포는 st.cv가 캔버스라 늘 기본 색이던 것 */ const c=K.cols[vi]; if(vi>0&&c) K=Object.assign({},K,{c:c[0],d:c[1],a:c[2]}); }   // 색 여러 가지 (2번째 시리즈)
   const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
   const g=petGrid(K.shape, st.frame||0), oy=((st.mode==='walk'&&(st.frame||0)%2)?1:0)+(st.jump||0);
   const P=(x,y,c)=>{ ctx.fillStyle=c; ctx.fillRect(Math.round(x)*PET_PX,(Math.round(y)-oy)*PET_PX,PET_PX,PET_PX); };
