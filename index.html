@@ -11610,8 +11610,12 @@ function petSemSnap(){ if(!semOn()||petSt.sem1) return; petSt.sem1={d:petTodayKe
 function petS2On(){ return ymdLocal(new Date())>=S2_START&&(petS1Dex()>=S2_NEED||labDexCount()>=S2_NEED); }
 function petPick(tk){
   if(semOn()){ petSemSnap();   // 새 학기: 70%는 이번 학기 도감에서, 30%는 연구실 도감에서 (랩이 아직 못 만난 친구가 절반쯤)
-    const SEM=PET_KINDS.filter(k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&!petSt.owned[k.id]));
-    if(SEM.length&&Math.random()<.7) return petPickFrom(SEM);
+    const semAll=PET_KINDS.filter(k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On())));
+    const SEM=tk?semAll.filter(k=>petSt.owned[k.id]):semAll;
+    // 12-07 유진: 보너스 뽑기는 이미 있는 친구만 나와서, 학기 첫날 1종뿐이면 70%가 다 그 친구(찹쌀 말랑이 13번).
+    // 보너스는 이번 학기 도감을 모은 만큼만 그쪽에서 (1/82종이면 거의 연구실 도감에서)
+    const pSem=tk?.7*SEM.length/Math.max(1,semAll.length):.7;
+    if(SEM.length&&Math.random()<pSem) return petPickFrom(SEM);
     const S1=PET_KINDS.filter(k=>!k.gift&&!k.s), lab=labDexMap(), unk=S1.filter(k=>!lab[k.id]);
     return petPickFrom(unk.length&&Math.random()<.5?unk:S1); }
   return petPickFrom(PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))&&!(tk&&k.s&&!petSt.owned[k.id])));
