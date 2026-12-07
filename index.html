@@ -12622,13 +12622,13 @@ setTimeout(async()=>{ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.col
 // ══════════════════════════════════════════
 const GM_EPOCH='2026-11-28', GM_DAYS=10;
 const GAMES=[{id:'merge',name:'세포 키우기'},{id:'pipette',name:'피펫팅 리듬'},{id:'contam',name:'오염 잡기'},{id:'split',name:'Split 타이밍'}];
-// 12-07 유진: 12/8부터 7일마다 바뀌고, 더 쉽고 간단한 게임으로 (톡톡 세포 → 짝 맞추기 → 세포 받기 → Split 타이밍)
-const GM2_EPOCH='2026-12-08', GM2_DAYS=7;
+// 12-07 유진: 12/7부터 7일마다 바뀌고, 더 쉽고 간단한 게임으로 (톡톡 세포 → 짝 맞추기 → 세포 받기 → Split 타이밍)
+const GM2_EPOCH='2026-12-07', GM2_DAYS=7;   // 12-07 유진: 오늘부터 새 게임
 const GAMES2=[{id:'pop',name:'톡톡 세포'},{id:'match',name:'짝 맞추기'},{id:'catch',name:'세포 받기'},{id:'split',name:'Split 타이밍'}];
 function gmAt(day){ const t=new Date(day+'T00:00:00'), new2=day>=GM2_EPOCH, E=new2?GM2_EPOCH:GM_EPOCH, D=new2?GM2_DAYS:GM_DAYS, G=new2?GAMES2:GAMES;
   const e=new Date(E+'T00:00:00'), n=Math.max(0,Math.floor((t-e)/864e5/D));
   const st=new Date(e); st.setDate(st.getDate()+n*D); const en=new Date(st); en.setDate(en.getDate()+D-1);
-  if(!new2){ const c=new Date(GM2_EPOCH+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 12/7에 끝
+  if(!new2){ const c=new Date(GM2_EPOCH+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 12/6에 끝
   return {g:G[n%G.length], key:ymdLocal(st), end:en}; }
 function gmNow(){ return gmAt(ymdLocal(new Date())); }
 function gmBest(){ const N=gmNow(); return petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0; }
