@@ -11526,7 +11526,7 @@ function petPanelHTML(){
         <div class="pm-meta">${l>=PET_LV_MAX?'최고로 친해요!':`Lv.${l+1}까지 ${a1-pts}`}</div>`; })()}
       ${colRow}${petLookRow(id)}
       <div class="pm-meta">${o.flowers&&petFxOn()?`<svg class="ic"><use href="#i-flower"/></svg> 꽃 ${o.flowers}　`:''}<svg class="ic"><use href="#i-heart"/></svg> 쓰다듬기 ${o.pats||0}</div>
-      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${!K.gift&&petCanTf(o)?`<button class="btn btn-out" onclick="petTfOpen('${id}')"><svg class="ic"><use href="#i-flask"/></svg>Transfection</button>`:''}${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2&&!K.s?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
+      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${!K.gift&&petCanTf(o)?`<button class="btn btn-out" onclick="petTfOpen('${id}')"><svg class="ic"><use href="#i-flask"/></svg>Transfection</button>`:''}${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
   }
   const tg=`<div class="set-sec"><label class="set-row"><span><b>홈 화면에 세포 보이기</b></span><input type="checkbox" class="set-tg" ${petSt.hidden?'':'checked'} onchange="petHide()"></label></div>`;
   _pp={got,draw,det,dex,tg};
@@ -11897,7 +11897,7 @@ let _plaza=null, _plazaErr='', _plazaOff=false;
 let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5, ADOPT_KEEP=3*864e5, ADOPT_MERGE=3;   // 데려가기 하루 4, 풀어주기 하루 5 (11-29 유진). 3일 안 데려가면 풀어준 사람에게 돌아감 · 이미 있는 세포는 친화도 +3단계로 합침 (12-02 유진)
 // 내가 풀어준 세포 중 누가 데려갔는지 (takenBy uid → 광장 players의 닉네임). 새로 데려간 건 한 번 알림 (orgAdoptSeen)
 let _adoptMine=[];
-async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).filter(a=>Date.now()-(a.ts||0)<=ADOPT_KEEP&&(a.from===mailUser().uid||!(petKind(a.cellId)||{}).s)).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
+async function adoptFetch(){ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.collection('adopt').where('takenBy','==',null).limit(60).get(); _adopt=q.docs.map(d=>({id:d.id,...d.data()})).filter(a=>Date.now()-(a.ts||0)<=ADOPT_KEEP).sort((a,b)=>(b.ts||0)-(a.ts||0)); _adoptErr=false; }catch(e){ _adopt=[]; _adoptErr=true; }
   const td=petTodayKey(), isTd=t=>!!t&&ymdLocal(new Date(t))===td, uid=mailUser().uid;
   try{ const q=await fbDb.collection('adopt').where('from','==',uid).limit(100).get(); const all=q.docs.map(d=>({id:d.id,...d.data()}));
     _adoptRelToday=all.filter(a=>isTd(a.ts)).length;   // 계정 기준 오늘 풀어준 수 (11-29 유진: 기기마다 말고 계정마다). 다시 데려온 건 문서가 지워져 안 셈
@@ -11920,7 +11920,7 @@ function adoptTakenNotice(){ let seen=[]; try{ seen=JSON.parse(localStorage.getI
   try{ localStorage.setItem('orgAdoptSeen',JSON.stringify(_adoptMine.map(a=>a.id).slice(0,100))); }catch(e){}
   const a=nw[0]; toast(`${nickGa(adoptTaker(a))} ${petKind(a.cellId).name}를 데려갔어요${nw.length>1?` 외 ${nw.length-1}마리`:''}`); }
 function adoptLeft(){ return Math.max(0,ADOPT_DAY-Math.max(adoptDayN(petSt.adoptDay),_adoptTookToday)); }
-async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((petKind(id)||{}).s) return toast('시즌 2 세포는 뽑기로만 만나요',{warn:true});   // 12-07 유진 if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true}); if(petPlain(o)<1) return toast('반짝이 · 형광 세포는 풀어줄 수 없어요',{warn:true});
+async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!fbDb||!o) return; if((o.n||1)<2) return toast('2마리 넘게 있는 세포만 풀어줄 수 있어요',{warn:true}); if(petPlain(o)<1) return toast('반짝이 · 형광 세포는 풀어줄 수 없어요',{warn:true});
   await adoptFetch(); const td=petTodayKey(), rd=Math.max(adoptDayN(petSt.relDay),_adoptRelToday); if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
@@ -12260,7 +12260,7 @@ async function plazaSend(to,kind,cellId){
   const st=_plazaDay();
   if(kind==='flower') return;   // 꽃 보내기는 뺌 (유진)
   if(kind==='cell'&&st.cell>=1) return toast('세포는 하루에 1번 보낼 수 있어요',{warn:true});
-  if(kind==='cell'){ const o=petSt.owned[cellId]; if((petKind(cellId)||{}).s) return toast('시즌 2 세포는 뽑기로만 만나요',{warn:true}); if(!o||(o.n||1)<2) return toast('겹친 세포(2마리 이상)만 보낼 수 있어요',{warn:true}); if(petPlain(o)<1) return toast('반짝이 · 형광 세포는 보낼 수 없어요',{warn:true}); }
+  if(kind==='cell'){ const o=petSt.owned[cellId]; if(!o||(o.n||1)<2) return toast('겹친 세포(2마리 이상)만 보낼 수 있어요',{warn:true}); if(petPlain(o)<1) return toast('반짝이 · 형광 세포는 보낼 수 없어요',{warn:true}); }
   try{
     await fbDb.collection('presents').add({from:u.uid, fromNick:plazaNick(), to, kind, cellId:cellId||'', ts:Date.now(), claimed:false});
     if(kind==='flower') st.flower++; else { st.cell++; petSt.owned[cellId].n=(petSt.owned[cellId].n||2)-1; petWkAdd('gift'); }
