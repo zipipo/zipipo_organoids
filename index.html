@@ -1736,6 +1736,9 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-plate{display:grid;gap:5px;width:min(320px,100%);padding:10px;border-radius:14px;background:#F6F7F9;border:2px solid #B8BEC6;} .gm-well{aspect-ratio:1;border-radius:50%;border:1.5px solid #C9CED5;background:#FFF5F7;cursor:pointer;padding:0;touch-action:manipulation;transition:background .15s;} .gm-well.bad{background:#F2D65C;border-color:#C9A93A;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);}
 .gm-conf{position:relative;width:min(320px,100%);height:34px;border-radius:17px;background:var(--psoft);overflow:hidden;border:1px solid var(--bd);} .gm-fill{display:block;height:100%;background:#9CD6B0;} .gm-tg{position:absolute;top:0;bottom:0;left:85%;width:3px;margin-left:-1.5px;background:#E0566B;}
 .gm-go{width:min(320px,100%);height:52px;font-size:1.05rem;}
+.gm-pop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(300px,100%);padding:12px;border-radius:16px;background:var(--psoft);} .gm-hole{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid var(--bd);background:var(--sur);padding:0;overflow:hidden;cursor:pointer;touch-action:manipulation;} .gm-hole canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;transform:translateY(110%);transition:transform .14s ease-out;} .gm-hole.up canvas{transform:none;} .gm-hole.sh{border-color:#F1D27A;} .gm-hole.hit{background:#FFF1F6;}
+.gm-cards .gm-card{border-radius:10px;border:1.5px solid var(--bd);background:var(--psoft);padding:0;position:relative;cursor:pointer;min-width:0;min-height:0;touch-action:manipulation;transition:background .15s;} .gm-card canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;} .gm-card.on{background:var(--sur);} .gm-card.ok{background:#EEF9F1;border-color:#B6DEC2;}
+.gm-field{position:relative;width:min(320px,100%);height:320px;border-radius:16px;background:linear-gradient(#FBF8FF,#F3EEFC);border:1px solid var(--bd);overflow:hidden;user-select:none;} .gm-fall{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;image-rendering:pixelated;pointer-events:none;} .gm-dish{position:absolute;bottom:14px;width:26%;height:14px;margin-left:-13%;border-radius:0 0 40px 40px;background:#fff;border:2px solid #C9C0DE;border-top-width:3px;} .gm-dish.pop{animation:tfPop .25s ease-out;}
 .gm-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:14px;} .gm-over b{font-size:2.2rem;} .gm-over span{color:var(--pri);font-weight:700;}
 .gm-rank{display:grid;gap:4px;} .gm-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .gm-rk i{font-style:normal;font-weight:800;width:20px;color:var(--mut);} .gm-rk span{flex:1;} .gm-rk.me{background:var(--psoft);font-weight:700;}
 .pz-prof input{width:170px;}
@@ -12619,9 +12622,15 @@ setTimeout(async()=>{ if(!mailUser()||!fbDb) return; try{ const q=await fbDb.col
 // ══════════════════════════════════════════
 const GM_EPOCH='2026-11-28', GM_DAYS=10;
 const GAMES=[{id:'merge',name:'세포 키우기'},{id:'pipette',name:'피펫팅 리듬'},{id:'contam',name:'오염 잡기'},{id:'split',name:'Split 타이밍'}];
-function gmNow(){ const t=new Date(ymdLocal(new Date())+'T00:00:00'), e=new Date(GM_EPOCH+'T00:00:00'), n=Math.max(0,Math.floor((t-e)/864e5/GM_DAYS));
-  const st=new Date(e); st.setDate(st.getDate()+n*GM_DAYS); const en=new Date(st); en.setDate(en.getDate()+GM_DAYS-1);
-  return {g:GAMES[n%GAMES.length], key:ymdLocal(st), end:en}; }
+// 12-07 유진: 12/8부터 7일마다 바뀌고, 더 쉽고 간단한 게임으로 (톡톡 세포 → 짝 맞추기 → 세포 받기 → Split 타이밍)
+const GM2_EPOCH='2026-12-08', GM2_DAYS=7;
+const GAMES2=[{id:'pop',name:'톡톡 세포'},{id:'match',name:'짝 맞추기'},{id:'catch',name:'세포 받기'},{id:'split',name:'Split 타이밍'}];
+function gmAt(day){ const t=new Date(day+'T00:00:00'), new2=day>=GM2_EPOCH, E=new2?GM2_EPOCH:GM_EPOCH, D=new2?GM2_DAYS:GM_DAYS, G=new2?GAMES2:GAMES;
+  const e=new Date(E+'T00:00:00'), n=Math.max(0,Math.floor((t-e)/864e5/D));
+  const st=new Date(e); st.setDate(st.getDate()+n*D); const en=new Date(st); en.setDate(en.getDate()+D-1);
+  if(!new2){ const c=new Date(GM2_EPOCH+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 12/7에 끝
+  return {g:G[n%G.length], key:ymdLocal(st), end:en}; }
+function gmNow(){ return gmAt(ymdLocal(new Date())); }
 function gmBest(){ const N=gmNow(); return petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0; }
 let _gm=null;   // 지금 하는 판 {stop()}
 function gmStop(){ if(_gm&&_gm.stop) _gm.stop(); _gm=null; }
@@ -12636,7 +12645,7 @@ function gmEnd(score){ score=Math.max(0,Math.round(score)); const N=gmNow(), bes
   const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>${rec?'최고 기록!':`최고 ${best}`}</span><button class="btn btn-pri" onclick="gmStart()">다시</button></div>`);
   const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); }
 // 10일 판이 끝난 뒤 그 판 1 · 2 · 3위면 보너스 뽑기 3 · 2 · 1장 (11-28 유진). 광장 사람들의 gh(판별 최고 점수)로 비교, 같은 점수면 같이 1위
-function gmPrevKey(){ const N=gmNow(), d=new Date(N.key+'T00:00:00'); d.setDate(d.getDate()-GM_DAYS); const k=ymdLocal(d); return k>=GM_EPOCH?k:''; }
+function gmPrevKey(){ const N=gmNow(), d=new Date(N.key+'T00:00:00'); d.setDate(d.getDate()-1); const k=gmAt(ymdLocal(d)).key; return k>=GM_EPOCH&&k<N.key?k:''; }
 function gmAwardCheck(){ const pk=gmPrevKey(); if(!pk||!Array.isArray(_plaza)) return; const me=mailUser(); if(!me) return;
   const mine=+((petSt.gmh||{})[pk])||0; if(!mine||(petSt.tkKeys||[]).includes('gm1:'+pk+':1')) return;
   // 1위 3장 · 2위 2장 · 3위 1장 (11-28 유진). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
@@ -12650,7 +12659,7 @@ function gmHTML(){ const N=gmNow(), left=Math.round((N.end-new Date(ymdLocal(new
   return `<div class="set-sec gm"><div class="gm-hd"><b>${N.g.name}</b><small>${left}일 남음 · 최고 ${gmBest()}</small>${sv?`<button class="btn btn-out" onclick="gmStart(false)">처음부터</button>`:''}<button class="btn btn-pri" id="gmBtn" onclick="gmStart(${sv?'true':'false'})">${sv?'이어하기':'시작'}</button></div>
     <div class="gm-box" id="gmBox"></div><div class="gm-rank" id="gmRank">${gmRankHTML()}</div></div>`; }
 function gmStart(resume){ gmStop(); const box=document.getElementById('gmBox'); if(!box) return; const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
-  box.innerHTML=''; box.className='gm-box on'; _gm=({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit})[gmNow().g.id](box,sv);
+  box.innerHTML=''; box.className='gm-box on'; _gm=({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit,pop:gmPop,match:gmMatch,catch:gmCatch})[gmNow().g.id](box,sv);
   const hd=document.querySelector('.gm-hd'); if(hd){ hd.querySelectorAll('.btn-out').forEach(b=>b.remove()); const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='처음부터'; gb.className='btn btn-out'; gb.onclick=()=>{ if(confirm('지금 판을 버리고 처음부터 할까요?')) gmStart(false); }; } } }
 
 // ── 세포 키우기: 4×4, 같은 세포 둘을 밀어 합치면 다음 세포 (2048 방식). 화살표 · 밀기
@@ -12698,6 +12707,55 @@ function gmContam(box,sv){ const R=6, C=8; let bad=new Set(sv&&sv.bad||[]), scor
     if(tick%3===0) [...bad].forEach(i=>{ if(Math.random()<.3){ const n=nb(i).filter(j=>!bad.has(j)); if(n.length) bad.add(n[Math.floor(Math.random()*n.length)]); } });
     paint(); if(bad.size>=12){ done=true; gmEnd(score); return; } ms=Math.max(380,ms*0.97); keep(); tm=setTimeout(step,ms); };
   paint(); sc.textContent=score; tm=setTimeout(step,sv?1500:700); return {stop(){ done=true; clearTimeout(tm); }}; }
+
+// ── 쉬운 게임 (12-07 유진) 공통: 기본 세포 그림
+const gmKinds=()=>PET_KINDS.filter(k=>!k.gift&&!k.s);
+const gmDraw=(c,id,o)=>drawPet(c,id,Object.assign({frame:0,mode:'idle',lv:0,sh:false,fp:''},o||{}));
+// ── 톡톡 세포: 3×3 칸에 세포가 잠깐 나타나면 누르기. 30초, 1점 (가끔 반짝이 3점). 틀려도 안 깎임
+function gmPop(box){ const DUR=30000, K=gmKinds(); let score=0, done=false, tm=0, t0=performance.now(), live={};
+  box.innerHTML=`<div class="gm-sc">0</div><div class="gm-pop">${Array.from({length:9},(_,i)=>`<button class="gm-hole" data-i="${i}"><canvas width="48" height="48"></canvas></button>`).join('')}</div><div class="gm-msg">30초</div>`;
+  const hs=[...box.querySelectorAll('.gm-hole')], sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
+  const hide=i=>{ const L=live[i]; if(!L) return; clearTimeout(L.t); delete live[i]; hs[i].classList.remove('up','sh','hit'); };
+  hs.forEach((h,i)=>h.onpointerdown=e=>{ e.preventDefault(); const L=live[i]; if(done||!L||L.hit) return; L.hit=true; score+=L.sh?3:1; sc.textContent=score; h.classList.add('hit'); gmDraw(h.querySelector('canvas'),L.k,{mode:'happy',sh:L.sh}); setTimeout(()=>hide(i),180); });
+  const spawn=()=>{ if(done) return; const el=performance.now()-t0; if(el>=DUR){ done=true; Object.keys(live).forEach(hide); gmEnd(score); return; }
+    msg.textContent=`${Math.ceil((DUR-el)/1000)}초`;
+    const free=hs.map((_,i)=>i).filter(i=>!live[i]); if(free.length){ const i=free[Math.floor(Math.random()*free.length)], k=K[Math.floor(Math.random()*K.length)].id, sh=Math.random()<.08;
+      live[i]={k,sh,t:setTimeout(()=>hide(i),Math.max(650,1300-el/40))}; gmDraw(hs[i].querySelector('canvas'),k,{sh}); hs[i].classList.add('up'); if(sh) hs[i].classList.add('sh'); }
+    tm=setTimeout(spawn,Math.max(380,760-el/60)); };
+  tm=setTimeout(spawn,600); return {stop(){ done=true; clearTimeout(tm); Object.keys(live).forEach(hide); }}; }
+// ── 짝 맞추기: 4×4 카드에서 같은 세포 두 장 찾기. 빨리 · 적게 틀릴수록 높음 (최대 100)
+function gmMatch(box){ const K=gmKinds().slice().sort(()=>Math.random()-.5).slice(0,8).map(k=>k.id); let cards=K.concat(K).sort(()=>Math.random()-.5), open=[], got=0, miss=0, done=false, lock=false, t0=0, tm=0;
+  box.innerHTML=`<div class="gm-sc">100</div><div class="gm-grid gm-cards">${cards.map((k,i)=>`<button class="gm-card" data-i="${i}"><canvas width="48" height="48"></canvas></button>`).join('')}</div><div class="gm-msg">같은 세포 두 장을 찾아요</div>`;
+  const cs=[...box.querySelectorAll('.gm-card')], sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
+  const pts=()=>Math.max(10,100-miss*3-Math.floor((performance.now()-t0)/3000));
+  const tick=()=>{ if(done) return; sc.textContent=pts(); tm=setTimeout(tick,500); };
+  cs.forEach((c,i)=>c.onclick=()=>{ if(done||lock||c.classList.contains('on')) return; if(!t0){ t0=performance.now(); tick(); }
+    c.classList.add('on'); gmDraw(c.querySelector('canvas'),cards[i]); open.push(i); if(open.length<2) return;
+    const [a,b]=open; open=[];
+    if(cards[a]===cards[b]){ got++; cs[a].classList.add('ok'); cs[b].classList.add('ok'); msg.textContent=`${got} / 8`; if(got===8){ done=true; clearTimeout(tm); const p=pts(); sc.textContent=p; gmEnd(p); } }
+    else { miss++; lock=true; setTimeout(()=>{ [a,b].forEach(j=>{ cs[j].classList.remove('on'); cs[j].querySelector('canvas').getContext('2d').clearRect(0,0,48,48); }); lock=false; },650); } });
+  return {stop(){ done=true; clearTimeout(tm); }}; }
+// ── 세포 받기: 떨어지는 세포를 접시로 받기 (손가락 · 마우스로 좌우, 화살표 키). 30초, 놓쳐도 끝나지 않음
+function gmCatch(box){ const DUR=30000, K=gmKinds(); let score=0, done=false, raf=0, x=.5, drops=[], nx=0, t0=0, last=0, kd=0;
+  box.innerHTML=`<div class="gm-sc">0</div><div class="gm-field"><i class="gm-dish"></i></div><div class="gm-msg">30초</div>`;
+  const F=box.querySelector('.gm-field'), dish=F.querySelector('.gm-dish'), sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
+  const setX=v=>{ x=Math.max(.1,Math.min(.9,v)); dish.style.left=(x*100)+'%'; }; setX(.5);
+  F.style.touchAction='none'; const px=e=>{ const r=F.getBoundingClientRect(); setX((e.clientX-r.left)/r.width); };
+  F.onpointerdown=e=>{ try{ F.setPointerCapture(e.pointerId); }catch(_){} px(e); }; F.onpointermove=px;
+  const key=e=>{ if(!document.getElementById('gmBox')) return; if(e.key==='ArrowLeft'){ kd=-1; e.preventDefault(); } if(e.key==='ArrowRight'){ kd=1; e.preventDefault(); } };
+  const kup=e=>{ if((e.key==='ArrowLeft'&&kd<0)||(e.key==='ArrowRight'&&kd>0)) kd=0; };
+  document.addEventListener('keydown',key); document.addEventListener('keyup',kup);
+  const off=()=>{ document.removeEventListener('keydown',key); document.removeEventListener('keyup',kup); };
+  const step=now=>{ if(done) return; if(!t0){ t0=now; last=now; nx=now+400; } const dt=Math.min(.05,(now-last)/1000); last=now; const el=now-t0;
+    if(kd) setX(x+kd*dt*1.1);
+    if(el<DUR&&now>=nx){ const c=document.createElement('canvas'); c.width=c.height=48; c.className='gm-fall'; gmDraw(c,K[Math.floor(Math.random()*K.length)].id); F.appendChild(c); drops.push({c,x:.08+Math.random()*.84,y:0,v:.32+el/DUR*.28}); nx=now+Math.max(420,900-el/50); }
+    drops.forEach(d=>{ d.y+=d.v*dt; d.c.style.left=(d.x*100)+'%'; d.c.style.top=(d.y*100)+'%';
+      if(d.y>=.84&&d.y<.95&&Math.abs(d.x-x)<.13){ d.gone=true; score++; sc.textContent=score; d.c.remove(); dish.classList.remove('pop'); void dish.offsetWidth; dish.classList.add('pop'); }
+      else if(d.y>1.02){ d.gone=true; d.c.remove(); } });
+    drops=drops.filter(d=>!d.gone); msg.textContent=el<DUR?`${Math.ceil((DUR-el)/1000)}초`:'';
+    if(el>=DUR&&!drops.length){ done=true; off(); gmEnd(score); return; }
+    raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step); return {stop(){ done=true; cancelAnimationFrame(raf); off(); }}; }
 
 // ── Split 타이밍: confluency 막대가 오르내림, 85%에 가깝게 멈추면 점수 (최대 100). 8번, 갈수록 빨라짐
 function gmSplit(box,sv){ const N=8; let round=sv?+sv.round||0:0, total=sv?+sv.total||0:0, v=0, dir=1, raf=0, last=performance.now(), done=false, wait=false;
@@ -12752,8 +12810,8 @@ const NEWS={id:'2026-12-03a', date:'2026-12-03', days:7, notices:[['꽃 · 응�
   ['<b>Plate map</b>','Branch 기록에도. 다른 기록은 줄에 마우스를 올리거나 기록 수정 창에서'],
   ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (풀기 하루 5 · 데려가기 하루 4)'],
   ['<b>PPT figure</b>','같은 약 농도는 범례 한 줄로 묶어요. Plate map을 틀로 저장해 두고 불러와요'],
-  ['<b>게임 이어하기</b>','창을 닫아도 하던 판이 남아요. 10일 판 1 · 2 · 3위는 보너스 뽑기 3 · 2 · 1장'],
-  ['<b>미니게임</b>','세포 · 광장 › 게임. 10일마다 바뀌고 광장 순위가 있어요'],
+  ['<b>게임 이어하기</b>','창을 닫아도 하던 판이 남아요'],
+  ['<b>미니게임</b>','세포 · 광장 › 게임. 7일마다 바뀌고 광장 순위가 있어요'],
   ['<b>세포 · 광장</b>','한 창으로 합쳤어요. 왼쪽 광장 칸을 누르면 열려요'],
   ['<b>밥 없어짐</b>','세포 밥 주기가 없어졌어요'],
   ['<b>MC 주기</b>','배양 라인 종류 이름 옆 칩에서'],
