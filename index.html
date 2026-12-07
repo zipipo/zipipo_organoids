@@ -11174,6 +11174,9 @@ function petTickets(){ return Math.max(0,(petSt.tkKeys||[]).length-(petSt.tkUsed
 function petTicketGive(key,why,quiet){ const a=petSt.tkKeys||(petSt.tkKeys=[]); if(a.includes(key)) return false;
   if(petS2On()&&/^(cu:|visit:|lv5:|work:)/.test(key)) return false;   // 2번째 시리즈부터는 보너스를 아껴서 (11-28 유진: 좀 어렵게)
   if(/^lv\d+:/.test(key)&&ymdLocal(new Date())>=S2_START) return false;   // 12-05 유진: 새 업데이트(12/7)부터 쓰다듬기 친화도로는 보너스 안 줌
+  // 12-07 유진: 보너스 받는 일 자체를 확 줄임. 시즌 2부터는 깜짝 선물 시간(주 1장) · 게임 10일 판 1위(1장) · 환불만
+  //   (기록 5건 · 4일 들르기 · 따라잡기 · 친화도 · 랩 미션 · 도장판은 안 줌. 랩 미션 달성 기록은 그대로 남음)
+  if(semOn()&&!/^(sp:|gm1:[^:]+:1$|rf1207:)/.test(key)) return false;
   a.push(key); savePets();
   if(!quiet) toast(`보너스 뽑기 1장 · ${why}`); try{ _petRefresh(); if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} return true; }
 // 깜짝 선물 시간: 주마다 평일 하루 10–17시 중 2시간 (주 번호로 정해서 모두 같음, 미리 안 알려 줌). 그 사이에 앱을 열어 두면 선물
@@ -12637,7 +12640,7 @@ function gmPrevKey(){ const N=gmNow(), d=new Date(N.key+'T00:00:00'); d.setDate(
 function gmAwardCheck(){ const pk=gmPrevKey(); if(!pk||!Array.isArray(_plaza)) return; const me=mailUser(); if(!me) return;
   const mine=+((petSt.gmh||{})[pk])||0; if(!mine||(petSt.tkKeys||[]).includes('gm1:'+pk+':1')) return;
   // 1위 3장 · 2위 2장 · 3위 1장 (11-28 유진). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
-  const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0)).filter(v=>v>mine).length, n=[0,3,2,1][rank]||0;
+  const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0)).filter(v=>v>mine).length, n=semOn()?(rank===1?1:0):([0,3,2,1][rank]||0);   // 시즌 2부터 1위만 1장 (12-07 유진)
   if(n){ for(let i=1;i<=n;i++) petTicketGive(`gm1:${pk}:${i}`,'',true); toast(`지난 게임 ${rank}위! 보너스 뽑기 ${n}장`); } }
 function gmRankHTML(){ const N=gmNow(), me=mailUser(), mine={uid:me&&me.uid,nick:plazaNick(),gk:N.key,gb:gmBest(),me:true};
   const ppl=(_plaza||[]).filter(p=>p.gk===N.key&&+p.gb>0&&(!me||p.uid!==me.uid)).concat(mine.gb>0?[mine]:[]).sort((a,b)=>b.gb-a.gb).slice(0,10);
