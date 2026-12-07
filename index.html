@@ -11045,7 +11045,7 @@ const FP_OK=.65;   // 성공 확률
 const petFpSum=o=>Object.values((o&&o.fp)||{}).reduce((a,v)=>a+(+v||0),0);
 const petPlain=o=>(o.n||1)-(+o.sh||0)-petFpSum(o);   // 반짝이 · 형광 아닌 보통 세포 수
 const petFpLook=o=>o&&o.fpOn&&fpCol(o.fpOn)&&o.fp&&o.fp[o.fpOn]>0?o.fpOn:'';
-const petCanTf=o=>!!o&&(o.n||1)>=3&&petPlain(o)>=2;   // 넣을 2마리 + 남는 1마리
+const petCanTf=o=>!!o&&petPlain(o)>=2;   // 보통 세포 2마리면 됨 (12-07 유진: 1마리 안 남아도 됨, 실패하면 그 세포가 없어질 수 있음)
 function petFluorPx(ctx,W,H,key){ const F=fpCol(key); if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), C=hx(F.c), D=hx(F.d), Wh=[255,255,255], mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   const on=new Uint8Array(W*H); for(let i=0;i<W*H;i++) on[i]=d[i*4+3]>0?1:0;
@@ -11626,7 +11626,7 @@ function petSetLook(id,k){ const o=petSt.owned[id]; if(!o) return;
   if(o.sh){ if(k==='sh') delete o.shOff; else o.shOff=true; }
   savePets(); try{ petSync(); plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); }
 let _tfPick='';
-function petTfOpen(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!petCanTf(o)) return toast('보통 세포가 3마리 넘게 있어야 해요 (넣을 2마리 + 남을 1마리)',{warn:true});
+function petTfOpen(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!petCanTf(o)) return toast('보통 세포가 2마리 있어야 해요',{warn:true});
   const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='tfOv';
   ov.innerHTML=`<div class="pg-card tf-card"><div class="pg-ball tf-ball"><canvas id="tfCv" width="48" height="48"></canvas></div><b id="tfName">${esc(petName(id))} Transfection</b><small id="tfSub">성공: 형광 1마리 · 실패: 2마리 떠남</small>
     <div class="cc-swatches tf-pal" id="tfFps">${PAL.map((P,i)=>`<button class="cc-sw${_tfPick==='p'+i?' cc-sel':''}" style="background:${P.bg}" data-k="p${i}" onclick="petTfPick(this)"></button>`).join('')}</div>
@@ -11638,7 +11638,7 @@ function petTfPick(btn){ if(!btn) return; _tfPick=btn.dataset.k; document.queryS
 function petTfGo(id){ const o=petSt.owned[id], ov=document.getElementById('tfOv'); if(!ov||!petCanTf(o)) return;
   const k=_tfPick, F=fpCol(k), ok=Math.random()<FP_OK; if(!F) return;
   // 결과는 먼저 저장 (창을 닫아도 그대로)
-  if(ok){ o.n=(o.n||1)-1; o.fp=Object.assign({},o.fp||{}); o.fp[k]=(+o.fp[k]||0)+1; o.fpOn=k; } else o.n=(o.n||1)-2;
+  if(ok){ o.n=(o.n||1)-1; o.fp=Object.assign({},o.fp||{}); o.fp[k]=(+o.fp[k]||0)+1; o.fpOn=k; } else { o.n=(o.n||1)-2; if(o.n<=0){ delete petSt.owned[id]; petSt.active=petSt.active.filter(x=>x!==id); } }
   savePets(); try{ petSync(); }catch(e){}
   const cv=ov.querySelector('#tfCv'), ball=ov.querySelector('.tf-ball'); ov.querySelector('#tfFps').remove(); ov.querySelector('#tfBtns').style.visibility='hidden';
   ov.querySelector('#tfName').textContent='두근두근…'; ov.querySelector('#tfSub').textContent='유전자 넣는 중'; ball.classList.add('tf-run');
@@ -11646,9 +11646,9 @@ function petTfGo(id){ const o=petSt.owned[id], ov=document.getElementById('tfOv'
     drawPet(cv,id,{frame:n,mode:n%6<3?'idle':'happy',fp:n>12&&n%4<2?k:'',sh:false,jump:n%3===0?1:0});
     if(n<26) return; clearInterval(t); ball.classList.remove('tf-run'); ball.classList.add(ok?'tf-ok':'tf-no');
     if(ok){ drawPet(cv,id,{frame:0,mode:'happy',fp:k}); ov.querySelector('#tfName').textContent='뿅! 발현 성공'; ov.querySelector('#tfSub').textContent=`새 색으로 빛나는 ${petName(id)}`; }
-    else { drawPet(cv,id,{frame:0,mode:'faint',fp:'',sh:false}); cv.style.opacity=.35; ov.querySelector('#tfName').textContent='발현 안 됨…'; ov.querySelector('#tfSub').textContent='세포 2마리가 떠났어요'; }
+    else { drawPet(cv,id,{frame:0,mode:'faint',fp:'',sh:false}); cv.style.opacity=.35; ov.querySelector('#tfName').textContent='발현 안 됨…'; ov.querySelector('#tfSub').textContent=petSt.owned[id]?'세포 2마리가 떠났어요':'세포 2마리가 떠나서 이제 없어요'; }
     const b=ov.querySelector('#tfBtns'); b.innerHTML=`<button class="btn btn-pri">${ok?'반가워!':'다음엔 꼭'}</button>`; b.style.visibility='visible';
-    b.querySelector('button').onclick=()=>{ ov.remove(); _petSel=id; try{ plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} };
+    b.querySelector('button').onclick=()=>{ ov.remove(); _petSel=petSt.owned[id]?id:null; try{ petSync(); }catch(e){} try{ plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} };
   },110); }
 function petShToggle(id){ const o=petSt.owned[id]; if(!o||!o.sh) return; if(o.shOff) delete o.shOff; else o.shOff=true; savePets(); try{ petSync(); plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); }
 function petHide(){ petSt.hidden=!petSt.hidden; savePets(); petSync(); _petRefresh(); }
