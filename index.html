@@ -11506,7 +11506,7 @@ function petPanelHTML(){
   const S2on=petS2On(), SZ2=S3.concat(S2on||s2n?S2:[]), sz2n=SZ2.filter(k=>petSt.owned[k.id]).length;
   const dexSem=semOn()?`<div class="set-sec"><h4 class="dex-hd">시즌 2 도감 <span class="mail-n">${sz2n} / ${SZ2.length}</span>${S2on?'':`<small class="dex-lock" title="연구실 도감 ${S2_NEED}종이 모이면 시리즈 2 ${S2.length}종이 더 열려요">+${S2.length}종 잠김</small>`}${walkBtns}</h4>
       <div class="pet-dex">${SZ2.map(dexCell).join('')}</div>
-      <details class="dex-old"><summary>시즌 1${s1b}<span class="mail-n">연구실 ${labN} / ${S1.length} · 내 친구 ${petS1Dex()}</span></summary><div class="pet-dex">${S1.map(labCell).join('')}</div></details>`:'';
+      <details class="dex-old" open><summary>시즌 1${s1b}<span class="mail-n">연구실 ${labN} / ${S1.length} · 내 친구 ${petS1Dex()}</span></summary><div class="pet-dex">${S1.map(labCell).join('')}</div></details>`:'';
   const dex=dexSem?dexSem+`
       <h4 class="dex-hd" style="margin-top:14px;">도장깨기</h4><div class="pet-dex">${_petGiftCells()}</div></div>`:`<div class="set-sec"><h4 class="dex-hd">도감 <span class="mail-n">${petS1Dex()} / ${S1.length}</span>${own.length?`<span class="dex-all"><button class="link-btn" onclick="petWalkAll(true)">모두 산책</button><button class="link-btn" onclick="petWalkAll(false)">모두 쉬기</button></span>`:''}</h4><div class="pet-dex">${S1.map(dexCell).join('')}</div>
       ${showS2?`<h4 class="dex-hd" style="margin-top:14px;">시리즈 2 <span class="mail-n">${s2n} / ${S2.length}</span>${petS2On()?'':`<small class="dex-lock">도감 ${S2_NEED}마리부터</small>`}</h4><div class="pet-dex">${S2.map(dexCell).join('')}</div>`:''}
