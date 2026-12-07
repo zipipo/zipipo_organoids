@@ -1696,6 +1696,8 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .pg-ball canvas{width:72px;height:72px;image-rendering:pixelated;}
 .pg-card b{display:block;font-size:.95rem;margin-bottom:4px;} .pg-card small{display:block;color:var(--sub);font-size:.72rem;min-height:1em;margin-bottom:12px;}
 .pg-card .pm-btns{justify-content:center;}
+.cn-card{width:300px;padding:20px 22px 18px;} .cn-card>canvas{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 6px;} .cn-card>b{font-size:1rem;margin-bottom:12px;}
+.cn-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;text-align:left;} .cn-list li{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:.78rem;line-height:1.45;word-break:keep-all;} .cn-list li b{font-size:.78rem;margin:0;font-weight:700;color:var(--tx);} .cn-list li span{color:var(--sub);}
 .tf-pal{justify-content:center;gap:4px;margin:-2px auto 14px;max-width:238px;} .tf-pal .cc-sw{width:18px;height:18px;}
 .tf-ball{transition:background .3s,box-shadow .3s;} .tf-ball.tf-run{animation:tfPulse .44s ease-in-out infinite;background:color-mix(in srgb,var(--fc) 28%,#fff);} .tf-ball.tf-ok{background:color-mix(in srgb,var(--fc) 30%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--fc) 35%,transparent),0 0 30px var(--fc);animation:tfPop .35s ease-out;} .tf-ball.tf-no{background:#F2F0F4;}
 @keyframes tfPulse{0%,100%{transform:scale(1) rotate(0);box-shadow:0 0 0 0 transparent;}25%{transform:scale(1.04) rotate(-3deg);}50%{transform:scale(1.07) rotate(0);box-shadow:0 0 22px var(--fc);}75%{transform:scale(1.04) rotate(3deg);}}
@@ -12840,6 +12842,24 @@ function closeNews(){
   if(document.getElementById('newsHide').checked){ try{ localStorage.setItem('orgNewsHide',NEWS.id); }catch(e){} }
   document.getElementById('newsModal').classList.remove('open');
 }
+// ── 세포 공지 (12-07 유진: 간단하게): 세포를 가진 사람에게 앱 열 때 한 번만. id를 바꾸면 다시 뜸
+const CELL_NOTICE={id:'2026-12-07', until:'2026-12-21', cell:'s2mochi', title:'시즌 2 시작', items:[
+  ['시즌 2 도감','한 칸에 모았어요'],
+  ['새 세포','하루 뽑기로만 만나요'],
+  ['보너스','시즌 1 세포만 나와요'],
+  ['Transfection','겹친 2마리로 원하는 색'],
+  ['게임','7일마다 바뀌어요']]};
+function cellNoticeShow(force){
+  if(!force){ if(typeof petSt==='undefined'||!petSt||!Object.keys(petSt.owned||{}).length||ymdLocal(new Date())>=CELL_NOTICE.until) return;
+    try{ if(localStorage.getItem('orgCellNotice')===CELL_NOTICE.id) return; localStorage.setItem('orgCellNotice',CELL_NOTICE.id); }catch(e){ return; } }
+  document.getElementById('cellNotice')?.remove();
+  const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='cellNotice';
+  ov.innerHTML=`<div class="pg-card cn-card"><canvas id="cnCv" width="48" height="48"></canvas><b>${esc(CELL_NOTICE.title)}</b>
+    <ul class="cn-list">${CELL_NOTICE.items.map(([h,t])=>`<li><b>${esc(h)}</b><span>${esc(t)}</span></li>`).join('')}</ul>
+    <div class="pm-btns"><button class="btn btn-pri" onclick="document.getElementById('cellNotice').remove()">확인</button></div></div>`;
+  ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
+  document.body.appendChild(ov); if(petKind(CELL_NOTICE.cell)) drawPet(ov.querySelector('#cnCv'),CELL_NOTICE.cell,{frame:0,mode:'happy',lv:0,sh:false,fp:''}); }
+if(!DEMO && !INCU_ONLY) setTimeout(()=>{ try{ cellNoticeShow(); }catch(e){} },1500);
 // 새 기능 알림창: 기기마다 처음 한 번만 자동으로 (11/29 유진). 다시 보려면 설정 왼쪽 아래 「새로 생긴 기능」
 // 새 기능 창은 자동으로 안 띄움 (12-02 유진: 이제 닫아). 설정 › 새로 생긴 기능에서만
 // if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
