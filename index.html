@@ -12843,12 +12843,11 @@ function closeNews(){
   document.getElementById('newsModal').classList.remove('open');
 }
 // ── 세포 공지 (12-07 유진: 간단하게): 세포를 가진 사람에게 앱 열 때 한 번만. id를 바꾸면 다시 뜸
-const CELL_NOTICE={id:'2026-12-07', until:'2026-12-21', cell:'s2mochi', title:'시즌 2 시작', items:[
-  ['시즌 2 도감','한 칸에 모았어요'],
-  ['새 세포','하루 뽑기로만 만나요'],
+const CELL_NOTICE={id:'2026-12-07b', until:'2026-12-21', cell:'s2mochi', title:'시즌 2 시작', items:[
+  ['시즌 2 도감','모으기가 시작됐어요. 매일 뽑기로 모아 보세요'],
   ['보너스','시즌 1 세포만 나와요'],
-  ['Transfection','겹친 2마리로 원하는 색'],
-  ['게임','7일마다 바뀌어요']]};
+  ['Transfection','겹친 세포 2마리로 색을 바꿀 수 있어요'],
+  ['게임','1위는 보너스를 받아요. 참여해 보세요']]};
 function cellNoticeShow(force){
   if(!force){ if(typeof petSt==='undefined'||!petSt||!Object.keys(petSt.owned||{}).length||ymdLocal(new Date())>=CELL_NOTICE.until) return;
     try{ if(localStorage.getItem('orgCellNotice')===CELL_NOTICE.id) return; localStorage.setItem('orgCellNotice',CELL_NOTICE.id); }catch(e){ return; } }

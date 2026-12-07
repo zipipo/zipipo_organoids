@@ -220,6 +220,7 @@ match /mailbox/{id} {
 5. 3-F 라벨 중복.
 
 ## 작업 기록
+- 2026-12-07(13): 세포 공지 글 고침 (유진 문구, 4줄), id `2026-12-07b`로 바꿔 이미 본 사람에게도 한 번 더 뜸.
 - 2026-12-07(12): 홈(오늘 작업)에서 걷는 세포가 고른 색(cv) 말고 기본 색으로만 나오던 것 (유진). 원인: `drawPet(a.cv,id,a)`에서 a.cv가 캔버스라 `st.cv`로 읽혀 NaN. `drawPet`에서 st.cv가 객체면 내 세포 cv를 씀.
 - 2026-12-07(11): 세포 공지 팝업 (유진: 간단하게). `CELL_NOTICE`(id · until · cell · title · items 5줄) · `cellNoticeShow`: 세포 있는 사람에게 앱 열 때 한 번(`orgCellNotice`), until 지나면 안 뜸. 다음 공지는 id · items만 바꾸면 다시 한 번 뜸.
 - 2026-12-07(10): 도감 「시즌 1」 칸 처음부터 펼쳐 둠 (`<details open>`, 유진).
