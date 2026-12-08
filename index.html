@@ -11685,7 +11685,8 @@ function petPick(tk){
     const SEM=PET_KINDS.filter(k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On())));
     if(!tk&&SEM.length&&Math.random()<.7){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
       const have=SEM.filter(k=>petSt.owned[k.id]);
-      return have.length&&Math.random()<.25?petPickFrom(have,0):petPickFrom(SEM,0); }
+      // 12-08 유진: 가진 게 1종뿐이면 그 친구만 20%쯤 또 나와서, 이미 있는 친구 쪽 확률은 가진 종류 수만큼 천천히 (10종부터 25%)
+      return have.length&&Math.random()<.25*Math.min(1,have.length/10)?petPickFrom(have,0):petPickFrom(SEM,0); }
     const lab=labDexMap(), unk=S1.filter(k=>!lab[k.id]);
     return petPickFrom(unk.length&&Math.random()<.5?unk:S1); }
   return petPickFrom(tk?S1:PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))));
