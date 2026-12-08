@@ -11131,7 +11131,7 @@ function petStMergeTab(o){
   const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop()});
   return {m, lost};
 }
-window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
+window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', drawN:petSt.drawN||null, s2dry:petSt.s2dry||0, hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
   Object.entries(petSt.owned).forEach(([id,v])=>{ const x={}; PET_SYNC_F.forEach(f=>{ if(v[f]!=null) x[f]=v[f]; }); o['o:'+id]=x; });
   return o; };
 window._petsIn=p=>{
@@ -11141,6 +11141,7 @@ window._petsIn=p=>{
   petSt.owned=owned;
   if(Array.isArray(p.active)) petSt.active=p.active.filter(id=>owned[id]);
   if(p.lastDraw&&p.lastDraw>(petSt.lastDraw||'')) petSt.lastDraw=p.lastDraw;   // 더 늦은 날짜만 (옛 값이 와서 오늘 뽑은 게 지워지면 또 뽑힘)
+  petDrawNMerge(p.drawN); if(p.s2dry!=null&&p.drawN&&petSt.drawN&&p.drawN.d===petSt.drawN.d&&+p.drawN.n>=+petSt.drawN.n) petSt.s2dry=+p.s2dry||0;
   if(p.hidden!=null) petSt.hidden=!!p.hidden;
   if(p.giftStart&&p.giftStart!==petSt.giftStart){ if(!petSt.giftStart||p.giftStart>petSt.giftStart){ petSt.giftStart=p.giftStart; petSt.cleaned=p.cleaned||0; petSt.flowersAll=p.flowersAll||0; petSt.patsAll=p.patsAll||0; petSt.fedAll=p.fedAll||0; } }
   if(p.labDone) petSt.labDone=p.labDone;
@@ -11169,7 +11170,14 @@ const petName=id=>(petSt.owned[id]&&petSt.owned[id].name)||(petKind(id)||{}).nam
 function petTodayKey(){ return ymdLocal(new Date()); }
 // 하루 1번 (2026-11-23, 가끔 2번 뽑힘): 이 창 값 + 같은 브라우저 다른 창이 저장한 값 + (뽑기 직전) 계정에 저장된 값을 모두 봄
 function petLastDrawLS(){ try{ const o=JSON.parse(localStorage.getItem('orgPets')||'{}'); return o.lastDraw||''; }catch(e){ return ''; } }
-function petCanDraw(){ const ls=petLastDrawLS(); if(ls>(petSt.lastDraw||'')) petSt.lastDraw=ls; return petSt.lastDraw!==petTodayKey(); }
+// 12-08 유진: 하루 3번 (PET_DRAW_DAY). petSt.drawN={d,n,ids:[오늘 뽑은 세포]}, 기기끼리 같은 날이면 큰 쪽 (lastDraw는 옛 버전용으로 그대로)
+const PET_DRAW_DAY=3;
+function petDrawNMerge(x){ if(!x||!x.d) return; const a=petSt.drawN; if(!a||x.d>a.d||(x.d===a.d&&(+x.n||0)>(+a.n||0))) petSt.drawN={d:x.d,n:+x.n||0,ids:Array.isArray(x.ids)?x.ids.slice(-6):[]}; }
+function petDrawsToday(){ const t=petTodayKey(); try{ const o=JSON.parse(localStorage.getItem('orgPets')||'{}'); petDrawNMerge(o.drawN); }catch(e){}
+  const ls=petLastDrawLS(); if(ls>(petSt.lastDraw||'')) petSt.lastDraw=ls;
+  const n=petSt.drawN&&petSt.drawN.d===t?+petSt.drawN.n||0:0; return Math.max(n, petSt.lastDraw===t?1:0); }   // 옛 버전에서 뽑았으면 1번으로 셈
+function petDrawLeft(){ return Math.max(0,PET_DRAW_DAY-petDrawsToday()); }
+function petCanDraw(){ return petDrawLeft()>0; }
 // 같은 브라우저 다른 창에서 세포 상태가 바뀌면 이 창도 그걸로 (안 그러면 옛 상태로 다시 저장해서 뽑은 세포 · 날짜가 지워짐)
 window.addEventListener('storage',e=>{ if(e.key!=='orgPets'||!e.newValue) return; try{ const o=JSON.parse(e.newValue); if(o&&o.owned){ const r=petStMergeTab(o); petSt=r.m; if(r.lost) savePets(); try{ _petRefresh(); }catch(_){} } }catch(_){} });
 // ── 보너스 뽑기 (2026-11-23, 유진: 세포 얻는 기회 더) ──
@@ -11221,8 +11229,8 @@ let _pgBusy=false;
 async function petDrawCloudCheck(){
   try{ const u=mailUser(); if(!u||!fbDb) return;
     const snap=await Promise.race([cloudDocRef(u.uid).get(), new Promise(r=>setTimeout(()=>r(null),3000))]);
-    const ld=snap&&snap.exists&&((snap.data()||{}).pets||{}).lastDraw;
-    if(ld&&ld>(petSt.lastDraw||'')) petSt.lastDraw=ld;
+    const P=snap&&snap.exists&&((snap.data()||{}).pets||{}), ld=P&&P.lastDraw;
+    if(ld&&ld>(petSt.lastDraw||'')) petSt.lastDraw=ld; if(P) petDrawNMerge(P.drawN);
   }catch(e){}
 }
 const petReduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11492,7 +11500,8 @@ let _petSel=null;
 function petPanelHTML(){
   const own=Object.keys(petSt.owned), can=petCanDraw();
   const tkn=petTickets(), tkBtn=tkn?`<button class="btn btn-pri" onclick="petGacha('ticket')"><svg class="ic"><use href="#i-gift"/></svg>보너스 ${tkn}</button>`:'';
-  const draw=`<div class="set-sec pet-draw"><div><b>오늘의 뽑기</b><small>${can?'':'내일 또 만나요'}</small></div><span class="pd-btns">${tkBtn}<button class="btn ${can?'btn-pri':'btn-out'}" ${can?'':'disabled'} onclick="petGacha()"><svg class="ic"><use href="#i-gift"/></svg>뽑기</button></span></div>`;
+  const left=petDrawLeft();
+  const draw=`<div class="set-sec pet-draw"><div><b>오늘의 뽑기</b><small>${can?`${left} / ${PET_DRAW_DAY}번 남음`:'내일 또 만나요'}</small></div><span class="pd-btns">${tkBtn}<button class="btn ${can?'btn-pri':'btn-out'}" ${can?'':'disabled'} onclick="petGacha()"><svg class="ic"><use href="#i-gift"/></svg>뽑기</button></span></div>`;
   const got=plazaGotHTML();
   const dexCell=k=>{ const o=petSt.owned[k.id];
       return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}${o.sh?' sh':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}${o.sh?' · 반짝이':''}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}${o.sh?`<i class="dex-sh">${ic('sparkle','ic-sm')}</i>`:''}</button>`
@@ -11677,13 +11686,18 @@ const semKinds=()=>PET_KINDS.filter(k=>!k.gift&&(k.s===2||k.s===3));
 const petSemCount=()=>semKinds().filter(k=>petSt.owned[k.id]).length;
 function petSemSnap(){ if(!semOn()||petSt.sem1) return; petSt.sem1={d:petTodayKey(),dex:petS1Dex(),gifts:PET_KINDS.filter(k=>k.gift&&petSt.owned[k.id]).length}; savePets(); }
 function petS2On(){ return ymdLocal(new Date())>=S2_START&&(petS1Dex()>=S2_NEED||labDexCount()>=S2_NEED); }
+const petPickable=k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On()));
 function petPick(tk){
   // 12-07 유진: 시즌 2 세포(시리즈 2 · 말랑이 친구들)는 하루 1번 뽑기로만. 보너스 뽑기는 무조건 시즌 1 세포만
   // (전에는 보너스도 70%를 시즌 2에서, 그중 이미 있는 친구만 뽑아서 첫날 찹쌀 말랑이만 13번 나옴)
   const S1=PET_KINDS.filter(k=>!k.gift&&!k.s);
   if(semOn()){ petSemSnap();   // 새 학기 하루 뽑기: 70%는 시즌 2 도감에서, 30%는 연구실 도감에서 (랩이 아직 못 만난 친구가 절반쯤)
-    const SEM=PET_KINDS.filter(k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On())));
-    if(!tk&&SEM.length&&Math.random()<.7){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
+    const SEM=PET_KINDS.filter(petPickable);
+    // 12-08 유진: 하루 3번, 시즌 1도 나오게 (Transfection 재료). 60%는 시즌 2, 40%는 시즌 1
+    // 원성 방지: 하루 뽑기 4번 연속 새 시즌 2가 없으면 다음 시즌 2는 꼭 새 친구 (s2dry)
+    const fresh2=SEM.filter(k=>!petSt.owned[k.id]);
+    if(!tk&&fresh2.length&&(petSt.s2dry||0)>=4) return petPickFrom(fresh2,1);
+    if(!tk&&SEM.length&&Math.random()<.6){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
       const have=SEM.filter(k=>petSt.owned[k.id]);
       // 12-08 유진: 가진 게 1종뿐이면 그 친구만 20%쯤 또 나와서, 이미 있는 친구 쪽 확률은 가진 종류 수만큼 천천히 (10종부터 25%)
       return have.length&&Math.random()<.25*Math.min(1,have.length/10)?petPickFrom(have,0):petPickFrom(SEM,0); }
@@ -11725,13 +11739,17 @@ async function petGacha(mode){
   const tk=mode==='ticket';
   if(_pgBusy||(tk?petTickets()<1:!petCanDraw())) return;
   if(!tk){ _pgBusy=true; await petDrawCloudCheck(); _pgBusy=false;   // 다른 기기에서 오늘 이미 뽑았는지
-    if(!petCanDraw()){ toast('오늘은 다른 기기에서 이미 뽑았어요. 내일 또 만나요',{warn:true}); try{ renderSettings('pet'); }catch(e){} return; } }
+    if(!petCanDraw()){ toast('오늘 뽑기를 다 했어요 (다른 기기 포함). 내일 또 만나요',{warn:true}); try{ renderSettings('pet'); }catch(e){} return; } }
   const ov=document.createElement('div'); ov.className='pet-gacha';
   ov.innerHTML=`<div class="pg-card"><div class="pg-ball"><canvas id="pgCv" width="48" height="48"></canvas></div><b id="pgName">두근두근…</b><small id="pgSub"> </small><div class="pm-btns" id="pgBtns" style="visibility:hidden;"><button class="btn btn-pri" id="pgOk">반가워!</button></div></div>`;
   document.body.appendChild(ov);
   const cv=ov.querySelector('#pgCv'); let i=0, n=0;
-  const pick=petPick(tk), shiny=Math.random()<PET_SHINY;
-  if(tk) petSt.tkUsed=(petSt.tkUsed||0)+1; else petSt.lastDraw=petTodayKey();
+  const td=petTodayKey(), dn=petSt.drawN&&petSt.drawN.d===td?petSt.drawN:{d:td,n:petDrawsToday(),ids:[]};
+  let pick=petPick(tk); if(!tk&&(dn.ids||[]).includes(pick.id)) pick=petPick(tk);   // 같은 날 같은 세포는 한 번 더 굴림
+  const shiny=Math.random()<PET_SHINY;
+  if(!tk){ const semFresh=semOn()&&semKinds().some(k=>petPickable(k)&&!petSt.owned[k.id]);
+    if(pick.s&&!petSt.owned[pick.id]) petSt.s2dry=0; else if(semFresh) petSt.s2dry=(petSt.s2dry||0)+1; }
+  if(tk) petSt.tkUsed=(petSt.tkUsed||0)+1; else { petSt.lastDraw=td; petSt.drawN={d:td,n:(+dn.n||0)+1,ids:(dn.ids||[]).concat(pick.id).slice(-6)}; }
   const isNew=!petSt.owned[pick.id];
   if(isNew) petSt.owned[pick.id]={n:1,name:'',born:Date.now(),hap:70,fedTs:Date.now(),flowers:0,pats:0,cv:pick.cols?Math.floor(Math.random()*pick.cols.length):0};
   else petSt.owned[pick.id].n=(petSt.owned[pick.id].n||1)+1;
@@ -12845,7 +12863,7 @@ function closeNews(){
 }
 // ── 세포 공지 (12-07 유진: 간단하게): 세포를 가진 사람에게 앱 열 때 한 번만. id를 바꾸면 다시 뜸
 const CELL_NOTICE={id:'2026-12-07b', until:'2026-12-21', cell:'s2mochi', title:'시즌 2 시작', items:[
-  ['시즌 2 도감','모으기가 시작됐어요. 매일 뽑기로 모아 보세요'],
+  ['시즌 2 도감','모으기가 시작됐어요. 하루 3번 뽑기로 모아 보세요'],
   ['보너스','시즌 1 세포만 나와요'],
   ['Transfection','겹친 세포 2마리로 색을 바꿀 수 있어요'],
   ['게임','1위는 보너스를 받아요. 참여해 보세요']]};
