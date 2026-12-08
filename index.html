@@ -12877,7 +12877,8 @@ function cellNoticeShow(force){
     <div class="pm-btns"><button class="btn btn-pri" onclick="document.getElementById('cellNotice').remove()">확인</button></div></div>`;
   ov.onclick=e=>{ if(e.target===ov) ov.remove(); };
   document.body.appendChild(ov); if(petKind(CELL_NOTICE.cell)) drawPet(ov.querySelector('#cnCv'),CELL_NOTICE.cell,{frame:0,mode:'happy',lv:0,sh:false,fp:''}); }
-if(!DEMO && !INCU_ONLY) setTimeout(()=>{ try{ cellNoticeShow(); }catch(e){} },1500);
+// 12-08 유진: 공지 이제 안 올림 → 자동으로 안 띄움
+// if(!DEMO && !INCU_ONLY) setTimeout(()=>{ try{ cellNoticeShow(); }catch(e){} },1500);
 // 새 기능 알림창: 기기마다 처음 한 번만 자동으로 (11/29 유진). 다시 보려면 설정 왼쪽 아래 「새로 생긴 기능」
 // 새 기능 창은 자동으로 안 띄움 (12-02 유진: 이제 닫아). 설정 › 새로 생긴 기능에서만
 // if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
