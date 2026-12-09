@@ -11727,7 +11727,7 @@ function petSemSnap(){ if(!semOn()||petSt.sem1) return; petSt.sem1={d:petTodayKe
 function petS2On(){ return ymdLocal(new Date())>=S2_START&&(petS1Dex()>=S2_NEED||labDexCount()>=S2_NEED); }
 const petPickable=k=>!k.gift&&((k.s===2&&petS2On())||(k.s===3&&petS3On()));
 function petPick(tk){
-  // 12-07 유진: 시즌 2 세포(시리즈 2 · 말랑이 친구들)는 하루 1번 뽑기로만. 보너스 뽑기는 무조건 시즌 1 세포만
+  // 12-07 유진: 보너스는 시즌 1만이었는데 12-09부터 보너스도 시즌 2 (40%). 시즌 2 안 확률은 하루 뽑기와 같음
   // (전에는 보너스도 70%를 시즌 2에서, 그중 이미 있는 친구만 뽑아서 첫날 찹쌀 말랑이만 13번 나옴)
   const S1=PET_KINDS.filter(k=>!k.gift&&!k.s);
   if(semOn()){ petSemSnap();   // 새 학기 하루 뽑기: 70%는 시즌 2 도감에서, 30%는 연구실 도감에서 (랩이 아직 못 만난 친구가 절반쯤)
@@ -11736,7 +11736,8 @@ function petPick(tk){
     // 원성 방지: 하루 뽑기 4번 연속 새 시즌 2가 없으면 다음 시즌 2는 꼭 새 친구 (s2dry)
     const fresh2=SEM.filter(k=>!petSt.owned[k.id]);
     if(!tk&&fresh2.length&&(petSt.s2dry||0)>=4) return petPickFrom(fresh2,1);
-    if(!tk&&SEM.length&&Math.random()<.6){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
+    // 12-09 유진: 보너스도 시즌 2가 나오게. 대신 보너스는 40%만 시즌 2 (하루 뽑기 60%), 천장(s2dry)은 하루 뽑기만 셈
+    if(SEM.length&&Math.random()<(tk?.4:.6)){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
       const have=SEM.filter(k=>petSt.owned[k.id]);
       // 12-08 유진: 가진 게 1종뿐이면 그 친구만 20%쯤 또 나와서, 이미 있는 친구 쪽 확률은 가진 종류 수만큼 천천히 (10종부터 25%)
       return have.length&&Math.random()<.25*Math.min(1,have.length/10)?petPickFrom(have,0):petPickFrom(SEM,0); }
@@ -13035,7 +13036,7 @@ function closeNews(){
 // ── 세포 공지 (12-07 유진: 간단하게): 세포를 가진 사람에게 앱 열 때 한 번만. id를 바꾸면 다시 뜸
 const CELL_NOTICE={id:'2026-12-07b', until:'2026-12-21', cell:'s2mochi', title:'시즌 2 시작', items:[
   ['시즌 2 도감','모으기가 시작됐어요. 하루 3번 뽑기로 모아 보세요'],
-  ['보너스','시즌 1 세포만 나와요'],
+  ['보너스','시즌 2도 나와요 (하루 뽑기보다 조금 덜)'],
   ['Transfection','겹친 세포 2마리로 색을 바꿀 수 있어요'],
   ['게임','1위는 보너스를 받아요. 참여해 보세요']]};
 function cellNoticeShow(force){
