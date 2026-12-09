@@ -11229,7 +11229,7 @@ function petTicketGive(key,why,quiet){ const a=petSt.tkKeys||(petSt.tkKeys=[]); 
   if(/^lv\d+:/.test(key)&&ymdLocal(new Date())>=S2_START) return false;   // 12-05 유진: 새 업데이트(12/7)부터 쓰다듬기 친화도로는 보너스 안 줌
   // 12-07 유진: 보너스 받는 일 자체를 확 줄임. 시즌 2부터는 랩 미션 달성(다 같이) · 게임 판 1위(1장) · 환불만
   //   (깜짝 선물 · 기록 5건 · 4일 들르기 · 따라잡기 · 친화도 · 도장판은 안 줌)
-  if(semOn()&&!/^(lab:|gm1:[^:]+:1$|rf1207:)/.test(key)) return false;
+  if(semOn()&&!/^(lab:|gmH?1:[^:]+:[123]$|rf1207:)/.test(key)) return false;   // 12-09 유진: 게임 판 1 · 2 · 3위 3 · 2 · 1장, 하드 순위도
   a.push(key); savePets();
   if(!quiet) toast(`보너스 뽑기 1장 · ${why}`); try{ _petRefresh(); if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} return true; }
 // 깜짝 선물 시간: 주마다 평일 하루 10–17시 중 2시간 (주 번호로 정해서 모두 같음, 미리 안 알려 줌). 그 사이에 앱을 열어 두면 선물
@@ -12700,7 +12700,7 @@ function gmAt(day){ let k=0; GM_ERAS.forEach((r,j)=>{ if(day>=r.E) k=j; }); cons
   const nx=GM_ERAS[k+1]; if(nx){ const c=new Date(nx.E+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 다음 판 시작 전날 끝
   return {g:R.G[n%R.G.length], key:ymdLocal(st), end:en}; }
 function gmNow(){ return gmAt(ymdLocal(new Date())); }
-// 12-09 유진: 하드 모드 (톡톡 세포). 기록 · 순위는 따로 (petSt.gmhH, 광장 hh), 보너스 뽑기는 보통 모드 1위만
+// 12-09 유진: 하드 모드 (톡톡 세포). 기록 · 순위는 따로 (petSt.gmhH, 광장 hh), 보너스 뽑기는 보통 · 하드 따로 1 · 2 · 3위 3 · 2 · 1장
 const GM_HARD=()=>({pop:gmPopHard});
 let _gmMode=(()=>{ try{ return localStorage.getItem('orgGmMode')==='hard'?'hard':'n'; }catch(e){ return 'n'; } })();
 const gmHardOn=()=>_gmMode==='hard'&&!!GM_HARD()[gmNow().g.id];
@@ -12733,10 +12733,11 @@ function gmEnd(score){ score=Math.max(0,Math.round(score));
 // 10일 판이 끝난 뒤 그 판 1 · 2 · 3위면 보너스 뽑기 3 · 2 · 1장 (11-28 유진). 광장 사람들의 gh(판별 최고 점수)로 비교, 같은 점수면 같이 1위
 function gmPrevKey(){ const N=gmNow(), d=new Date(N.key+'T00:00:00'); d.setDate(d.getDate()-1); const k=gmAt(ymdLocal(d)).key; return k>=GM_EPOCH&&k<N.key?k:''; }
 function gmAwardCheck(){ const pk=gmPrevKey(); if(!pk||!Array.isArray(_plaza)) return; const me=mailUser(); if(!me) return;
-  const mine=+((petSt.gmh||{})[pk])||0; if(!mine||(petSt.tkKeys||[]).includes('gm1:'+pk+':1')) return;
-  // 1위 3장 · 2위 2장 · 3위 1장 (11-28 유진). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
-  const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0)).filter(v=>v>mine).length, n=semOn()?(rank===1?1:0):([0,3,2,1][rank]||0);   // 시즌 2부터 1위만 1장 (12-07 유진)
-  if(n){ for(let i=1;i<=n;i++) petTicketGive(`gm1:${pk}:${i}`,'',true); toast(`지난 게임 ${rank}위! 보너스 뽑기 ${n}장`); } }
+  // 12-09 유진: 1위 3장 · 2위 2장 · 3위 1장, 보통 · 하드 순위 따로 (하드는 gmhH · 광장 hh). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
+  [['gm1',petSt.gmh,p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0),''],['gmH1',petSt.gmhH,p=>+((p.hh||{})[pk])||0,'하드 ']].forEach(([pre,mh,sc,lb])=>{
+    const mine=+((mh||{})[pk])||0; if(!mine||(petSt.tkKeys||[]).some(k=>k.startsWith(pre+':'+pk+':'))) return;
+    const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(sc).filter(v=>v>mine).length, n=[0,3,2,1][rank]||0;
+    if(n){ for(let i=1;i<=n;i++) petTicketGive(`${pre}:${pk}:${i}`,'',true); toast(`지난 게임 ${lb}${rank}위! 보너스 뽑기 ${n}장`); } }); }
 // 순위: 판별 기록(gh)부터 보고, 같은 점수는 공동 순위 (12-09 유진)
 const gmScoreOf=(p,k)=>Math.max(+((p.gh||{})[k])||0, p.gk===k?+p.gb||0:0);
 function gmRankHTML(){ const N=gmNow(), me=mailUser(), H=gmHardOn(), mine={uid:me&&me.uid,nick:plazaNick(),sc:H?gmBestH():gmBest(),me:true};
@@ -13073,7 +13074,7 @@ const CELL_NOTICE={id:'2026-12-07b', until:'2026-12-21', cell:'s2mochi', title:'
   ['시즌 2 도감','모으기가 시작됐어요. 하루 3번 뽑기로 모아 보세요'],
   ['보너스','시즌 2도 나와요 (하루 뽑기보다 조금 덜)'],
   ['Transfection','겹친 세포 2마리로 색을 바꿀 수 있어요'],
-  ['게임','1위는 보너스를 받아요. 참여해 보세요']]};
+  ['게임','1 · 2 · 3위는 보너스 3 · 2 · 1장 (하드도). 참여해 보세요']]};
 function cellNoticeShow(force){
   if(!force){ if(typeof petSt==='undefined'||!petSt||!Object.keys(petSt.owned||{}).length||ymdLocal(new Date())>=CELL_NOTICE.until) return;
     try{ if(localStorage.getItem('orgCellNotice')===CELL_NOTICE.id) return; localStorage.setItem('orgCellNotice',CELL_NOTICE.id); }catch(e){ return; } }
