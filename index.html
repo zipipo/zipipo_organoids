@@ -1764,6 +1764,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-field{position:relative;width:min(320px,100%);height:320px;border-radius:16px;background:linear-gradient(#FBF8FF,#F3EEFC);border:1px solid var(--bd);overflow:hidden;user-select:none;} .gm-fall{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;image-rendering:pixelated;pointer-events:none;} .gm-dish{position:absolute;bottom:14px;width:26%;height:14px;margin-left:-13%;border-radius:0 0 40px 40px;background:#fff;border:2px solid #C9C0DE;border-top-width:3px;} .gm-dish.pop{animation:tfPop .25s ease-out;}
 .gm-cv{width:min(320px,100%);aspect-ratio:1;border-radius:16px;border:1px solid var(--bd);user-select:none;-webkit-user-select:none;cursor:pointer;}
 .gm-next{font-size:.76rem;color:var(--sub);padding-top:8px;border-top:1px dashed var(--bd);} .gm-next b{color:var(--pri);} .gm-next small{color:var(--mut);margin-left:4px;}
+.gm-rank:has(i.tie) .gm-rk i{width:auto;min-width:44px;white-space:nowrap;}
 .gm-tie{margin-left:4px;font-size:.66rem;color:var(--pri);font-weight:700;}
 .gm-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px dashed var(--bd);} .gm-st small{color:var(--mut);font-size:.72rem;margin-right:4px;} .gm-st .seg.on{background:var(--psoft);color:var(--pri);}
 .gm-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:14px;} .gm-over b{font-size:2.2rem;} .gm-over span{color:var(--pri);font-weight:700;}
@@ -12727,7 +12728,7 @@ const gmScoreOf=(p,k)=>Math.max(+((p.gh||{})[k])||0, p.gk===k?+p.gb||0:0);
 function gmRankHTML(){ const N=gmNow(), me=mailUser(), mine={uid:me&&me.uid,nick:plazaNick(),sc:gmBest(),me:true};
   const ppl=(_plaza||[]).filter(p=>!me||p.uid!==me.uid).map(p=>({nick:p.nick,sc:gmScoreOf(p,N.key)})).filter(p=>p.sc>0).concat(mine.sc>0?[mine]:[]).sort((a,b)=>b.sc-a.sc||(b.me?1:0)-(a.me?1:0));
   const rk=p=>1+ppl.filter(q=>q.sc>p.sc).length, tie=p=>ppl.filter(q=>q.sc===p.sc).length>1;
-  return ppl.slice(0,10).map(p=>`<div class="gm-rk${p.me?' me':''}"><i>${rk(p)}</i><span>${esc(p.nick||'세포 친구')}${tie(p)?'<small class="gm-tie">공동</small>':''}</span><b>${p.sc}</b></div>`).join(''); }
+  return ppl.slice(0,10).map(p=>`<div class="gm-rk${p.me?' me':''}"><i class="${tie(p)?'tie':''}">${tie(p)?'공동 ':''}${rk(p)}</i><span>${esc(p.nick||'세포 친구')}</span><b>${p.sc}</b></div>`).join(''); }
 function gmHTML(){ const N=gmNow(), left=Math.round((N.end-new Date(ymdLocal(new Date())+'T00:00:00'))/864e5)+1;
   const nd=new Date(N.end); nd.setDate(nd.getDate()+1); const NX=gmAt(ymdLocal(nd)), nxt=`<div class="gm-next">다음 게임 · <b>${esc(NX.g.name)}</b> <small>${nd.getMonth()+1}/${nd.getDate()}부터</small></div>`;   // 12-09 유진: 다음 게임 미리 살짝
   const sv=gmSaveGet();
