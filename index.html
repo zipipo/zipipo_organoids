@@ -704,6 +704,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .dome-tg{border:none;background:none;padding:0 2px;margin-left:6px;font:inherit;font-size:.68rem;color:var(--mut);cursor:pointer;}
 .dome-tg:hover{color:var(--tx);text-decoration:underline;}
 .rs-due{display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;font-size:.68rem;font-weight:600;line-height:1.5;background:var(--due-bg,#FEE2E2);color:var(--due,#B91C1C);}
+.rs-soon{background:var(--warn-bg,#FEF3C7);color:var(--warn,#B45309);font-weight:500;}
 .tdot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;background:var(--td,#E4E4E7);box-shadow:inset 0 0 0 1px var(--tl,#D4D4D8);}
 .nil{color:var(--mut);}
 
@@ -1209,6 +1210,23 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .md-addcard:hover{background:var(--sur);color:var(--tx);border-color:var(--mut);}
 .md-addcard .ic{width:22px;height:22px;} .md-addcard b{font-size:.9rem;} .md-addcard small{font-size:.72rem;color:var(--mut);}
 .md-go{margin-left:8px;font-size:.72rem;}
+/* 12-09 카드에서 바로 고치기: 이름 · 색 · 종류 · 1주일 횟수 · ml/well (설정 창 없앰, 부피 줄임) */
+.md-hd{min-height:40px;} .md-hd .md-sw{width:14px;height:14px;border:none;padding:0;cursor:pointer;border-radius:4px;}
+.md-nm{border:1px solid transparent;background:transparent;font:inherit;font-weight:650;height:28px;padding:0 6px;width:150px;min-width:0;border-radius:6px;}
+.md-nm:hover,.md-nm:focus{border-color:var(--bd);background:var(--sur);}
+.md-x{opacity:.5;} .md-x:hover{opacity:1;color:var(--due);}
+.md-card .md-body{padding:8px 12px 10px;}
+.md-types-in{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:8px;}
+.md-tc{display:inline-flex;align-items:center;gap:2px;font-size:.7rem;padding:1px 4px 1px 8px;border-radius:99px;background:var(--mdc);color:#fff;font-weight:600;}
+.md-tc button{border:none;background:none;color:inherit;opacity:.75;cursor:pointer;font-size:.8rem;line-height:1;padding:0 3px;}
+.md-tadd{height:22px;font-size:.7rem;padding:0 4px;width:auto;border-radius:99px;border:1px dashed var(--bd);background:transparent;color:var(--sub);}
+.md-card .md-rack{min-height:0;padding:6px;}
+.md-card .md-calc{margin-top:8px;} .md-card .md-calc div{padding:5px 8px;gap:2px;} .md-card .md-calc b{font-size:.9rem;}
+.md-pwi{width:34px!important;height:20px!important;padding:0 2px!important;font-size:.68rem;text-align:center;}
+.md-ed{min-width:0;} .md-ed input{height:24px;width:62px;padding:0 4px;font-size:.74rem;}
+.md-ed tr.miss td i{color:var(--warn);font-style:normal;} .md-ed tr.md-ex td{color:var(--sub);}
+.md-ft{display:flex;gap:12px;} .md-ft .link-btn{font-size:.7rem;margin-top:4px!important;}
+.md-ed td{font-weight:400!important;white-space:nowrap;padding:2px 6px!important;} .md-ed th{white-space:nowrap;}
 .md-inset{margin-bottom:12px;} .md-inset .md-set,.md-draft .md-set{border:none;border-left:4px solid var(--mdc);border-radius:0;padding:2px 0 2px 12px;}
 .md-unit.open{background:var(--hov);border-radius:10px;padding:12px 12px 4px;} .md-unit.open .md-inset{margin:0;padding-bottom:10px;border-bottom:1px solid var(--bd2);} .md-unit.open .md-inset .md-set{border:none;padding:0;} .md-unit.open .md-rack{background:none;padding:10px 0 8px;}
 .md-draft .md-set{padding-top:4px;}
@@ -3374,8 +3392,14 @@ function reseedDays(line){
   const start=new Date(line.startDate),now=new Date();
   start.setHours(0,0,0,0);now.setHours(0,0,0,0);
   const d=Math.max(0,Math.floor((now-start)/86400000));
-  return{days:d,due:d>RESEED_LIMIT};
+  // 12-09 유진: day8부터 Reseeding 날짜(day14 되는 날)를 작게 보여 줌, day14가 지나면 「지연」
+  const at=new Date(start); at.setDate(at.getDate()+RESEED_LIMIT);
+  return{days:d,due:d>RESEED_LIMIT,soon:d>=RESEED_SHOW,date:ymdLocal(at)};
 }
+const RESEED_SHOW=8;
+function rsTag(rs,short){ if(!rs||!rs.soon) return ''; const R=short?'RS':'Reseed';
+  return rs.due?`<span class="rs-due" title="day${RESEED_LIMIT}가 지났어요. Reseeding이 필요해요">${R} 지연</span>`
+    :`<span class="rs-due rs-soon" title="마지막 Seeding · Split · Reseeding 뒤 day${RESEED_LIMIT}가 되는 날 (Reseeding ${rs.date})">${R} ${short?'':'~'}${rs.date.slice(5).replace('-','.')}</span>`; }
 
 // MC 주기 (11-28): 종류마다 경고일 w · 지연일 d (기본 3 · 4). 라인에 mcW · mcD가 있으면 그 값. 사용자 설정 orgMcRule ↔ 계정 prefs.mcr
 const MC_DEF={w:3,d:4};
@@ -3582,8 +3606,8 @@ function renderDash(){
       const open=_bdOpen.has(ll.id);
       return `<div class="bd-row${bulkLines.includes(ll.id)?' sel':''}${open?' open':''}" data-line="${ll.id}" draggable="true" ondragstart="planDragStart(event,'${ll.id}')" onclick="selectLine('${ll.id}')">
         <span class="cbx">${ic('check')}</span>
-        <span class="bd-name">${esc(ll.label)}${ll.detail?`<small>${esc(ll.detail)}</small>`:''}${planToday[ll.id]?`<span class="plan-tag" title="오늘 예정">${ic('pin','ic-sm')}${esc(planToday[ll.id])}</span>`:''}${(sp=>sp&&sp.left<=3&&!planToday[ll.id]&&!plans.some(p=>!p.done&&p.action==='Split'&&p.lineIds.includes(ll.id))?`<span class="sp-tag${sp.left<0?' due':''}" title="지난 Split ${sp.n}번 평균 ${sp.avg}일. 누르면 예정 작업에 넣기" onclick="event.stopPropagation();splitPlanFor('${ll.id}','${sp.date}')">Split ${sp.left<0?`예상 +${-sp.left}일`:sp.left===0?'예상 오늘':'~'+sp.date.slice(5).replace('-','.')}</span>`:'')(splitPred(ll.id))}</span>
-        <span class="bd-pd"><b>P${ll.p}</b> ${ll.day}${ll.rs&&ll.rs.due?`<span class="rs-due" title="day${RESEED_LIMIT}가 지났어요. Reseeding이 필요해요">지연</span>`:''}${ll.well?`<span class="pd-w">${ll.well} well</span>`:''}</span>
+        <span class="bd-name">${esc(ll.label)}${ll.detail?`<small>${esc(ll.detail)}</small>`:''}${rsTag(ll.rs,1)}${planToday[ll.id]?`<span class="plan-tag" title="오늘 예정">${ic('pin','ic-sm')}${esc(planToday[ll.id])}</span>`:''}${(sp=>sp&&sp.left<=3&&!planToday[ll.id]&&!plans.some(p=>!p.done&&p.action==='Split'&&p.lineIds.includes(ll.id))?`<span class="sp-tag${sp.left<0?' due':''}" title="지난 Split ${sp.n}번 평균 ${sp.avg}일. 누르면 예정 작업에 넣기" onclick="event.stopPropagation();splitPlanFor('${ll.id}','${sp.date}')">Split ${sp.left<0?`예상 +${-sp.left}일`:sp.left===0?'예상 오늘':'~'+sp.date.slice(5).replace('-','.')}</span>`:'')(splitPred(ll.id))}</span>
+        <span class="bd-pd"><b>P${ll.p}</b> ${ll.day}${ll.well?`<span class="pd-w">${ll.well} well</span>`:''}</span>
         <span class="bd-plate">${esc(ll.plate||'')}</span>
         <span class="bd-well">${ll.well?ll.well+' well'+(ll.dome?`<small class="bd-dome">${esc(ll.dome)} dome</small>`:''):'<span class="nil">-</span>'}</span>
         ${mcTag}
@@ -4415,7 +4439,7 @@ function buildLogTable(line){
     <th>Memo</th>
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
-// 12-05 유진: 배양 라인이 무거움 → 펼치면 최근 6줄만, 나머지는 「더 보기」. 접힌 채로도 최근 기록 3개가 칩으로 보임
+// 12-05 유진: 배양 라인이 무거움 → 펼치면 최근 6줄만, 나머지는 「더 보기」. (12-09 유진: 접힌 줄의 최근 기록 칩 미리보기는 뺌, tlPeek 안 씀)
 const _tlAbbr=a=>({'Media Change':'MC','Media Addition':'MA'})[a]||a;
 function tlPeek(line){ const ls=logs.filter(l=>l.lineId===line.id).sort((a,b)=>b.date.localeCompare(a.date)||(b.seq||0)-(a.seq||0)).slice(0,3);
   return ls.map(l=>`<span class="tl-pk"><span class="badge ${badgeCls(l.action)}">${esc(_tlAbbr(actLabel(l.action)))}</span>${l.date.slice(5).replace('-','/')}</span>`).join(''); }
@@ -4473,10 +4497,9 @@ function renderTimelines(containerId,showDone){
           <i class="tdot"></i>
           <span class="tl-name">${esc(lineTag(line))}</span>
           ${lineFromChip(line)}
-          <span class="tl-pd"><b>P${line.passage}</b> ${calcDayStr(line)}${(w=>w?`<span class="pd-w">${w} well</span>`:'')(parseInt(latestWell(line))||0)}</span>
+          <span class="tl-pd"><b>P${line.passage}</b> ${calcDayStr(line)}${rsTag(reseedDays(line))}${(w=>w?`<span class="pd-w">${w} well</span>`:'')(parseInt(latestWell(line))||0)}</span>
           ${curPlate?`<span class="tl-plate">${esc(curPlate)}</span>`:''}
           <button class="tl-proj${line.project?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
-          <span class="tl-peek">${tlPeek(line)}</span>
         </div>
         <div class="tl-act" onclick="event.stopPropagation()">
           <button class="btn btn-ghost" onclick="startLogForLine('${line.id}')">${ic('plus')}기록</button>
@@ -10201,13 +10224,13 @@ function renderDiary(){
   const lineOf=id=>lines.find(l=>l.id===id);
   if(_dyMode==='month'){
     const y=a.getFullYear(), m=a.getMonth();
-    const first=new Date(y,m,1), start=_dyMon(first);
+    const first=new Date(y,m,1), start=new Date(y,m,1-first.getDay());   // 12-09 유진: 먼슬리는 일요일이 맨 앞 (위클리는 그대로 월요일부터)
     const last=new Date(y,m+1,0);
     const cells=[]; const d=new Date(start);
     while(d<=last || cells.length%7){ cells.push(new Date(d)); d.setDate(d.getDate()+1); }
     const mFrom=ymdLocal(first), mTo=ymdLocal(last);
     const st=_twStats(mFrom,mTo);
-    const wh=['월','화','수','목','금','토','일'].map((w,i)=>`<div class="dy-wh${i===5?' sat':i===6?' sun':''}">${w}</div>`).join('');
+    const wh=['일','월','화','수','목','금','토'].map((w,i)=>`<div class="dy-wh${i===6?' sat':i===0?' sun':''}">${w}</div>`).join('');
     const body=cells.map(c=>{
       const ds=ymdLocal(c), recs=_dyDayRecs(ds), dow=c.getDay();
       // 그날 한 일을 액션별로 묶어 「● Split 2」처럼 한 줄씩, 3줄 넘으면 +n. 휴대폰은 점만
@@ -11563,7 +11586,8 @@ function _petRefresh(){ if(document.getElementById('plazaModal')) hubRender(); }
 const petDexCount=()=>Object.keys(petSt.owned).filter(id=>{ const k=petKind(id); return k&&!k.gift; }).length;
 // 도장깨기: 조건마다 친구 하나. need = 목표, have() = 지금까지. 기록 · 작업은 「도장깨기 시작일」(petSt.giftStart) 이후 것만 셈
 const _gs=()=>petSt.giftStart||'0000-00-00', _gsTs=()=>new Date(_gs()+'T00:00:00').getTime()||0;
-function _longestStreak(){ const ds=[...new Set(logs.map(l=>l.date).filter(d=>d&&d>=_gs()))].sort(); let best=0,cur=0,prev=null;
+// 12-09 유진: 연속 작업은 배양 기록 + 실험 기록(exps) 날짜 모두
+function _longestStreak(){ const ds=[...new Set(logs.map(l=>l.date).concat((exps||[]).map(e=>e&&e.date)).filter(d=>d&&d>=_gs()))].sort(); let best=0,cur=0,prev=null;
   ds.forEach(d=>{ const t=new Date(d+'T00:00:00'); cur=(prev&&(t-prev)/864e5===1)?cur+1:1; best=Math.max(best,cur); prev=t; }); return best; }
 const _logsSince=()=>logs.filter(l=>(l.date||'')>=_gs());
 const _shotsSince=()=>shotSets.filter(x=>(x.createdTs||x.updatedTs||0)>=_gsTs()).reduce((a,x)=>a+((x.items||[]).length),0);
@@ -13025,7 +13049,7 @@ function mdTubeSVG(x,color){
   </svg>`;
 }
 
-let _mdAdd=null, _mdOpenCalc={};
+let _mdAdd=null, _mdExOpen={};
 // ══════════════════════════════════════════
 //  셀 카운터 (유진 11-28): hemocytometer 합계 → cells/mL · 총 세포 · viability → 용도별(Stock · Pellet · Seeding …)로 나눌 때 뜰 부피
 //  계산: cells/mL = 합계 ÷ 센 칸 수 × 2 (Trypan blue 1:1) × 10⁴,  총 세포 = cells/mL × 부피(mL),  뜰 부피(µL) = 세포 수 ÷ (cells/mL ÷ 1000)
@@ -13113,12 +13137,25 @@ function cntSplit(r,purps){
   r.leftCells=leftCells; r.leftUL=leftUL;
   return r;
 }
+// 12-09 유진: 복사 글은 값마다 줄을 나눔 (한 줄에 쉼표로 길게 이어 붙이던 것)
 function cntText(r){
   if(!r.ok) return '';
-  const unitSum=`${r.sq}칸 합`, a=[r.src==='n'?`세포 ${cntSci(r.total)}${r.hasVol?` / ${cntStr(r.volML)} → ${cntSci(r.conc)} cells/mL`:''}`:`Trypan blue 1:1, ${unitSum} live ${r.live}${isFinite(r.dead)?` / dead ${r.dead}`:''} → ${cntSci(r.conc)} cells/mL${r.hasVol?`, ${cntStr(r.volML)}에서 live ${cntSci(r.total)}`:''}${isFinite(r.via)?`, viability ${r.via.toFixed(1)}%`:''}`];
-  if(cntSt.name) a[0]=`${cntSt.name}: `+a[0];
-  (r.rows||[]).filter(x=>x.n>0&&x.per>0).forEach(x=>a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}`+(r.conc>0?` (${x.n>1?`${x.unit}당 ${cntVol(x.ulPer)}, `:''}합 ${cntVol(x.ul)})`:'')));
-  if(r.hasTot&&(r.rows||[]).some(x=>x.n>0)) a.push(r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자람`:`남음 ${cntSci(r.leftCells)}`+(r.hasVol?` (${cntVol(Math.max(0,r.leftUL))})`:''));
+  const a=[];
+  if(cntSt.name) a.push(cntSt.name);
+  if(r.src==='n'){
+    a.push(`세포 ${cntSci(r.total)}`);
+    if(r.hasVol) a.push(`${cntStr(r.volML)} → ${cntSci(r.conc)} cells/mL`);
+  } else {
+    a.push(`Live ${r.live}${isFinite(r.dead)?` / Dead ${r.dead}`:''} (${r.sq}칸 합, TB 1:1)`);
+    a.push(`${cntSci(r.conc)} cells/mL`);
+    if(isFinite(r.via)) a.push(`Viability ${r.via.toFixed(1)}%`);
+    if(r.hasVol) a.push(`${cntStr(r.volML)} → live ${cntSci(r.total)}`);
+  }
+  const rows=(r.rows||[]).filter(x=>x.n>0&&x.per>0);
+  if(rows.length) a.push('');
+  rows.forEach(x=>{ a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}`);
+    if(r.conc>0) a.push(`  ${x.n>1?`${x.unit}당 ${cntVol(x.ulPer)} · `:''}합 ${cntVol(x.ul)}`); });
+  if(r.hasTot&&rows.length) a.push(r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자람`:`남음 ${cntSci(r.leftCells)}`+(r.hasVol?` (${cntVol(Math.max(0,r.leftUL))})`:''));
   return a.join('\n'); }
 const cntStr=ml=>ml<1?`${+(ml*1000).toPrecision(4)} µL`:`${+ml.toPrecision(4)} mL`;
 
@@ -13253,28 +13290,41 @@ function renderMedia(){
         <button class="btn btn-pri" onclick="mdAddTube('${d.id}')">추가</button><button class="btn btn-out" onclick="_mdAdd=null;renderMedia()">취소</button></div>`:'';
     const st=c.per<=0?'':c.lack>0?`<span class="md-pill bad">1주일치 ${mdFmt(c.lack)} ml 부족</span>`:`<span class="md-pill ok">1주일치 충분</span>`;
     const sug=c.lack>0?(()=>{ const n50=Math.floor(c.lack/50), r=c.lack-n50*50; const parts=[]; let a=n50, b=0; if(r>15) a++; else if(r>0) b=1; if(a) parts.push(`50 ml ${a}개`); if(b) parts.push(`15 ml ${b}개`); return `<div class="md-sug">${ic('drop','ic-sm')}${parts.join(' + ')} 더 만들면 1주일 버텨요</div>`; })():'';
-    const det=_mdOpenCalc[d.id]?`<div class="md-scroll"><table class="md-det"><thead><tr><th>라인</th><th>Plate</th><th>Well</th><th>ml/well</th><th>한 번</th></tr></thead><tbody>
-        ${c.rows.map(r=>`<tr><td>${esc(lineTag(r.l))}</td><td>${esc(r.plate||'-')}</td><td>${r.w}</td><td>${mdFmt(r.v)}</td><td><b>${mdFmt(r.ml)} ml</b></td></tr>`).join('')}
-        ${c.miss.map(r=>`<tr class="miss"><td>${esc(lineTag(r.l))}</td><td>${esc(r.plate||'plate 없음')}</td><td>${r.w}</td><td colspan="2">양 미설정</td></tr>`).join('')}
-        </tbody></table></div>`:'';
+    // 12-09 유진: 「설정」 창 없이 카드 목록에서 바로 고침. 종류 × plate 줄마다 ml/well 칸 (그 조합 줄을 고치거나 새로 넣음)
+    const others=new Set(mediaDefs.filter(o=>o.id!==d.id).flatMap(o=>o.types||[]));
+    const free=types.filter(t=>!(d.types||[]).includes(t)&&!others.has(t));
+    const typeChips=(d.types||[]).map(t=>`<span class="md-tc">${esc(t)}<button onclick="mdToggleType('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},false)" title="이 배지에서 빼기">×</button></span>`).join('')
+      +(free.length?`<select class="md-tadd" onchange="if(this.value)mdToggleType('${d.id}',this.value,true)" title="이 배지를 쓰는 종류 더하기"><option value="">+ 종류</option>${free.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`:'');
+    const combos={}; [...c.rows,...c.miss].forEach(r=>{ const k=r.l.type+'\u0001'+(r.plate||''); const o=combos[k]||(combos[k]={type:r.l.type,plate:r.plate||'',n:0,w:0,names:[]}); o.n++; o.w+=r.w; o.names.push(lineTag(r.l)); });
+    const cl=Object.values(combos).sort((x,y)=>x.type.localeCompare(y.type)||x.plate.localeCompare(y.plate));
+    const exact=(t,p,k)=>{ const r=(d.rows||[]).find(r=>r.type===t&&r.plate===p); return r&&r[k]!==''&&r[k]!=null?r[k]:''; };
+    const used=new Set(cl.map(o=>o.type+'\u0001'+o.plate));
+    const numIn=(t,p,k,ph)=>`<input type="number" min="0" step="0.05" value="${exact(t,p,k)}" placeholder="${ph==null?'-':mdFmt(ph)}" onchange="mdSetCombo('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},${JSON.stringify(p).replace(/"/g,'&quot;')},'${k}',this.value)">`;
+    const comboRows=cl.map(o=>{ const v=mdVol(d,o.type,o.plate||'*','mc'), va=mdVol(d,o.type,o.plate||'*','ma');
+      return `<tr class="${v==null?'miss':''}" title="${esc(o.names.join(', '))}"><td>${esc(o.type)}</td><td>${esc((o.plate||'plate 없음').replace(/ plate$/i,''))}</td><td>${o.n}줄 · ${o.w}</td><td>${numIn(o.type,o.plate||'*','mc',v)}</td><td>${numIn(o.type,o.plate||'*','ma',va)}</td><td>${v==null?'<i>미설정</i>':`<b>${mdFmt(v*o.w)}</b>`}</td></tr>`; }).join('');
+    // 지금 라인에 안 걸리는 줄(모든 종류 · 모든 plate 같은 기본값, 예전 줄)도 여기서 고치고 지움
+    const extra=(d.rows||[]).map((r,i)=>({r,i})).filter(({r})=>!used.has(r.type+'\u0001'+r.plate)).map(({r,i})=>`<tr class="md-ex"><td>${r.type==='*'?'모든 종류':esc(r.type)}</td><td>${r.plate==='*'?'모든 plate':esc(String(r.plate).replace(/ plate$/i,''))}</td><td></td>
+      <td><input type="number" min="0" step="0.05" value="${r.mc??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'mc',this.value)"></td><td><input type="number" min="0" step="0.05" value="${r.ma??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'ma',this.value)"></td>
+      <td><button class="tbl-btn" onclick="mdDelRow('${d.id}',${i})" title="이 줄 지우기">${ic('x','ic-sm')}</button></td></tr>`).join('');
+    const nEx=(d.rows||[]).filter(r=>!used.has(r.type+'\u0001'+r.plate)).length, exOpen=!!_mdExOpen[d.id];
+    const det=(comboRows||extra)?`<div class="md-scroll"><table class="md-det md-ed"><thead><tr><th>종류</th><th>Plate</th><th>라인 · well</th><th>교체 ml/well</th><th>Add ml/well</th><th>한 번</th></tr></thead><tbody>${comboRows}${exOpen?extra:''}</tbody></table></div>`:'';
     return `<section class="panel sec md-card" style="--mdc:${col}">
-      <div class="panel-hd"><span><i class="md-sw"></i>${esc(d.name||'(이름 없음)')}<em class="md-types">${(d.types||[]).map(esc).join(' · ')||'쓰는 종류 없음'}</em></span>
-        <span class="panel-act">${st}<button class="link-btn md-go" onclick="_mdSetOpen['${d.id}']=!_mdSetOpen['${d.id}'];renderMedia()">${_mdSetOpen[d.id]?'설정 닫기':'설정'}</button></span></div>
-      <div class="md-body"><div class="md-unit${_mdSetOpen[d.id]?' open':''}">${_mdSetOpen[d.id]?`<div class="md-inset">${setHtml(d)}</div>`:''}
+      <div class="panel-hd md-hd"><span><button class="md-sw" onclick="figColorPick(this,'t',c=>mdSetDef('${d.id}','color',c))" title="색 바꾸기"></button><input class="md-nm" value="${esc(d.name||'')}" placeholder="배지 이름" onchange="mdSetDef('${d.id}','name',this.value.trim()||${JSON.stringify(d.name||'배지').replace(/"/g,'&quot;')})" title="눌러서 이름 고치기"></span>
+        <span class="panel-act">${st}<button class="tbl-btn md-x" onclick="mdDelDef('${d.id}')" title="배지 삭제">${ic('x','ic-sm')}</button></span></div>
+      <div class="md-body"><div class="md-types-in">${typeChips||'<span class="nil">쓰는 종류 없음</span>'}</div>
         <div class="md-rack">${tubes||'<div class="md-none">튜브가 없어요</div>'}
-          <button class="md-t md-plus" onclick="_mdAdd='${d.id}';renderMedia()" title="튜브 · 병 추가">${ic('plus')}<span>추가</span></button></div></div>
+          <button class="md-t md-plus" onclick="_mdAdd='${d.id}';renderMedia()" title="튜브 · 병 추가">${ic('plus')}<span>추가</span></button></div>
         ${add}
         <div class="md-calc">
           <div><small>한 번 교체</small><b>${mdFmt(c.per)} ml</b></div>
-          <div><small>1주일 (${c.pw}번)</small><b>${mdFmt(c.week)} ml</b></div>
+          <div><small>1주일 <input class="md-pwi" type="number" min="1" max="14" value="${c.pw}" onchange="mdSetDef('${d.id}','perWeek',Math.max(1,parseInt(this.value)||3))" title="1주일에 몇 번 교체">번</small><b>${mdFmt(c.week)} ml</b></div>
           <div><small>가진 양</small><b>${mdFmt(c.have)} ml</b></div>
-          <div><small>버틸 수 있는 교체</small><b>${c.changes==null?'-':c.changes+'번'}</b></div>
+          <div><small>버틸 교체</small><b>${c.changes==null?'-':c.changes+'번'}</b></div>
         </div>
         ${sug}
-        ${c.miss.length?`<div class="md-miss">${ic('alert','ic-sm')}양이 안 정해진 라인 ${c.miss.length}개는 계산에서 빠졌어요</div>`:''}
         ${c.short>0.0001?`<div class="md-miss">${ic('alert','ic-sm')}튜브 없이 쓴 기록 ${mdFmt(c.short)} ml<button class="link-btn" onclick="mdSetDef('${d.id}','shortAck',mdYmd())">확인</button></div>`:''}
-        <button class="link-btn" onclick="_mdOpenCalc['${d.id}']=!_mdOpenCalc['${d.id}'];renderMedia()">${_mdOpenCalc[d.id]?'라인별 계산 접기':'라인별 계산 보기'}</button>
         ${det}
+        <span class="md-ft">${nEx?`<button class="link-btn" onclick="_mdExOpen['${d.id}']=!_mdExOpen['${d.id}'];renderMedia()">${exOpen?'기본값 줄 접기':`기본값 줄 ${nEx}개`}</button>`:''}<button class="link-btn" onclick="_mdExOpen['${d.id}']=true;mdAddRow('${d.id}')">+ 기본값 줄</button></span>
       </div></section>`;
   }).join('');
   const add=`<button class="md-addcard" onclick="mdNewDef()">${ic('plus')}<b>새 배지 추가</b></button>`;
@@ -13286,7 +13336,7 @@ function renderMedia(){
     `;
 }
 // 새 배지: 점선 칸이 그 자리에서 처음 설정 칸으로 바뀜 → [만들기]
-let _mdDraft=null, _mdSetOpen={};
+let _mdDraft=null;
 function mdNewDef(){
   const used=new Set(mediaDefs.map(d=>d.color));
   _mdDraft={id:'__draft',name:'',color:MD_COLORS.find(c=>!used.has(c))||MD_COLORS[0],types:[],perWeek:3,rows:[{type:'*',plate:'*',mc:'',ma:''}]};
@@ -13302,13 +13352,18 @@ function mdCreateDraft(){
   mediaDefs.push(nd); _mdDraft=null; saveMedia(); renderMedia();
   toast(`「${nd.name}」을 만들었어요. 카드에서 [튜브]를 눌러 만들어 둔 배지를 넣어 주세요.`);
 }
-function mdGoSet(id){ _mdSetOpen[id]=true; renderMedia(); setTimeout(()=>{ const el=document.getElementById('mdset_'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },60); }
+function mdGoSet(id){ renderMedia(); setTimeout(()=>{ const el=document.getElementById('mdset_'+id); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); },60); }
 function mdDef(id){ return id==='__draft'?_mdDraft:mediaDefs.find(d=>d.id===id); }
 // 새 배지 칸(draft)에서 글자 · 숫자 고치기는 다시 그리지 않음 (다시 그리면 바로 누른 [만들기]가 사라짐)
 function mdSetDef(id,k,v){ const d=mdDef(id); if(!d) return; d[k]=v; if(id==='__draft'&&k!=='color') return; saveMedia(); renderMedia(); }
 function mdDelDef(id){ const d=mdDef(id); if(!d) return; const n=mediaTubes.filter(t=>t.mediaId===id).length; if(!confirm(`${d.name||'이 배지'}를 지울까요?${n?`\n등록된 튜브 ${n}개도 같이 지워져요.`:''}`)) return; mediaDefs=mediaDefs.filter(x=>x.id!==id); mediaTubes=mediaTubes.filter(t=>t.mediaId!==id); saveMedia(); renderMedia(); }
 function mdToggleType(id,t,on){ const d=mdDef(id); if(!d) return; d.types=(d.types||[]).filter(x=>x!==t); if(on) d.types.push(t); saveMedia(); renderMedia(); }
 function mdSetRow(id,i,k,v){ const d=mdDef(id); if(!d||!d.rows[i]) return; d.rows[i][k]=(k==='mc'||k==='ma')?(v===''?'':parseFloat(v)):v; if(id==='__draft') return; saveMedia(); renderMedia(); }
+// 카드 목록에서 종류 × plate 칸을 고침: 꼭 맞는 줄이 있으면 그 줄, 없으면 새 줄. 두 칸 다 비면 그 줄 지움
+function mdSetCombo(id,t,p,k,v){ const d=mdDef(id); if(!d) return; d.rows=d.rows||[]; let r=d.rows.find(r=>r.type===t&&r.plate===p);
+  if(!r){ if(v==='') return; r={type:t,plate:p,mc:'',ma:''}; d.rows.push(r); }
+  r[k]=v===''?'':parseFloat(v); if((r.mc===''||r.mc==null)&&(r.ma===''||r.ma==null)) d.rows=d.rows.filter(x=>x!==r);
+  saveMedia(); renderMedia(); }
 function mdAddRow(id){ const d=mdDef(id); if(!d) return; d.rows=d.rows||[]; d.rows.push({type:'*',plate:'*',mc:'',ma:''}); saveMedia(); renderMedia(); }
 function mdDelRow(id,i){ const d=mdDef(id); if(!d) return; d.rows.splice(i,1); saveMedia(); renderMedia(); }
 function mdFillRows(id){
