@@ -705,6 +705,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .dome-tg:hover{color:var(--tx);text-decoration:underline;}
 .rs-due{display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;font-size:.68rem;font-weight:600;line-height:1.5;background:var(--due-bg,#FEE2E2);color:var(--due,#B91C1C);}
 .vial-p{display:block;font-size:.66rem;color:var(--sub);font-weight:600;}
+.rs-late{margin-left:6px;font-size:.66rem;font-weight:700;color:var(--due);}
 .rs-soon{background:var(--warn-bg,#FEF3C7);color:var(--warn,#B45309);font-weight:500;}
 .tdot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;background:var(--td,#E4E4E7);box-shadow:inset 0 0 0 1px var(--tl,#D4D4D8);}
 .nil{color:var(--mut);}
@@ -1698,6 +1699,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .pj-pop .pj-none{display:block;margin:6px 2px 0;font-size:.74rem;}
 .el-proj{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%;min-height:38px;padding:5px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--sur);font:inherit;text-align:left;cursor:pointer;}
 .el-proj .pj-chip{padding:2px 8px;border:1px solid;border-radius:999px;font-size:.78rem;color:var(--tx);} .el-proj .pj-ph{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-size:.82rem;}
+.mc-rs{font-size:.62rem;font-weight:800;color:var(--due,#B4413C);background:var(--due-bg,#FCEEEE);border-radius:4px;padding:1px 4px;}
 .mc-pop{position:fixed;z-index:3000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--sur);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.14);font-size:.8rem;}
 .mc-pop label{display:flex;align-items:center;gap:4px;color:var(--sub);} .mc-pop input{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;}
 .mail-box{width:min(560px,94vw);position:relative;}
@@ -1761,6 +1763,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-cards .gm-card{border-radius:10px;border:1.5px solid var(--bd);background:var(--psoft);padding:0;position:relative;cursor:pointer;min-width:0;min-height:0;touch-action:manipulation;transition:background .15s;} .gm-card canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;} .gm-card.on{background:var(--sur);} .gm-card.ok{background:#EEF9F1;border-color:#B6DEC2;}
 .gm-field{position:relative;width:min(320px,100%);height:320px;border-radius:16px;background:linear-gradient(#FBF8FF,#F3EEFC);border:1px solid var(--bd);overflow:hidden;user-select:none;} .gm-fall{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;image-rendering:pixelated;pointer-events:none;} .gm-dish{position:absolute;bottom:14px;width:26%;height:14px;margin-left:-13%;border-radius:0 0 40px 40px;background:#fff;border:2px solid #C9C0DE;border-top-width:3px;} .gm-dish.pop{animation:tfPop .25s ease-out;}
 .gm-cv{width:min(320px,100%);aspect-ratio:1;border-radius:16px;border:1px solid var(--bd);user-select:none;-webkit-user-select:none;cursor:pointer;}
+.gm-tie{margin-left:4px;font-size:.66rem;color:var(--pri);font-weight:700;}
 .gm-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px dashed var(--bd);} .gm-st small{color:var(--mut);font-size:.72rem;margin-right:4px;} .gm-st .seg.on{background:var(--psoft);color:var(--pri);}
 .gm-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:14px;} .gm-over b{font-size:2.2rem;} .gm-over span{color:var(--pri);font-weight:700;}
 .gm-rank{display:grid;gap:4px;} .gm-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .gm-rk i{font-style:normal;font-weight:800;width:20px;color:var(--mut);} .gm-rk span{flex:1;} .gm-rk.me{background:var(--psoft);font-weight:700;}
@@ -2404,6 +2407,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         </div>
         <div style="margin-bottom:9px;"><label>프로젝트 (선택)</label><input type="hidden" id="elProject"><button type="button" class="el-proj" id="elProjBtn" onclick="elProjPick(this)"></button><datalist id="projList"></datalist></div>
         <div class="el-mc"><label>MC 주기 따로</label><span><i class="dot d-warn"></i><input type="number" id="elMcW" min="1" max="30" placeholder="3">일</span><span><i class="dot d-due"></i><input type="number" id="elMcD" min="1" max="30" placeholder="4">일</span></div>
+        <div class="el-mc"><label>Reseeding 주기 따로</label><span><b class="mc-rs">RS</b><input type="number" id="elRsD" min="1" max="60" placeholder="14">일</span></div>
         <div class="hint" style="margin:-4px 0 9px;"><b>\ / : * ? " &lt; &gt; |</b> 못 씀</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:9px;">
           <div><label>최초 시작 P</label><input type="number" id="elP" value="0" min="0"></div>
@@ -3398,14 +3402,15 @@ function reseedDays(line){
   const start=new Date(line.startDate),now=new Date();
   start.setHours(0,0,0,0);now.setHours(0,0,0,0);
   const d=Math.max(0,Math.floor((now-start)/86400000));
-  // 12-09 유진: day8부터 Reseeding 날짜(day14 되는 날)를 작게 보여 줌, day14가 지나면 「지연」
-  const at=new Date(start); at.setDate(at.getDate()+RESEED_LIMIT);
-  return{days:d,due:d>RESEED_LIMIT,soon:d>=RESEED_SHOW,date:ymdLocal(at)};
+  // 12-09 유진: Reseeding 주기(기본 day14)를 종류 · 라인마다 정함. 주기 6일 전(기본 day8)부터 그 날짜를 작게, 주기가 지나면 「지연」
+  const L=rsRuleOf(line), at=new Date(start); at.setDate(at.getDate()+L);
+  return{days:d,due:d>L,soon:d>=Math.max(1,L-RESEED_EARLY),date:ymdLocal(at),lim:L};
 }
-const RESEED_SHOW=8;
+const RESEED_EARLY=6;
+function rsRuleOf(line){ const t=mcRules()[(line&&line.type)||'']||{}; return mcNum(line&&line.rsD)||mcNum(t.r)||RESEED_LIMIT; }
 function rsTag(rs,short){ if(!rs||!rs.soon) return ''; const R=short?'RS':'Reseed';
-  return rs.due?`<span class="rs-due" title="day${RESEED_LIMIT}가 지났어요. Reseeding이 필요해요">${R} 지연</span>`
-    :`<span class="rs-due rs-soon" title="마지막 Seeding · Split · Reseeding 뒤 day${RESEED_LIMIT}가 되는 날 (Reseeding ${rs.date})">${R} ${short?'':'~'}${rs.date.slice(5).replace('-','.')}</span>`; }
+  return rs.due?`<span class="rs-due" title="day${rs.lim}가 지났어요. Reseeding이 필요해요">${R} 지연</span>`
+    :`<span class="rs-due rs-soon" title="마지막 Seeding · Split · Reseeding 뒤 day${rs.lim}가 되는 날 (Reseeding ${rs.date})">${R} ${short?'':'~'}${rs.date.slice(5).replace('-','.')}</span>`; }
 
 // MC 주기 (11-28): 종류마다 경고일 w · 지연일 d (기본 3 · 4). 라인에 mcW · mcD가 있으면 그 값. 사용자 설정 orgMcRule ↔ 계정 prefs.mcr
 const MC_DEF={w:3,d:4};
@@ -3413,13 +3418,13 @@ function mcRules(){ try{ const o=JSON.parse(localStorage.getItem('orgMcRule')||'
 const mcNum=v=>{ const n=parseInt(v); return isFinite(n)&&n>=1?n:null; };
 function mcRuleOf(line){ const t=mcRules()[(line&&line.type)||'']||{}; let w=mcNum(line&&line.mcW)||mcNum(t.w)||MC_DEF.w, d=mcNum(line&&line.mcD)||mcNum(t.d)||MC_DEF.d; if(d<w) d=w; return {w,d}; }
 function mcRuleSet(type,k,v){ const o=mcRules(), r=o[type]||{}, n=mcNum(v); if(n) r[k]=n; else delete r[k];
-  if(r.w&&r.d&&r.d<r.w) r[k==='w'?'d':'w']=r[k];   // 지연일은 경고일보다 빠를 수 없음
+  if((k==='w'||k==='d')&&r.w&&r.d&&r.d<r.w) r[k==='w'?'d':'w']=r[k];   // 지연일은 경고일보다 빠를 수 없음
   if(Object.keys(r).length) o[type]=r; else delete o[type];
   try{ localStorage.setItem('orgMcRule',JSON.stringify(o)); }catch(e){} cloudPushDebounced(); updateUI(); }
 // 배양 라인 종류 머리 오른쪽 조절 버튼 하나 → MC 경고 · 지연 숫자 + 색 바꾸기 (11-29 유진: 머리에 숫자 칩은 번잡해서 숨김)
 function mcRuleEdit(ev,type){ ev.stopPropagation(); document.getElementById('mcPop')?.remove(); const r=mcRules()[type]||{}, R=mcRuleOf({type});
   const m=document.createElement('div'); m.id='mcPop'; m.className='mc-pop';
-  m.innerHTML=`<b>${esc(type)}</b><label><i class="dot d-warn"></i><input type="number" min="1" max="30" value="${r.w||''}" placeholder="${MC_DEF.w}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'w',this.value)">일</label><label><i class="dot d-due"></i><input type="number" min="1" max="30" value="${r.d||''}" placeholder="${MC_DEF.d}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'d',this.value)">일</label><button class="bd-color" onclick="document.getElementById('mcPop').remove();openColorModal(${esc(JSON.stringify(type))})" title="색 바꾸기">${ic('palette')}</button>`;
+  m.innerHTML=`<b>${esc(type)}</b><label><i class="dot d-warn"></i><input type="number" min="1" max="30" value="${r.w||''}" placeholder="${MC_DEF.w}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'w',this.value)">일</label><label><i class="dot d-due"></i><input type="number" min="1" max="30" value="${r.d||''}" placeholder="${MC_DEF.d}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'d',this.value)">일</label><label title="Reseeding 주기 (마지막 Seeding · Split · Reseeding 뒤 며칠)"><b class="mc-rs">RS</b><input type="number" min="1" max="60" value="${r.r||''}" placeholder="${RESEED_LIMIT}" onchange="mcRuleSet(${esc(JSON.stringify(type))},'r',this.value)">일</label><button class="bd-color" onclick="document.getElementById('mcPop').remove();openColorModal(${esc(JSON.stringify(type))})" title="색 바꾸기">${ic('palette')}</button>`;
   document.body.appendChild(m); const rc=ev.currentTarget.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-m.offsetWidth-8,rc.left))+'px'; m.style.top=(rc.bottom+6)+'px';
   setTimeout(()=>document.addEventListener('pointerdown',function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('pointerdown',off); } }),0);
   m.querySelector('input').focus(); }
@@ -3565,14 +3570,14 @@ function renderDash(){
   const sc=document.getElementById('shotCount'); if(sc) sc.textContent=shotLog.length||'';
 
   const groups={};
-  let mcWarn=0, mcDue=0, rsDue=0;
+  let mcWarn=0, mcDue=0, rsDue=0, rsLate=0;
   const sortedActive=active.slice().sort((a,b)=>(a.patientId||'').localeCompare(b.patientId||'',undefined,{numeric:true,sensitivity:'base'}));
   const byProj=_boardBy==='project';
   sortedActive.forEach(l=>{
     const w=parseInt(latestWell(l))||0;
     const mc=mcDays(l);
     if(mc){ if(mc.cls==='mc-warn') mcWarn++; if(mc.cls==='mc-due') mcDue++; }
-    const rs=reseedDays(l); if(rs&&rs.due) rsDue++;
+    const rs=reseedDays(l); if(rs&&rs.soon) rsDue++; if(rs&&rs.due) rsLate++;   // 12-09 유진: 칩이 뜨는 라인(주기 6일 전부터)은 위 숫자에도
     // 프로젝트별이면 프로젝트가 여러 개인 라인은 묶음마다 나옴 (11-29)
     (byProj?(lineProjs(l).length?lineProjs(l):['']):[l.type]).forEach(gk=>{
     if(!groups[gk]) groups[gk]={count:0,wells:0,lines:[]};
@@ -3590,7 +3595,7 @@ function renderDash(){
     <div class="stat"><span class="stat-l">총 Well</span><span class="stat-n">${active.reduce((s,l)=>s+(parseInt(latestWell(l))||0),0)}</span></div>
     <div class="stat${mcWarn?' click':''}" ${mcWarn?'onclick="selectMcNeeded()" title="MC 필요 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-warn"></i>MC 할 날</span><span class="stat-n">${mcWarn}</span></div>
     <div class="stat${mcDue?' click':''}" ${mcDue?'onclick="selectMcNeeded()" title="MC 필요 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-due"></i>MC 지연</span><span class="stat-n">${mcDue}</span></div>
-    <div class="stat${rsDue?' click':''}" ${rsDue?'onclick="selectReseedNeeded()" title="day14가 지난 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-due"></i>Reseeding 필요</span><span class="stat-n">${rsDue}</span></div>
+    <div class="stat${rsDue?' click':''}" ${rsDue?'onclick="selectReseedNeeded()" title="Reseeding 날짜가 뜬 라인 전체 선택"':''}><span class="stat-l"><i class="dot d-due"></i>Reseeding 필요</span><span class="stat-n">${rsDue}${rsLate?`<small class="rs-late">지연 ${rsLate}</small>`:''}</span></div>
     <div class="stat"><span class="stat-l">오늘 예정</span><span class="stat-n">${todayPlans}</span></div>`;
 
   // 오늘(또는 밀린) 예정 작업이 있는 라인은 이름 옆에 작게 표시
@@ -5285,7 +5290,7 @@ function selectMcNeeded(){
 
 // day14가 지난 라인을 전부 선택하고 액션을 Reseeding으로
 function selectReseedNeeded(){
-  const ids=lines.filter(l=>{ const r=reseedDays(l); return r&&r.due; }).map(l=>l.id);
+  const ids=lines.filter(l=>{ const r=reseedDays(l); return r&&r.soon; }).map(l=>l.id);
   bulkLines=[...new Set([...bulkLines,...ids])];
   setAction('Reseeding'); setLogDate(0); onLinesChanged();
   toast(`Reseeding 필요 라인 ${ids.length}개를 선택했어요. 확인하고 [기록 저장]을 눌러주세요.`);
@@ -5344,6 +5349,7 @@ function saveLine(){
     setLineProjs(lines[idx], projs);
     const mw=mcNum(document.getElementById('elMcW').value), md=mcNum(document.getElementById('elMcD').value);
     if(mw) lines[idx].mcW=mw; else delete lines[idx].mcW; if(md) lines[idx].mcD=md; else delete lines[idx].mcD;
+    { const rd=mcNum(document.getElementById('elRsD').value); if(rd) lines[idx].rsD=rd; else delete lines[idx].rsD; }
     lines[idx].initialWells = wells;
     lines[idx].plateType = plateType;
 
@@ -5363,7 +5369,7 @@ function saveLine(){
   } else {
     const nl={id:uid(),patientId:pId,type,detail,project,...(projs.length>1?{projects:projs}:{}),passage:p,baseDay:baseD,daySegs:(baseD>0?[baseD]:[]),
       isReseeded:(baseD>0),startDate:isoD(start),initialWells:wells,plateType,isCompleted:false};
-    { const mw=mcNum(document.getElementById('elMcW').value), md=mcNum(document.getElementById('elMcD').value); if(mw) nl.mcW=mw; if(md) nl.mcD=md; }
+    { const mw=mcNum(document.getElementById('elMcW').value), md=mcNum(document.getElementById('elMcD').value); if(mw) nl.mcW=mw; if(md) nl.mcD=md; const rd=mcNum(document.getElementById('elRsD').value); if(rd) nl.rsD=rd; }
     lines.push(nl);
 
     logs.push({id:uid()+'_sd',seq:nextSeq(),lineId:nl.id,date:start,action:'Seeded',
@@ -5416,7 +5422,7 @@ function editLine(id){
   document.getElementById('elType').value =l.type;
   document.getElementById('elLineDetail').value=l.detail||'';
   document.getElementById('elProject').value=JSON.stringify(lineProjs(l)); projListFill();
-  { const R=mcRuleOf({type:l.type}); const w=document.getElementById('elMcW'), d=document.getElementById('elMcD'); w.value=l.mcW||''; d.value=l.mcD||''; w.placeholder=R.w; d.placeholder=R.d; }
+  { const R=mcRuleOf({type:l.type}); const w=document.getElementById('elMcW'), d=document.getElementById('elMcD'); w.value=l.mcW||''; d.value=l.mcD||''; w.placeholder=R.w; d.placeholder=R.d; const rs=document.getElementById('elRsD'); rs.value=l.rsD||''; rs.placeholder=rsRuleOf({type:l.type}); }
   document.getElementById('elP').value    =startP;
   document.getElementById('elBase').value =startBase;
   document.getElementById('elWells').value=startWells;
@@ -5714,7 +5720,7 @@ function closeLineModal(){ document.getElementById('lineFormPanel').style.displa
 function closeModalsAll(){ document.querySelectorAll('.modal.open:not(#syncModal)').forEach(m=>m.classList.remove('open')); }
 function closeLogModal(){document.getElementById('logModal').classList.remove('open');}
 function resetLineForm(){
-  ['elId','elPid','elType','elLineDetail','elProject','elMemo','elMcW','elMcD'].forEach(i=>document.getElementById(i).value='');
+  ['elId','elPid','elType','elLineDetail','elProject','elMemo','elMcW','elMcD','elRsD'].forEach(i=>document.getElementById(i).value='');
   projListFill();
   setPlateSelectValue('elPlate','elPlateCustom','');
   document.getElementById('elP').value=0;document.getElementById('elBase').value=0;
@@ -12679,8 +12685,8 @@ const GAMES=[{id:'merge',name:'세포 키우기'},{id:'pipette',name:'피펫팅 
 // 12-07 유진: 12/7부터 7일마다 바뀌고, 더 쉽고 간단한 게임으로 (톡톡 세포 → 짝 맞추기 → 세포 받기 → Split 타이밍)
 const GM2_EPOCH='2026-12-07', GM2_DAYS=7;   // 12-07 유진: 오늘부터 새 게임
 const GAMES2=[{id:'pop',name:'톡톡 세포'},{id:'match',name:'짝 맞추기'},{id:'catch',name:'세포 받기'},{id:'split',name:'Split 타이밍'}];
-// 12-09 유진: 12/9부터 5일마다, 스트레스 풀기 게임(던지기 · 부수기 · 락스)을 다른 게임과 섞어서
-const GM3_EPOCH='2026-12-09', GM3_DAYS=5;
+// 12-09 유진: 지금 하던 톡톡 세포 판(12/7 – 12/13)과 점수는 그대로 두고, 12/14부터 5일마다 스트레스 풀기 게임(던지기 · 부수기 · 락스)을 다른 게임과 섞어서
+const GM3_EPOCH='2026-12-14', GM3_DAYS=5;
 const GAMES3=[{id:'throw',name:'플레이트 던지기'},{id:'pop',name:'톡톡 세포'},{id:'smash',name:'장비 부수기'},{id:'match',name:'짝 맞추기'},{id:'bleach',name:'락스 붓기'},{id:'catch',name:'세포 받기'},{id:'contam',name:'오염 잡기'},{id:'split',name:'Split 타이밍'},{id:'pipette',name:'피펫팅 리듬'}];
 const GM_ERAS=[{E:GM_EPOCH,D:GM_DAYS,G:GAMES},{E:GM2_EPOCH,D:GM2_DAYS,G:GAMES2},{E:GM3_EPOCH,D:GM3_DAYS,G:GAMES3}];
 const GM_STRESS=[{id:'throw',name:'플레이트 던지기'},{id:'smash',name:'장비 부수기'},{id:'bleach',name:'락스 붓기'}];
@@ -12689,7 +12695,10 @@ function gmAt(day){ let k=0; GM_ERAS.forEach((r,j)=>{ if(day>=r.E) k=j; }); cons
   const nx=GM_ERAS[k+1]; if(nx){ const c=new Date(nx.E+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 다음 판 시작 전날 끝
   return {g:R.G[n%R.G.length], key:ymdLocal(st), end:en}; }
 function gmNow(){ return gmAt(ymdLocal(new Date())); }
-function gmBest(){ const N=gmNow(); return petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0; }
+function gmBest(){ const N=gmNow(); return Math.max(petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0, +((petSt.gmh||{})[N.key])||0); }
+// 12-09: 잠깐(12/9) 새 판이 먼저 열려 petSt.gm이 그 판 점수로 바뀐 사람은, 판별 기록(gmh)에서 지금 판 최고 점수를 되살려 광장에도 다시 올림
+function gmRestore(){ try{ const N=gmNow(), b=gmBest(); if(b>0&&!(petSt.gm&&petSt.gm.key===N.key&&+petSt.gm.best===b)){ petSt.gm={key:N.key,best:b}; savePets(); try{ plazaPublish(true); }catch(e){} } }catch(e){} }
+setTimeout(gmRestore,6000);
 let _gm=null;   // 지금 하는 판 {stop()}
 function gmStop(){ if(_gm&&_gm.stop) _gm.stop(); _gm=null; }
 // 하던 판 저장 (11-28 유진: 창을 닫아도 이어서). 세포 키우기 · 오염 잡기 · Split 타이밍만, 피펫팅 리듬은 30초라 처음부터
@@ -12712,14 +12721,16 @@ function gmAwardCheck(){ const pk=gmPrevKey(); if(!pk||!Array.isArray(_plaza)) r
   // 1위 3장 · 2위 2장 · 3위 1장 (11-28 유진). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
   const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0)).filter(v=>v>mine).length, n=semOn()?(rank===1?1:0):([0,3,2,1][rank]||0);   // 시즌 2부터 1위만 1장 (12-07 유진)
   if(n){ for(let i=1;i<=n;i++) petTicketGive(`gm1:${pk}:${i}`,'',true); toast(`지난 게임 ${rank}위! 보너스 뽑기 ${n}장`); } }
-function gmRankHTML(){ const N=gmNow(), me=mailUser(), mine={uid:me&&me.uid,nick:plazaNick(),gk:N.key,gb:gmBest(),me:true};
-  const ppl=(_plaza||[]).filter(p=>p.gk===N.key&&+p.gb>0&&(!me||p.uid!==me.uid)).concat(mine.gb>0?[mine]:[]).sort((a,b)=>b.gb-a.gb).slice(0,10);
-  return ppl.length?ppl.map((p,i)=>`<div class="gm-rk${p.me?' me':''}"><i>${i+1}</i><span>${esc(p.nick||'세포 친구')}</span><b>${p.gb}</b></div>`).join(''):''; }
+// 순위: 판별 기록(gh)부터 보고, 같은 점수는 공동 순위 (12-09 유진)
+const gmScoreOf=(p,k)=>Math.max(+((p.gh||{})[k])||0, p.gk===k?+p.gb||0:0);
+function gmRankHTML(){ const N=gmNow(), me=mailUser(), mine={uid:me&&me.uid,nick:plazaNick(),sc:gmBest(),me:true};
+  const ppl=(_plaza||[]).filter(p=>!me||p.uid!==me.uid).map(p=>({nick:p.nick,sc:gmScoreOf(p,N.key)})).filter(p=>p.sc>0).concat(mine.sc>0?[mine]:[]).sort((a,b)=>b.sc-a.sc||(b.me?1:0)-(a.me?1:0));
+  const rk=p=>1+ppl.filter(q=>q.sc>p.sc).length, tie=p=>ppl.filter(q=>q.sc===p.sc).length>1;
+  return ppl.slice(0,10).map(p=>`<div class="gm-rk${p.me?' me':''}"><i>${rk(p)}</i><span>${esc(p.nick||'세포 친구')}${tie(p)?'<small class="gm-tie">공동</small>':''}</span><b>${p.sc}</b></div>`).join(''); }
 function gmHTML(){ const N=gmNow(), left=Math.round((N.end-new Date(ymdLocal(new Date())+'T00:00:00'))/864e5)+1;
   const sv=gmSaveGet();
   return `<div class="set-sec gm"><div class="gm-hd"><b>${N.g.name}</b><small>${left}일 남음 · 최고 ${gmBest()}</small>${sv?`<button class="btn btn-out" onclick="gmStart(false)">처음부터</button>`:''}<button class="btn btn-pri" id="gmBtn" onclick="gmStart(${sv?'true':'false'})">${sv?'이어하기':'시작'}</button></div>
-    <div class="gm-box" id="gmBox"></div><div class="gm-rank" id="gmRank">${gmRankHTML()}</div>
-    <div class="gm-st"><small>스트레스 풀기 · 연습</small>${GM_STRESS.map(g=>`<button class="seg" data-id="${g.id}" onclick="gmPractice('${g.id}')">${g.name}</button>`).join('')}</div></div>`; }
+    <div class="gm-box" id="gmBox"></div><div class="gm-rank" id="gmRank">${gmRankHTML()}</div></div>`; }
 const GM_FN=()=>({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit,pop:gmPop,match:gmMatch,catch:gmCatch,throw:gmThrow,smash:gmSmash,bleach:gmBleach});
 // 스트레스 풀기 연습: 언제든 세 게임 중 하나 (점수 저장 · 순위 없음)
 function gmPractice(id){ gmStop(); _gmPrac=id; const box=document.getElementById('gmBox'); if(!box) return; box.innerHTML=''; box.className='gm-box on';
@@ -13182,7 +13193,7 @@ function mdTubeSVG(x,color){
   </svg>`;
 }
 
-let _mdAdd=null, _mdExOpen={};
+let _mdAdd=null, _mdExOpen={}, _mdEdOpen={};
 // ══════════════════════════════════════════
 //  셀 카운터 (유진 11-28): hemocytometer 합계 → cells/mL · 총 세포 · viability → 용도별(Stock · Pellet · Seeding …)로 나눌 때 뜰 부피
 //  계산: cells/mL = 합계 ÷ 센 칸 수 × 2 (Trypan blue 1:1) × 10⁴,  총 세포 = cells/mL × 부피(mL),  뜰 부피(µL) = 세포 수 ÷ (cells/mL ÷ 1000)
@@ -13439,12 +13450,13 @@ function renderMedia(){
     const extra=(d.rows||[]).map((r,i)=>({r,i})).filter(({r})=>!used.has(r.type+'\u0001'+r.plate)).map(({r,i})=>`<tr class="md-ex"><td>${r.type==='*'?'모든 종류':esc(r.type)}</td><td>${r.plate==='*'?'모든 plate':esc(String(r.plate).replace(/ plate$/i,''))}</td><td></td>
       <td><input type="number" min="0" step="0.05" value="${r.mc??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'mc',this.value)"></td><td><input type="number" min="0" step="0.05" value="${r.ma??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'ma',this.value)"></td>
       <td><button class="tbl-btn" onclick="mdDelRow('${d.id}',${i})" title="이 줄 지우기">${ic('x','ic-sm')}</button></td></tr>`).join('');
+    const edOpen=!!_mdEdOpen[d.id];   // 12-09 유진: 종류 칩 · ml/well 표는 처음엔 접어 둠
     const nEx=(d.rows||[]).filter(r=>!used.has(r.type+'\u0001'+r.plate)).length, exOpen=!!_mdExOpen[d.id];
     const det=(comboRows||extra)?`<div class="md-scroll"><table class="md-det md-ed"><thead><tr><th>종류</th><th>Plate</th><th>라인 · well</th><th>교체 ml/well</th><th>Add ml/well</th><th>한 번</th></tr></thead><tbody>${comboRows}${exOpen?extra:''}</tbody></table></div>`:'';
     return `<section class="panel sec md-card" style="--mdc:${col}">
-      <div class="panel-hd md-hd"><span><button class="md-sw" onclick="figColorPick(this,'t',c=>mdSetDef('${d.id}','color',c))" title="색 바꾸기"></button><input class="md-nm" value="${esc(d.name||'')}" placeholder="배지 이름" onchange="mdSetDef('${d.id}','name',this.value.trim()||${JSON.stringify(d.name||'배지').replace(/"/g,'&quot;')})" title="눌러서 이름 고치기"></span>
+      <div class="panel-hd md-hd"><span><button class="md-sw" onclick="figColorPick(this,'t',c=>mdSetDef('${d.id}','color',c))" title="색 바꾸기"></button><input class="md-nm" value="${esc(d.name||'')}" placeholder="배지 이름" onchange="mdSetDef('${d.id}','name',this.value.trim()||${JSON.stringify(d.name||'배지').replace(/"/g,'&quot;')})" title="눌러서 이름 고치기"><em class="md-types">${(d.types||[]).map(esc).join(' · ')||'쓰는 종류 없음'}</em></span>
         <span class="panel-act">${st}<button class="tbl-btn md-x" onclick="mdDelDef('${d.id}')" title="배지 삭제">${ic('x','ic-sm')}</button></span></div>
-      <div class="md-body"><div class="md-types-in">${typeChips||'<span class="nil">쓰는 종류 없음</span>'}</div>
+      <div class="md-body">
         <div class="md-rack">${tubes||'<div class="md-none">튜브가 없어요</div>'}
           <button class="md-t md-plus" onclick="_mdAdd='${d.id}';renderMedia()" title="튜브 · 병 추가">${ic('plus')}<span>추가</span></button></div>
         ${add}
@@ -13456,8 +13468,10 @@ function renderMedia(){
         </div>
         ${sug}
         ${c.short>0.0001?`<div class="md-miss">${ic('alert','ic-sm')}튜브 없이 쓴 기록 ${mdFmt(c.short)} ml<button class="link-btn" onclick="mdSetDef('${d.id}','shortAck',mdYmd())">확인</button></div>`:''}
+        <button class="link-btn md-edt" onclick="_mdEdOpen['${d.id}']=!_mdEdOpen['${d.id}'];renderMedia()">${edOpen?'종류 · ml/well 접기':'종류 · ml/well 고치기'}</button>
+        ${edOpen?`<div class="md-types-in">${typeChips||'<span class="nil">쓰는 종류 없음</span>'}</div>
         ${det}
-        <span class="md-ft">${nEx?`<button class="link-btn" onclick="_mdExOpen['${d.id}']=!_mdExOpen['${d.id}'];renderMedia()">${exOpen?'기본값 줄 접기':`기본값 줄 ${nEx}개`}</button>`:''}<button class="link-btn" onclick="_mdExOpen['${d.id}']=true;mdAddRow('${d.id}')">+ 기본값 줄</button></span>
+        <span class="md-ft">${nEx?`<button class="link-btn" onclick="_mdExOpen['${d.id}']=!_mdExOpen['${d.id}'];renderMedia()">${exOpen?'기본값 줄 접기':`기본값 줄 ${nEx}개`}</button>`:''}<button class="link-btn" onclick="_mdExOpen['${d.id}']=true;mdAddRow('${d.id}')">+ 기본값 줄</button></span>`:''}
       </div></section>`;
   }).join('');
   const add=`<button class="md-addcard" onclick="mdNewDef()">${ic('plus')}<b>새 배지 추가</b></button>`;
