@@ -704,6 +704,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .dome-tg{border:none;background:none;padding:0 2px;margin-left:6px;font:inherit;font-size:.68rem;color:var(--mut);cursor:pointer;}
 .dome-tg:hover{color:var(--tx);text-decoration:underline;}
 .rs-due{display:inline-block;margin-left:4px;padding:0 5px;border-radius:4px;font-size:.68rem;font-weight:600;line-height:1.5;background:var(--due-bg,#FEE2E2);color:var(--due,#B91C1C);}
+.vial-p{display:block;font-size:.66rem;color:var(--sub);font-weight:600;}
 .rs-soon{background:var(--warn-bg,#FEF3C7);color:var(--warn,#B45309);font-weight:500;}
 .tdot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none;background:var(--td,#E4E4E7);box-shadow:inset 0 0 0 1px var(--tl,#D4D4D8);}
 .nil{color:var(--mut);}
@@ -1759,6 +1760,8 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-pop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(300px,100%);padding:12px;border-radius:16px;background:var(--psoft);} .gm-hole{position:relative;aspect-ratio:1;border-radius:50%;border:2px solid var(--bd);background:var(--sur);padding:0;overflow:hidden;cursor:pointer;touch-action:manipulation;} .gm-hole canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;transform:translateY(110%);transition:transform .14s ease-out;} .gm-hole.up canvas{transform:none;} .gm-hole.sh{border-color:#F1D27A;} .gm-hole.hit{background:#FFF1F6;}
 .gm-cards .gm-card{border-radius:10px;border:1.5px solid var(--bd);background:var(--psoft);padding:0;position:relative;cursor:pointer;min-width:0;min-height:0;touch-action:manipulation;transition:background .15s;} .gm-card canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;} .gm-card.on{background:var(--sur);} .gm-card.ok{background:#EEF9F1;border-color:#B6DEC2;}
 .gm-field{position:relative;width:min(320px,100%);height:320px;border-radius:16px;background:linear-gradient(#FBF8FF,#F3EEFC);border:1px solid var(--bd);overflow:hidden;user-select:none;} .gm-fall{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;image-rendering:pixelated;pointer-events:none;} .gm-dish{position:absolute;bottom:14px;width:26%;height:14px;margin-left:-13%;border-radius:0 0 40px 40px;background:#fff;border:2px solid #C9C0DE;border-top-width:3px;} .gm-dish.pop{animation:tfPop .25s ease-out;}
+.gm-cv{width:min(320px,100%);aspect-ratio:1;border-radius:16px;border:1px solid var(--bd);user-select:none;-webkit-user-select:none;cursor:pointer;}
+.gm-st{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px;border-top:1px dashed var(--bd);} .gm-st small{color:var(--mut);font-size:.72rem;margin-right:4px;} .gm-st .seg.on{background:var(--psoft);color:var(--pri);}
 .gm-over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:rgba(255,255,255,.88);border-radius:14px;} .gm-over b{font-size:2.2rem;} .gm-over span{color:var(--pri);font-weight:700;}
 .gm-rank{display:grid;gap:4px;} .gm-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .gm-rk i{font-style:normal;font-weight:800;width:20px;color:var(--mut);} .gm-rk span{flex:1;} .gm-rk.me{background:var(--psoft);font-weight:700;}
 .pz-prof input{width:170px;}
@@ -3200,6 +3203,9 @@ function stockSyncFromLog(lg){
   if(sc){ if(n>0) sc.stocks=String(n); else stockCleanup(lg.lineId, lg.date); }
   else if(n>0){ const l=lines.find(x=>x.id===lg.lineId); stockChecks.push({id:uid(),lineId:lg.lineId,lineLabel:l?lineTag(l):'',date:lg.date,stocks:String(n),ln2Done:false,dbDone:false}); }
 }
+// 최근 14일 Stock 기록(vial 수 있음) 중 후처리 목록 칸이 없는 것을 만들어 줌 (백업 json을 고쳐 불러온 경우)
+function stockChecksFill(){ const from=ymdLocal(new Date(Date.now()-14*864e5)); let n=0;
+  logs.forEach(lg=>{ if((lg.date||'')<from||!(parseInt(lg.stocks)>0)||stockChecks.some(x=>x.lineId===lg.lineId&&x.date===lg.date)) return; stockSyncFromLog(lg); n++; }); return n; }
 const isMediaChange = a=>!!(a&&(a==='Media Change'||a==='Media Addition'));
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -4423,7 +4429,7 @@ function buildLogTable(line){
     rows+=`<tr class="lg-row" onclick="openLogModal('${lg.id}')" title="클릭해서 수정">
       <td style="color:var(--sub)">${lg.date}</td>
       <td><span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span></td>
-      <td><span class="pb ${pCls(lg.passage)}">P${lg.passage}</span> <span style="color:var(--sub);font-size:.75rem;">/ ${lg.dayInfo||'-'}</span></td>
+      <td><span class="pb ${pCls(lg.passage)}">P${lg.passage}</span> <span style="color:var(--sub);font-size:.75rem;">/ ${lg.dayInfo||'-'}</span>${parseInt(lg.stocks)>0?`<small class="vial-p" title="기록의 P는 하기 전 값. 얼린 vial은 이 P">vial P${stockVialP(lg)}</small>`:''}</td>
       <td>${esc(lg.plate||'-')}${lmapBtn(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
@@ -4746,6 +4752,7 @@ async function restoreBackup(ev){
     if(Array.isArray(data.mediaDefs)){ mediaDefs=data.mediaDefs; mediaTubes=Array.isArray(data.mediaTubes)?data.mediaTubes:[]; saveMedia(); }
     if(Array.isArray(data.figures)){ figures=data.figures; saveFigures(); }
     if(Array.isArray(data.exps)){ exps=data.exps; saveExps(); }
+    stockChecksFill();   // 12-09: json으로 넣은 Stock 기록은 후처리 목록 칸이 없어서 안 떴음 → 최근 14일 것은 채움
     localStorage.removeItem('orgBkSig');   // 복원 직후 1회 백업되도록
     saveData(); updateUI();
     toast('백업을 불러왔어요');
@@ -12672,11 +12679,15 @@ const GAMES=[{id:'merge',name:'세포 키우기'},{id:'pipette',name:'피펫팅 
 // 12-07 유진: 12/7부터 7일마다 바뀌고, 더 쉽고 간단한 게임으로 (톡톡 세포 → 짝 맞추기 → 세포 받기 → Split 타이밍)
 const GM2_EPOCH='2026-12-07', GM2_DAYS=7;   // 12-07 유진: 오늘부터 새 게임
 const GAMES2=[{id:'pop',name:'톡톡 세포'},{id:'match',name:'짝 맞추기'},{id:'catch',name:'세포 받기'},{id:'split',name:'Split 타이밍'}];
-function gmAt(day){ const t=new Date(day+'T00:00:00'), new2=day>=GM2_EPOCH, E=new2?GM2_EPOCH:GM_EPOCH, D=new2?GM2_DAYS:GM_DAYS, G=new2?GAMES2:GAMES;
-  const e=new Date(E+'T00:00:00'), n=Math.max(0,Math.floor((t-e)/864e5/D));
-  const st=new Date(e); st.setDate(st.getDate()+n*D); const en=new Date(st); en.setDate(en.getDate()+D-1);
-  if(!new2){ const c=new Date(GM2_EPOCH+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 12/6에 끝
-  return {g:G[n%G.length], key:ymdLocal(st), end:en}; }
+// 12-09 유진: 12/9부터 5일마다, 스트레스 풀기 게임(던지기 · 부수기 · 락스)을 다른 게임과 섞어서
+const GM3_EPOCH='2026-12-09', GM3_DAYS=5;
+const GAMES3=[{id:'throw',name:'플레이트 던지기'},{id:'pop',name:'톡톡 세포'},{id:'smash',name:'장비 부수기'},{id:'match',name:'짝 맞추기'},{id:'bleach',name:'락스 붓기'},{id:'catch',name:'세포 받기'},{id:'contam',name:'오염 잡기'},{id:'split',name:'Split 타이밍'},{id:'pipette',name:'피펫팅 리듬'}];
+const GM_ERAS=[{E:GM_EPOCH,D:GM_DAYS,G:GAMES},{E:GM2_EPOCH,D:GM2_DAYS,G:GAMES2},{E:GM3_EPOCH,D:GM3_DAYS,G:GAMES3}];
+const GM_STRESS=[{id:'throw',name:'플레이트 던지기'},{id:'smash',name:'장비 부수기'},{id:'bleach',name:'락스 붓기'}];
+function gmAt(day){ let k=0; GM_ERAS.forEach((r,j)=>{ if(day>=r.E) k=j; }); const R=GM_ERAS[k], t=new Date(day+'T00:00:00'), e=new Date(R.E+'T00:00:00'), n=Math.max(0,Math.floor((t-e)/864e5/R.D));
+  const st=new Date(e); st.setDate(st.getDate()+n*R.D); const en=new Date(st); en.setDate(en.getDate()+R.D-1);
+  const nx=GM_ERAS[k+1]; if(nx){ const c=new Date(nx.E+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 다음 판 시작 전날 끝
+  return {g:R.G[n%R.G.length], key:ymdLocal(st), end:en}; }
 function gmNow(){ return gmAt(ymdLocal(new Date())); }
 function gmBest(){ const N=gmNow(); return petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0; }
 let _gm=null;   // 지금 하는 판 {stop()}
@@ -12685,7 +12696,10 @@ function gmStop(){ if(_gm&&_gm.stop) _gm.stop(); _gm=null; }
 function gmSaveGet(){ try{ const o=JSON.parse(localStorage.getItem('orgGmSave')); const N=gmNow(); return o&&o.key===N.key&&o.id===N.g.id?o.st:null; }catch(e){ return null; } }
 function gmSaveSet(st){ const N=gmNow(); try{ localStorage.setItem('orgGmSave',JSON.stringify({key:N.key,id:N.g.id,st})); }catch(e){} }
 function gmSaveClear(){ try{ localStorage.removeItem('orgGmSave'); }catch(e){} }
-function gmEnd(score){ score=Math.max(0,Math.round(score)); const N=gmNow(), best=gmBest(), rec=score>best; _gm=null; gmSaveClear();
+let _gmPrac=null;   // 스트레스 풀기 연습 중이면 게임 id (점수 · 순위에 안 셈)
+function gmEnd(score){ score=Math.max(0,Math.round(score));
+  if(_gmPrac){ _gm=null; const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>연습 · 순위에 안 들어가요</span><button class="btn btn-pri" onclick="gmPractice('${_gmPrac}')">다시</button></div>`); return; }
+  const N=gmNow(), best=gmBest(), rec=score>best; _gm=null; gmSaveClear();
   petSt.gmh=petSt.gmh||{}; if(score>(+petSt.gmh[N.key]||0)){ petSt.gmh[N.key]=score; const ks=Object.keys(petSt.gmh).sort(); while(ks.length>3) delete petSt.gmh[ks.shift()]; savePets(); }
   const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='시작'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); }
   if(rec){ petSt.gm={key:N.key,best:score}; savePets(); try{ plazaPublish(true); }catch(e){} const sm=document.querySelector('.gm-hd small'); if(sm) sm.textContent=sm.textContent.replace(/최고 \d+/,'최고 '+score); }
@@ -12704,9 +12718,15 @@ function gmRankHTML(){ const N=gmNow(), me=mailUser(), mine={uid:me&&me.uid,nick
 function gmHTML(){ const N=gmNow(), left=Math.round((N.end-new Date(ymdLocal(new Date())+'T00:00:00'))/864e5)+1;
   const sv=gmSaveGet();
   return `<div class="set-sec gm"><div class="gm-hd"><b>${N.g.name}</b><small>${left}일 남음 · 최고 ${gmBest()}</small>${sv?`<button class="btn btn-out" onclick="gmStart(false)">처음부터</button>`:''}<button class="btn btn-pri" id="gmBtn" onclick="gmStart(${sv?'true':'false'})">${sv?'이어하기':'시작'}</button></div>
-    <div class="gm-box" id="gmBox"></div><div class="gm-rank" id="gmRank">${gmRankHTML()}</div></div>`; }
-function gmStart(resume){ gmStop(); const box=document.getElementById('gmBox'); if(!box) return; const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
-  box.innerHTML=''; box.className='gm-box on'; _gm=({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit,pop:gmPop,match:gmMatch,catch:gmCatch})[gmNow().g.id](box,sv);
+    <div class="gm-box" id="gmBox"></div><div class="gm-rank" id="gmRank">${gmRankHTML()}</div>
+    <div class="gm-st"><small>스트레스 풀기 · 연습</small>${GM_STRESS.map(g=>`<button class="seg" data-id="${g.id}" onclick="gmPractice('${g.id}')">${g.name}</button>`).join('')}</div></div>`; }
+const GM_FN=()=>({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit,pop:gmPop,match:gmMatch,catch:gmCatch,throw:gmThrow,smash:gmSmash,bleach:gmBleach});
+// 스트레스 풀기 연습: 언제든 세 게임 중 하나 (점수 저장 · 순위 없음)
+function gmPractice(id){ gmStop(); _gmPrac=id; const box=document.getElementById('gmBox'); if(!box) return; box.innerHTML=''; box.className='gm-box on';
+  document.querySelectorAll('.gm-st button').forEach(b=>b.classList.toggle('on',b.dataset.id===id)); _gm=GM_FN()[id](box,null);
+  const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='오늘 게임'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); } }
+function gmStart(resume){ gmStop(); _gmPrac=null; document.querySelectorAll('.gm-st button').forEach(b=>b.classList.remove('on')); const box=document.getElementById('gmBox'); if(!box) return; const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
+  box.innerHTML=''; box.className='gm-box on'; _gm=GM_FN()[gmNow().g.id](box,sv);
   const hd=document.querySelector('.gm-hd'); if(hd){ hd.querySelectorAll('.btn-out').forEach(b=>b.remove()); const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='처음부터'; gb.className='btn btn-out'; gb.onclick=()=>{ if(confirm('지금 판을 버리고 처음부터 할까요?')) gmStart(false); }; } } }
 
 // ── 세포 키우기: 4×4, 같은 세포 둘을 밀어 합치면 다음 세포 (2048 방식). 화살표 · 밀기
@@ -12814,6 +12834,119 @@ function gmSplit(box,sv){ const N=8; let round=sv?+sv.round||0:0, total=sv?+sv.t
     msg.textContent=`${Math.round(v)}% · ${p}점`; wait=true;
     gmSaveSet({round,total});
     setTimeout(()=>{ if(done) return; if(round>=N){ done=true; cancelAnimationFrame(raf); gmEnd(total); return; } wait=false; v=0; dir=1; msg.textContent=`${round+1} / ${N}`; },700); };
+  raf=requestAnimationFrame(step); return {stop(){ done=true; cancelAnimationFrame(raf); }}; }
+// ══════════════════════════════════════════
+//  스트레스 풀기 게임 (12-09 유진): 플레이트 던지기 · 장비 부수기 · 락스 붓기. 캔버스 하나에 그림
+//  12/9부터 5일마다 바뀌는 게임에 다른 게임과 섞여 나오고(GAMES3), 게임 탭 아래 「스트레스 풀기」에서 언제든 연습(순위 안 셈)
+// ══════════════════════════════════════════
+function gmCanvas(box,txt){ box.innerHTML=`<div class="gm-sc">0</div><canvas class="gm-cv" width="640" height="640"></canvas><div class="gm-msg">${txt||''}</div>`;
+  const cv=box.querySelector('.gm-cv'), x=cv.getContext('2d'); x.scale(2,2); cv.style.touchAction='none';
+  const pos=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*320, y:(e.clientY-r.top)/r.height*320}; };
+  return {cv,x,W:320,H:320,pos,sc:box.querySelector('.gm-sc'),msg:box.querySelector('.gm-msg')}; }
+function gmRR(x,X,Y,w,h,r){ x.beginPath(); if(x.roundRect) x.roundRect(X,Y,w,h,r); else x.rect(X,Y,w,h); }
+function gmTime(x,left){ x.fillStyle='rgba(59,51,70,.55)'; x.font='bold 12px sans-serif'; x.textAlign='left'; x.fillText(Math.max(0,Math.ceil(left/1000))+'초',10,18); }
+// 튀는 조각 · 방울 · 김
+function gmParts(){ const P=[]; return {P,
+  add(px,py,n,col,o){ o=o||{}; for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, s=(o.s||120)*(.3+Math.random()); P.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||0),r:(o.r||3)*(.5+Math.random()),c:Array.isArray(col)?col[i%col.length]:col,life:(o.life||.9)*(.7+Math.random()*.6),t:0,g:o.g==null?300:o.g,sq:o.sq,grow:o.grow||0}); } },
+  step(x,dt){ for(const p of P){ p.t+=dt; p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.grow*dt; } for(let i=P.length-1;i>=0;i--) if(P[i].t>P[i].life) P.splice(i,1);
+    for(const p of P){ x.globalAlpha=Math.max(0,1-p.t/p.life); x.fillStyle=p.c; if(p.sq){ x.save(); x.translate(p.x,p.y); x.rotate(p.t*9+p.r); x.fillRect(-p.r,-p.r/2,p.r*2,p.r); x.restore(); } else { x.beginPath(); x.arc(p.x,p.y,Math.max(.5,p.r),0,7); x.fill(); } } x.globalAlpha=1; } }; }
+
+// ── 플레이트 던지기: 아래 플레이트를 위로 끌었다 놓으면 날아감. 움직이는 폐기통에 넣으면 1점 (가운데 3점), 빗나가면 와장창. 30초
+function gmThrow(box){ const DUR=30000, g=gmCanvas(box,'위로 끌었다 놓으면 날아가요'), {x,W,H}=g, pt=gmParts(), KINDS=['dish','well','flask'];
+  let score=0, done=false, raf=0, t0=0, last=0, plate=null, drag=null, bin={x:W/2,v:50,w:66}, cool=0, shake=0, kind=0;
+  const drawPlate=(px,py,k,rot)=>{ x.save(); x.translate(px,py); x.rotate(rot||0); x.lineWidth=2;
+    if(k==='dish'){ x.fillStyle='#EAF4FF'; x.strokeStyle='#8FB3D9'; x.beginPath(); x.ellipse(0,0,21,9,0,0,7); x.fill(); x.stroke(); x.fillStyle='#F7A8B8'; x.beginPath(); x.ellipse(0,0,15,5.5,0,0,7); x.fill(); }
+    else if(k==='well'){ x.fillStyle='#F4F7FB'; x.strokeStyle='#9AA8BD'; gmRR(x,-22,-14,44,28,4); x.fill(); x.stroke(); x.fillStyle='#F7A8B8'; for(let i=0;i<4;i++) for(let j=0;j<3;j++){ x.beginPath(); x.arc(-15+i*10,-7+j*7,2.7,0,7); x.fill(); } }
+    else { x.fillStyle='#F4F7FB'; x.strokeStyle='#9AA8BD'; gmRR(x,-13,-14,26,28,4); x.fill(); x.stroke(); x.fillStyle='#F7A8B8'; x.fillRect(-11,0,22,12); x.fillStyle='#C9B8E8'; gmRR(x,-6,-22,12,9,2); x.fill(); }
+    x.restore(); };
+  const drawBin=()=>{ const bx=bin.x, by=72, w=bin.w; x.fillStyle='#FDE68A'; x.beginPath(); x.moveTo(bx-w/2,by); x.lineTo(bx+w/2,by); x.lineTo(bx+w/2-7,by+54); x.lineTo(bx-w/2+7,by+54); x.closePath(); x.fill();
+    x.fillStyle='#F59E0B'; gmRR(x,bx-w/2-5,by-7,w+10,9,3); x.fill(); x.fillStyle='#B45309'; x.font='bold 10px sans-serif'; x.textAlign='center'; x.fillText('☣ WASTE',bx,by+32); };
+  g.cv.onpointerdown=e=>{ if(done) return; try{ g.cv.setPointerCapture(e.pointerId); }catch(_){} const p=g.pos(e); drag={x:p.x,y:p.y,cx:p.x,cy:p.y}; };
+  g.cv.onpointermove=e=>{ if(drag){ const p=g.pos(e); drag.cx=p.x; drag.cy=p.y; } };
+  g.cv.onpointerup=e=>{ const d=drag; drag=null; if(!d||done||plate||cool>0||(t0&&performance.now()-t0>=DUR)) return; const p=g.pos(e), dx=p.x-d.x, dy=p.y-d.y;
+    if(dy>-18){ g.msg.textContent='위로 끌었다 놓아요'; return; }
+    plate={x:W/2,y:H-42,vx:dx*3.5,vy:Math.max(-660,dy*4.5),rot:0,vr:(Math.random()-.5)*14,k:KINDS[kind%3]}; kind++; };
+  const step=now=>{ if(done) return; if(!t0){ t0=now; last=now; } const dt=Math.min(.04,(now-last)/1000); last=now; const el=now-t0;
+    const sp=45+el/DUR*120; bin.v=Math.sign(bin.v)*sp; bin.x+=bin.v*dt; if(bin.x<42){ bin.x=42; bin.v=sp; } if(bin.x>W-42){ bin.x=W-42; bin.v=-sp; }
+    if(cool>0) cool-=dt; if(shake>0) shake-=dt;
+    if(plate){ plate.vy+=560*dt; plate.x+=plate.vx*dt; plate.y+=plate.vy*dt; plate.rot+=plate.vr*dt;
+      if(plate.vy>0&&plate.y>=66&&plate.y<=90&&Math.abs(plate.x-bin.x)<bin.w/2){ const c=Math.abs(plate.x-bin.x)<bin.w/6, p=c?3:1; score+=p; g.sc.textContent=score;
+        g.msg.textContent=c?'정중앙! +3':'골인! +1'; pt.add(plate.x,74,26,['#F7A8B8','#FBCFE8','#FDE68A','#C9B8E8'],{s:170,up:140}); plate=null; cool=.12; }
+      else if(plate.x<-24||plate.x>W+24||plate.y>H-12){ const xx=Math.max(8,Math.min(W-8,plate.x)), yy=Math.min(plate.y,H-14);
+        pt.add(xx,yy,20,['#E5E7EB','#CBD5E1','#F7A8B8'],{s:170,up:90,sq:true,r:4}); pt.add(xx,yy,12,'#F7A8B8',{s:100,r:4});
+        g.msg.textContent=['와장창!','쨍그랑!','퍽!','으악 배지!'][Math.floor(Math.random()*4)]; shake=.2; plate=null; cool=.15; } }
+    x.save(); if(shake>0) x.translate((Math.random()-.5)*7,(Math.random()-.5)*7);
+    x.fillStyle='#FBF8FF'; x.fillRect(-10,-10,W+20,H+20); x.fillStyle='#ECE5F7'; x.fillRect(-10,H-12,W+20,22);
+    drawBin();
+    if(el<DUR&&!plate){ if(drag){ x.strokeStyle='rgba(124,92,196,.45)'; x.setLineDash([4,4]); x.lineWidth=2; x.beginPath(); x.moveTo(W/2,H-42); x.lineTo(W/2+(drag.cx-drag.x)*.8,H-42+(drag.cy-drag.y)*.8); x.stroke(); x.setLineDash([]); } drawPlate(W/2,H-42,KINDS[kind%3],0); }
+    if(plate) drawPlate(plate.x,plate.y,plate.k,plate.rot);
+    pt.step(x,dt); x.restore(); gmTime(x,DUR-el);
+    if(el>=DUR&&!plate&&!pt.P.length){ done=true; gmEnd(score); return; }
+    raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step); return {stop(){ done=true; cancelAnimationFrame(raf); }}; }
+
+// ── 장비 부수기: 인큐베이터 → LN2 tank → 딥프리저 … 마구 눌러서(스페이스도) 금 가게 하다 터뜨림. 누를 때 1점(빨리 누르면 2점), 부수면 +10. 20초
+function gmSmash(box){ const DUR=20000, g=gmCanvas(box,'마구 눌러서 부숴요'), {x,W,H}=g, pt=gmParts(), EQ=[{n:'인큐베이터',k:'inc'},{n:'LN2 tank',k:'ln2'},{n:'딥프리저',k:'frz'}];
+  let score=0, done=false, raf=0, t0=0, last=0, i=0, hp=0, max=1, shake=0, cracks=[], lastHit=0, combo=0, wait=0, bump=0;
+  const next=()=>{ const e=EQ[i%EQ.length]; max=hp=12+i*5; cracks=[]; g.msg.textContent=`${e.n} 부수기!`; }; next();
+  const boom=k=>{ const cx=W/2, cy=H/2+16;
+    if(k==='inc'){ pt.add(cx,cy,40,['#F7A8B8','#FBCFE8','#C9B8E8','#E5E7EB'],{s:260,up:120,r:4}); pt.add(cx,cy,14,['#CBD5E1','#F1F5F9'],{s:220,up:100,sq:true,r:6}); }
+    else if(k==='ln2'){ pt.add(cx,cy-30,34,['#FFFFFF','#E0F2FE','#F1F5F9'],{s:90,g:-30,r:10,grow:22,life:1.6}); pt.add(cx,cy,16,['#94A3B8','#CBD5E1'],{s:240,up:120,sq:true,r:6}); pt.add(cx,cy,10,['#A5B4FC','#F9A8D4','#FDE68A'],{s:200,up:200,sq:true,r:5}); }
+    else { pt.add(cx,cy,34,['#BAE6FD','#E0F2FE','#FFFFFF'],{s:260,up:100,sq:true,r:5}); pt.add(cx,cy-20,16,['#FFFFFF','#E0F2FE'],{s:70,g:-20,r:9,grow:16,life:1.4}); } };
+  const hit=p=>{ const now=performance.now(); if(done||wait>0||(t0&&now-t0>=DUR)) return; combo=now-lastHit<300?combo+1:0; lastHit=now; const dmg=combo>=6?2:1; hp-=dmg; score+=dmg; g.sc.textContent=score; shake=.09; bump=1;
+    const px=p?p.x:W/2+(Math.random()-.5)*90, py=p?p.y:H/2+(Math.random()-.5)*110;
+    if(Math.random()<.7){ let a=Math.random()*7, cx=px, cy=py; const c=[[cx,cy]]; for(let j=0;j<4;j++){ a+=(Math.random()-.5)*1.4; cx+=Math.cos(a)*(8+Math.random()*10); cy+=Math.sin(a)*(8+Math.random()*10); c.push([cx,cy]); } cracks.push(c); }
+    pt.add(px,py,5,['#CBD5E1','#94A3B8'],{s:120,up:60,sq:true,r:2.5,life:.5});
+    if(combo>=6) g.msg.textContent=`${combo}연타!`;
+    if(hp<=0){ const e=EQ[i%EQ.length]; boom(e.k); score+=10; g.sc.textContent=score; g.msg.textContent=`${e.n} 박살! +10`; shake=.35; i++; wait=.7; } };
+  g.cv.onpointerdown=e=>{ e.preventDefault(); hit(g.pos(e)); };
+  const key=e=>{ if((e.key===' '||e.key==='Enter')&&document.getElementById('gmBox')&&!e.repeat){ e.preventDefault(); hit(null); } }; document.addEventListener('keydown',key);
+  const drawEq=(k,dmg)=>{ const cx=W/2, cy=H/2+16; x.save(); x.translate(cx,cy); x.rotate((Math.random()-.5)*dmg*.05); const s=1+bump*.03; x.scale(s,s); x.lineWidth=2.5; x.strokeStyle='#64748B';
+    if(k==='inc'){ x.fillStyle='#F5F0E6'; gmRR(x,-80,-95,160,180,12); x.fill(); x.stroke(); x.fillStyle='rgba(186,230,253,.55)'; gmRR(x,-64,-74,128,140,8); x.fill(); x.stroke(); x.strokeStyle='#94A3B8'; for(const yy of [-30,14]){ x.beginPath(); x.moveTo(-62,yy); x.lineTo(62,yy); x.stroke(); }
+      x.fillStyle='#F7A8B8'; for(const [a,b] of [[-40,-40],[0,-40],[30,4],[-30,4],[10,48]]){ gmRR(x,a-12,b-6,24,10,2); x.fill(); } x.fillStyle='#1E293B'; gmRR(x,20,-92,46,15,3); x.fill(); x.fillStyle='#4ADE80'; x.font='bold 10px monospace'; x.textAlign='center'; x.fillText('37.0°C',43,-81); }
+    else if(k==='ln2'){ x.fillStyle='#CBD5E1'; gmRR(x,-62,-80,124,170,26); x.fill(); x.stroke(); x.fillStyle='#E2E8F0'; gmRR(x,-48,-98,96,24,8); x.fill(); x.stroke(); x.fillStyle='#94A3B8'; gmRR(x,-16,-108,32,12,4); x.fill();
+      x.fillStyle='#1D4ED8'; x.font='bold 18px sans-serif'; x.textAlign='center'; x.fillText('LN2',0,0); x.fillStyle='rgba(255,255,255,.6)'; x.fillRect(-50,-60,8,120); x.fillStyle='rgba(255,255,255,.8)'; for(let j=0;j<3;j++){ x.beginPath(); x.arc(-30+j*30,-112-((performance.now()/9+j*40)%30),5,0,7); x.fill(); } }
+    else { x.fillStyle='#F8FAFC'; gmRR(x,-72,-100,144,192,8); x.fill(); x.stroke(); x.beginPath(); x.moveTo(-72,-4); x.lineTo(72,-4); x.stroke(); x.fillStyle='#94A3B8'; gmRR(x,52,-80,8,50,3); x.fill(); gmRR(x,52,14,8,50,3); x.fill();
+      x.fillStyle='#1E293B'; gmRR(x,-58,-92,54,15,3); x.fill(); x.fillStyle='#38BDF8'; x.font='bold 10px monospace'; x.textAlign='center'; x.fillText('-80°C',-31,-81); x.fillStyle='rgba(186,230,253,.6)'; x.beginPath(); x.ellipse(-40,80,20,5,0,0,7); x.fill(); }
+    x.restore(); };
+  const step=now=>{ if(done) return; if(!t0){ t0=now; last=now; } const dt=Math.min(.04,(now-last)/1000); last=now; const el=now-t0; if(shake>0) shake-=dt; bump=Math.max(0,bump-dt*8);
+    if(wait>0){ wait-=dt; if(wait<=0&&el<DUR) next(); }
+    x.save(); if(shake>0) x.translate((Math.random()-.5)*10,(Math.random()-.5)*10);
+    x.fillStyle='#F7F4FB'; x.fillRect(-10,-10,W+20,H+20); x.fillStyle='#E7E0F2'; x.fillRect(-10,H-30,W+20,40);
+    if(wait<=0&&el<DUR){ const e=EQ[i%EQ.length], dmg=1-hp/max; drawEq(e.k,dmg); x.strokeStyle='#334155'; x.lineWidth=1.6; for(const c of cracks){ x.beginPath(); c.forEach(([a,b],j)=>j?x.lineTo(a,b):x.moveTo(a,b)); x.stroke(); }
+      x.fillStyle='#E2E8F0'; gmRR(x,W/2-70,26,140,8,4); x.fill(); x.fillStyle=dmg>.66?'#F87171':dmg>.33?'#FBBF24':'#4ADE80'; gmRR(x,W/2-70,26,140*Math.max(0,hp/max),8,4); x.fill(); }
+    pt.step(x,dt); x.restore(); gmTime(x,DUR-el);
+    if(el>=DUR&&!pt.P.length){ done=true; document.removeEventListener('keydown',key); gmEnd(score); return; }
+    raf=requestAnimationFrame(step); };
+  raf=requestAnimationFrame(step); return {stop(){ done=true; cancelAnimationFrame(raf); document.removeEventListener('keydown',key); }}; }
+
+// ── 락스 붓기: 접시에 균이 생기고 늘어남. 누른 채 끌면 그 자리에 락스, 균이 녹으면 1점(큰 균 2점). 균이 40개가 되면 끝, 30초
+function gmBleach(box){ const DUR=30000, MAXG=40, g=gmCanvas(box,'누른 채 끌면서 락스를 부어요'), {x,W,H}=g, pt=gmParts(), CX=W/2, CY=H/2+12, R=128, COL=['#86EFAC','#A3E635','#FCD34D','#C4B5FD','#FDBA74'];
+  let score=0, done=false, raf=0, t0=0, last=0, germs=[], pour=null, pools=[], nx=0, over=false;
+  const spawn=(px,py)=>{ let a=Math.random()*7, d=Math.sqrt(Math.random())*(R-18); if(px==null){ px=CX+Math.cos(a)*d; py=CY+Math.sin(a)*d; } germs.push({x:px,y:py,r:7+Math.random()*3,hp:1,c:COL[Math.floor(Math.random()*COL.length)],ph:Math.random()*7}); };
+  for(let j=0;j<6;j++) spawn();
+  g.cv.onpointerdown=e=>{ e.preventDefault(); if(done) return; try{ g.cv.setPointerCapture(e.pointerId); }catch(_){} pour=g.pos(e); };
+  g.cv.onpointermove=e=>{ if(pour) pour=g.pos(e); };
+  g.cv.onpointerup=g.cv.onpointercancel=()=>{ pour=null; };
+  const step=now=>{ if(done) return; if(!t0){ t0=now; last=now; nx=now+500; } const dt=Math.min(.04,(now-last)/1000); last=now; const el=now-t0, run=el<DUR&&!over;
+    if(run&&now>=nx){ if(germs.length&&Math.random()<.55){ const p=germs[Math.floor(Math.random()*germs.length)]; spawn(p.x+(Math.random()-.5)*26,p.y+(Math.random()-.5)*26); } else spawn(); nx=now+Math.max(170,520-el/80); }
+    germs.forEach(q=>{ q.ph+=dt*3; q.r=Math.min(16,q.r+dt*.8); const d=Math.hypot(q.x-CX,q.y-CY); if(d>R-10){ q.x=CX+(q.x-CX)*(R-10)/d; q.y=CY+(q.y-CY)*(R-10)/d; } });
+    if(pour&&run){ pools.push({x:pour.x+(Math.random()-.5)*6,y:pour.y+(Math.random()-.5)*6,t:0}); pt.add(pour.x,pour.y-30,2,['#E0F2FE','#FFFFFF'],{s:20,g:500,r:2.5,life:.25});
+      germs.forEach(q=>{ if(Math.hypot(q.x-pour.x,q.y-pour.y)<q.r+20){ q.hp-=dt*3.2; } }); }
+    const dead=germs.filter(q=>q.hp<=0); if(dead.length){ dead.forEach(q=>{ const p=q.r>12?2:1; score+=p; pt.add(q.x,q.y,8,['#FFFFFF','#E0F2FE','#BAE6FD'],{s:40,g:-60,r:3,life:.8}); pt.add(q.x,q.y,5,q.c,{s:60,g:0,r:2.5,life:.5}); }); germs=germs.filter(q=>q.hp>0); g.sc.textContent=score; g.msg.textContent=['치익~','녹는다','깨끗!','뽀득'][Math.floor(Math.random()*4)]; }
+    pools.forEach(p=>p.t+=dt); pools=pools.filter(p=>p.t<1.2);
+    if(run&&germs.length>=MAXG){ over=true; g.msg.textContent='오염이 접시를 덮었어요!'; }
+    x.fillStyle='#F7F4FB'; x.fillRect(0,0,W,H);
+    x.fillStyle='#EAF4FF'; x.beginPath(); x.arc(CX,CY,R+8,0,7); x.fill(); x.strokeStyle='#8FB3D9'; x.lineWidth=3; x.stroke(); x.fillStyle='#FBD3DD'; x.beginPath(); x.arc(CX,CY,R,0,7); x.fill();
+    pools.forEach(p=>{ x.fillStyle=`rgba(224,242,254,${.55*(1-p.t/1.2)})`; x.beginPath(); x.arc(p.x,p.y,22,0,7); x.fill(); });
+    germs.forEach(q=>{ const w=Math.sin(q.ph)*1.2, k=Math.max(0,q.hp); x.globalAlpha=.35+.65*k; x.fillStyle=q.c; x.beginPath(); x.ellipse(q.x,q.y,q.r+w,q.r-w,0,0,7); x.fill();
+      for(let j=0;j<6;j++){ const a=j/6*7+q.ph*.3; x.beginPath(); x.arc(q.x+Math.cos(a)*(q.r+2),q.y+Math.sin(a)*(q.r+2),1.6,0,7); x.fill(); }
+      x.fillStyle='#3B3346'; x.beginPath(); x.arc(q.x-3,q.y-1,1.4,0,7); x.arc(q.x+3,q.y-1,1.4,0,7); x.fill(); x.globalAlpha=1; });
+    if(pour&&run){ x.save(); x.translate(pour.x+14,pour.y-44); x.rotate(-.6); x.fillStyle='#FFFFFF'; x.strokeStyle='#94A3B8'; x.lineWidth=2; gmRR(x,-14,-22,30,44,6); x.fill(); x.stroke(); x.fillStyle='#3B82F6'; gmRR(x,-20,-14,8,10,2); x.fill();
+      x.fillStyle='#3B82F6'; x.font='bold 9px sans-serif'; x.textAlign='center'; x.fillText('락스',1,4); x.restore(); x.strokeStyle='rgba(186,230,253,.9)'; x.lineWidth=4; x.beginPath(); x.moveTo(pour.x-4,pour.y-50); x.lineTo(pour.x,pour.y); x.stroke(); }
+    pt.step(x,dt); gmTime(x,DUR-el); x.fillStyle='rgba(59,51,70,.55)'; x.font='bold 12px sans-serif'; x.textAlign='right'; x.fillText(`균 ${germs.length} / ${MAXG}`,W-10,18);
+    if((el>=DUR||over)&&!pt.P.filter(p=>!p.sq).length){ done=true; gmEnd(score); return; }
+    raf=requestAnimationFrame(step); };
   raf=requestAnimationFrame(step); return {stop(){ done=true; cancelAnimationFrame(raf); }}; }
 // ══════════════════════════════════════════
 //  칭찬 도장판 (11-28 유진): 기록(배양 · 실험)을 남긴 날마다 도장 하나, 10칸 채우면 보너스 뽑기
