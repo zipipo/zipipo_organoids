@@ -12304,10 +12304,10 @@ function plazaRender(){
     ${SEM?`<div class="set-sec"><h4>연구실 도감 <span class="mail-n">${labDexCount()} / ${PET_KINDS.filter(k=>!k.gift&&!k.s).length}</span></h4><div class="lab-bar"><i style="width:${Math.round(labDexCount()/PET_KINDS.filter(k=>!k.gift&&!k.s).length*100)}%"></i></div></div>`:''}
     <div class="set-sec"><h4>${SEM?'시즌 2 순위':'세포 왕 순위'} <span class="mail-n">${others.length+1}명</span></h4><div class="plz-list">${ranked.map(p=>{ const isMe=p===mine, rk=rankOf(p);
       return `<div class="plz-card${isMe?' me':''}"><span class="plz-rank r${Math.min(rk,4)}">${rk}위</span>
-      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" data-sh="${p.repSh?1:0}" data-fp="${fpCol(p.repFp)?p.repFp:''}" width="48" height="48"></canvas>
+      <canvas data-k="${esc(p.rep||'')}" data-lv="${+p.repLv||0}" data-sh="${p.repSh?1:0}" data-fp="${fpCol(p.repFp)?p.repFp:''}" data-cv="${+p.repCv||0}" width="48" height="48"></canvas>
       <div class="plz-info"><b>${esc(p.repName?`${p.repName} (${p.nick||'세포 친구'})`:(p.nick||'세포 친구'))}${isMe?' <em class="plz-me">나</em>':''}</b><small>${SEM?`시즌 2 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span> / ${nSem}${p.sh?` · 반짝이 ${p.sh}`:''}${p.b1?` · 시즌 1 ${p.b1}종`:''}`:`세포 <span style="font-weight:800;color:var(--tx);">${cellsOf(p)}</span>마리 · 도감 ${p.dex||0}/${nDex} · 도장깨기 ${(p.gifts||[]).length}/${nGift}`} · 이번 주 MC ${p.wk===wk?p.mc||0:0}</small>${p.msg?`<span class="plz-msg">${esc(p.msg)}</span>`:''}</div>
 </div>`; }).join('')}</div>${others.length?'':'<p class="set-p">아직 다른 사람은 없어요.</p>'}</div>`;
-  box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0,sh:c.dataset.sh==='1',fp:c.dataset.fp||''}); });
+  box.querySelectorAll('canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'idle',lv:+c.dataset.lv||0,sh:c.dataset.sh==='1',fp:c.dataset.fp||'',cv:+c.dataset.cv||0}); });   // 12-10 유진: 순위 그림도 그 사람이 고른 색 (전엔 내 색 · 기본 색)
   plazaDecoDraw(box); if(sd) sd.scrollTop=sk;
 }
 function plazaHTML(){
