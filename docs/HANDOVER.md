@@ -220,6 +220,7 @@ match /mailbox/{id} {
 5. 3-F 라벨 중복.
 
 ## 작업 기록
+- 2026-12-10(3): (유진) 도장깨기 21개 더 (`GIFT_RULES` thaw10 · ontime30 · reseed20 · bigstock5 · weekend10 · early10 · night10 · exp50 · fig10 · ppt5 · ln2_30 · rel10 · adopt10 · tf5 · shiny3 · cv3 · dance30 · game50 · hard3 · gold3 · xmas). 횟수만 세는 건 `petSt.cnt` (`petCnt` · `petCntMerge`, 기기끼리 큰 쪽, 도장깨기 리셋 때 비움). 기록 시각은 기록 id 앞부분(만든 시각)으로 셈. xmas는 숨은 도장(`hide`, 칸에 「?」만).
 - 2026-12-10(2): (유진) 광장 순위 카드에서 「이번 주 MC」 뺌.
 - 2026-12-10(1): (유진) 광장 순위 목록의 세포 그림이 그 사람이 고른 색(repCv)이 아니라 내 색 · 기본 색으로 나오던 것. 순위 canvas에 `data-cv` 넣고 `drawPet(..., {cv})`로 넘김. 풀밭(pmSetEnts)은 원래 repCv를 씀.
 - 2026-12-09(7): (유진) 게임 판 보너스: 1위 3장 · 2위 2장 · 3위 1장, 보통 · 하드 순위 따로 받음(`gmAwardCheck`, 키 `gm1:` · `gmH1:<판>:<1–3>`, `petTicketGive` 학기 허용 목록도). 12/14에 끝나는 판(12/7 – 12/13)부터.
