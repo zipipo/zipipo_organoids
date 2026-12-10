@@ -10823,6 +10823,28 @@ const PET_KINDS=[
   {id:'oldtimer',name:'터줏대감',    shape:'oldtimer',c:'#E8D3B4',d:'#A9875E',a:'#7FBF66',r:0,gift:'visit100'},
   {id:'keypal',  name:'문 열쇠',     shape:'keypal',  c:'#FFE07A',d:'#C9962E',a:'#FFF3B0',r:0,gift:'open100'},
   {id:'doorpal', name:'대문',        shape:'doorpal', c:'#F3D2B4',d:'#B98A64',a:'#FFE37A',r:0,gift:'open500'},
+  // 12-10 유진: 도장깨기 더 (배양 · 실험 · 광장 · 게임 · 숨은 도장)
+  {id:'thawfairy',name:'해동 요정', shape:'thawfairy',c:'#E6F4FF',d:'#86AFD6',a:'#FFD6E4',r:0,gift:'thaw10'},
+  {id:'alarm',    name:'알람시계',  shape:'alarm',    c:'#FFE6D6',d:'#D99A7A',a:'#F7B267',r:0,gift:'ontime30'},
+  {id:'truck',    name:'이사 트럭', shape:'truck',    c:'#D9F0E4',d:'#7DB89A',a:'#FFD27A',r:0,gift:'reseed20'},
+  {id:'icepeng',  name:'냉동 펭귄', shape:'icepeng',  c:'#FFFFFF',d:'#7FA6C8',a:'#8FB8E0',r:0,gift:'bigstock5'},
+  {id:'weekend',  name:'주말 출근', shape:'weekend',  c:'#FFF1D6',d:'#CFA772',a:'#B98A64',r:0,gift:'weekend10'},
+  {id:'dawnstar', name:'새벽 별',   shape:'dawnstar', c:'#FFF6C9',d:'#D9B24E',a:'#C9D6F7',r:0,gift:'early10'},
+  {id:'owl',      name:'올빼미',    shape:'owl',      c:'#D9CBE8',d:'#8E7AAE',a:'#FFF6D6',r:0,gift:'night10'},
+  {id:'expnote',  name:'실험 노트', shape:'labnote',  c:'#FFF8E6',d:'#C9A86A',a:'#F7A8C0',r:0,gift:'exp50'},
+  {id:'graphpal', name:'그래프 친구',shape:'graphpal',c:'#F2F7FF',d:'#93A9CC',a:'#9ED7B4',r:0,gift:'fig10'},
+  {id:'presenter',name:'발표왕',    shape:'presenter',c:'#FFE4EC',d:'#D98BA3',a:'#7E8AA6',r:0,gift:'ppt5'},
+  {id:'guardpal', name:'재고 지킴이',shape:'shield',  c:'#E4F1FB',d:'#7FA6C8',a:'#FFD24D',r:0,gift:'ln2_30'},
+  {id:'letter',   name:'편지 배달부',shape:'letter',  c:'#FFF8F0',d:'#CDB49A',a:'#F7A8B8',r:0,gift:'rel10'},
+  {id:'adopthome',name:'입양 센터', shape:'adopthome',c:'#FFF3E2',d:'#C9A27E',a:'#F28AA0',r:0,gift:'adopt10'},
+  {id:'bulb',     name:'형광등',    shape:'bulb',     c:'#F6FFD6',d:'#B9CC6E',a:'#B9C2CC',r:0,gift:'tf5'},
+  {id:'sparkle',  name:'반짝반짝',  shape:'sparkle',  c:'#FFF0F6',d:'#D99AB8',a:'#FFE07A',r:0,gift:'shiny3'},
+  {id:'fashion',  name:'패션왕',    shape:'fashion',  c:'#FFE6EE',d:'#D98BA3',a:'#9C82D6',r:0,gift:'cv3'},
+  {id:'disco',    name:'댄스왕',    shape:'disco',    c:'#E8E6FF',d:'#8E88C9',a:'#FFFFFF',r:0,gift:'dance30'},
+  {id:'gameboy',  name:'게임기',    shape:'gameboy',  c:'#D6DCE4',d:'#8A94A6',a:'#C9F0C2',r:0,gift:'game50'},
+  {id:'braveheart',name:'강심장',   shape:'heart',    c:'#FF8FA3',d:'#C9506A',a:'#FFD6DE',r:0,gift:'hard3'},
+  {id:'medal',    name:'금메달',    shape:'medal',    c:'#FFE07A',d:'#C9962E',a:'#8FB8E0',r:0,gift:'gold3'},
+  {id:'xmastree', name:'크리스마스 트리',shape:'xmastree',c:'#B9E3B0',d:'#5E9A57',a:'#FFD24D',r:0,gift:'xmas'},
   {id:'n10',name:'10',shape:'num10',c:'#BFE3F7',d:'#6FA6C9',a:'#FFFFFF',r:0,gift:'dex10'},
   {id:'n20',name:'20',shape:'num20',c:'#C9F0D5',d:'#6DB88A',a:'#FFFFFF',r:0,gift:'dex20'},
   {id:'n30',name:'30',shape:'num30',c:'#FFE1A8',d:'#D9A24E',a:'#FFFFFF',r:0,gift:'dex30'},
@@ -11056,6 +11078,25 @@ function petGrid(shape, frame){
     case 'incub':  rect(2,2,13,14,'b'); rect(4,5,12,12,'a'); rect(4,3,6,3,'a'); set(13,8,'a'); set(13,9,'a'); break;
     case 'bottle': rect(6,1,10,3,'a'); rect(6,4,10,5,'b'); rect(3,6,13,14,'b'); rect(4,12,12,14,'a'); break;
     case 'glove':  rect(4,6,12,13,'b'); rect(4,2,5,6,'b'); rect(6,1,7,6,'b'); rect(8,1,9,6,'b'); rect(10,2,11,6,'b'); rect(13,8,14,10,'b'); rect(4,14,12,15,'a'); break;
+    case 'thawfairy': ell(2.6,6.6,2.2,3,'a'); ell(13.4,6.6,2.2,3,'a'); ell(8,9.8,5.4,4.8,'b'); for(let y=1;y<=4;y++){ const hw=(y-1)*.6; rect(Math.round(8-hw),y,Math.round(7.6+hw),y,'n'); } break;
+    case 'alarm':  ell(3.4,3.4,2,1.7,'a'); ell(12.6,3.4,2,1.7,'a'); ell(8,9.4,6,5.6,'b'); set(3,15,'n'); set(4,14,'n'); set(12,14,'n'); set(13,15,'n'); set(8,4,'n'); break;
+    case 'truck':  rect(1,5,10,12,'b'); rect(11,7,15,12,'a'); rect(12,8,14,9,'b'); ell(4,13.6,1.7,1.7,'n'); ell(12,13.6,1.7,1.7,'n'); break;
+    case 'icepeng': ell(8,9.6,6,5.8,'a'); ell(8,10.6,4.3,4.4,'b'); rect(4,12,12,13,'n'); rect(10,13,11,15,'n'); set(2,10,'a'); set(14,10,'a'); [[2,1],[1,2],[3,2],[2,3],[13,2]].forEach(([x,y])=>set(x,y,'a')); break;
+    case 'weekend': ell(8,9.4,5.6,5,'b'); rect(10,12,15,15,'a'); rect(12,11,13,11,'n'); ell(3,2.4,1.6,1.6,'a'); break;
+    case 'dawnstar': ell(8,9.6,5.6,5,'b'); [[8,1],[7,2],[8,2],[9,2],[6,3],[7,3],[8,3],[9,3],[10,3],[8,4]].forEach(([x,y])=>set(x,y,'n')); ell(2.4,3,1.6,1.6,'a'); ell(13.4,2.4,1.2,1.2,'a'); break;
+    case 'owl':    ell(8,9.8,6,5.4,'b'); [[3,3],[3,4],[4,4],[3,5],[4,5],[5,5]].forEach(([x,y])=>{ set(x,y,'b'); set(15-x,y,'b'); }); ell(6.5,8.6,1.9,1.9,'a'); ell(10.5,8.6,1.9,1.9,'a'); set(1,1,'a'); set(14,2,'a'); break;
+    case 'graphpal': rect(1,2,14,14,'b'); rect(1,2,14,2,'a'); line(2,13,13,13,'n'); line(2,3,2,13,'n'); line(3,12,6,11,'a'); line(6,11,9,12,'a'); line(9,12,13,6,'a'); break;
+    case 'presenter': ell(8,9.6,5.6,5,'b'); ell(13.6,5.6,1.4,1.4,'a'); line(13,7,13,13,'n'); rect(6,14,10,14,'a'); set(8,14,'n'); break;
+    case 'shield': rect(3,1,12,9,'b'); for(let y=10;y<=14;y++){ const hw=4.5-(y-9)*.9; rect(Math.round(8-hw),y,Math.round(7.4+hw),y,'b'); } rect(3,1,12,1,'a'); set(7,0,'a'); set(8,0,'a'); break;
+    case 'letter': rect(1,4,14,13,'b'); line(1,4,7,8,'a'); line(14,4,8,8,'a'); rect(11,11,13,12,'a'); break;
+    case 'adopthome': for(let y=1;y<=5;y++){ const hw=1+(y-1)*1.6; rect(Math.round(8-hw),y,Math.round(7+hw),y,'a'); } rect(3,6,12,14,'b'); rect(1,14,14,14,'n'); set(13,1,'a'); set(13,2,'a'); break;
+    case 'bulb':   ell(8,7.8,6,6,'b'); rect(6,13,10,15,'a'); rect(6,14,10,14,'n'); set(1,2,'n'); set(14,2,'n'); set(8,0,'n'); break;
+    case 'sparkle': ell(8,9.6,5.6,5,'b'); [[2,2],[13,3],[2,13],[14,12]].forEach(([x,y])=>{ set(x,y,'a'); set(x-1,y,'a'); set(x+1,y,'a'); set(x,y-1,'a'); set(x,y+1,'a'); }); break;
+    case 'fashion': ell(8,9.6,5.6,5,'b'); ell(7,4,4.8,1.6,'a'); set(8,2,'a'); rect(7,14,9,14,'a'); set(6,13,'a'); set(10,13,'a'); set(6,15,'a'); set(10,15,'a'); break;
+    case 'disco':  line(8,0,8,2,'n'); ell(8,9,6.6,6.4,'b'); for(let y=4;y<=14;y+=3) for(let x=3;x<=13;x+=3) if(g[y]&&g[y][x]==='b') set(x,y,'a'); break;
+    case 'gameboy': rect(3,0,12,15,'b'); rect(4,3,11,11,'a'); rect(4,13,6,13,'n'); set(5,12,'n'); set(5,14,'n'); set(10,13,'n'); set(11,12,'n'); break;
+    case 'medal':  line(4,0,7,5,'a'); line(5,0,8,5,'a'); line(12,0,9,5,'a'); line(11,0,8,5,'a'); ell(8,10.2,5.6,5.4,'b'); break;
+    case 'xmastree': [[2,4,1.6],[5,8,3.4],[9,13,5.8]].forEach(([y0,y1,w])=>{ for(let y=y0;y<=y1;y++){ const hw=w*(y-y0+1)/(y1-y0+1)+1; rect(Math.round(8-hw),y,Math.round(7+hw),y,'b'); } }); rect(7,14,8,15,'n'); set(7,0,'a'); set(8,0,'a'); set(7,1,'a'); set(8,1,'a'); set(4,12,'a'); set(12,7,'a'); set(3,11,'a'); break;
     case 'labnote':rect(3,1,13,14,'b'); rect(3,1,4,14,'a'); rect(6,3,12,5,'a'); line(6,12,12,12,'a'); line(6,13,11,13,'a'); break;
   }
   return g;
@@ -11128,7 +11169,7 @@ function drawPet(cv, kindId, st){
   if(lv>=8){ const c='#F5C542'; [5,6,7,8,9].forEach(x=>P(x,2,c)); P(5,1,c); P(7,1,c); P(9,1,c); P(7,0,'#FFE37A'); }
   if(lv>=10&&(st.frame||0)%2===0){ const c='#FFE37A'; [[1,1],[14,4],[1,12],[14,13]].forEach(([x,y])=>{ P(x,y,c); }); }
   if(shiny){ const f2=(st.frame||0)%2, sp=f2?[[2,3],[13,12]]:[[13,2],[2,12]]; sp.forEach(([x,y])=>{ P(x,y,'#FFFFFF'); P(x-1,y,'#FFE37A'); P(x+1,y,'#FFE37A'); P(x,y-1,'#FFE37A'); P(x,y+1,'#FFE37A'); }); }
-  if(!['stamp','doorpal','phage','tardi','antibody','pcrtube','gel','vortex','hood','dome','parafilm','coffee','flask','sperm','trophy','ice','camera','loupe','rainbow','pipette','conical','etube','cryo','glove','wellplate','petri','hemo','scope','tipbox','incub','labnote','bottle','ln2','centri','beaker','erlen','s2octo','s2ghost','s2slime','s2balloon','s2cloud','s2whale','s2dice','s2gift','s2moon'].includes(K.shape)){ const f=st.mode==='walk'?(st.frame||0)%2:0; P(5+f,15,K.d); P(10-f,15,K.d); }
+  if(!['stamp','doorpal','phage','tardi','antibody','pcrtube','gel','vortex','hood','dome','parafilm','coffee','flask','sperm','trophy','ice','camera','loupe','rainbow','pipette','conical','etube','cryo','glove','wellplate','petri','hemo','scope','tipbox','incub','labnote','bottle','ln2','centri','beaker','erlen','s2octo','s2ghost','s2slime','s2balloon','s2cloud','s2whale','s2dice','s2gift','s2moon','truck','letter','gameboy','graphpal','shield','adopthome','bulb','disco','xmastree'].includes(K.shape)){ const f=st.mode==='walk'?(st.frame||0)%2:0; P(5+f,15,K.d); P(10-f,15,K.d); }
 }
 function petItemSprite(type){
   const cv=document.createElement('canvas'); cv.width=7*PET_PX; cv.height=8*PET_PX;
@@ -11167,10 +11208,10 @@ function petStMergeTab(o){
   const keys=new Set([...(o.tkKeys||[]), ...(petSt.tkKeys||[])]);
   const owned={}; Object.keys(o.owned||{}).forEach(id=>{ owned[id]=petOwnedMerge(petSt.owned[id], o.owned[id]); });
   const lost=(petSt.tkKeys||[]).some(k=>!(o.tkKeys||[]).includes(k)) || Object.keys(owned).some(id=>(owned[id].pats||0)>((o.owned[id]||{}).pats||0));
-  const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop()});
+  const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop(), cnt:(()=>{ const c=Object.assign({},o.cnt||{}); Object.entries(petSt.cnt||{}).forEach(([k,v])=>{ if(+v>(+c[k]||0)) c[k]=+v; }); return c; })()});
   return {m, lost};
 }
-window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', drawN:petSt.drawN||null, s2dry:petSt.s2dry||0, hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, gmhH:petSt.gmhH||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||''};
+window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', drawN:petSt.drawN||null, s2dry:petSt.s2dry||0, hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, gmhH:petSt.gmhH||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||'', cnt:petSt.cnt||{}};
   Object.entries(petSt.owned).forEach(([id,v])=>{ const x={}; PET_SYNC_F.forEach(f=>{ if(v[f]!=null) x[f]=v[f]; }); o['o:'+id]=x; });
   return o; };
 window._petsIn=p=>{
@@ -11182,7 +11223,7 @@ window._petsIn=p=>{
   if(p.lastDraw&&p.lastDraw>(petSt.lastDraw||'')) petSt.lastDraw=p.lastDraw;   // 더 늦은 날짜만 (옛 값이 와서 오늘 뽑은 게 지워지면 또 뽑힘)
   petDrawNMerge(p.drawN); if(p.s2dry!=null&&p.drawN&&petSt.drawN&&p.drawN.d===petSt.drawN.d&&+p.drawN.n>=+petSt.drawN.n) petSt.s2dry=+p.s2dry||0;
   if(p.hidden!=null) petSt.hidden=!!p.hidden;
-  if(p.giftStart&&p.giftStart!==petSt.giftStart){ if(!petSt.giftStart||p.giftStart>petSt.giftStart){ petSt.giftStart=p.giftStart; petSt.cleaned=p.cleaned||0; petSt.flowersAll=p.flowersAll||0; petSt.patsAll=p.patsAll||0; petSt.fedAll=p.fedAll||0; } }
+  if(p.giftStart&&p.giftStart!==petSt.giftStart){ if(!petSt.giftStart||p.giftStart>petSt.giftStart){ petSt.giftStart=p.giftStart; petSt.cleaned=p.cleaned||0; petSt.flowersAll=p.flowersAll||0; petSt.patsAll=p.patsAll||0; petSt.fedAll=p.fedAll||0; petSt.cnt={}; } }
   if(p.labDone) petSt.labDone=p.labDone;
   if(p.sem1&&p.sem1.d&&(!petSt.sem1||p.sem1.d<petSt.sem1.d)) petSt.sem1=p.sem1;   // 1학기 배지: 먼저 찍은 기기 값
   if(p.gmh&&typeof p.gmh==='object'){ petSt.gmh=petSt.gmh||{}; Object.entries(p.gmh).forEach(([k,v])=>{ if(+v>(+petSt.gmh[k]||0)) petSt.gmh[k]=+v; }); }
@@ -11199,6 +11240,7 @@ window._petsIn=p=>{
   if(p.flowersAll!=null) petSt.flowersAll=Math.max(petSt.flowersAll||0,p.flowersAll);
   if(p.patsAll!=null) petSt.patsAll=Math.max(petSt.patsAll||0,p.patsAll);
   if(p.fedAll!=null) petSt.fedAll=Math.max(petSt.fedAll||0,p.fedAll);
+  petCntMerge(p.cnt);
   if(p.visitOpens!=null) petSt.visitOpens=Math.max(petSt.visitOpens||0,p.visitOpens);
   if(p.visitDays!=null) petSt.visitDays=Math.max(petSt.visitDays||0,p.visitDays);
   if(p.visitLast&&p.visitLast>(petSt.visitLast||'')) petSt.visitLast=p.visitLast;
@@ -11588,7 +11630,7 @@ let _pp={};
 function _petGiftCells(){ return PET_KINDS.filter(k=>k.gift&&(!/^lab/.test(k.gift)||plazaOn())&&(petFxOn()||!/^(poop|flower)/.test(k.gift)||petSt.owned[k.id])).map(k=>{ const o=petSt.owned[k.id];
     const G=petGiftRule(k.gift); let hv=0; try{ hv=G.have(); }catch(e){} const hint=`${G.lab} ${Math.min(G.need,hv)}/${G.need}${G.unit||''}`;
     return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}" onclick="petSelect('${k.id}')"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span><small class="dex-why">${esc(G.lab)} ${G.need}${esc(G.unit||'')}</small></button>`
-             : `<div class="dex unk"><i>?</i><span>${hint}</span></div>`; }).join(''); }
+             : `<div class="dex unk"><i>?</i><span>${G.hide?'?':hint}</span></div>`; }).join(''); }
 function petPanelDraw(){
   const c=document.getElementById('petDetCv'); if(c&&_petSel) drawPet(c,_petSel,{frame:0,mode:'happy'});
   document.querySelectorAll('.pet-dex canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'}));
@@ -11641,10 +11683,44 @@ const GIFT_RULES={
   lab25:{need:25, have:()=>labWinN(), lab:'랩 미션', unit:'개', why:'랩 미션 25개를 같이 깼어요'},
   laball:{need:1, have:()=>labAllWeeks(), lab:'한 주 미션 3개 모두', unit:'번', why:'한 주 미션 3개를 모두 깼어요'},
   shot100:{need:100, have:_shotsSince, lab:'현미경 사진', unit:'장', why:'현미경 사진 100장을 찍었어요'},
+  // 12-10 유진: 도장깨기 더
+  thaw10:{need:10, have:()=>_logsSince().filter(l=>/thaw/i.test(l.action||'')).length, lab:'Thaw', unit:'번', why:'Thaw 10번 했어요'},
+  ontime30:{need:30, have:_mcOnTime, lab:'제때 MC', unit:'번', why:'MC 30번을 제때 했어요'},
+  reseed20:{need:20, have:()=>_logsSince().filter(l=>l.action==='Reseeding').length, lab:'Reseeding', unit:'번', why:'Reseeding 20번 했어요'},
+  bigstock5:{need:5, have:()=>_logsSince().filter(l=>(parseInt(l.stocks)||0)>=5).length, lab:'Stock 5 vial↑', unit:'번', why:'한 번에 Stock 5 vial 넘게 5번 만들었어요'},
+  weekend10:{need:10, have:()=>_workDays().filter(d=>[0,6].includes(new Date(d+'T00:00:00').getDay())).length, lab:'주말 작업', unit:'일', why:'주말에 10일 작업했어요'},
+  early10:{need:10, have:()=>_logHours().filter(h=>h>=4&&h<8).length, lab:'아침 8시 전 기록', unit:'건', why:'아침 8시 전에 기록 10건을 남겼어요'},
+  night10:{need:10, have:()=>_logHours().filter(h=>h>=22||h<4).length, lab:'밤 10시 뒤 기록', unit:'건', why:'밤 10시 넘어 기록 10건을 남겼어요'},
+  exp50:{need:50, have:()=>(exps||[]).filter(e=>e&&(e.date||'')>=_gs()).length, lab:'실험 기록', unit:'건', why:'실험 기록 50건을 남겼어요'},
+  fig10:{need:10, have:()=>(figures||[]).filter(f=>f&&(f.created||0)>=_gsTs()).length, lab:'Figure', unit:'개', why:'Figure 10개를 만들었어요'},
+  ppt5:{need:5, have:()=>petCntOf('ppt'), lab:'PPT 내보내기', unit:'번', why:'PPT 5번 내보냈어요'},
+  ln2_30:{need:30, have:()=>stockChecks.filter(c=>c.ln2Done&&(c.date||'')>=_gs()).length, lab:'LN2 넣기', unit:'번', why:'LN2에 30번 넣었어요'},
+  rel10:{need:10, have:()=>petCntOf('rel'), lab:'풀어주기', unit:'번', why:'광장에 세포를 10번 풀어줬어요'},
+  adopt10:{need:10, have:()=>petCntOf('adopt'), lab:'데려오기', unit:'번', why:'광장에서 세포를 10번 데려왔어요'},
+  tf5:{need:5, have:()=>petCntOf('tf'), lab:'Transfection 성공', unit:'번', why:'Transfection 5번 성공했어요'},
+  shiny3:{need:3, have:()=>Object.values(petSt.owned).reduce((a,o)=>a+(+o.sh||0),0), lab:'반짝이', unit:'마리', why:'반짝이 세포 3마리를 모았어요'},
+  cv3:{need:3, have:()=>Object.values(petSt.owned).filter(o=>+o.cv>0).length, lab:'색 바꾼 세포', unit:'종', why:'세포 3종의 색을 바꿨어요'},
+  dance30:{need:30, have:()=>petCntOf('dance'), lab:'다같이 춤추기', unit:'번', why:'다같이 30번 춤췄어요'},
+  game50:{need:50, have:()=>petCntOf('gm'), lab:'게임', unit:'판', why:'게임 50판을 했어요'},
+  hard3:{need:1, have:()=>new Set((petSt.tkKeys||[]).filter(k=>k.startsWith('gmH1:')).map(k=>k.split(':')[1])).size, lab:'하드 3위 안', unit:'번', why:'하드 모드 3위 안에 들었어요'},
+  gold3:{need:3, have:()=>(petSt.tkKeys||[]).filter(k=>/^gmH?1:.*:3$/.test(k)).length, lab:'게임 1위', unit:'번', why:'게임 1위를 3번 했어요'},
+  xmas:{need:1, have:()=>_workDays().filter(d=>d.slice(5)==='12-25').length, lab:'?', hide:true, why:'크리스마스에도 작업했어요'},
 };
+// 12-10 도장깨기 도움: 작업한 날(배양 · 실험), 기록을 남긴 시각(기록 id 앞부분 = 만든 시각), 제때 MC(직전 작업 뒤 경고 날수 전에 한 MC)
+function _workDays(){ return [...new Set(logs.map(l=>l.date).concat((exps||[]).map(e=>e&&e.date)).filter(d=>d&&d>=_gs()))]; }
+function _logHours(){ const t0=_gsTs(); return _logsSince().map(l=>{ const t=parseInt(String(l.id||'').slice(0,8),36); return t>t0&&t<Date.now()+864e5?new Date(t).getHours():-1; }).filter(h=>h>=0); }
+function _mcOnTime(){ let n=0; const by={}; logs.forEach(l=>{ (by[l.lineId]=by[l.lineId]||[]).push(l); });
+  Object.entries(by).forEach(([lid,L])=>{ const R=mcRuleOf(lineById(lid)); let prev=null;
+    L.filter(l=>isMediaChange(l.action)||isPassageUp(l.action)||l.action==='Reseeding'||isSeed(l.action)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).forEach(l=>{
+      if(prev&&isMediaChange(l.action)&&l.date>=_gs()&&(new Date(l.date)-new Date(prev))/864e5<R.w) n++; prev=l.date; }); });
+  return n; }
+// 횟수만 세는 도장 (PPT · 풀어주기 · 데려오기 · Transfection · 춤 · 게임): petSt.cnt, 기기끼리는 큰 쪽
+const petCntOf=k=>+((petSt.cnt||{})[k])||0;
+function petCnt(k){ petSt.cnt=petSt.cnt||{}; petSt.cnt[k]=(+petSt.cnt[k]||0)+1; savePets(); setTimeout(()=>{ try{ petGiftCheck(); }catch(e){} },1200); }
+function petCntMerge(c){ if(!c||typeof c!=='object') return; petSt.cnt=petSt.cnt||{}; Object.entries(c).forEach(([k,v])=>{ if(+v>(+petSt.cnt[k]||0)) petSt.cnt[k]=+v; }); }
 // 2026-11-08: 예전 기록으로 선물이 한꺼번에 와서, 오늘부터 다시 세기 (도감 숫자 친구는 그대로 둠)
 function petGiftReset(){
-  petSt.giftStart=petTodayKey(); petSt.cleaned=0; petSt.flowersAll=0; petSt.patsAll=0; petSt.fedAll=0;
+  petSt.giftStart=petTodayKey(); petSt.cnt={}; petSt.cleaned=0; petSt.flowersAll=0; petSt.patsAll=0; petSt.fedAll=0;
   PET_KINDS.filter(k=>k.gift&&!/^dex/.test(k.gift)).forEach(k=>{ delete petSt.owned[k.id]; });
   petSt.active=petSt.active.filter(id=>petSt.owned[id]);
   savePets(); try{ petSync(); _petRefresh(); }catch(e){}
@@ -11693,7 +11769,7 @@ function petTfPick(btn){ if(!btn) return; _tfPick=btn.dataset.k; document.queryS
 function petTfGo(id){ const o=petSt.owned[id], ov=document.getElementById('tfOv'); if(!ov||!petCanTf(o)) return;
   const k=_tfPick, F=fpCol(k), ok=Math.random()<FP_OK; if(!F) return;
   // 결과는 먼저 저장 (창을 닫아도 그대로)
-  if(ok){ o.n=(o.n||1)-1; o.fp=Object.assign({},o.fp||{}); o.fp[k]=(+o.fp[k]||0)+1; o.fpOn=k; } else { o.n=(o.n||1)-2; if(o.n<=0){ delete petSt.owned[id]; petSt.active=petSt.active.filter(x=>x!==id); } }
+  if(ok){ o.n=(o.n||1)-1; o.fp=Object.assign({},o.fp||{}); o.fp[k]=(+o.fp[k]||0)+1; o.fpOn=k; petCnt('tf'); } else { o.n=(o.n||1)-2; if(o.n<=0){ delete petSt.owned[id]; petSt.active=petSt.active.filter(x=>x!==id); } }
   savePets(); try{ petSync(); }catch(e){}
   const cv=ov.querySelector('#tfCv'), ball=ov.querySelector('.tf-ball'); ov.querySelector('#tfFps').remove(); ov.querySelector('#tfBtns').style.visibility='hidden';
   ov.querySelector('#tfName').textContent='두근두근…'; ov.querySelector('#tfSub').textContent='유전자 넣는 중'; ball.classList.add('tf-run');
@@ -11987,7 +12063,7 @@ async function plazaRelease(id){ const u=mailUser(), o=petSt.owned[id]; if(!u||!
   await adoptFetch(); const td=petTodayKey(), rd=Math.max(adoptDayN(petSt.relDay),_adoptRelToday); if(rd>=RELEASE_DAY) return toast(`하루 ${RELEASE_DAY}마리까지 풀어줄 수 있어요. 내일 또 만나요`,{warn:true});
   try{ await fbDb.collection('adopt').add({from:u.uid,nick:plazaNick().slice(0,12),cellId:id,cv:+o.cv||0,ts:Date.now(),takenBy:null}); }
   catch(e){ return toast(/permission/i.test(e.code||e.message||'')?'아직 광장 풀어주기가 열리지 않았어요 (관리자 설정 필요)':'못 풀어줬어요. 인터넷을 확인해 주세요',{warn:true}); }
-  o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); savePets(); try{ petSync(); }catch(e){} await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
+  o.n=(o.n||1)-1; petSt.relDay={d:td,n:rd+1}; petWkAdd('gift'); petCnt('rel'); savePets(); try{ petSync(); }catch(e){} await adoptFetch(); plazaMiniSync(); hubRender(); toast('광장에 풀어줬어요'); }
 async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const a=_adopt.find(x=>x.id===aid); if(!a) return;
   if(a.from!==u.uid){ await adoptFetch(); if(!adoptLeft()) return toast(`하루 ${ADOPT_DAY}마리까지 데려갈 수 있어요. 내일 또 만나요`,{warn:true}); }   // 12-05 유진: 묻지 말고 누르면 바로
   const ref=fbDb.collection('adopt').doc(aid);
@@ -11996,6 +12072,7 @@ async function plazaAdopt(aid){ const u=mailUser(); if(!u||!fbDb) return; const 
   const o=petSt.owned[a.cellId]; let lvUp=null;
   if(o&&a.from!==u.uid&&petLvOf(o.pats||0)<PET_LV_MAX){ lvUp=petLvBoost(o,ADOPT_MERGE); }   // 이미 있는 세포: 친화도 +3단계로 합침
   else if(o) o.n=(o.n||1)+1; else { petSt.owned[a.cellId]={n:1,name:'',born:Date.now(),hap:80,fedTs:Date.now(),flowers:0,pats:0,cv:+a.cv||0}; }
+  if(a.from!==u.uid) petCnt('adopt');
   if(a.from!==u.uid){ const d=petTodayKey(); petSt.adoptDay=petSt.adoptDay&&petSt.adoptDay.d===d?{d,n:(petSt.adoptDay.n||0)+1}:{d,n:1}; }
   savePets(); petSync&&petSync(); _adopt=_adopt.filter(x=>x.id!==aid); plazaMiniSync(); hubRender();
   if(lvUp){ const nm=petName(a.cellId); toast(`${nm} 친화도 Lv.${lvUp[0]} → Lv.${lvUp[1]}`); const w=PETS.find(p=>p.id===a.cellId); if(w) setTimeout(()=>{ petLvFx(w,lvUp[1]); petSay(w,`Lv.${lvUp[1]}!`,3000); },300);
@@ -12449,7 +12526,7 @@ const PM_DG=1600, PM_DD=8000, PM_DB=1600;
 // 가운데 둥근 대형: 사람 순서(uid)대로 한 바퀴, 사람이 많으면 원이 커짐 (0–1 좌표)
 function pmRing(uids){ const a=uids.slice().sort(), n=a.length, R={}; const rx=n<2?0:Math.min(0.3,0.05+0.022*n), ry=n<2?0:Math.min(0.36,0.08+0.03*n);
   a.forEach((u,i)=>{ const t=-Math.PI/2+2*Math.PI*i/Math.max(1,n); R[u]={x:0.5+rx*Math.cos(t),y:0.5+ry*Math.sin(t)}; }); return R; }
-function plazaDance(){ const last=_pmDance&&_pmDance.move; let mv; do{ mv=PM_MOVES[Math.floor(Math.random()*PM_MOVES.length)]; }while(mv[0]===last&&PM_MOVES.length>1); _pmDance={start:Date.now(),until:Date.now()+PM_DG+PM_DD+PM_DB,move:mv[0]}; toast(`다같이 ${mv[1]}!`); }
+function plazaDance(){ const last=_pmDance&&_pmDance.move; let mv; do{ mv=PM_MOVES[Math.floor(Math.random()*PM_MOVES.length)]; }while(mv[0]===last&&PM_MOVES.length>1); _pmDance={start:Date.now(),until:Date.now()+PM_DG+PM_DD+PM_DB,move:mv[0]}; petCnt('dance'); toast(`다같이 ${mv[1]}!`); }
 function pmSetEnts(ppl){
   const keep=new Map(_pm.ents.map(e=>[e.uid,e]));
   _pm.ents=ppl.map(p=>{ const e=keep.get(p.uid)||{uid:p.uid,x:0,y:0,dir:1,off:document.createElement('canvas')};
@@ -12719,6 +12796,7 @@ function gmSaveClear(){ try{ localStorage.removeItem('orgGmSave'); }catch(e){} }
 let _gmPrac=null;   // 스트레스 풀기 연습 중이면 게임 id (점수 · 순위에 안 셈)
 function gmEnd(score){ score=Math.max(0,Math.round(score));
   if(_gmPrac){ _gm=null; const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>연습 · 순위에 안 들어가요</span><button class="btn btn-pri" onclick="gmPractice('${_gmPrac}')">다시</button></div>`); return; }
+  petCnt('gm');
   if(gmHardOn()){ const N=gmNow(), best=gmBestH(), rec=score>best; _gm=null;
     petSt.gmhH=petSt.gmhH||{}; if(rec){ petSt.gmhH[N.key]=score; const ks=Object.keys(petSt.gmhH).sort(); while(ks.length>3) delete petSt.gmhH[ks.shift()]; savePets(); try{ plazaPublish(true); }catch(e){} const sm=document.querySelector('.gm-hd small'); if(sm) sm.textContent=sm.textContent.replace(/최고 \d+/,'최고 '+score); }
     const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='시작'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); }
@@ -14218,6 +14296,7 @@ async function figPpt(ids,fname){
   // 그림이 아니라 도형 · 글상자로 넣음 → PPT에서 하나하나 고칠 수 있음
   for(const id of ids){ const f=figById(id), s=pptx.addSlide(); figToSlide(pptx,s,f,0.4,0.35,12.53,6.8); }
   figMarkPpt(ids);
+  try{ petCnt('ppt'); }catch(e){}
   await pptx.writeFile({fileName:safeFileName(fname||(ids.length===1?(figById(ids[0]).name||'figure'):`${ymd6(ymdLocal(new Date()))} figures ${ids.length}`))+'.pptx'});
 }
 
