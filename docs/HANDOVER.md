@@ -220,6 +220,7 @@ match /mailbox/{id} {
 5. 3-F 라벨 중복.
 
 ## 작업 기록
+- 2026-12-10(6): (유진) Transfection 창에서 색을 고르면 세포 그림이 그 형광 색으로 미리보기 (`petTfPick`이 다시 그림, 창에 `data-id`).
 - 2026-12-10(5): (유진) 순위 카드에 시즌 1 (p.s1 길이 / 시즌 1 종 수) 넣고 반짝이 뺌 (반짝이는 가진 세포의 모습이라 종 수에 이미 포함).
 - 2026-12-10(4): (유진) 광장 순위 = 가진 세포 전부(시즌 1 · 2 · 도장깨기, 종 수 `p.cells`). 제목 「세포 왕 순위」, 카드: 세포 N종 · 시즌 2 x/82 · 도장깨기 n · 반짝이.
 - 2026-12-10(3): (유진) 도장깨기 21개 더 (`GIFT_RULES` thaw10 · ontime30 · reseed20 · bigstock5 · weekend10 · early10 · night10 · exp50 · fig10 · ppt5 · ln2_30 · rel10 · adopt10 · tf5 · shiny3 · cv3 · dance30 · game50 · hard3 · gold3 · xmas). 횟수만 세는 건 `petSt.cnt` (`petCnt` · `petCntMerge`, 기기끼리 큰 쪽, 도장깨기 리셋 때 비움). 기록 시각은 기록 id 앞부분(만든 시각)으로 셈. xmas는 숨은 도장(`hide`, 칸에 「?」만).

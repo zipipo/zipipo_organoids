@@ -11758,14 +11758,14 @@ function petSetLook(id,k){ const o=petSt.owned[id]; if(!o) return;
   savePets(); try{ petSync(); plazaPublish(true); plazaMiniSync(); }catch(e){} _petRefresh(); }
 let _tfPick='';
 function petTfOpen(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!petCanTf(o)) return toast('보통 세포가 2마리 있어야 해요',{warn:true});
-  const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='tfOv';
+  const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='tfOv'; ov.dataset.id=id;
   ov.innerHTML=`<div class="pg-card tf-card"><div class="pg-ball tf-ball"><canvas id="tfCv" width="48" height="48"></canvas></div><b id="tfName">${esc(petName(id))} Transfection</b><small id="tfSub">성공: 형광 1마리 · 실패: 2마리 떠남</small>
     <div class="cc-swatches tf-pal" id="tfFps">${PAL.map((P,i)=>`<button class="cc-sw${_tfPick==='p'+i?' cc-sel':''}" style="background:${P.bg}" data-k="p${i}" onclick="petTfPick(this)"></button>`).join('')}</div>
     <div class="pm-btns" id="tfBtns"><button class="btn btn-out" onclick="document.getElementById('tfOv').remove()">그만두기</button><button class="btn btn-pri" onclick="petTfGo('${id}')"><svg class="ic"><use href="#i-flask"/></svg>2마리 넣기</button></div></div>`;
-  document.body.appendChild(ov); if(!fpCol(_tfPick)) _tfPick='p'+Math.floor(Math.random()*PAL.length); petTfPick(ov.querySelector(`.tf-pal [data-k="${_tfPick}"]`));
-  drawPet(ov.querySelector('#tfCv'),id,{frame:0,mode:'idle',fp:'',sh:false}); }
+  document.body.appendChild(ov); if(!fpCol(_tfPick)) _tfPick='p'+Math.floor(Math.random()*PAL.length); petTfPick(ov.querySelector(`.tf-pal [data-k="${_tfPick}"]`)); }
 function petTfPick(btn){ if(!btn) return; _tfPick=btn.dataset.k; document.querySelectorAll('.tf-pal .cc-sw').forEach(b=>b.classList.toggle('cc-sel',b===btn));
-  const F=fpCol(_tfPick), ball=document.querySelector('.tf-ball'); if(ball&&F){ ball.style.setProperty('--fc',F.c); ball.style.setProperty('--fd',F.d); } }
+  const F=fpCol(_tfPick), ball=document.querySelector('.tf-ball'); if(ball&&F){ ball.style.setProperty('--fc',F.c); ball.style.setProperty('--fd',F.d); }
+  const ov=document.getElementById('tfOv'), cv=ov&&ov.querySelector('#tfCv'); if(cv) drawPet(cv,ov.dataset.id,{frame:0,mode:'idle',fp:_tfPick,sh:false}); }   // 12-10 유진: 고른 색으로 미리보기
 function petTfGo(id){ const o=petSt.owned[id], ov=document.getElementById('tfOv'); if(!ov||!petCanTf(o)) return;
   const k=_tfPick, F=fpCol(k), ok=Math.random()<FP_OK; if(!F) return;
   // 결과는 먼저 저장 (창을 닫아도 그대로)
