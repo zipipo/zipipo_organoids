@@ -220,6 +220,7 @@ match /mailbox/{id} {
 5. 3-F 라벨 중복.
 
 ## 작업 기록
+- 2026-12-10(4): (유진) 광장 순위 = 가진 세포 전부(시즌 1 · 2 · 도장깨기, 종 수 `p.cells`). 제목 「세포 왕 순위」, 카드: 세포 N종 · 시즌 2 x/82 · 도장깨기 n · 반짝이.
 - 2026-12-10(3): (유진) 도장깨기 21개 더 (`GIFT_RULES` thaw10 · ontime30 · reseed20 · bigstock5 · weekend10 · early10 · night10 · exp50 · fig10 · ppt5 · ln2_30 · rel10 · adopt10 · tf5 · shiny3 · cv3 · dance30 · game50 · hard3 · gold3 · xmas). 횟수만 세는 건 `petSt.cnt` (`petCnt` · `petCntMerge`, 기기끼리 큰 쪽, 도장깨기 리셋 때 비움). 기록 시각은 기록 id 앞부분(만든 시각)으로 셈. xmas는 숨은 도장(`hide`, 칸에 「?」만).
 - 2026-12-10(2): (유진) 광장 순위 카드에서 「이번 주 MC」 뺌.
 - 2026-12-10(1): (유진) 광장 순위 목록의 세포 그림이 그 사람이 고른 색(repCv)이 아니라 내 색 · 기본 색으로 나오던 것. 순위 canvas에 `data-cv` 넣고 `drawPet(..., {cv})`로 넘김. 풀밭(pmSetEnts)은 원래 repCv를 씀.
