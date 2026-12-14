@@ -6628,8 +6628,30 @@ function fastPrev(buf,d,sizes){
     const c=new OffscreenCanvas(W,H); c.getContext('2d').putImageData(new ImageData(px,W,H),0,0); out.push(c.transferToImageBitmap()); }
   return {w,h,out};
 }
-onmessage=async e=>{ const {id,file,tiff,full,sizes,enc}=e.data;
+// 저장용: 해독 → 색 보정(LUT) → 스케일바 → PNG까지 작업자 안에서 (화면 스레드는 파일 쓰기만)
+function lutApply(d,g){ const L=g.map(k=>{ const t=new Uint8ClampedArray(256); for(let v=0;v<256;v++) t[v]=Math.round(v*k); return t; }), R=L[0], G=L[1], B=L[2];
+  for(let i=0;i<d.length;i+=4){ d[i]=R[d[i]]; d[i+1]=G[d[i+1]]; d[i+2]=B[d[i+2]]; } }
+function drawBar(ctx,W,H,b){ const barLen=b.cal*(W/b.refW), barH=Math.max(2,Math.round(H*0.0052)), margin=Math.round(W*0.028), x2=W-margin, x1=x2-barLen, y=H-margin-barH;
+  ctx.fillStyle=b.color; ctx.fillRect(x1,y,barLen,barH);
+  if(b.label){ const fs=Math.max(10,Math.round(H*0.023)); ctx.font=fs+'px "Times New Roman", serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillText('100\u03bcm',(x1+x2)/2,y-Math.round(H*0.011)); } }
+async function renderSave(file,tiff,r){
+  let c,ctx,w,h;
+  if(tiff){
+    if(!utifOk) throw new Error('TIFF 디코더를 못 불러왔어요(인터넷 필요)');
+    const buf=await file.arrayBuffer(), ifds=UTIF.decode(buf); UTIF.decodeImage(buf,ifds[0]);
+    const px=UTIF.toRGBA8(ifds[0]); w=ifds[0].width; h=ifds[0].height;
+    const rgba=new Uint8ClampedArray(px.buffer,px.byteOffset,w*h*4); if(r.gains) lutApply(rgba,r.gains);
+    c=new OffscreenCanvas(w,h); ctx=c.getContext('2d'); ctx.putImageData(new ImageData(rgba,w,h),0,0);
+  } else {
+    const bm=await createImageBitmap(file); w=bm.width; h=bm.height; c=new OffscreenCanvas(w,h); ctx=c.getContext('2d'); ctx.drawImage(bm,0,0); bm.close();
+    if(r.gains){ const im=ctx.getImageData(0,0,w,h); lutApply(im.data,r.gains); ctx.putImageData(im,0,0); }
+  }
+  if(r.bar) drawBar(ctx,w,h,r.bar);
+  return await c.convertToBlob({type:'image/png'});
+}
+onmessage=async e=>{ const {id,file,tiff,full,sizes,enc,save}=e.data;
   try{
+    if(save){ postMessage({id,blob:await renderSave(file,tiff,save)}); return; }
     if(enc){ const c=new OffscreenCanvas(enc.width,enc.height); c.getContext('2d').drawImage(enc,0,0); enc.close(); postMessage({id,blob:await c.convertToBlob({type:'image/png'})}); return; }
     let src,w,h;
     if(tiff){
@@ -6669,9 +6691,19 @@ function sbPoolPump(){
   P.ws.forEach(x=>{ if(x.job||!P.q.length) return; const j=P.q.shift(); x.job=j; x.w.postMessage(j.msg,j.tr||[]); });
 }
 const sbIsTiff=f=>/\.(tif|tiff)$/i.test(f.name)||f.type==='image/tiff';
-function sbPoolRun(file,full,sizes){
+function sbPoolRun(file,full,sizes,front){
   const P=sbPool(); if(!P) return Promise.reject(new Error('no pool'));
-  return new Promise((res,rej)=>{ P.q.push({msg:{id:++P.seq,file,tiff:sbIsTiff(file),full,sizes},res,rej}); sbPoolPump(); });
+  return new Promise((res,rej)=>{ const j={msg:{id:++P.seq,file,tiff:sbIsTiff(file),full,sizes},res,rej}; front?P.q.unshift(j):P.q.push(j); sbPoolPump(); });
+}
+// 저장할 PNG를 작업자에서 통째로 (해독 · 색 보정 · 스케일바 · PNG). 화면 스레드가 멈추지 않아 여러 장이 정말 동시에 됨
+function sbSaveSpec(f,bar){
+  const g=f.wb?wbGains(f.an,sbWbMode(f)):null, cal=SB_CAL[f.mag];
+  return {gains:g?Array.from(g):null, bar:bar&&sbBarOn()&&cal?{cal,refW:SB_REF_W,color:document.getElementById('sbColor').value,label:document.getElementById('sbLabel').checked}:null};
+}
+async function sbRenderPngW(f,bar){
+  const P=sbPool(); if(!P||f.srcCanvas) return null;
+  const d=await new Promise((res,rej)=>{ P.q.push({msg:{id:++P.seq,file:f.file,tiff:sbIsTiff(f.file),save:sbSaveSpec(f,bar)},res,rej}); sbPoolPump(); });
+  return d.blob||null;
 }
 // PNG 만들기도 작업자에서 (여러 장 동시에). 안 되면 화면 스레드에서
 async function sbEncodePng(cv){
@@ -7248,7 +7280,7 @@ async function sbarSaveAll(btn){
     }
   }
   const ext='.png';
-  const ot=btn.textContent; btn.disabled=true; btn.textContent='저장 중...';
+  const ot=btn.textContent; btn.disabled=true; btn.textContent='저장 중…';
   try{ await document.fonts.load('600 24px Pretendard'); await document.fonts.ready; }catch(e){}
   _sbSaving=true; _sbCancel=false;
   sbLoading(true,'저장 중…'); let saved=0;
@@ -7275,21 +7307,27 @@ async function sbarSaveAll(btn){
       jobs.push({f,folder:dir,fname:safeFileName(base)+ext,bar:true,parts:dir?sbSortParts(sbLineDir(line),ymd6(sbEffDate(f))):[]});
     });
     const dcache={}; for(const j of jobs) if(j.parts&&j.parts.length&&j.folder) j.folder=MAP.ok[j.parts[0]]||await sbSubDir(j.folder,j.parts,dcache);   // 고른 폴더, 없으면 환자_종류 하위 폴더
-    const N=Math.max(2,(sbPool()||{ws:[0,0]}).ws.length);
-    let next=0, firstErr=null; const failed=[];
+    const N=Math.max(2,(sbPool()||{ws:[0,0]}).ws.length), total=jobs.length;
+    let next=0, firstErr=null, wOk=true; const failed=[];
+    // 2026-12-14 유진: 「저장 중…」만 뜨지 않게 처음부터 몇 장째인지
+    const prog=()=>{ const t=`저장 중… (${saved}/${total})`; sbLoading(true,t); btn.textContent=`${saved}/${total} 저장 중`; };
+    prog();
     const runOne=async j=>{
-      const src=await sbFull(j.f);
-      let cv;
-      if(j.bar) cv=sbDrawBar(j.f,src);
-      else { cv=src; if(j.f.wb){ const g=wbGains(j.f.an,sbWbMode(j.f)); if(g) wbApplyInPlace(cv,g); } }
-      const blob=await sbEncodePng(cv);
+      let blob=null;
+      if(wOk){ try{ blob=await sbRenderPngW(j.f,j.bar); }catch(e){ wOk=false; console.warn('작업자 저장 실패 → 화면 스레드로', e); } }
+      if(!blob){   // 예전 길: 원본 해독은 작업자, 색 보정 · 스케일바는 화면 스레드
+        const src=await sbFull(j.f);
+        let cv;
+        if(j.bar) cv=sbDrawBar(j.f,src);
+        else { cv=src; if(j.f.wb){ const g=wbGains(j.f.an,sbWbMode(j.f)); if(g) wbApplyInPlace(cv,g); } }
+        blob=await sbEncodePng(cv); }
       try{ await writeOut(j.folder, j.fname, blob); }
       catch(e){
         // 폴더가 사라진 경우만 전체를 멈추고, 파일 하나가 안 써지면(경로가 너무 긺 등) 건너뛰고 나머지를 계속 저장
         if(e&&e.name==='NotFoundError' && j.folder && !(await sbDirAlive(j.folder))) throw Object.assign(new Error('gone'),{gone:true});
         failed.push({name:j.fname, err:e}); return;
       }
-      saved++; sbLoading(true,`저장 중… (${saved}/${sbFiles.length})`);
+      saved++; prog();
     };
     await Promise.all(Array.from({length:Math.min(N,jobs.length)},async()=>{
       while(!_sbCancel && !firstErr && next<jobs.length){ const j=jobs[next++]; try{ await runOne(j); }catch(e){ firstErr=e; } }
@@ -7413,20 +7451,32 @@ function wbModeSeg(mode, call){
 
 // ── 크게 비교 (이름·스케일바 / 저장된 사진 보정 둘 다 사용) ──
 let _wbCmp=null;
+// 크게 보기용 1100px: 원본 전체를 해독하지 않고 작업자에서 바로 1100px로 (압축 없는 TIFF는 필요한 점만 읽음), 줄 맨 앞에
+async function sbBig(f){
+  if(f._big) return f._big;
+  if(f.srcCanvas) return f._big=wbScaled(f.srcCanvas,1100);
+  try{ const d=await sbPoolRun(f.file,false,[1100],true); return f._big=sbBmpCanvas(d.bmps[0]); }
+  catch(e){ return f._big=wbScaled(await sbFull(f),1100); }
+}
+// 2026-12-14 유진: 누르면 너무 느림 → 원본 전체 해독(수십 MB) 대신 1100px만, 창은 바로 열고(작은 미리보기) 선명한 사진은 오는 대로 바꿈
 async function wbOpenCompare(kind,i){
   const f=sbFiles[i]; if(!f) return;
   _wbCmp={kind,i};
-  if(!f._big){ sbLoading(true,'크게 불러오는 중…'); try{ f._big=wbScaled(await sbFull(f),1100); } finally{ sbLoading(false); } }
-  f._bigBefore = f._bigBefore || f._big.toDataURL('image/jpeg',.9);
-  const mode=sbWbMode(f);
-  const after = wbPreviewURL(f._bigCache=(f._bigCache||{}), f._big, f.an, mode, true) || f._bigBefore;
+  wbCmpFill(f);
+  document.getElementById('wbCmpModal').classList.add('open');
+  if(!f._big){ try{ await sbBig(f); }catch(e){ return; } if(_wbCmp&&_wbCmp.i===i&&sbFiles[i]===f) wbCmpFill(f); }
+}
+function wbCmpFill(f){
+  const mode=sbWbMode(f), big=f._big;
+  let before, after;
+  if(big){ f._bigBefore=f._bigBefore||big.toDataURL('image/jpeg',.9); before=f._bigBefore; after=wbPreviewURL(f._bigCache=(f._bigCache||{}), big, f.an, mode, true)||before; }
+  else { f._smBefore=f._smBefore||(f.thSmall?f.thSmall.toDataURL('image/jpeg',.9):f.thumb); before=f._smBefore; after=wbPreviewURL(f._c=(f._c||{}), f.thSmall, f.an, mode, true)||before; }
   const name=f.fname;
   document.getElementById('wbCmpBody').innerHTML=`
     <div class="wb-big"><figure><img src="${f._bigBefore}"><figcaption>보정 전</figcaption></figure><figure><img src="${after}"><figcaption>보정 후 (${WB_MODES[mode]})</figcaption></figure></div>
     <div class="mm-txt" style="font-size:.76rem;">${esc(name)}</div>
     <div class="wb-info">${wbInfoHTML(f.an,mode)}</div>
     ${f.wb?'':'<div class="wb-info">이 사진은 색 보정이 꺼져 있어 원본 그대로 저장돼요.</div>'}`;
-  document.getElementById('wbCmpModal').classList.add('open');
 }
 function closeWbCompare(){ document.getElementById('wbCmpModal').classList.remove('open'); _wbCmp=null; }
 
