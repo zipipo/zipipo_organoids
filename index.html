@@ -8265,7 +8265,7 @@ function pptPatientSummary(files,th){
     even(dates.length,CP).forEach(([d0,d1])=>{ const dd=dates.slice(d0,d1), present=titles.filter(t=>dd.some(d=>get(t,d)));
      even(present.length,RP).forEach(([r0,r1])=>{
       const ri=present.slice(r0,r1), di=dd.filter(d=>ri.some(t=>get(t,d)));
-      pages.push({kind:'matrix',summary:true,pt,sub:'Summary · 대표 사진 (조건 없는 사진 · 4x 우선)',
+      pages.push({kind:'matrix',summary:true,pt,
         colLabels:di.map(d=>pptFmtDate(d)),rowLabels:ri.map(t=>t.slice(pt.length).trim()||t),
         cells:ri.map(t=>di.map(d=>{ const x=get(t,d); return x?x.f:null; })),
         caps:ri.map(t=>di.map(d=>{ const x=get(t,d); return x?[x.m.passage.toUpperCase(),x.m.day].filter(Boolean).join(' '):''; }))});
@@ -8561,7 +8561,8 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
   const Mv=[...new Set(it.map(x=>x.mg))].sort((a,b)=>magN(a)-magN(b));
   const nRows=lanes.reduce((s,l)=>s+new Set(it.filter(x=>x.lk===l.k).map(x=>x.mg)).size,0);
   if(!force&&Dk.length<2&&nRows>PPTC.maxRows) return null;   // 하루에 well이 많은 사진은 예전 자동 배치가 더 알맞음
-  const dirOf=l=>pptCuts['mdir:'+G+'|'+l.k]==='h'?'h':'v';
+  // 날짜 방향: 실험 전체(cdir) 기본값, 장마다 「이 장 배율 방향」(mdir)으로 바꾼 건 그대로
+  const dirOf=l=>{ const v=pptCuts['mdir:'+G+'|'+l.k]; return v==='h'||(!v&&pptCuts['cdir:'+G]==='h')?'h':'v'; };
   const pick=(f)=>it.filter(f).sort((a,b)=>(a.capT?1:0)-(b.capT?1:0)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
   const dHead=(xs)=>{ const m=xs[0].m, ns=[...new Set(xs.map(x=>x.note||''))], note=ns.length===1?ns[0]:'';
     const r=[{text:pptFmtDate(m.date),options:{color:th.txt}}];
@@ -8584,6 +8585,13 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
           const cols=dc.filter(k=>rs.some(r=>it.some(x=>x.lk===r.l.k&&x.mg===r.m&&x.dk===k)));
           const cells=rs.map(r=>cols.map(k=>{ const v=pick(x=>x.lk===r.l.k&&x.mg===r.m&&x.dk===k).map(x=>x.f); return v.length?v:null; }));
           push(ls,{mdir:'v',rowLabels:rs.map(r=>laneLab(r.l,multi)),colLabels:cols.map(k=>dHead(it.filter(x=>x.dk===k&&rs.some(r=>r.l.k===x.lk&&r.m===x.mg)))),cells}); } }
+    } else if(Mv.length===1){   // 배율 하나 + 날짜 세로: 열 = 조건(well), 행 = 날짜 (2026-12-14 유진: 날짜별도 날짜 방향 고르기)
+      for(let a=0;a<run.length;a+=PPTC.hCols){ const lc=run.slice(a,a+PPTC.hCols), multi=new Set(lc.map(l=>l.c)).size>1;
+        const ds=Dk.filter(k=>it.some(x=>x.dk===k&&lc.some(l=>l.k===x.lk)));
+        let b=0; for(const sz of pptRowChunks(ds.length)){ const rk=ds.slice(b,b+sz); b+=sz;
+          const cols=lc.filter(l=>rk.some(k=>it.some(x=>x.lk===l.k&&x.dk===k)));
+          const cells=rk.map(k=>cols.map(l=>{ const v=pick(x=>x.lk===l.k&&x.dk===k).map(x=>x.f); return v.length?v:null; }));
+          push(cols,{mdir:'h',rowLabels:rk.map(k=>dHead(it.filter(x=>x.dk===k&&cols.some(l=>l.k===x.lk)))),colLabels:cols.map(l=>laneLab(l,multi)||l.c||''),cells}); } }
     } else {   // 가로: 열 = 배율, 행 = 조건 × 날짜
       const units=run.flatMap(l=>Dk.filter(k=>it.some(x=>x.lk===l.k&&x.dk===k)).map(k=>({l,k})));
       for(let a=0;a<Mv.length;a+=PPTC.hCols){ const mc=Mv.slice(a,a+PPTC.hCols), us=units.filter(u=>it.some(x=>x.lk===u.l.k&&x.dk===u.k&&mc.includes(x.mg)));
@@ -8600,20 +8608,24 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
 }
 function pptPackPlan(g,gi,th,r){
   const PER=5, ROWS=3, magN=m=>parseInt(m)||9999;
-  const it=gi.slice().sort((a,b)=>pptCmpArr([a.m.date,a.m.passageVal||0],[b.m.date,b.m.passageVal||0])||pptNatCmp(a.clW||'',b.clW||'')||(a.clWv||0)-(b.clWv||0)||magN(a.m.mag)-magN(b.m.mag)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
+  const it=gi.slice().sort((a,b)=>pptCmpArr([a.m.date,a.m.passageVal||0],[b.m.date,b.m.passageVal||0])||pptNatCmp(a.note||'',b.note||'')||pptNatCmp(a.clW||'',b.clW||'')||(a.clWv||0)-(b.clWv||0)||magN(a.m.mag)-magN(b.m.mag)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
   const info={}; it.forEach(x=>{ const m=x.m, h=[{text:pptFmtDate(m.date),options:{color:th.txt}}];
     if(m.passage) h.push({text:'  ',options:{color:th.txt}},{text:m.passage.toUpperCase(),options:{color:PPT_P_GREEN,bold:true}});
     if(m.day) h.push({text:'  '+m.day,options:{color:th.txt}});
     if(x.note) h.push({text:'  '+x.note,options:{color:th.txt,fontSize:9}});
     const cap=x.rareCap||x.capT||'';
     info[x.f.id]={head:h,tag:[x.clW,x.noWell?'':x.clWell,cap].filter(Boolean).join(' ')}; });
-  const MAX=PER*ROWS, rem=it.length%MAX, sizes=Array(Math.floor(it.length/MAX)).fill(MAX); if(rem) sizes.push(rem);
-  if(sizes.length>1&&rem&&rem<=2){ const t=MAX+rem; sizes[sizes.length-2]=Math.ceil(t/2); sizes[sizes.length-1]=Math.floor(t/2); }
-  const pages=[], n=sizes.length; let at=0;
-  for(const sz of sizes){ const part=it.slice(at,at+sz), cells=[]; at+=sz;
-    for(let b=0;b<part.length;b+=PER) cells.push(part.slice(b,b+PER).map(x=>[x.f]));
+  // 2026-12-14 유진: 날짜가 바뀌면 새 줄. 같은 날짜 묶음은 남은 칸에 다 들어갈 때만 이어 붙임 (안 들어가면 다음 줄 처음부터)
+  const hk=x=>pptPlain(info[x.f.id].head), runs=[]; it.forEach(x=>{ const l=runs[runs.length-1]; if(l&&hk(l[0])===hk(x)) l.push(x); else runs.push([x]); });
+  const rows=[]; let cur=[];
+  runs.forEach(run=>{ if(cur.length&&cur.length+run.length>PER){ rows.push(cur); cur=[]; }
+    for(let b=0;b<run.length;b+=PER){ const ch=run.slice(b,b+PER); if(cur.length+ch.length>PER){ rows.push(cur); cur=[]; } cur.push(...ch); if(cur.length===PER){ rows.push(cur); cur=[]; } } });
+  if(cur.length) rows.push(cur);
+  const rowPages=[]; for(let b=0;b<rows.length;b+=ROWS) rowPages.push(rows.slice(b,b+ROWS));
+  const pages=[], n=rowPages.length;
+  for(const rs of rowPages){ const cells=rs.map(r=>r.map(x=>[x.f]));
     pages.push({kind:'matrix',classic:true,pack:true,plain:true,fill:true,auto:true,exp:g,pt:g.split(' ')[0],src:it[0].f.name,cut:(gi.find(x=>x.cut)||{}).cut,grp:r.base,baseG:r.base,rareName:r.name||undefined,
-      packInfo:info,fCaps:pptCapMap(gi),nMag:1,nMv:1,msplit:false,laneKeys:[],condT:r.name,memo:'',mdir:'v',lay:'pack',cells,rowLabels:cells.map(()=>''),colLabels:cells[0].map(()=>''),
+      packInfo:info,fCaps:pptCapMap(gi),nMag:1,nMv:1,msplit:false,laneKeys:[],condT:r.name,memo:'',mdir:'v',lay:'pack',cells,rowLabels:cells.map(()=>''),colLabels:Array(Math.max(...cells.map(c=>c.length))).fill(''),
       title:g+(n>1?`  (${pages.length+1}/${n})`:'')}); }
   return pages;
 }
@@ -8637,12 +8649,19 @@ function pptDrawClassic(D,p,th){
     if(mt) D.text(p.memo,mx,my,mw,mh,{fontSize:11,color:'000000',align:'center',valign:'middle',fill:{color:'F2F2F2'}}); else if(D.edit) D.text('메모를 쓰려면 누르기',mx,my,mw,mh,{fontSize:9,color:'A3A3A3',align:'center',valign:'middle'});
     if(D.zone) D.zone('memo',{},mx,my,mw,mh,p.memo||''); }
   const hH=0.27*2.54, hY=y0-hH-0.03*2.54;
-  if(p.pack){ const pitch=C.h+hH+0.03*2.54+C.gy, py=C.y3-0.10*2.54;
+  if(p.pack){ const pitch=C.h+hH+0.03*2.54+C.gy, py=C.y3-0.10*2.54, qOf=c=>{ const f=arrOf(c)[0]; return f&&p.packInfo&&p.packInfo[f.id]||null; };
+    // 같은 날짜가 이어진 칸들 위에 날짜는 한 번만 (칸마다 되풀이하지 않음), 여러 칸이면 아래 가는 줄
+    p.cells.forEach((row,r)=>{ const hy=py+r*pitch-hH-0.03*2.54; let c=0;
+      while(c<row.length){ const q=qOf(row[c]), k=q&&q.head?pptPlain(q.head):''; let e=c+1;
+        while(k&&e<row.length){ const q2=qOf(row[e]); if(!q2||!q2.head||pptPlain(q2.head)!==k) break; e++; }
+        if(k){ const hx=C.x0+c*(C.w+C.gx), hw=(e-c)*(C.w+C.gx)-C.gx;
+          D.text(q.head,hx,hy,hw,hH,{fontSize:12,bold:true,color:th.txt,align:'center',valign:'middle'});
+          if(e-c>1) D.text('',hx+0.15,hy+hH-0.01,hw-0.3,0.03,{fill:{color:th.sub}}); }
+        c=e; } });
     p.cells.forEach((row,r)=>row.forEach((cell,c)=>{ const f=arrOf(cell)[0], cx=C.x0+c*(C.w+C.gx), y=py+r*pitch;
       if(D.zone) D.zone('cell',{r,c},cx,y,C.w,C.h);
       if(!f) return;
       const q=(p.packInfo&&p.packInfo[f.id])||{}, iw=Math.min(C.w,C.h/f.aspect), ih=iw*f.aspect, ix=cx+(C.w-iw)/2, iy=y+(C.h-ih)/2;
-      if(q.head) D.text(q.head,cx,y-hH-0.03*2.54,C.w,hH,{fontSize:12,bold:true,color:th.txt,align:'center',valign:'middle'});
       D.image(f,ix,iy,iw,ih);
       const mg=pptMagOf(f); if(mg) pptBadge(D,mg,ix,iy,iw);
       if(q.tag){ const tw=Math.min(iw*0.8,q.tag.length*0.125+0.2); D.text(q.tag,ix,iy,tw,0.34,{fontSize:7,color:'000000',align:'center',valign:'middle',fill:{color:'FFFFFF'}}); }
@@ -8783,7 +8802,10 @@ function pptSeg(label,opts){
   return `<span class="pl-seg"><span class="pl-sl">${label}</span><span class="pl-sb">${opts.map(([t,on,act,tip])=>`<button type="button" class="${on?'on':''}" aria-pressed="${on?'true':'false'}" onclick="${act}" title="${esc(tip||'')}">${t}</button>`).join('')}</span></span>`;
 }
 function pptSetDir(i,v){ const p=pptLastPages[i]; if(!p||!p.laneKeys||(p.mdir==='h')===(v==='h')) return;
-  p.laneKeys.forEach(k=>{ const q='mdir:'+p.grp+'|'+k; if(v) pptCuts[q]=v; else delete pptCuts[q]; }); savePptCuts(); pptLayRender(); }
+  const def=pptCuts['cdir:'+p.grp]==='h'?'h':'';
+  p.laneKeys.forEach(k=>{ const q='mdir:'+p.grp+'|'+k; if((v||'')===def) delete pptCuts[q]; else pptCuts[q]=v||'v'; }); savePptCuts(); pptLayRender(); }
+// 날짜별 배치의 날짜 방향 (실험 전체): 가로 → 열 = 날짜 / 세로 ↓ 행 = 날짜. 장마다 바꾼 건 지움
+function pptSetCdir(g,v){ if(v) pptCuts['cdir:'+g]=v; else delete pptCuts['cdir:'+g]; Object.keys(pptCuts).forEach(k=>{ if(k.startsWith('mdir:'+g+'|')) delete pptCuts[k]; }); savePptCuts(); pptLayRender(); }
 function pptSetRare(g,v){ if(v) pptCuts['rare:'+g]=v; else delete pptCuts['rare:'+g]; savePptCuts(); pptLayRender(); }
 // 슬라이드 아래: 그 장에만 해당하는 것
 function pptRowsCtl(p){
@@ -8800,6 +8822,7 @@ function pptExpBar(p,pages){
   if(isT||ps.some(x=>x.tableOK)) out.push(pptSeg('배치',[['날짜별',!isT,`pptSetView('${q}','')`,'한 장에 한 조건, 열 = 날짜, 행 = 배율'],['조건 비교 표',isT,`pptSetView('${q}','table')`,'행 = 날짜, 열 = 조건 × well']]));
   if(ps.some(x=>x.nMag>1)){ const sp=main.some(x=>x.msplit); out.push(pptSeg('배율',[['한 장에 같이',!sp,`pptSetMsplit('${q}',0)`,'4x, 10x, 20x를 같은 장에'],['배율마다 따로 장',sp,`pptSetMsplit('${q}',1)`,'4x 장, 10x 장, 20x 장으로 나눔']])); }
   if(isT) out.push(pptSeg('날짜 방향',[['세로 ↓',pptCuts['tdir:'+G]!=='h',`pptSetTdir('${q}','')`,'행 = 날짜, 열 = 조건 × well'],['가로 →',pptCuts['tdir:'+G]==='h',`pptSetTdir('${q}','h')`,'행 = 조건 × well, 열 = 날짜']]));
+  else if(ps.some(x=>x.classic)){ const h=pptCuts['cdir:'+G]==='h'; out.push(pptSeg('날짜 방향',[['세로 ↓',h,`pptSetCdir('${q}','h')`,'행 = 날짜'],['가로 →',!h,`pptSetCdir('${q}','')`,'열 = 날짜']])); }
   if(isT&&pptCuts['tdir:'+G]!=='h'){ const set=+pptCuts['unit:'+G]||0; out.push(pptSeg('한 줄 사진',[['자동',!set,`pptSetUnit('${q}',0)`,'열 수에 맞게']].concat([3,6,9].map(u=>[u+'장',set===u,`pptSetUnit('${q}',${u})`,'한 줄에 '+u+'장'])))); }
   const rn=ps.some(x=>x.rareName||Object.keys(x.fCaps||{}).length)?['특이사항']:[];
   if(rn.length){ const cell=pptCuts['rare:'+G]==='cell'; out.push(pptSeg(esc(rn.join(', ')),[['따로 장',!cell,`pptSetRare('${q}','')`,'이 실험 뒤에 따로 장으로'],['같은 칸',cell,`pptSetRare('${q}','cell')`,'같은 날짜, 같은 well 칸에 넣고 사진 아래 글자']])); }
@@ -8814,9 +8837,9 @@ function pptPlanAll(){
   const dark=pptDark!==null?pptDark:(model.fields['채널']||[]).some(v=>v&&v!=='BF');
   const named=pptPlanAuto(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
   const picked=pptPickPlan(dark?PPT_TH.dark:PPT_TH.light);   // 예전 pptPlanNamed(열 개수 · 배치 설정)는 코드만 남김
-  // 환자 요약은 그 환자 슬라이드들 맨 앞에
+  // 환자 요약은 그 환자 슬라이드들 맨 뒤에 (2026-12-14 유진: 맨 앞이면 앞 환자 장에 붙어 보임)
   const sums=pptPatientSummary(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
-  Object.keys(sums).forEach(pt=>{ const i=named.findIndex(p=>(p.exp||p.title).startsWith(pt+' ')); named.splice(i<0?named.length:i,0,...sums[pt]); });
+  Object.keys(sums).forEach(pt=>{ let i=-1; named.forEach((p,k)=>{ if(!p.summary&&(p.exp||p.title||'').startsWith(pt+' ')) i=k; }); named.splice(i<0?named.length:i+1,0,...sums[pt]); });
   const figPages=pptFigEntries('page').map(e=>({kind:'flow',fig:true,title:e.name,nc:1,nr:1,colMajor:false,cells:[{f:e,cap:''}]}));
   let pages=figPages.concat(named,model.recs.length?pptPlanAux(model,pptLay):[],picked);
   const live=new Set(pptAllFiles()), md=d=>d.slice(2,4)+'.'+d.slice(4,6);
@@ -9164,7 +9187,7 @@ function pptDrawMatrix(D,p,th){
     colW=Math.min(colW,PPTC.w,PPTC.h/mA); }   // 사진이 적어도 커지지 않음, 열 · 행이 많아 안 들어가면(9열 표 등) 그때만 줄어듦
   if(D.cw) D.cw(colW);
   const gridW=labW+labG+nc*colW+(nc-1)*gap, totalH=nb*(hdH+hdG)+colW*nb*rowA.reduce((s,a)=>s+a,0)+gap*nb*(nr-1)+bgap*(nb-1)+brk*nBrk+gTot;
-  const left=PPTG.gridX+(p.fill?Math.max(0,(fullW-gridW)/2):0), x0=left+labW+labG;   // 꽉 채우기 장은 가운데로
+  const left=PPTG.gridX, x0=left+labW+labG;   // 모든 장 왼쪽 위부터 (2026-12-14 유진: 가운데 · 왼쪽 섞여 있던 것 통일)
   let y=gridTop;   // 제목 바로 아래부터 (세로 가운데로 내리지 않음)
   const fsH=p.fill?Math.max(8,Math.min(12,colW*2.6)):13;   // 사진이 작으면 머리 글자도 작게
   bands.forEach(([c0,c1],bi)=>{
@@ -9224,7 +9247,7 @@ function pptDrawFlow(D,p,th){
   const sumA=rowA.reduce((s,a)=>s+a,0);
   const colW=Math.min((fullW-(nc-1)*gap)/nc,(availH-capH*nr-rg*(nr-1))/sumA);
   const gridW=nc*colW+(nc-1)*gap, totalH=colW*sumA+capH*nr+rg*(nr-1);
-  const left=PPTG.gridX+(fullW-gridW)/2, top=gridTop;
+  const left=PPTG.gridX+(p.fig?(fullW-gridW)/2:0), top=gridTop;   // Figure 한 장만 가운데, 사진 칸은 다른 장처럼 왼쪽부터
   const rowY=[]; let yy=top; for(let r=0;r<nr;r++){ rowY.push(yy); yy+=colW*rowA[r]+capH+rg; }
   p.cells.forEach((cell,i)=>{
     const {c,r}=pos(i), x=left+c*(colW+gap), rh=colW*rowA[r], ih=colW*cell.f.aspect, iy=rowY[r]+(rh-ih)/2;
