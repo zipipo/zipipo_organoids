@@ -1026,7 +1026,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .cnt-pname{width:150px;height:32px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;font-weight:700;color:var(--ink);padding:0 6px;} .cnt-pname:hover,.cnt-pname:focus{border-color:var(--bd);background:var(--sur2,var(--bg));}
 .cnt-per{border:1px solid var(--bd);background:var(--psoft,var(--sur2));border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink);} .cnt-per small{font-weight:500;color:var(--mut);margin-left:4px;font-size:.74rem;}
 .cnt-step{display:inline-flex;align-items:center;gap:4px;} .cnt-step button{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--sur);font-size:1rem;cursor:pointer;color:var(--ink);} .cnt-step b{min-width:22px;text-align:center;} .cnt-step .cnt-n{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;-moz-appearance:textfield;} .cnt-step .cnt-n::-webkit-inner-spin-button,.cnt-step .cnt-n::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;} .cnt-step i{font-style:normal;font-size:.74rem;color:var(--mut);}
-.cnt-max{font-size:.74rem;} .cnt-res{margin-left:auto;display:grid;justify-items:end;text-align:right;} .cnt-res b{font-size:1.02rem;} .cnt-res small{font-size:.7rem;color:var(--mut);} .cnt-res.short b,.cnt-res.short small{color:#B42318;} .cnt-res.nil{color:var(--mut);}
+.cnt-max{font-size:.74rem;display:inline-flex;align-items:center;gap:6px;} .cnt-eqb{border:1px solid var(--bd);background:var(--sur);border-radius:999px;padding:4px 10px;font:inherit;font-size:.74rem;font-weight:650;color:var(--sub);cursor:pointer;} .cnt-eqb.on{background:var(--pri);border-color:var(--pri);color:var(--sur);} .cnt-per.eq{border-style:dashed;} .cnt-res{margin-left:auto;display:grid;justify-items:end;text-align:right;} .cnt-res b{font-size:1.02rem;} .cnt-res small{font-size:.7rem;color:var(--mut);} .cnt-res.short b,.cnt-res.short small{color:#B42318;} .cnt-res.nil{color:var(--mut);}
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
 .cnt-done{justify-self:start;} .cnt-left{font-size:.84rem;padding:4px 4px 0;color:var(--sub,var(--mut));} .cnt-left.short{color:#B42318;font-weight:700;}
@@ -13408,10 +13408,10 @@ let _cntOpen=null;   // 세포 수를 고르는 중인 용도 id
 let cntHist=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
 function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); }
 function cntHistAdd(){ const r=cntCompute(cntSt,cntPurps); if(!r.ok) return toast(cntSt.src==='n'?'세포 수를 넣어 주세요.':'Live 합계를 넣어 주세요.',{warn:true});
-  cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n}))});
+  cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n,eq:!!p.eq}))});
   cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); }
 function cntHistLoad(id){ const h=cntHist.find(x=>x.id===id); if(!h) return; Object.assign(cntSt,{src:h.src||'c',cells:h.cells||'',ce:h.ce||6,sq:h.sq,mode:h.mode,live:h.live||'',dead:h.dead||'',total:h.total||'',vol:h.vol||'',vu:h.vu||'mL',name:h.name||'',nameFree:false});
-  (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; } });
+  (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; p.eq=!!q.eq; } });
   (h.purps||[]).forEach(q=>{ if(!cntPurps.some(p=>p.id===q.id||p.name===q.name)) cntPurps.push(Object.assign({},q,{id:q.id||uid()})); });
   cntSave(); cntSavePurps(); renderCnt(); window.scrollTo({top:0,behavior:'smooth'}); }
 function cntHistDel(id){ cntHist=cntHist.filter(x=>x.id!==id); cntHistSave(); cntHistRender(); }
@@ -13464,14 +13464,18 @@ function cntCompute(st,purps){
   return cntSplit(r,purps);
 }
 // 용도별: 위에서부터 차례로 떼어 감
+// 「똑같이」(p.eq): 다른 용도에 쓰고 남은 세포를 개수만큼 똑같이 (2026-12-14 유진: 튜브 4개로 똑같이 나눠 담기)
 function cntSplit(r,purps){
   let leftCells=r.total, leftUL=r.hasVol?r.volML*1000:NaN;
-  r.rows=(purps||[]).map(p=>{
-    const per=(+p.m||0)*Math.pow(10,+p.e||0), n=Math.max(0,parseInt(p.n)||0), need=per*n;
+  const P=purps||[], nOf=p=>Math.max(0,parseInt(p.n)||0), fixed=P.filter(p=>!p.eq).reduce((a,p)=>a+(+p.m||0)*Math.pow(10,+p.e||0)*nOf(p),0), eqN=P.filter(p=>p.eq).reduce((a,p)=>a+nOf(p),0);
+  const perEq=r.hasTot&&eqN>0?Math.max(0,(r.total-fixed)/eqN):NaN;
+  r.rows=P.map(p=>{
+    const per=p.eq?perEq:(+p.m||0)*Math.pow(10,+p.e||0), n=nOf(p), need=per*n;
     const ulPer=r.conc>0?per/r.perUL:NaN, ul=r.conc>0?need/r.perUL:NaN;
     const max=r.hasTot&&per>0?Math.floor((leftCells+1e-6)/per):NaN;
-    const row={id:p.id,name:p.name,unit:p.unit,per,n,need,ulPer,ul,max,short:false};
-    if(r.hasTot){ row.short=need>0&&need>leftCells+Math.abs(leftCells)*1e-9+1e-6; leftCells-=need; if(r.hasVol) leftUL-=cntULn(ul||0); row.leftCells=leftCells; }
+    const row={id:p.id,name:p.name,unit:p.unit,per,n,need,ulPer,ul,max,short:false,eq:!!p.eq};
+    if(p.eq&&r.hasTot&&n>0&&!(per>0)) row.short=true;
+    if(r.hasTot&&isFinite(need)){ row.short=row.short||need>0&&need>leftCells+Math.abs(leftCells)*1e-9+1e-6; leftCells-=need; if(r.hasVol) leftUL-=cntULn(ul||0); row.leftCells=leftCells; }
     return row; });
   r.leftCells=leftCells; r.leftUL=leftUL;
   return r;
@@ -13492,7 +13496,7 @@ function cntText(r){
   }
   const rows=(r.rows||[]).filter(x=>x.n>0&&x.per>0);
   if(rows.length) a.push('');
-  rows.forEach(x=>{ a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}`);
+  rows.forEach(x=>{ a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}${x.eq?' (똑같이)':''}`);
     if(r.conc>0) a.push(`  ${x.n>1?`${x.unit}당 ${cntVol(x.ulPer)} · `:''}합 ${cntVol(x.ul)}`); });
   if(r.hasTot&&rows.length) a.push(r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자람`:`남음 ${cntSci(r.leftCells)}`+(r.hasVol?` (${cntVol(Math.max(0,r.leftUL))})`:''));
   return a.join('\n'); }
@@ -13549,16 +13553,16 @@ function cntOut(){
 }
 function cntRowsHtml(r){
   const R={}; (r.rows||[]).forEach(x=>R[x.id]=x);
-  const html=cntPurps.map((p,i)=>{ const x=R[p.id]||{}, open=_cntOpen===p.id, per=(+p.m||0)*Math.pow(10,+p.e||0);
+  const html=cntPurps.map((p,i)=>{ const x=R[p.id]||{}, open=_cntOpen===p.id, per=p.eq?x.per:(+p.m||0)*Math.pow(10,+p.e||0);
     const res=r.ok&&!(r.conc>0)&&r.hasTot&&r.total>0?`<span class="cnt-res${x.short?' short':''}"><b>${cntSci(x.need||0)}</b>${x.short?`<small>모자라요${isFinite(x.max)?` · ${Math.max(0,x.max)}개까지`:''}</small>`:''}</span>`
       :!r.ok||!(r.conc>0)?'<span class="cnt-res nil">-</span>'
       :`<span class="cnt-res${x.short?' short':''}"><b>${cntVol(x.ul)}</b>${x.n>1?`<small>${p.unit}당 ${cntVol(x.ulPer)}</small>`:''}${x.short?`<small>모자라요${isFinite(x.max)?` · ${Math.max(0,x.max)}개까지`:''}</small>`:''}${x.ulPer<2&&x.n>0?'<small>2 µL보다 적어요 · 희석 고려</small>':''}</span>`;
     return `<div class="cnt-p${open?' open':''}">
       <div class="cnt-pr"><span class="cnt-pmove"><button onclick="cntMove(${i},-1)" ${i?'':'disabled'} title="위로">▲</button><button onclick="cntMove(${i},1)" ${i<cntPurps.length-1?'':'disabled'} title="아래로">▼</button></span>
         <input class="cnt-pname" value="${esc(p.name)}" onchange="cntPSet('${p.id}','name',this.value.trim()||'용도')">
-        <button class="cnt-per" onclick="_cntOpen=_cntOpen==='${p.id}'?null:'${p.id}';cntOut()">${esc(cntSci(per))}<small>/ ${esc(p.unit)}</small></button>
+        <button class="cnt-per${p.eq?' eq':''}" onclick="_cntOpen=_cntOpen==='${p.id}'?null:'${p.id}';cntOut()">${p.eq&&!isFinite(per)?'-':esc(cntSci(per))}<small>/ ${esc(p.unit)}</small></button>
         <span class="cnt-step"><button onclick="cntPSet('${p.id}','n',Math.max(0,${+p.n||0}-1))">−</button><input class="cnt-n" type="number" inputmode="numeric" min="0" step="1" value="${+p.n||0}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="cntPSet('${p.id}','n',Math.max(0,parseInt(this.value)||0))"><button onclick="cntPSet('${p.id}','n',${+p.n||0}+1)">+</button><i>${esc(p.unit)}</i></span>
-        ${r.ok&&r.hasTot&&r.total>0&&per>0?`<button class="link-btn cnt-max" onclick="cntFill('${p.id}')" title="남은 세포로 되는 만큼">되는 만큼</button>`:''}
+        <span class="cnt-max"><button class="cnt-eqb${p.eq?' on':''}" aria-pressed="${p.eq?'true':'false'}" onclick="cntPSet('${p.id}','eq',${!p.eq})" title="남은 세포를 개수만큼 똑같이">똑같이</button>${!p.eq&&r.ok&&r.hasTot&&r.total>0&&per>0?`<button class="link-btn" onclick="cntFill('${p.id}')" title="남은 세포로 되는 만큼">되는 만큼</button>`:''}</span>
         ${res}<button class="tbl-btn" onclick="cntDelPurp('${p.id}')" title="빼기">${ic('x','ic-sm')}</button></div>
       ${open?`<div class="cnt-pick"><div><small>앞 숫자</small>${CNT_MAN.map(m=>`<button class="cnt-chip${+p.m===m?' on':''}" onclick="cntPSet('${p.id}','m',${m})">${m}</button>`).join('')}</div>
         <div><small>× 10의</small>${CNT_EXP.map(e=>`<button class="cnt-chip${+p.e===e?' on':''}" onclick="cntPSet('${p.id}','e',${e})">${cntPow(e)}</button>`).join('')}</div>
@@ -13567,12 +13571,12 @@ function cntRowsHtml(r){
   const left=r.ok&&r.hasTot&&r.total>0&&(r.rows||[]).some(x=>x.n>0)?`<div class="cnt-left${r.leftCells<-1e-6?' short':''}">${r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자라요`:`남는 세포 <b>${cntSci(r.leftCells)}</b>${r.hasVol?` · <b>${cntVol(Math.max(0,r.leftUL))}</b>`:''}`}</div>`:'';
   return html+left;
 }
-function cntPSet(id,k,v){ const p=cntPurps.find(x=>x.id===id); if(!p) return; p[k]=v; cntSavePurps(); cntOut(); }
+function cntPSet(id,k,v){ const p=cntPurps.find(x=>x.id===id); if(!p) return; p[k]=v; if(k==='m'||k==='e') p.eq=false; if(k==='eq'&&v&&!(+p.n>0)) p.n=1; cntSavePurps(); cntOut(); }
 function cntMove(i,d){ const j=i+d; if(j<0||j>=cntPurps.length) return; const [p]=cntPurps.splice(i,1); cntPurps.splice(j,0,p); cntSavePurps(); cntOut(); }
 // 되는 만큼: 다른 용도(위 · 아래 모두)에 쓰기로 한 세포를 뺀 나머지로 이 용도를 몇 개 (11-28 유진: 여러 줄 다 누르면 모자라던 것)
 function cntFill(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; const r=cntCompute(cntSt,cntPurps); if(!r.ok||!r.hasTot) return;
   const per=(+p.m||0)*Math.pow(10,+p.e||0); if(!(per>0)) return;
-  const others=cntPurps.filter(x=>x.id!==id).reduce((a,x)=>a+(+x.m||0)*Math.pow(10,+x.e||0)*(+x.n||0),0), avail=r.total-others;
+  const others=cntPurps.filter(x=>x.id!==id&&!x.eq).reduce((a,x)=>a+(+x.m||0)*Math.pow(10,+x.e||0)*(+x.n||0),0), avail=r.total-others;
   p.n=Math.max(0,Math.floor(avail/per+1e-9)); if(avail<per) toast(avail>0?'남은 세포로는 1개도 안 돼요':'남은 세포가 없어요',{warn:true}); cntSavePurps(); cntOut(); }
 function cntZero(){ cntPurps.forEach(p=>p.n=0); cntSavePurps(); cntOut(); }
 function cntAddPurp(){ const i=document.getElementById('cntNewP'), v=(i&&i.value||'').trim(); if(!v) return toast('용도 이름을 적어 주세요.',{warn:true});
