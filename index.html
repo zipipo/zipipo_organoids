@@ -2957,11 +2957,21 @@ function renderCloudStatus(user){
 }
 
 // 합친(또는 받은) 데이터를 이 기기에 반영. 화면 갱신 중 saveData()가 불려도 클라우드로 되쏘지 않는다.
+// 기록(라인 · 기록 · Stock 등)이 바뀌었는지. 세포 친구(똥 · 꽃은 열어 둔 기기에서 저절로 바뀜) · 설정만 바뀐 건 false
+function syncRecChanged(a,b){
+  if(!a||!b) return true;
+  return SYNC_ARR.concat(SYNC_OBJ).some(k=>{ if(k==='pets') return false;
+    if(k==='prefs'){ const pa=a.prefs||{}, pb=b.prefs||{}; return ['projects','myLine'].some(x=>(pa[x]||'')!==(pb[x]||'')); }
+    return JSON.stringify(a[k])!==JSON.stringify(b[k]); });
+}
 function applySyncData(d){
   d=pickSync(d);
-  if(dataSig(d)===dataSig(localSync())) return;
+  const cur0=localSync();
+  if(dataSig(d)===dataSig(cur0)) return;
+  const recCh=syncRecChanged(cur0,d);   // 세포 친구 · 설정만 바뀌었으면 화면 전체를 다시 그리지 않음 (세포 수 세기 · 사진 찍는 중에 화면이 바뀌던 것)
   cloudApplying=true;
   try{
+    if(recCh){   // 세포 친구 · 설정만 바뀌었으면 기록 배열은 그대로 (열려 있는 창이 잡고 있는 항목이 바뀌지 않게)
     lines=d.lines; logs=d.logs; stockChecks=d.stockChecks; trash=d.trash;
     plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=d.exps; localStorage.setItem('orgExps', JSON.stringify(exps));
     localStorage.setItem('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
@@ -2975,6 +2985,7 @@ function applySyncData(d){
     localStorage.setItem('orgPptCuts', JSON.stringify(pptCuts));
     localStorage.setItem('orgFreeSamples', JSON.stringify(freeSamples));
     localStorage.setItem('orgSlRecentNotes', JSON.stringify(_slRecentNotes)); slRenderRecentNotes();
+    }
     if(window._petsIn) window._petsIn(d.pets);
     if(d.prefs&&d.prefs.ini) try{ localStorage.setItem('orgInitials',d.prefs.ini); }catch(e){}
     if(d.prefs&&d.prefs.size) try{ setFontSize(d.prefs.size,true); }catch(e){}
@@ -2989,7 +3000,7 @@ function applySyncData(d){
     // 광장 별명 · 한 줄 상태 · 대표 세포: 폰 · 노트북이 같은 값 (예전엔 기기마다 따로라 나중에 연 쪽 값으로 뒤집힘)
     if(d.prefs) try{ let ch=false; [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const v=d.prefs[k]; if(typeof v==='string'&&localStorage.getItem(ls)!==v){ localStorage.setItem(ls,v); ch=true; } });
       if(ch) setTimeout(()=>{ try{ plazaPublish(true); plazaMiniSync(); _plazaFormSync(); }catch(e){} },0); }catch(e){}
-    updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
+    if(recCh) updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
   } finally { cloudApplying=false; }
   setTimeout(()=>{ try{ if(slAdoptRemoteDraft()) syncShotDraft(); slAutoSaveOld(); }catch(e){} },0);
 }
@@ -3034,15 +3045,16 @@ async function cloudPush(opt){
       const snap=await tx.get(ref);
       const cur=snap.exists?snap.data():null;
       const curRev=cur?(cur.rev||0):0;
-      let next=sent, merged=false, conflicts=0;
+      let next=sent, merged=false, conflicts=0, loud=false;
       // 그 사이 다른 기기가 저장했으면(rev가 다르면) 덮어쓰지 않고 합친 결과를 올린다
       const curData=cur?pickSync(cur):null;
       if(cur && (!cloudBase || curRev!==cloudBase.rev || dataSig(curData)!==cloudBase.sig)){
         const m=merge3(cloudBase?cloudBase.data:null, sent, curData, 'local');
         next=m.data; conflicts=m.conflicts; merged=true;
+        loud=syncRecChanged(cloudBase?cloudBase.data:null, curData);   // 다른 기기가 기록을 바꿨을 때만 알림
       }
       tx.set(ref, Object.assign({}, next, {rev:curRev+1, updatedAt:new Date().toISOString()}));
-      return {next, rev:curRev+1, merged, conflicts};
+      return {next, rev:curRev+1, merged, conflicts, loud};
     });
     if(uid!==cloudUid) return;
     setCloudBase(res.rev, res.next);
@@ -3051,7 +3063,7 @@ async function cloudPush(opt){
     if(res.merged || dataSig(now)!==sentSig){
       applySyncData(merge3(sent, now, res.next, 'local').data);
     }
-    if(res.merged) toast('다른 기기에서 바뀐 내용과 합쳐서 저장했어요'+(res.conflicts?` (같은 항목 ${res.conflicts}건은 이 기기 쪽으로)`:''));
+    if(res.merged&&res.loud) toast('다른 기기에서 바뀐 내용과 합쳐서 저장했어요'+(res.conflicts?` (같은 항목 ${res.conflicts}건은 이 기기 쪽으로)`:''));
     if(dataSig(localSync())!==cloudBase.sig) cloudPushAgain=true;
   }catch(e){
     console.error('클라우드 저장 실패', e);   // 오프라인 등: 이 기기에 남아 있고, 다시 연결되면 올린다
@@ -3069,6 +3081,9 @@ function onCloudSnapshot(doc){
   const remote=pickSync(d);
   // rev만 보지 않고 내용도 본다 (rev를 모르는 옛 버전 탭이 저장한 경우까지 잡기 위해)
   if(cloudBase && rev===cloudBase.rev && dataSig(remote)===cloudBase.sig) return;   // 이미 맞춘 상태
+  // 이미 맞춘 것보다 옛 rev(내가 방금 올린 것보다 늦게 도착한 옛 알림, 리스너 시작 때 캐시)는 버림.
+  // 예전엔 이걸 합쳐서 방금 고친 값(세포 수 세기 용도 등)이 옛 값으로 돌아가고, 다음 저장에서 「다른 기기와 합침」이 떴음 (2026-12-14 유진: 폰만 쓰는데 계속 뜸)
+  if(cloudBase && rev>0 && rev<cloudBase.rev) return;
   const m=merge3(cloudBase?cloudBase.data:null, localSync(), remote, 'local');
   setCloudBase(rev, remote);
   applySyncData(m.data);
