@@ -2132,7 +2132,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .bd-pd .pd-w{display:inline;}
   .pl-row{grid-template-columns:44px auto 1fr;}
   .pl-go{display:none;}
-  .tl-act{opacity:1;}
+  .tl-act{display:none;opacity:1;} .tl-hdr.tl-open .tl-act{display:flex;}   /* 12-14 유진: 폰에서 접힌 카드엔 기록 · 나누기 · 수정 · 배양 완료를 숨김, 눌러 펼치면 보임 */
   .tl-plate,.tl-n{display:none;}
   table{min-width:820px;}
   .mtabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:300;background:var(--mtabs,rgba(255,255,255,.94));backdrop-filter:blur(12px);
