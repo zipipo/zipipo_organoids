@@ -863,6 +863,14 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 .lf-it small{margin-left:auto;color:var(--mut);}
 .lf-it.on,.lf-it:hover{background:var(--acc-bg);}
 .lf-none{padding:8px 10px;font-size:.8rem;color:var(--mut);}
+.lf-ty{display:flex;align-items:center;gap:7px;width:100%;text-align:left;background:var(--sur2);border:0;border-bottom:1px solid var(--bd);padding:6px 10px;font:inherit;font-size:.78rem;font-weight:700;color:var(--tt);cursor:pointer;position:sticky;top:0;z-index:1;}
+.lf-ty small{margin-left:auto;color:var(--mut);font-weight:500;}
+.lf-ty .cbx{margin-left:0;}
+.lf-ty:hover{background:var(--acc-bg);}
+.bd-group .cbx{margin-left:0;}
+.bd-group.all .cbx{background:color-mix(in srgb,var(--tt) 78%,var(--tf));border-color:transparent;}
+.bd-group.all .cbx .ic{opacity:1;transform:none;}
+.bd-group.some .cbx{border-color:var(--tt);}
 .lf-recent{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px;}
 .lf-recent:empty{display:none;}
 .lf-rl{font-size:.72rem;color:var(--mut);}
@@ -967,6 +975,11 @@ td{vertical-align:middle;}
 body[data-lnf="active"] #doneWrap{display:none;}
 body[data-lnf="done"] #activeTL{display:none;}
 body[data-lnf="all"] .sec-lbl{display:block;}
+body[data-lnf="all"][data-tlnum] #activeTL,body[data-lnf="all"][data-tlnum] #doneLbl{display:none;}   /* 번호 + 전체: 진행 · 완료를 한 묶음으로 (아래 카드) */
+.pt-hd .pt-tys{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;}
+.pt-ty{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:600;color:var(--tt);background:var(--tf);border-radius:4px;padding:2px 6px;white-space:nowrap;}
+.pt-hd{height:auto;min-height:36px;flex-wrap:wrap;row-gap:4px;}
+.arch-live{margin-left:auto;font-size:.66rem;font-weight:700;color:var(--pri);background:var(--acc-bg);border-radius:4px;padding:1px 6px;}
 #lnFilter .seg em{font-style:normal;color:var(--mut);font-size:.7rem;margin-left:2px;}
 .ln-form{padding:14px;}
 .ln-form > div[style*="grid"]{gap:10px!important;}
@@ -977,6 +990,7 @@ body[data-tab="diary"] .pane[data-pane="diary"],
 body[data-tab="ln2"] .pane[data-pane="ln2"],
 body[data-tab="media"] .pane[data-pane="media"],
 body[data-tab="cnt"] .pane[data-pane="cnt"],
+body[data-tab="pel"] .pane[data-pane="pel"],
 body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s var(--ease);}
 
 
@@ -1018,7 +1032,49 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .cnt-pname{width:150px;height:32px;border:1px solid transparent;border-radius:8px;background:transparent;font:inherit;font-weight:700;color:var(--ink);padding:0 6px;} .cnt-pname:hover,.cnt-pname:focus{border-color:var(--bd);background:var(--sur2,var(--bg));}
 .cnt-per{border:1px solid var(--bd);background:var(--psoft,var(--sur2));border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink);} .cnt-per small{font-weight:500;color:var(--mut);margin-left:4px;font-size:.74rem;}
 .cnt-step{display:inline-flex;align-items:center;gap:4px;} .cnt-step button{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--sur);font-size:1rem;cursor:pointer;color:var(--ink);} .cnt-step b{min-width:22px;text-align:center;} .cnt-step .cnt-n{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;-moz-appearance:textfield;} .cnt-step .cnt-n::-webkit-inner-spin-button,.cnt-step .cnt-n::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;} .cnt-step i{font-style:normal;font-size:.74rem;color:var(--mut);}
-.cnt-max{font-size:.74rem;} .cnt-res{margin-left:auto;display:grid;justify-items:end;text-align:right;} .cnt-res b{font-size:1.02rem;} .cnt-res small{font-size:.7rem;color:var(--mut);} .cnt-res.short b,.cnt-res.short small{color:#B42318;} .cnt-res.nil{color:var(--mut);}
+.cnt-max{font-size:.74rem;display:inline-flex;align-items:center;gap:6px;} .cnt-eqb{border:1px solid var(--bd);background:var(--sur);border-radius:999px;padding:4px 10px;font:inherit;font-size:.74rem;font-weight:650;color:var(--sub);cursor:pointer;} .cnt-eqb.on{background:var(--pri);border-color:var(--pri);color:var(--sur);} .cnt-per.eq{border-style:dashed;} .cnt-res{margin-left:auto;display:grid;justify-items:end;text-align:right;} .cnt-res b{font-size:1.02rem;} .cnt-res small{font-size:.7rem;color:var(--mut);} .cnt-res.short b,.cnt-res.short small{color:#B42318;} .cnt-res.nil{color:var(--mut);}
+.pel-projs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 14px 0;}
+.pel-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;padding:12px 14px 16px;align-items:start;}
+.pel-pool{border:1px dashed var(--bd);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto;position:sticky;top:10px;}
+.pel-pool.over,.pel-box.over{outline:2px solid var(--pri);outline-offset:2px;}
+.pel-sh{display:flex;align-items:center;gap:6px;font-size:.8rem;padding:0 2px 4px;} .pel-sh em{font-style:normal;color:var(--mut);margin-left:auto;}
+.pel-it{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid var(--bd2);border-radius:6px;background:var(--sur);padding:6px 8px;font:inherit;font-size:.78rem;color:inherit;cursor:grab;}
+.pel-it b{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-it small{margin-left:auto;color:var(--mut);white-space:nowrap;}
+.pel-it.on,.pel-s.sel{outline:2px solid var(--pri);background:var(--acc-bg);}
+.pel-none{font-size:.78rem;color:var(--mut);padding:6px;}
+.pel-grp{margin-bottom:14px;} .pel-gh{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .pel-gh em{font-style:normal;font-size:.74rem;color:var(--sub);}
+.pel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.pel-box{border:1px solid var(--bd);border-radius:8px;background:var(--sur);padding:10px;}
+.pel-box.can{cursor:copy;}
+.pel-bh{display:flex;align-items:center;gap:8px;font-size:.84rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-n{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--sub);white-space:nowrap;} .pel-n.full{color:var(--ok,#15803D);}
+.pel-bar{height:5px;border-radius:3px;background:var(--sur2);margin:7px 0 8px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);border-radius:3px;}
+.pel-grid{display:grid;gap:4px;}
+.pel-s{position:relative;min-height:42px;border:1px dashed var(--bd);border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;line-height:1.15;padding:2px;overflow:hidden;}
+.pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;}
+.pel-s b{font-size:.68rem;color:var(--tt,var(--ink));} .pel-s small{color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-s button{position:absolute;top:0;right:1px;border:0;background:none;color:var(--mut);font-size:.72rem;cursor:pointer;line-height:1;padding:1px 2px;display:none;}
+.pel-s.on:hover button,.pel-s.sel button{display:block;}
+.pel-form{display:grid;gap:10px;} .pel-form label{display:grid;gap:4px;font-size:.78rem;color:var(--sub);} .pel-caps{display:flex;gap:5px;align-items:center;flex-wrap:wrap;} .pel-caps input{width:80px;}
+.pel-sel{margin-left:auto;font-size:.76rem;height:28px;max-width:220px;}
+.pel-bm{font-size:.72rem;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-s b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-list{padding:12px 14px 16px;display:grid;gap:14px;}
+.pel-lb{border:1px solid var(--bd);border-radius:8px;background:var(--sur);overflow:hidden;}
+.pel-lh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:.84rem;flex-wrap:wrap;} .pel-lh .pel-n{margin-left:0;} .pel-lh em{font-style:normal;font-size:.74rem;color:var(--sub);} .pel-lh .tbl-btn{margin-left:auto;}
+.pel-r{display:grid;grid-template-columns:30px 64px minmax(140px,1.3fr) 70px 110px minmax(140px,1.6fr) auto;gap:8px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--bd2,var(--bd));font-size:.78rem;}
+.pel-r:last-child{border-bottom:0;}
+.pel-rh{font-size:.68rem;color:var(--mut);font-weight:650;background:var(--sur2);padding-top:4px;padding-bottom:4px;}
+.pel-ri{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;} .pel-rd{color:var(--sub);font-variant-numeric:tabular-nums;}
+.pel-rn{display:flex;align-items:center;gap:6px;min-width:0;} .pel-rn b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-rn em{font-style:normal;color:var(--sub);font-size:.72rem;white-space:nowrap;}
+.pel-rp small{color:var(--sub);}
+.pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
+.pel-r .pel-sel{margin-left:0;max-width:160px;}
+.pel-r.gone{color:var(--mut);}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:1fr;} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;}
+  .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
+  .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn{grid-row:1;grid-column:4;max-width:120px;}
+  .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
 .cnt-done{justify-self:start;} .cnt-left{font-size:.84rem;padding:4px 4px 0;color:var(--sub,var(--mut));} .cnt-left.short{color:#B42318;font-weight:700;}
@@ -1960,8 +2016,6 @@ body[data-theme="dark"] .mc-none{background:var(--hov);}
 body[data-theme="dark"] .btn-pri{background:var(--pri-bg);color:var(--pri-fg);border:1px solid #3A3A42;box-shadow:none;}
 body[data-theme="dark"] .btn-pri:hover{background:var(--pri-bgh);border-color:#5A5A64;}
 body[data-theme="dark"] .chip.on{background:#34343B;border-color:#4A4A53;color:#EDEDEF;}
-body[data-theme="dark"] .sel-fab{background:#26262C;color:#EDEDEF;box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 1px #4A4A53;}
-body[data-theme="dark"] .sel-fab button{background:rgba(255,255,255,.1);}
 body[data-theme="dark"] [style*="background:#E2E8F0"]{background:var(--bd)!important;}
 body[data-theme="dark"] [style*="solid #E2E8F0"],body[data-theme="dark"] [style*="border:1px solid #E2E8F0"]{border-color:var(--bd)!important;}
 
@@ -2063,7 +2117,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) :is(.btn-pri,.act.on,.nav-i.on,.chip.on,.seg.on){font-weight:700;}
 html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) :is(h1,h2,.panel-hd,.cp-hd,.bd-name,.tl-name,.tlog-name,.pv-name,.stat-n,.type-chip,.brand-tx,.sc-name,.a-line,.hb-l,.wk-n,b,strong){font-weight:700;}
 /* 모바일 전용 요소 (데스크톱에서는 숨김) */
-.mtabs,.sel-fab,.side-backdrop{display:none;}
+.mtabs,.side-backdrop{display:none;}
 
 @media (max-width: 1100px){
   .today{grid-template-columns:1fr;}
@@ -2095,7 +2149,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .bd-pd .pd-w{display:inline;}
   .pl-row{grid-template-columns:44px auto 1fr;}
   .pl-go{display:none;}
-  .tl-act{opacity:1;}
+  .tl-act{display:none;opacity:1;} .tl-hdr.tl-open .tl-act{display:flex;}   /* 12-14 유진: 폰에서 접힌 카드엔 기록 · 나누기 · 수정 · 배양 완료를 숨김, 눌러 펼치면 보임 */
   .tl-plate,.tl-n{display:none;}
   table{min-width:820px;}
   .mtabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:300;background:var(--mtabs,rgba(255,255,255,.94));backdrop-filter:blur(12px);
@@ -2103,15 +2157,6 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .mtabs button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;font:inherit;font-size:.66rem;font-weight:550;color:var(--mut);padding:4px 0;cursor:pointer;}
   .mtabs button .ic{width:20px;height:20px;}
   .mtabs button.on{color:var(--pri);}
-  .sel-fab{display:flex;align-items:center;gap:10px;position:fixed;left:50%;bottom:74px;z-index:310;transform:translate(-50%,20px);opacity:0;pointer-events:none;
-    background:var(--pri-bg);color:var(--pri-fg);border:1px solid #D4D5DB;border-radius:8px;padding:10px 12px 10px 14px;font:inherit;font-size:.82rem;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:opacity .2s,transform .25s var(--ease);}
-  .sel-fab{gap:6px;padding:7px 8px 7px 12px;white-space:nowrap;}
-  .sel-fab>span{font-weight:600;margin-right:2px;}
-  .sel-fab button{border:0;border-radius:6px;background:rgba(0,0,0,.07);color:inherit;font:inherit;font-weight:650;font-size:.8rem;padding:7px 9px;cursor:pointer;}
-  .sel-fab button:first-of-type{background:var(--pri,#333);color:var(--sur,#fff);}
-  .sel-fab em{font-style:normal;font-size:.72rem;font-weight:700;color:var(--warn);}
-  .sel-fab em:empty{display:none;}
-  .sel-fab.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
   .toast-wrap{bottom:130px;}
   .act-grid{grid-template-columns:repeat(3,1fr);}
   .tlog{flex-wrap:wrap;row-gap:2px;}
@@ -2206,6 +2251,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 1.1-9.9A6 6 0 0 1 19.5 11a4 4 0 0 1-2 8z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.8V4h6v6.8l3 3.2v2H6v-2z"/></symbol>
+  <symbol id="i-pellet" viewBox="0 0 24 24"><path d="M7.5 3h9"/><path d="M8.5 3v7.5L12 21l3.5-10.5V3"/><path d="M8.5 8h7"/><circle cx="12" cy="17.6" r=".9"/></symbol>
   <symbol id="i-vial" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="4" rx="1"/><path d="M9.5 6.5v12a2.5 2.5 0 0 0 5 0v-12"/><path d="M9.5 11.5h5"/></symbol>
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1.2"/><circle cx="12" cy="7" r="1.2"/><circle cx="16.5" cy="10.5" r="1.2"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
@@ -2269,9 +2315,10 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <nav class="nav">
     <button class="nav-i" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg><span>연구노트 인쇄</span></button>
     <button class="nav-i tab" data-tab="ln2" onclick="setTab('ln2')"><svg class="ic"><use href="#i-tank"/></svg><span>LN2 탱크</span></button>
+    <button class="nav-i tab" data-tab="pel" onclick="setTab('pel')"><svg class="ic"><use href="#i-pellet"/></svg><span>Pellet 박스</span></button>
     <button class="nav-i tab" data-tab="cnt" onclick="setTab('cnt')"><svg class="ic"><use href="#i-scope"/></svg><span>셀 카운터</span></button>
     <button class="nav-i tab" data-tab="media" onclick="setTab('media')"><svg class="ic"><use href="#i-drop"/></svg><span>Media</span></button>
-    <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><svg class="ic"><use href="#i-slides"/></svg><span>PPT figure</span></button>
+    <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><svg class="ic"><use href="#i-slides"/></svg><span>Figure</span></button>
   </nav>
 
   <div class="nav-sec">현미경 사진</div>
@@ -2325,7 +2372,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <button class="seg" data-f="done" onclick="setLineFilter('done')">완료 <em id="fnD"></em></button>
           <button class="seg" data-f="all" onclick="setLineFilter('all')">전체</button>
         </span>
-        <span class="seg-group" id="tlBy"><button class="seg" data-b="type" onclick="setBoardBy('type')">종류</button><button class="seg" data-b="project" onclick="setBoardBy('project')">프로젝트</button></span>
+        <span class="seg-group" id="tlBy"><button class="seg" data-b="type" onclick="setBoardBy('type')">종류</button><button class="seg" data-b="project" onclick="setBoardBy('project')">프로젝트</button><button class="seg" data-b="num" onclick="setBoardBy('num')">번호</button></span>
         <button class="btn btn-icon" onclick="openProjMgr()" title="프로젝트 관리 (만들기 · 이름 바꾸기 · 지우기)"><svg class="ic"><use href="#i-folder"/></svg></button>
         <button class="btn btn-icon" onclick="expandAllTL()" title="전체 펼치기"><svg class="ic" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button>
         <button class="btn btn-icon" onclick="collapseAllTL()" title="전체 접기"><svg class="ic" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5M7 4l5 5 5-5"/></svg></button>
@@ -2340,6 +2387,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
       <div class="today-main">
         <div id="stats" class="stats"></div>
         <div id="stockBanner"></div>
+        <div id="pelBanner"></div>
         <div id="dash"></div>
         <section class="panel sec sec-today">
           <div class="panel-hd"><span><i class="sec-ic"><svg class="ic"><use href="#i-list"/></svg></i>오늘 기록</span></div>
@@ -2386,6 +2434,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
               <input type="text" id="logPlateCustom" placeholder="Plate 종류" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="wells"><label>Well <span class="lbl-sub" id="wellHint"></span><button type="button" class="dome-tg" id="logDomesTg" onclick="domeToggle('log')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="logWells" min="0"><input type="number" id="logDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="stocks"><label>Stock vial</label><input type="number" id="logStocks" min="0"></div>
+            <div class="ef-f" data-f="pellets"><label>Pellet 수</label><input type="number" id="logPellets" min="0" placeholder="tube"></div>
             <div class="ef-f ef-memo" data-f="memo"><label>메모</label><textarea id="logMemo" rows="2"></textarea></div>
           </div>
           <button class="link-btn" id="showAllFields" onclick="toggleAllFields()">모든 칸 보기</button>
@@ -2442,13 +2491,11 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <div class="pane" data-pane="ln2"><div id="ln2Wrap"></div></div>
   <div class="pane" data-pane="media"><div id="mediaContent"></div></div>
   <div class="pane" data-pane="cnt"><div id="cntContent"></div></div>
+  <div class="pane" data-pane="pel"><div id="pelContent"></div></div>
   <div class="pane" data-pane="fig"><div id="figContent"></div></div>
 </main>
 </div>
 <div class="side-backdrop" onclick="closeSide()"></div>
-<div id="selFab" class="sel-fab"><span></span>
-  <button onclick="fabAct('Media Change')" title="바로 저장">MC</button><button onclick="fabAct('Media Addition')" title="바로 저장">MA</button><button onclick="fabAct('Split')">Split</button><button onclick="fabAct('Observation')">Obs</button>
-  <button class="fab-more" onclick="fabAct()" title="입력 칸으로">⋯</button><em id="fabDate"></em></div>
 <nav class="mtabs">
   <button class="tab" data-tab="today" onclick="setTab('today')"><svg class="ic"><use href="#i-today"/></svg>오늘</button>
   <button class="tab" data-tab="tl" onclick="setTab('tl')"><svg class="ic"><use href="#i-flask"/></svg>라인</button>
@@ -2488,6 +2535,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <div><label>Well 수 <button type="button" class="dome-tg" id="eDomesTg" onclick="domeToggle('e')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="eWells"><input type="number" id="eDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
           <div><label>Stock (vial)</label><input type="number" id="eStocks"></div>
         </div>
+        <div id="ePelRow" style="display:none;"><label>Pellet 수</label><input type="number" id="ePellets" min="0" placeholder="tube"></div>
         <div><label>메모</label><textarea id="eMemo" rows="3"></textarea></div>
       </div>
     </div>
@@ -2655,6 +2703,7 @@ let freeSamples=JSON.parse(localStorage.getItem('orgFreeSamples')||'[]');   // �
 let typeColors  = JSON.parse(localStorage.getItem('orgTypeColors')) || {};    // 종류(type)별로 직접 고른 색상 { type: PAL 인덱스 }
 let mediaDefs = JSON.parse(localStorage.getItem('orgMediaDefs')||'[]');   // 배지 종류·양 설정 (Media 페이지)
 let mediaTubes= JSON.parse(localStorage.getItem('orgMediaTubes')||'[]');  // 만들어 둔 배지 튜브
+let pelletBoxes=JSON.parse(localStorage.getItem('orgPelletBoxes')||'[]');   // Pellet 박스 (프로젝트별): [{id,name,proj,cap,memo,items:['기록 id#튜브 번호'],ts}] (2026-12-14 유진)
 let exps      = JSON.parse(localStorage.getItem('orgExps')||'[]');        // 실험 기록 (배양 말고 그날 한 실험)
 let figures   = JSON.parse(localStorage.getItem('orgFigures')||'[]');     // PPT figure (일정 도식 · 플레이트) 그리는 정보
 let pptCuts   = JSON.parse(localStorage.getItem('orgPptCuts')) || {};       // PPT 제목 자르기 { JSON[기본, 조각…]: 1 } — 이 조각까지 제목, 뒤는 조건
@@ -2727,7 +2776,7 @@ let cloudReady=false;      // 로그인 직후 클라우드와 처음 맞추기 
 let cloudApplying=false;   // 받은 데이터를 화면에 반영하는 동안(updateUI→saveData) 다시 올리지 않도록
 let cloudPushing=false, cloudPushAgain=false;
 let cloudBase=null;        // { uid, rev, sig, data } 마지막으로 클라우드와 맞춘 상태
-const SYNC_ARR=['lines','logs','stockChecks','trash','plans','shotSets','shotNotes','freeSamples','mediaDefs','mediaTubes','figures','exps'];
+const SYNC_ARR=['lines','logs','stockChecks','trash','plans','shotSets','shotNotes','freeSamples','mediaDefs','mediaTubes','figures','exps','pelletBoxes'];
 const SYNC_OBJ=['tlCollapsed','typeColors','pptCuts','pets','prefs'];
 
 function cloudDocRef(uid){ return fbDb.collection('users').doc(uid).collection('data').doc('appData'); }
@@ -2753,7 +2802,7 @@ function pickSync(d){
 // 깊은 복사: 올리는 도중이나 base로 기억한 뒤에 화면에서 배열을 고쳐도 비교 기준이 같이 바뀌지 않도록
 const syncClone = d => JSON.parse(JSON.stringify(d));
 // 펫은 Google 계정에 같이 저장 (펫 코드가 뒤에 있어서 window._petsOut / _petsIn으로 이어 줌)
-function localSync(){ return syncClone(pickSync({lines,logs,stockChecks,trash,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,mediaDefs,mediaTubes,figures,exps,tlCollapsed,typeColors,pptCuts,pets:window._petsOut?window._petsOut():{}, prefs:_prefsOut()})); }
+function localSync(){ return syncClone(pickSync({lines,logs,stockChecks,trash,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,mediaDefs,mediaTubes,figures,exps,pelletBoxes,tlCollapsed,typeColors,pptCuts,pets:window._petsOut?window._petsOut():{}, prefs:_prefsOut()})); }
 // 이니셜처럼 기기마다 다시 입력하기 귀찮은 설정은 계정에 같이 저장
 function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp; const fac=localStorage.getItem('orgFigActC'); if(fac&&fac!=='{}') o.fac=fac;
   [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
@@ -2829,7 +2878,7 @@ function fsSize(v){ const enc=fsSize._e||(fsSize._e=new TextEncoder());
 function openStorageInfo(){
   const d=localSync(), enc=new TextEncoder(), sz=v=>fsSize(v);
   const total=sz(d)+32+64+16, LIM=1048576, pct=total/LIM*100;
-  const lab={lines:'라인',logs:'기록',stockChecks:'Stock 후처리',trash:'휴지통',plans:'예정 작업',shotSets:'촬영 순서 세트',shotNotes:'촬영 메모',freeSamples:'사진용 샘플',mediaDefs:'배지 설정',mediaTubes:'배지 튜브',figures:'PPT figure',exps:'실험 기록',tlCollapsed:'화면 접힘',typeColors:'종류 색',pptCuts:'PPT 설정',pets:'세포',prefs:'설정'};
+  const lab={lines:'라인',logs:'기록',stockChecks:'Stock 후처리',trash:'휴지통',plans:'예정 작업',shotSets:'촬영 순서 세트',shotNotes:'촬영 메모',freeSamples:'사진용 샘플',mediaDefs:'배지 설정',mediaTubes:'배지 튜브',figures:'Figure',exps:'실험 기록',pelletBoxes:'Pellet 박스',tlCollapsed:'화면 접힘',typeColors:'종류 색',pptCuts:'PPT 설정',pets:'세포',prefs:'설정'};
   const parts=Object.keys(d).map(k=>({k,b:sz(d[k]),n:Array.isArray(d[k])?d[k].length:null})).sort((a,b)=>b.b-a.b);
   const kb=b=>b>=1024?(b/1024).toFixed(1)+' KB':b+' B';
   const perLog=logs.length?sz(logs)/logs.length:230, left=Math.max(0,Math.floor((LIM*0.95-total)/perLog));
@@ -2957,11 +3006,21 @@ function renderCloudStatus(user){
 }
 
 // 합친(또는 받은) 데이터를 이 기기에 반영. 화면 갱신 중 saveData()가 불려도 클라우드로 되쏘지 않는다.
+// 기록(라인 · 기록 · Stock 등)이 바뀌었는지. 세포 친구(똥 · 꽃은 열어 둔 기기에서 저절로 바뀜) · 설정만 바뀐 건 false
+function syncRecChanged(a,b){
+  if(!a||!b) return true;
+  return SYNC_ARR.concat(SYNC_OBJ).some(k=>{ if(k==='pets') return false;
+    if(k==='prefs'){ const pa=a.prefs||{}, pb=b.prefs||{}; return ['projects','myLine'].some(x=>(pa[x]||'')!==(pb[x]||'')); }
+    return JSON.stringify(a[k])!==JSON.stringify(b[k]); });
+}
 function applySyncData(d){
   d=pickSync(d);
-  if(dataSig(d)===dataSig(localSync())) return;
+  const cur0=localSync();
+  if(dataSig(d)===dataSig(cur0)) return;
+  const recCh=syncRecChanged(cur0,d);   // 세포 친구 · 설정만 바뀌었으면 화면 전체를 다시 그리지 않음 (세포 수 세기 · 사진 찍는 중에 화면이 바뀌던 것)
   cloudApplying=true;
   try{
+    if(recCh){   // 세포 친구 · 설정만 바뀌었으면 기록 배열은 그대로 (열려 있는 창이 잡고 있는 항목이 바뀌지 않게)
     lines=d.lines; logs=d.logs; stockChecks=d.stockChecks; trash=d.trash;
     plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=d.exps; localStorage.setItem('orgExps', JSON.stringify(exps));
     localStorage.setItem('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
@@ -2974,7 +3033,9 @@ function applySyncData(d){
     localStorage.setItem('orgTypeColors', JSON.stringify(typeColors));
     localStorage.setItem('orgPptCuts', JSON.stringify(pptCuts));
     localStorage.setItem('orgFreeSamples', JSON.stringify(freeSamples));
+    pelletBoxes=d.pelletBoxes; localStorage.setItem('orgPelletBoxes', JSON.stringify(pelletBoxes)); if(curTab==='pel'&&window._lateReady) renderPel();
     localStorage.setItem('orgSlRecentNotes', JSON.stringify(_slRecentNotes)); slRenderRecentNotes();
+    }
     if(window._petsIn) window._petsIn(d.pets);
     if(d.prefs&&d.prefs.ini) try{ localStorage.setItem('orgInitials',d.prefs.ini); }catch(e){}
     if(d.prefs&&d.prefs.size) try{ setFontSize(d.prefs.size,true); }catch(e){}
@@ -2989,7 +3050,7 @@ function applySyncData(d){
     // 광장 별명 · 한 줄 상태 · 대표 세포: 폰 · 노트북이 같은 값 (예전엔 기기마다 따로라 나중에 연 쪽 값으로 뒤집힘)
     if(d.prefs) try{ let ch=false; [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const v=d.prefs[k]; if(typeof v==='string'&&localStorage.getItem(ls)!==v){ localStorage.setItem(ls,v); ch=true; } });
       if(ch) setTimeout(()=>{ try{ plazaPublish(true); plazaMiniSync(); _plazaFormSync(); }catch(e){} },0); }catch(e){}
-    updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
+    if(recCh) updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
   } finally { cloudApplying=false; }
   setTimeout(()=>{ try{ if(slAdoptRemoteDraft()) syncShotDraft(); slAutoSaveOld(); }catch(e){} },0);
 }
@@ -3002,7 +3063,7 @@ function cloudPushDebounced(){
 
 // 창을 여러 개 띄워 두면 창마다 데이터를 따로 들고 있어서, 뒤에 저장한 창이 다른 창의 기록을 덮어쓸 수 있다.
 // 다른 창이 이 브라우저 저장소를 바꾸면(storage 이벤트) 이 창도 그 내용으로 맞춘다. 가려진 창은 다시 볼 때 맞춘다.
-const LS_SYNC={lines:'orgLinesV2',logs:'orgLogsV2',stockChecks:'orgStockChks',trash:'orgTrash',plans:'orgPlans',shotSets:'orgShotSets',shotNotes:'orgSlRecentNotes',freeSamples:'orgFreeSamples',mediaDefs:'orgMediaDefs',mediaTubes:'orgMediaTubes',figures:'orgFigures',exps:'orgExps',tlCollapsed:'orgTlCollapsed',typeColors:'orgTypeColors',pptCuts:'orgPptCuts'};
+const LS_SYNC={lines:'orgLinesV2',logs:'orgLogsV2',stockChecks:'orgStockChks',trash:'orgTrash',plans:'orgPlans',shotSets:'orgShotSets',shotNotes:'orgSlRecentNotes',freeSamples:'orgFreeSamples',pelletBoxes:'orgPelletBoxes',mediaDefs:'orgMediaDefs',mediaTubes:'orgMediaTubes',figures:'orgFigures',exps:'orgExps',tlCollapsed:'orgTlCollapsed',typeColors:'orgTypeColors',pptCuts:'orgPptCuts'};
 let _lsDirty=false, _lsTimer=null;
 function lsPullOtherTab(){
   _lsDirty=false;
@@ -3034,15 +3095,16 @@ async function cloudPush(opt){
       const snap=await tx.get(ref);
       const cur=snap.exists?snap.data():null;
       const curRev=cur?(cur.rev||0):0;
-      let next=sent, merged=false, conflicts=0;
+      let next=sent, merged=false, conflicts=0, loud=false;
       // 그 사이 다른 기기가 저장했으면(rev가 다르면) 덮어쓰지 않고 합친 결과를 올린다
       const curData=cur?pickSync(cur):null;
       if(cur && (!cloudBase || curRev!==cloudBase.rev || dataSig(curData)!==cloudBase.sig)){
         const m=merge3(cloudBase?cloudBase.data:null, sent, curData, 'local');
         next=m.data; conflicts=m.conflicts; merged=true;
+        loud=syncRecChanged(cloudBase?cloudBase.data:null, curData);   // 다른 기기가 기록을 바꿨을 때만 알림
       }
       tx.set(ref, Object.assign({}, next, {rev:curRev+1, updatedAt:new Date().toISOString()}));
-      return {next, rev:curRev+1, merged, conflicts};
+      return {next, rev:curRev+1, merged, conflicts, loud};
     });
     if(uid!==cloudUid) return;
     setCloudBase(res.rev, res.next);
@@ -3051,7 +3113,7 @@ async function cloudPush(opt){
     if(res.merged || dataSig(now)!==sentSig){
       applySyncData(merge3(sent, now, res.next, 'local').data);
     }
-    if(res.merged) toast('다른 기기에서 바뀐 내용과 합쳐서 저장했어요'+(res.conflicts?` (같은 항목 ${res.conflicts}건은 이 기기 쪽으로)`:''));
+    if(res.merged&&res.loud) toast('다른 기기에서 바뀐 내용과 합쳐서 저장했어요'+(res.conflicts?` (같은 항목 ${res.conflicts}건은 이 기기 쪽으로)`:''));
     if(dataSig(localSync())!==cloudBase.sig) cloudPushAgain=true;
   }catch(e){
     console.error('클라우드 저장 실패', e);   // 오프라인 등: 이 기기에 남아 있고, 다시 연결되면 올린다
@@ -3069,6 +3131,9 @@ function onCloudSnapshot(doc){
   const remote=pickSync(d);
   // rev만 보지 않고 내용도 본다 (rev를 모르는 옛 버전 탭이 저장한 경우까지 잡기 위해)
   if(cloudBase && rev===cloudBase.rev && dataSig(remote)===cloudBase.sig) return;   // 이미 맞춘 상태
+  // 이미 맞춘 것보다 옛 rev(내가 방금 올린 것보다 늦게 도착한 옛 알림, 리스너 시작 때 캐시)는 버림.
+  // 예전엔 이걸 합쳐서 방금 고친 값(세포 수 세기 용도 등)이 옛 값으로 돌아가고, 다음 저장에서 「다른 기기와 합침」이 떴음 (2026-12-14 유진: 폰만 쓰는데 계속 뜸)
+  if(cloudBase && rev>0 && rev<cloudBase.rev) return;
   const m=merge3(cloudBase?cloudBase.data:null, localSync(), remote, 'local');
   setCloudBase(rev, remote);
   applySyncData(m.data);
@@ -3556,7 +3621,7 @@ function buildMiniLog(id){
   return `<div class="bd-mini" onclick="event.stopPropagation()">${sp?`<div class="bm-sp">다음 Split 예상 <b>${sp.date.slice(5).replace('-','.')}</b> · 지난 ${sp.n}번 평균 ${sp.avg}일${sp.ratio?' · 지난번 '+esc(sp.ratio):''} <button class="link-btn" onclick="splitPlanFor('${id}','${sp.date}')">예정에 넣기</button></div>`:''}${lgs.map(lg=>`<div class="bm-row" onclick="openLogModal('${lg.id}')">
       <span class="bm-d">${lg.date.slice(5).replace('-','.')}</span><span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span>
       <span class="bm-pd"><b>P${lg.passage}</b> ${esc(lg.dayInfo||'')}</span>
-      <span class="bm-x">${esc([lg.details,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.memo].filter(Boolean).join(' · '))}</span></div>`).join('')}
+      <span class="bm-x">${esc([lg.details,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':'',lg.memo].filter(Boolean).join(' · '))}</span></div>`).join('')}
     <button class="link-btn bm-all" onclick="openLineTimeline('${id}')">전체 ${n}건 보기</button></div>`;
 }
 // 배양 라인 페이지로 가서 해당 라인 타임라인을 펼치고 그 위치로 스크롤
@@ -3611,8 +3676,8 @@ function renderDash(){
     const c=byProj?projColor(type):getC(type,false);
     body+= byProj ? `<div class="bd-block" style="${toneVars(c)}"><div class="bd-group" onclick="selectProject('${jsEsc(type)}')" title="이 프로젝트 전체 선택">
       <span class="type-chip">${esc(type||'프로젝트 없음')}</span><em>라인 ${d.count}개 · 총 ${d.wells} well</em></div>`
-      : `<div class="bd-block" style="${toneVars(c)}"><div class="bd-group" onclick="selectType('${jsEsc(type)}')" title="이 종류 전체 선택">
-      <span class="type-chip">${esc(type)}</span><em>라인 ${d.count}개 · 총 ${d.wells} well</em>
+      : `<div class="bd-block" style="${toneVars(c)}"><div class="bd-group${(n=>n===d.lines.length?' all':n?' some':'')(d.lines.filter(x=>bulkLines.includes(x.id)).length)}" onclick="selectType('${jsEsc(type)}')" title="이 종류 전체 선택">
+      <span class="cbx">${ic('check')}</span><span class="type-chip">${esc(type)}</span><em>라인 ${d.count}개 · 총 ${d.wells} well</em>
       <button class="bd-color" onclick="event.stopPropagation();openColorModal('${jsEsc(type)}')" title="이 종류 색 바꾸기">${ic('palette')}</button></div>`;
     body+=d.lines.map(ll=>{
       const mc=ll.mc;
@@ -4441,7 +4506,7 @@ function buildLogTable(line){
       <td>${esc(lg.plate||'-')}${lmapBtn(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
-      <td>${lg.stocks?lg.stocks+' vial':'<span class="nil">-</span>'}</td>
+      <td>${lg.stocks||lg.pellets?[lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':''].filter(Boolean).join(' · '):'<span class="nil">-</span>'}</td>
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
     </tr>`;
   });
@@ -4476,15 +4541,21 @@ function renderTimelines(containerId,showDone){
 
   // 사전식(가나다/숫자) 정렬: 종류(대시보드 순서) → 환자ID, 겹치면 (최초 seeding) 날짜순
   filtered.sort((a,b)=> typeCmp(a,b) || lineFirstDate(a).localeCompare(lineFirstDate(b)));
-  document.querySelectorAll('#tlBy .seg').forEach(b=>b.classList.toggle('on',b.dataset.b===(_boardBy==='project'?'project':'type')));
+  document.querySelectorAll('#tlBy .seg').forEach(b=>b.classList.toggle('on',b.dataset.b===(_boardBy==='project'||_boardBy==='num'?_boardBy:'type')));
+  const byNum=_boardBy==='num';
+  document.body.toggleAttribute('data-tlnum',byNum);
 
-  if(showDone){ renderArchiveGrid(el, filtered); return; }
+  if(showDone){
+    // 번호 + 전체: 진행 중 · 완료를 한 번호 묶음에 같이 (카드)
+    if(byNum&&lnFilter==='all'){ const all=lines.filter(l=>lineMatch(l)); renderArchiveGrid(el, all, true); return; }
+    renderArchiveGrid(el, filtered, byNum); return; }
 
   // 묶음: 종류별(기본) 또는 프로젝트별 (오늘 작업 배양 현황의 「종류 / 프로젝트」와 같은 설정). 프로젝트 없는 라인은 맨 뒤 「프로젝트 없음」
   // 프로젝트가 여러 개인 라인은 프로젝트 묶음마다 한 번씩 (11-29 유진)
   const byProj=_boardBy==='project';
-  let ents=filtered.flatMap(l=>(byProj?(lineProjs(l).length?lineProjs(l):['']):[l.type]).map(k=>({l,k})));
+  let ents=filtered.flatMap(l=>(byProj?(lineProjs(l).length?lineProjs(l):['']):byNum?[ptKey(l)]:[l.type]).map(k=>({l,k})));
   if(byProj) ents.sort((a,b)=>((a.k?0:1)-(b.k?0:1))||a.k.localeCompare(b.k,undefined,{numeric:true})||typeCmp(a.l,b.l));
+  if(byNum) ents.sort((a,b)=>ptCmp(a.k,b.k)||typeCmp(a.l,b.l)||lineFirstDate(a.l).localeCompare(lineFirstDate(b.l)));
   const typeN={}, typeW={}; ents.forEach(({l,k})=>{ typeN[k]=(typeN[k]||0)+1; typeW[k]=(typeW[k]||0)+(parseInt(latestWell(l))||0);});
   let curType=null; const seenTL=new Set();
   ents.forEach(({l:line,k:gkey})=>{
@@ -4492,7 +4563,7 @@ function renderTimelines(containerId,showDone){
     // 묶음이 바뀌는 지점마다 머리 줄 (오늘 작업의 배양 현황과 같은 모양)
     if(gkey!==curType){
       curType=gkey;
-      el.innerHTML+=byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
+      el.innerHTML+=byNum?ptHeadHtml(curType,ents.filter(x=>x.k===curType).map(x=>x.l)):byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
         :`<div class="type-hd" style="${toneVars(c)}"><span class="type-chip">${esc(line.type||'(종류 없음)')}</span><em>라인 ${typeN[line.type]}개 · 총 ${typeW[line.type]} well</em>
         <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`;
     }
@@ -4530,10 +4601,16 @@ function renderTimelines(containerId,showDone){
 }
 
 // Archive(완료된 기록): 종류별 그룹 헤더 + 카드 그리드. 카드를 클릭하면 상세 모달로 전체 로그를 보여준다.
-function renderArchiveGrid(el, filtered){
+function renderArchiveGrid(el, filtered, byNum){
   const typeCounts={};
   filtered.forEach(l=>{typeCounts[l.type]=(typeCounts[l.type]||0)+1;});
   let curType=null, gridOpen=false, html='';
+  if(byNum){   // 번호로 묶기: 번호 순, 번호 안에서는 종류 → 처음 날짜
+    const G={}; filtered.forEach(l=>{ (G[ptKey(l)]=G[ptKey(l)]||[]).push(l); });
+    Object.keys(G).sort(ptCmp).forEach(k=>{ const ls=G[k].sort((a,b)=>typeCmp(a,b)||lineFirstDate(a).localeCompare(lineFirstDate(b)));
+      html+=ptHeadHtml(k,ls)+'<div class="arch-grid">'+ls.map(archCardHtml).join('')+'</div>'; });
+    el.innerHTML=html; return;
+  }
 
   filtered.forEach(line=>{
     if(line.type!==curType){
@@ -4544,19 +4621,22 @@ function renderArchiveGrid(el, filtered){
         <button class="bd-color" onclick="openColorModal('${jsEsc(line.type)}')" title="이 종류 색 바꾸기">${ic('palette')}</button></div><div class="arch-grid">`;
       gridOpen=true;
     }
-    const tc=tcm[line.type]||PAL[0];
-    const logCount=logs.filter(lg=>lg.lineId===line.id).length;
-    html+=`<div class="arch-card" style="${toneVars(tc)}" onclick="openArchDetail('${line.id}')">
-      <div class="arch-card-ttl">${esc(lineTag(line))}${lineHasKin(line)?` <span title="나뉜 라인이 있어요" style="color:var(--sub);">${ic('branch','ic-sm')}</span>`:''}</div>
-      <div class="arch-card-meta">
-        <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
-        <span style="font-size:.74rem;color:var(--sub);">/ ${calcDayStr(line)}</span>
-      </div>
-      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건</div>
-    </div>`;
+    html+=archCardHtml(line);
   });
   if(gridOpen) html+='</div>';
   el.innerHTML=html;
+}
+function archCardHtml(line){
+    const tc=tcm[line.type]||PAL[0];
+    const logCount=logs.filter(lg=>lg.lineId===line.id).length;
+    return `<div class="arch-card${line.isCompleted?'':' live'}" style="${toneVars(tc)}" onclick="openArchDetail('${line.id}')">
+      <div class="arch-card-ttl">${esc(lineTag(line))}${lineHasKin(line)?` <span title="나뉜 라인이 있어요" style="color:var(--sub);">${ic('branch','ic-sm')}</span>`:''}</div>
+      <div class="arch-card-meta">
+        <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
+        <span style="font-size:.74rem;color:var(--sub);">/ ${calcDayStr(line)}</span>${line.isCompleted?'':'<span class="arch-live">진행 중</span>'}
+      </div>
+      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건</div>
+    </div>`;
 }
 
 function openArchDetail(lineId){
@@ -4646,14 +4726,14 @@ function updateUI(){
   renderLineList();
   renderDash();
   renderIncubator();
-  renderStockBanner();
+  renderStockBanner(); renderPelBanner();
   ln2Notify();
   const dc=lines.filter(l=>l.isCompleted).length;
   document.getElementById('tlCount').textContent=activeLines.length||'';
   document.getElementById('fnA').textContent=activeLines.length;
   document.getElementById('fnD').textContent=dc;
   if(window._lateReady){ if(curTab==='ana') renderAnalytics(); if(curTab==='diary') renderDiary(); if(curTab==='media') renderMedia(); }
-  renderPageSub(); renderSelFab();
+  renderPageSub();
   renderTodayLogs(); renderFilterHint(); renderPlanLinkBar();
   updateTrashBadge();
   saveData();
@@ -4675,8 +4755,8 @@ function _idb(){return new Promise((res,rej)=>{const o=indexedDB.open('orgBackup
 async function idbSet(k,v){const db=await _idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 async function idbGet(k){const db=await _idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const r=t.objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 
-function bkPayload(){ return JSON.stringify({app:'organoid-log',v:2,exportedAt:new Date().toISOString(),lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps}); }
-function bkSig(){ const s=JSON.stringify({lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps}); let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return s.length+':'+h; }
+function bkPayload(){ return JSON.stringify({app:'organoid-log',v:2,exportedAt:new Date().toISOString(),lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes}); }
+function bkSig(){ const s=JSON.stringify({lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes}); let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return s.length+':'+h; }
 
 async function bkPerm(request){
   if(!bkHandle) return false;
@@ -4760,6 +4840,7 @@ async function restoreBackup(ev){
     if(Array.isArray(data.mediaDefs)){ mediaDefs=data.mediaDefs; mediaTubes=Array.isArray(data.mediaTubes)?data.mediaTubes:[]; saveMedia(); }
     if(Array.isArray(data.figures)){ figures=data.figures; saveFigures(); }
     if(Array.isArray(data.exps)){ exps=data.exps; saveExps(); }
+    if(Array.isArray(data.pelletBoxes)){ pelletBoxes=data.pelletBoxes; savePelBoxes(); }
     stockChecksFill();   // 12-09: json으로 넣은 Stock 기록은 후처리 목록 칸이 없어서 안 떴음 → 최근 14일 것은 채움
     localStorage.removeItem('orgBkSig');   // 복원 직후 1회 백업되도록
     saveData(); updateUI();
@@ -4785,7 +4866,7 @@ const ACTIONS=[
   {key:'Split', variants:['Split','Split (passage 유지)'], sub:'d0',  fields:['det','plate','wells','stocks','memo']},   // 나누면서 따로 stock하는 경우가 있어 vial 칸도
   {key:'Reseeding',      sub:'d 누적',     fields:['det','plate','wells','memo']},
   {key:'Stock',  variants:['Stock (p+1)','Stock (passage 유지)'],   fields:['stocks','det','plate','wells','memo']},   // Stock은 P+1이 기본
-  {key:'Pellet', variants:['Pellet (passage 유지)','Pellet (p+1)'], fields:['det','plate','wells','memo']},
+  {key:'Pellet', variants:['Pellet (passage 유지)','Pellet (p+1)'], fields:['pellets','det','plate','wells','memo']},   // 12-14 유진: Pellet 튜브 수 → Pellet 박스에 튜브 하나씩
   {key:'Observation',    fields:['memo']},
   {key:'Fixation',       fields:['wells','memo']},
   {key:'Harvest',        fields:['wells','memo']},
@@ -4889,8 +4970,6 @@ function renderDateChips(){
   if(sb){ const md=eff?`${+eff.slice(5,7)}/${+eff.slice(8,10)}`:'';
     sb.textContent=many?`날짜 ${bulkDates.length}개로 저장`:off?`${eff===y?'어제 ':''}${md} 날짜로 저장`:'기록 저장';
     sb.classList.toggle('save-off',!!off); }
-  const fd=document.getElementById('fabDate');
-  if(fd) fd.textContent=many?`날짜 ${bulkDates.length}개`:off?(eff===y?'어제':`${+eff.slice(5,7)}/${+eff.slice(8,10)}`):'';
 }
 
 let bulkDates=[];
@@ -4911,7 +4990,7 @@ function addBulkLine(){ addLineFromSelect(); }
 function removeBulkLine(id){bulkLines=bulkLines.filter(x=>x!==id);onLinesChanged();}
 function clearBulkLines(){ bulkLines=[]; onLinesChanged(); }
 function onLinesChanged(){
-  renderBulkLineTags(); previewDay(); renderFieldHints(); renderDash(); renderSelFab();
+  renderBulkLineTags(); previewDay(); renderFieldHints(); renderDash();
 }
 function renderBulkLineTags(){
   const el=document.getElementById('bulkLineTags');
@@ -4940,11 +5019,19 @@ function lineFindRender(){
   const box=document.getElementById('lineFindList'), ms=lineFindMatches();
   if(_lfIdx>=ms.length) _lfIdx=0;
   if(!ms.length){ box.innerHTML='<div class="lf-none">맞는 진행 중 라인이 없어요</div>'; box.style.display=''; return; }
-  box.innerHTML=ms.map((l,i)=>`<button type="button" class="lf-it${i===_lfIdx?' on':''}" style="${toneVars(getC(l.type,false))}" onmousedown="event.preventDefault()" onclick="lineFindPick('${l.id}')"><i class="tdot"></i>${esc(lineTag(l))}<small>P${l.passage}</small></button>`).join('');
+  // 종류마다 맨 위에 「종류 전체」 (2026-12-14 유진: 해당 종류 전체 선택)
+  const nT={}; ms.forEach(l=>{ nT[l.type]=(nT[l.type]||0)+1; });
+  box.innerHTML=ms.map((l,i)=>(nT[l.type]>1&&(i===0||ms[i-1].type!==l.type)?`<button type="button" class="lf-ty" style="${toneVars(getC(l.type,false))}" onmousedown="event.preventDefault()" onclick="lineFindPickType('${jsEsc(l.type)}')"><span class="cbx">${ic('check')}</span>${esc(l.type)} 전체<small>${nT[l.type]}</small></button>`:'')+`<button type="button" class="lf-it${i===_lfIdx?' on':''}" style="${toneVars(getC(l.type,false))}" onmousedown="event.preventDefault()" onclick="lineFindPick('${l.id}')"><i class="tdot"></i>${esc(lineTag(l))}<small>P${l.passage}</small></button>`).join('');
   box.style.display='';
 }
 function lineFindPick(id){
   if(id&&!bulkLines.includes(id)){ bulkLines.push(id); onLinesChanged(); }
+  const lf=document.getElementById('lineFind'); lf.value=''; _lfIdx=0;
+  if(document.activeElement===lf) lineFindRender(); else lineFindClose();
+}
+function lineFindPickType(type){
+  const ids=lineFindMatches().filter(l=>l.type===type).map(l=>l.id); if(!ids.length) return;
+  bulkLines=[...new Set([...bulkLines,...ids])]; onLinesChanged();
   const lf=document.getElementById('lineFind'); lf.value=''; _lfIdx=0;
   if(document.activeElement===lf) lineFindRender(); else lineFindClose();
 }
@@ -4967,12 +5054,6 @@ function renderLineRecent(){
     return out.length>=3;
   });
   el.innerHTML=out.length?`<span class="lf-rl">최근</span>`+out.map(l=>`<button type="button" class="chip sm" onclick="lineFindPick('${l.id}')">${esc(lineTag(l))}</button>`).join(''):'';
-}
-// 폰 「n개 선택」 바: MC · MA는 바로 저장, 나머지는 액션 골라서 입력 칸으로
-function fabAct(a){
-  if(a) setAction(a);
-  if(a==='Media Change'||a==='Media Addition') return saveDailyLog();
-  document.getElementById('logCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 // ══════════════════════════════════════════
@@ -5103,6 +5184,7 @@ function pushDailyLog(line, r){
     const curP = line.passage;
     const curDStr = calcDayStr(line, date);
     const lg={id:uid(),seq:nextSeq(),lineId,date,action,passage:curP,dayInfo:curDStr,details:r.det,plate:r.plate||plateAt(line,date),finalWells:r.wells,stocks:r.stocks,memo:r.memo,printedToNotebook:false};
+    if(parseInt(r.pellets)>0) lg.pellets=String(parseInt(r.pellets));
     if(r.src) lg.src=r.src;
     if(r.domes) lg.domes=String(r.domes);
     if(r.stockP==='0'||r.stockP==='1') lg.stockPOff=+r.stockP;   // 바이알 P를 직접 고른 경우 (안 고르면 액션 따라 자동)
@@ -5146,6 +5228,7 @@ function saveDailyLog(){
   const wells =document.getElementById('logWells').value;
   const domes =document.getElementById('logDomes').value;
   const stocks=document.getElementById('logStocks').value;
+  const pellets=/pellet/i.test(action)?document.getElementById('logPellets').value:'';
   const stockP='';   // 바이알 P는 위 「P 올리지 않기」 체크를 따라감 (따로 고르는 칸은 뺌)
   const memo  =document.getElementById('logMemo').value;
   const dates =bulkDates.length>0?[...bulkDates]:[document.getElementById('logDate').value].filter(Boolean);
@@ -5168,7 +5251,7 @@ function saveDailyLog(){
   dates.slice().sort().forEach(date=>{
     const line=lines.find(l=>l.id===lineId);
     if(!line) return;
-    pushDailyLog(line, {date,action,det,plate,wells,stocks,memo,domes,stockP});
+    pushDailyLog(line, {date,action,det,plate,wells,stocks,pellets,memo,domes,stockP});
   });
   });
 
@@ -5181,7 +5264,7 @@ function saveDailyLog(){
 
   bulkDates=[];renderBulkTags();
   bulkLines=[];
-  ['logDet','logWells','logStocks','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
+  ['logDet','logWells','logStocks','logPellets','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
   domeShow('log',false);
   // 액션 · Plate는 그대로 둔다 (Split을 라인마다 이어서 적을 때 다시 안 고르게). 라인 · 비율 · Well · 메모만 비움
   setAction(document.getElementById('logAction').value==='__custom__'?action:document.getElementById('logAction').value);
@@ -5245,7 +5328,14 @@ function projColor(p){
   return _pjColMap[p]||PAL[AUTO_PAL[0]];
 }
 let _boardBy='type'; try{ _boardBy=localStorage.getItem('orgBoardBy')||'type'; }catch(e){}
-function setBoardBy(v){ _boardBy=v; try{ localStorage.setItem('orgBoardBy',v); }catch(e){} renderDash(); renderTimelines('activeTL',false); }   // 오늘 작업 배양 현황 · 배양 라인 같은 설정
+function setBoardBy(v){ _boardBy=v; try{ localStorage.setItem('orgBoardBy',v); }catch(e){} document.body.toggleAttribute('data-tlnum',v==='num'); renderDash(); renderTimelines('activeTL',false); renderTimelines('doneTL',true); }
+// 번호로 묶기 (2026-12-14 유진): 환자 번호만 (HCC18 (100pi) · HCC18 for CM test → HCC18)
+function ptKey(l){ const t=String(l&&l.patientId||'').trim(), m=t.match(/^([A-Za-z]+)[\s_-]?(\d+)/); return m?(m[1]+m[2]).toUpperCase():(t||'(번호 없음)'); }
+const ptCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+// 번호 머리: 라인 수(진행 · 완료) + 종류별 개수
+function ptHeadHtml(key,ls){ const nA=ls.filter(l=>!l.isCompleted).length, nD=ls.length-nA, T={}; ls.forEach(l=>{ T[l.type]=(T[l.type]||0)+1; });
+  const m=String(ls[0]&&ls[0].patientId||'').trim().match(/^([A-Za-z]+)[\s_-]?(\d+)/), lab=m?m[1]+m[2]:key;   // 보이는 이름은 적은 그대로 (HepG2)
+  return `<div class="type-hd pt-hd"><span class="type-chip">${esc(lab)}</span><em>라인 ${ls.length}개${nA&&nD?` · 진행 ${nA} · 완료 ${nD}`:''}</em><span class="pt-tys">${Object.keys(T).sort((a,b)=>typeCmp({type:a,patientId:''},{type:b,patientId:''})).map(t=>`<span class="pt-ty" style="${toneVars(getC(t,false))}"><i class="tdot"></i>${esc(t)} ${T[t]}</span>`).join('')}</span></div>`; }   // 오늘 작업 배양 현황 · 배양 라인 같은 설정
 // 라인 하나 프로젝트 정하기 (배양 라인 머리의 프로젝트 칩)
 function setLineProject(id,btn){ const l=lineById(id); if(!l) return;
   projPick(btn,lineProjs(l),true,a=>{ setLineProjs(l,a); updateUI(); }); }
@@ -5308,7 +5398,7 @@ function renderTodayLogs(){
   if(!tl.length){ el.innerHTML='<div class="empty">아직 없어요.</div>'; return; }
   el.innerHTML='<div class="tlog-list">'+tl.map(lg=>{
     const ln=lines.find(l=>l.id===lg.lineId);
-    const extra=[lg.details,lg.plate,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':''].filter(Boolean).join(' · ');
+    const extra=[lg.details,lg.plate,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':''].filter(Boolean).join(' · ');
     return `<div class="tlog" style="${ln?toneVars(getC(ln.type,false)):''}" onclick="openLogModal('${lg.id}')">
       <span class="tlog-name"><i class="tdot"></i>${esc(ln?lineTag(ln):'(삭제된 라인)')}</span>
       <span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span>
@@ -5564,6 +5654,7 @@ function openLogModal(id){
   document.getElementById('eWells').value=lg.finalWells||'';
   document.getElementById('eDomes').value=lg.domes||''; domeShow('e',!!lg.domes);
   document.getElementById('eStocks').value=lg.stocks||'';
+  document.getElementById('ePellets').value=lg.pellets||''; document.getElementById('ePelRow').style.display=/pellet/i.test(lg.action||'')||lg.pellets?'':'none';
   document.getElementById('eMemo').value =lg.memo||'';
   _eOrig={date:lg.date,action:lg.action,p:String(lg.passage),d:lg.dayInfo||'',pinned:!!(lg.pinP||lg.pinD),seed:isSeed(lg.action)};
   _eUnpin=false;
@@ -5613,6 +5704,7 @@ function updateLog(){
   logs[idx].finalWells=document.getElementById('eWells').value;
   { const dm=document.getElementById('eDomes').value; if(dm) logs[idx].domes=dm; else delete logs[idx].domes; }
   logs[idx].stocks    =document.getElementById('eStocks').value;
+  { const pn=parseInt(document.getElementById('ePellets').value); if(pn>0) logs[idx].pellets=String(pn); else delete logs[idx].pellets; pelTrim(logs[idx]); }
   if(logs[idx].action!==_eOrig.action) delete logs[idx].stockPOff;   // 액션(P 올림 여부)을 바꾸면 바이알 P도 그걸 따라감
   if(oldDate!==logs[idx].date){ const sc=stockChecks.find(x=>x.lineId===logs[idx].lineId && x.date===oldDate); if(sc && !logs.some(l=>l!==logs[idx] && l.lineId===sc.lineId && l.date===oldDate && parseInt(l.stocks)>0)) sc.date=logs[idx].date; }   // 날짜를 옮기면 Stock 후처리도 같이
   stockSyncFromLog(logs[idx]);
@@ -6212,7 +6304,7 @@ try{ curTab=localStorage.getItem('orgTab')||'today'; }catch(e){}
 function recTab(){ try{ return localStorage.getItem('orgRecTab')||'diary'; }catch(e){ return 'diary'; } }
 function setTab(t, instant){
   if(t==='arch'){ t='tl'; setLineFilter('done',true); }   // 예전 [완료된 배양] 탭은 배양 라인의 '완료' 필터로
-  if(!['today','tl','ana','diary','ln2','media','fig','cnt'].includes(t)) t='today';
+  if(!['today','tl','ana','diary','ln2','media','fig','cnt','pel'].includes(t)) t='today';
   // 새 라인/라인 수정 창은 다른 탭에 갔다 오면 닫혀 있게
   if(t!=='tl'){ const lf=document.getElementById('lineFormPanel'); if(lf&&lf.style.display!=='none') closeLineModal(); }
   const apply=()=>{
@@ -6222,11 +6314,12 @@ function setTab(t, instant){
     document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(rec&&!!b.dataset.rec)));
     document.querySelectorAll('.rec-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
     if(rec) try{ localStorage.setItem('orgRecTab',t); }catch(e){}
-    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 탱크',media:'Media',fig:'PPT figure',cnt:'셀 카운터'}[t];
+    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 탱크',media:'Media',fig:'Figure',cnt:'셀 카운터',pel:'Pellet 박스'}[t];
     if(t==='ln2') openLn2();
     if(t==='media' && window._lateReady) renderMedia();
     if(t==='fig' && window._lateReady) renderFig();
     if(t==='cnt' && window._lateReady) renderCnt();
+    if(t==='pel' && window._lateReady) renderPel();
     if(t!=='fig'){ const fm=document.getElementById('figModal'); if(fm){ fm.remove(); _figEdit=null; } }   // 다른 페이지로 가면 Figure 편집 창 닫기
     // 분석 · 다이어리 코드는 스크립트 뒤쪽에 있어서, 첫 로딩 때는 스크립트 끝(_lateReady)에서 다시 그린다
     if(t==='ana'){ if(window._lateReady) renderAnalytics(); } else anaTipHide();
@@ -6252,7 +6345,9 @@ let lnFilter='active';
 try{ lnFilter=localStorage.getItem('orgLnFilter')||'active'; }catch(e){}
 function setLineFilter(f,silent){
   if(!['active','done','all'].includes(f)) f='active';
+  const was=typeof lnFilter!=='undefined'?lnFilter:'';
   lnFilter=f; document.body.dataset.lnf=f;
+  if(_boardBy==='num'&&was!==f&&(was==='all'||f==='all')&&!silent) renderTimelines('doneTL',true);   // 번호 + 전체는 완료 칸에 전체를 그림
   document.querySelectorAll('#lnFilter .seg').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
   try{ localStorage.setItem('orgLnFilter',f); }catch(e){}
   if(!silent) renderFilterHint();
@@ -6396,12 +6491,6 @@ function openSide(){ document.body.classList.add('side-open'); }
 function closeSide(){ document.body.classList.remove('side-open'); }
 // 모바일: 사이드 메뉴에서 도구(촬영 순서, 이름·스케일바 등)를 열면 메뉴는 알아서 닫는다
 document.getElementById('side').addEventListener('click',e=>{ if(e.target.closest('.nav-i, .pm-box')) closeSide(); });   // 휴대폰: 메뉴 · 광장을 누르면 메뉴 닫기
-// 모바일: 라인을 고르면 아래에 "n개 선택 · 기록" 버튼을 띄워 입력 패널로 바로 이동
-function renderSelFab(){
-  const f=document.getElementById('selFab'); if(!f) return;
-  f.classList.toggle('on', bulkLines.length>0 && curTab==='today');
-  f.querySelector('span').textContent=`${bulkLines.length}개 선택`;
-}
 
 // ══════════════════════════════════════════
 //  드롭다운 · 단축키
@@ -6520,7 +6609,7 @@ function openSbarModal(){
 function sbSetOptionsHTML(selId){
   if(!shotSets.length) return '<option value="">저장된 순서 없음</option>';
   return '<option value="">촬영 순서 고르기…</option>'+shotSets.slice().sort((a,b)=>b.updatedTs-a.updatedTs)
-    .map(s=>`<option value="${esc(s.id)}"${s.id===selId?' selected':''}${shotSetSavedTs(s)?' style="color:#15803D;background:#F0FDF4;font-weight:600;"':''}>${esc(s.name)} (${s.items.length}컷)</option>`).join('');
+    .map(s=>`<option value="${esc(s.id)}"${s.id===selId?' selected':''}${shotSetSavedTs(s)?' style="color:#15803D;background:#F0FDF4;font-weight:600;"':''}>${esc(s.name)} (${s.items.length}컷)${s.startNo?` · Image ${esc(s.startNo)}부터`:''}</option>`).join('');
 }
 // 사진을 넣기 전: 고른 순서를 작업 큐에 넣고 날짜를 맞춰 둔다 (사진을 넣은 뒤 "촬영 순서 적용하기")
 let _sbPendingSet='';   // 사진 넣기 전에 고른 순서: 사진이 들어오면 바로 채운다
@@ -6625,8 +6714,30 @@ function fastPrev(buf,d,sizes){
     const c=new OffscreenCanvas(W,H); c.getContext('2d').putImageData(new ImageData(px,W,H),0,0); out.push(c.transferToImageBitmap()); }
   return {w,h,out};
 }
-onmessage=async e=>{ const {id,file,tiff,full,sizes,enc}=e.data;
+// 저장용: 해독 → 색 보정(LUT) → 스케일바 → PNG까지 작업자 안에서 (화면 스레드는 파일 쓰기만)
+function lutApply(d,g){ const L=g.map(k=>{ const t=new Uint8ClampedArray(256); for(let v=0;v<256;v++) t[v]=Math.round(v*k); return t; }), R=L[0], G=L[1], B=L[2];
+  for(let i=0;i<d.length;i+=4){ d[i]=R[d[i]]; d[i+1]=G[d[i+1]]; d[i+2]=B[d[i+2]]; } }
+function drawBar(ctx,W,H,b){ const barLen=b.cal*(W/b.refW), barH=Math.max(2,Math.round(H*0.0052)), margin=Math.round(W*0.028), x2=W-margin, x1=x2-barLen, y=H-margin-barH;
+  ctx.fillStyle=b.color; ctx.fillRect(x1,y,barLen,barH);
+  if(b.label){ const fs=Math.max(10,Math.round(H*0.023)); ctx.font=fs+'px "Times New Roman", serif'; ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillText('100\u03bcm',(x1+x2)/2,y-Math.round(H*0.011)); } }
+async function renderSave(file,tiff,r){
+  let c,ctx,w,h;
+  if(tiff){
+    if(!utifOk) throw new Error('TIFF 디코더를 못 불러왔어요(인터넷 필요)');
+    const buf=await file.arrayBuffer(), ifds=UTIF.decode(buf); UTIF.decodeImage(buf,ifds[0]);
+    const px=UTIF.toRGBA8(ifds[0]); w=ifds[0].width; h=ifds[0].height;
+    const rgba=new Uint8ClampedArray(px.buffer,px.byteOffset,w*h*4); if(r.gains) lutApply(rgba,r.gains);
+    c=new OffscreenCanvas(w,h); ctx=c.getContext('2d'); ctx.putImageData(new ImageData(rgba,w,h),0,0);
+  } else {
+    const bm=await createImageBitmap(file); w=bm.width; h=bm.height; c=new OffscreenCanvas(w,h); ctx=c.getContext('2d'); ctx.drawImage(bm,0,0); bm.close();
+    if(r.gains){ const im=ctx.getImageData(0,0,w,h); lutApply(im.data,r.gains); ctx.putImageData(im,0,0); }
+  }
+  if(r.bar) drawBar(ctx,w,h,r.bar);
+  return await c.convertToBlob({type:'image/png'});
+}
+onmessage=async e=>{ const {id,file,tiff,full,sizes,enc,save}=e.data;
   try{
+    if(save){ postMessage({id,blob:await renderSave(file,tiff,save)}); return; }
     if(enc){ const c=new OffscreenCanvas(enc.width,enc.height); c.getContext('2d').drawImage(enc,0,0); enc.close(); postMessage({id,blob:await c.convertToBlob({type:'image/png'})}); return; }
     let src,w,h;
     if(tiff){
@@ -6666,9 +6777,19 @@ function sbPoolPump(){
   P.ws.forEach(x=>{ if(x.job||!P.q.length) return; const j=P.q.shift(); x.job=j; x.w.postMessage(j.msg,j.tr||[]); });
 }
 const sbIsTiff=f=>/\.(tif|tiff)$/i.test(f.name)||f.type==='image/tiff';
-function sbPoolRun(file,full,sizes){
+function sbPoolRun(file,full,sizes,front){
   const P=sbPool(); if(!P) return Promise.reject(new Error('no pool'));
-  return new Promise((res,rej)=>{ P.q.push({msg:{id:++P.seq,file,tiff:sbIsTiff(file),full,sizes},res,rej}); sbPoolPump(); });
+  return new Promise((res,rej)=>{ const j={msg:{id:++P.seq,file,tiff:sbIsTiff(file),full,sizes},res,rej}; front?P.q.unshift(j):P.q.push(j); sbPoolPump(); });
+}
+// 저장할 PNG를 작업자에서 통째로 (해독 · 색 보정 · 스케일바 · PNG). 화면 스레드가 멈추지 않아 여러 장이 정말 동시에 됨
+function sbSaveSpec(f,bar){
+  const g=f.wb?wbGains(f.an,sbWbMode(f)):null, cal=SB_CAL[f.mag];
+  return {gains:g?Array.from(g):null, bar:bar&&sbBarOn()&&cal?{cal,refW:SB_REF_W,color:document.getElementById('sbColor').value,label:document.getElementById('sbLabel').checked}:null};
+}
+async function sbRenderPngW(f,bar){
+  const P=sbPool(); if(!P||f.srcCanvas) return null;
+  const d=await new Promise((res,rej)=>{ P.q.push({msg:{id:++P.seq,file:f.file,tiff:sbIsTiff(f.file),save:sbSaveSpec(f,bar)},res,rej}); sbPoolPump(); });
+  return d.blob||null;
 }
 // PNG 만들기도 작업자에서 (여러 장 동시에). 안 되면 화면 스레드에서
 async function sbEncodePng(cv){
@@ -7245,7 +7366,7 @@ async function sbarSaveAll(btn){
     }
   }
   const ext='.png';
-  const ot=btn.textContent; btn.disabled=true; btn.textContent='저장 중...';
+  const ot=btn.textContent; btn.disabled=true; btn.textContent='저장 중…';
   try{ await document.fonts.load('600 24px Pretendard'); await document.fonts.ready; }catch(e){}
   _sbSaving=true; _sbCancel=false;
   sbLoading(true,'저장 중…'); let saved=0;
@@ -7272,21 +7393,27 @@ async function sbarSaveAll(btn){
       jobs.push({f,folder:dir,fname:safeFileName(base)+ext,bar:true,parts:dir?sbSortParts(sbLineDir(line),ymd6(sbEffDate(f))):[]});
     });
     const dcache={}; for(const j of jobs) if(j.parts&&j.parts.length&&j.folder) j.folder=MAP.ok[j.parts[0]]||await sbSubDir(j.folder,j.parts,dcache);   // 고른 폴더, 없으면 환자_종류 하위 폴더
-    const N=Math.max(2,(sbPool()||{ws:[0,0]}).ws.length);
-    let next=0, firstErr=null; const failed=[];
+    const N=Math.max(2,(sbPool()||{ws:[0,0]}).ws.length), total=jobs.length;
+    let next=0, firstErr=null, wOk=true; const failed=[];
+    // 2026-12-14 유진: 「저장 중…」만 뜨지 않게 처음부터 몇 장째인지
+    const prog=()=>{ const t=`저장 중… (${saved}/${total})`; sbLoading(true,t); btn.textContent=`${saved}/${total} 저장 중`; };
+    prog();
     const runOne=async j=>{
-      const src=await sbFull(j.f);
-      let cv;
-      if(j.bar) cv=sbDrawBar(j.f,src);
-      else { cv=src; if(j.f.wb){ const g=wbGains(j.f.an,sbWbMode(j.f)); if(g) wbApplyInPlace(cv,g); } }
-      const blob=await sbEncodePng(cv);
+      let blob=null;
+      if(wOk){ try{ blob=await sbRenderPngW(j.f,j.bar); }catch(e){ wOk=false; console.warn('작업자 저장 실패 → 화면 스레드로', e); } }
+      if(!blob){   // 예전 길: 원본 해독은 작업자, 색 보정 · 스케일바는 화면 스레드
+        const src=await sbFull(j.f);
+        let cv;
+        if(j.bar) cv=sbDrawBar(j.f,src);
+        else { cv=src; if(j.f.wb){ const g=wbGains(j.f.an,sbWbMode(j.f)); if(g) wbApplyInPlace(cv,g); } }
+        blob=await sbEncodePng(cv); }
       try{ await writeOut(j.folder, j.fname, blob); }
       catch(e){
         // 폴더가 사라진 경우만 전체를 멈추고, 파일 하나가 안 써지면(경로가 너무 긺 등) 건너뛰고 나머지를 계속 저장
         if(e&&e.name==='NotFoundError' && j.folder && !(await sbDirAlive(j.folder))) throw Object.assign(new Error('gone'),{gone:true});
         failed.push({name:j.fname, err:e}); return;
       }
-      saved++; sbLoading(true,`저장 중… (${saved}/${sbFiles.length})`);
+      saved++; prog();
     };
     await Promise.all(Array.from({length:Math.min(N,jobs.length)},async()=>{
       while(!_sbCancel && !firstErr && next<jobs.length){ const j=jobs[next++]; try{ await runOne(j); }catch(e){ firstErr=e; } }
@@ -7410,20 +7537,32 @@ function wbModeSeg(mode, call){
 
 // ── 크게 비교 (이름·스케일바 / 저장된 사진 보정 둘 다 사용) ──
 let _wbCmp=null;
+// 크게 보기용 1100px: 원본 전체를 해독하지 않고 작업자에서 바로 1100px로 (압축 없는 TIFF는 필요한 점만 읽음), 줄 맨 앞에
+async function sbBig(f){
+  if(f._big) return f._big;
+  if(f.srcCanvas) return f._big=wbScaled(f.srcCanvas,1100);
+  try{ const d=await sbPoolRun(f.file,false,[1100],true); return f._big=sbBmpCanvas(d.bmps[0]); }
+  catch(e){ return f._big=wbScaled(await sbFull(f),1100); }
+}
+// 2026-12-14 유진: 누르면 너무 느림 → 원본 전체 해독(수십 MB) 대신 1100px만, 창은 바로 열고(작은 미리보기) 선명한 사진은 오는 대로 바꿈
 async function wbOpenCompare(kind,i){
   const f=sbFiles[i]; if(!f) return;
   _wbCmp={kind,i};
-  if(!f._big){ sbLoading(true,'크게 불러오는 중…'); try{ f._big=wbScaled(await sbFull(f),1100); } finally{ sbLoading(false); } }
-  f._bigBefore = f._bigBefore || f._big.toDataURL('image/jpeg',.9);
-  const mode=sbWbMode(f);
-  const after = wbPreviewURL(f._bigCache=(f._bigCache||{}), f._big, f.an, mode, true) || f._bigBefore;
+  wbCmpFill(f);
+  document.getElementById('wbCmpModal').classList.add('open');
+  if(!f._big){ try{ await sbBig(f); }catch(e){ return; } if(_wbCmp&&_wbCmp.i===i&&sbFiles[i]===f) wbCmpFill(f); }
+}
+function wbCmpFill(f){
+  const mode=sbWbMode(f), big=f._big;
+  let before, after;
+  if(big){ f._bigBefore=f._bigBefore||big.toDataURL('image/jpeg',.9); before=f._bigBefore; after=wbPreviewURL(f._bigCache=(f._bigCache||{}), big, f.an, mode, true)||before; }
+  else { f._smBefore=f._smBefore||(f.thSmall?f.thSmall.toDataURL('image/jpeg',.9):f.thumb); before=f._smBefore; after=wbPreviewURL(f._c=(f._c||{}), f.thSmall, f.an, mode, true)||before; }
   const name=f.fname;
   document.getElementById('wbCmpBody').innerHTML=`
     <div class="wb-big"><figure><img src="${f._bigBefore}"><figcaption>보정 전</figcaption></figure><figure><img src="${after}"><figcaption>보정 후 (${WB_MODES[mode]})</figcaption></figure></div>
     <div class="mm-txt" style="font-size:.76rem;">${esc(name)}</div>
     <div class="wb-info">${wbInfoHTML(f.an,mode)}</div>
     ${f.wb?'':'<div class="wb-info">이 사진은 색 보정이 꺼져 있어 원본 그대로 저장돼요.</div>'}`;
-  document.getElementById('wbCmpModal').classList.add('open');
 }
 function closeWbCompare(){ document.getElementById('wbCmpModal').classList.remove('open'); _wbCmp=null; }
 
@@ -7581,7 +7720,7 @@ function renderPptFigs(){
     return `<div class="pf-row${v?' on':''}${f.hideInPpt?' hid':''}"><button class="pf-zoom" onclick="figZoom('${f.id}')" title="크게 보기"><img src="${figThumb(f)}" alt=""><i>${ic('search','ic-sm')}</i></button><div class="pf-nm"><b title="${esc(f.name||'')}">${esc(f.name||'')}</b><small>${f.project?figPtag(f.project):''}${figKindText(figNorm(f))}${at}</small></div>
         <div class="seg-group pf-seg">${[['','안 넣음'],['page','넣기 (한 장)']].map(([k,t])=>`<button class="seg${v===k?' on':''}" onclick="pptSetFig('${f.id}','${k}')">${t}</button>`).join('')}</div>
         <button class="link-btn pf-hide" onclick="pptFigHide('${f.id}',${f.hideInPpt?'false':'true'})">${f.hideInPpt?'다시 보이기':'숨기기'}</button></div>`; };
-  el.innerHTML=`<details class="pf-box"${n||recent.length?' open':''}><summary><b>PPT figure 같이 넣기</b> <span>${list.length?(n?`${n}개 넣음`:'Experiment Schedule · Plate map'):'아직 만든 figure가 없어요'}</span></summary>
+  el.innerHTML=`<details class="pf-box"${n||recent.length?' open':''}><summary><b>Figure 같이 넣기</b> <span>${list.length?(n?`${n}개 넣음`:'Experiment Schedule · Plate map'):'아직 만든 figure가 없어요'}</span></summary>
     ${list.length?`${figProjChips('renderPptFigs()')}<div class="pf-list">${recent.map(row).join('')||'<div class="pf-hint">최근 2주 없음</div>'}</div>
     ${old.length?`<details class="pf-old"${_pfOldOpen?' open':''} ontoggle="_pfOldOpen=this.open"><summary>이전 · 숨긴 figure ${old.length}개</summary><div class="pf-list">${old.map(row).join('')}</div></details>`:''}
 `
@@ -8265,7 +8404,7 @@ function pptPatientSummary(files,th){
     even(dates.length,CP).forEach(([d0,d1])=>{ const dd=dates.slice(d0,d1), present=titles.filter(t=>dd.some(d=>get(t,d)));
      even(present.length,RP).forEach(([r0,r1])=>{
       const ri=present.slice(r0,r1), di=dd.filter(d=>ri.some(t=>get(t,d)));
-      pages.push({kind:'matrix',summary:true,pt,sub:'Summary · 대표 사진 (조건 없는 사진 · 4x 우선)',
+      pages.push({kind:'matrix',summary:true,pt,
         colLabels:di.map(d=>pptFmtDate(d)),rowLabels:ri.map(t=>t.slice(pt.length).trim()||t),
         cells:ri.map(t=>di.map(d=>{ const x=get(t,d); return x?x.f:null; })),
         caps:ri.map(t=>di.map(d=>{ const x=get(t,d); return x?[x.m.passage.toUpperCase(),x.m.day].filter(Boolean).join(' '):''; }))});
@@ -8561,7 +8700,8 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
   const Mv=[...new Set(it.map(x=>x.mg))].sort((a,b)=>magN(a)-magN(b));
   const nRows=lanes.reduce((s,l)=>s+new Set(it.filter(x=>x.lk===l.k).map(x=>x.mg)).size,0);
   if(!force&&Dk.length<2&&nRows>PPTC.maxRows) return null;   // 하루에 well이 많은 사진은 예전 자동 배치가 더 알맞음
-  const dirOf=l=>pptCuts['mdir:'+G+'|'+l.k]==='h'?'h':'v';
+  // 날짜 방향: 실험 전체(cdir) 기본값, 장마다 「이 장 배율 방향」(mdir)으로 바꾼 건 그대로
+  const dirOf=l=>{ const v=pptCuts['mdir:'+G+'|'+l.k]; return v==='h'||(!v&&pptCuts['cdir:'+G]==='h')?'h':'v'; };
   const pick=(f)=>it.filter(f).sort((a,b)=>(a.capT?1:0)-(b.capT?1:0)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
   const dHead=(xs)=>{ const m=xs[0].m, ns=[...new Set(xs.map(x=>x.note||''))], note=ns.length===1?ns[0]:'';
     const r=[{text:pptFmtDate(m.date),options:{color:th.txt}}];
@@ -8584,6 +8724,13 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
           const cols=dc.filter(k=>rs.some(r=>it.some(x=>x.lk===r.l.k&&x.mg===r.m&&x.dk===k)));
           const cells=rs.map(r=>cols.map(k=>{ const v=pick(x=>x.lk===r.l.k&&x.mg===r.m&&x.dk===k).map(x=>x.f); return v.length?v:null; }));
           push(ls,{mdir:'v',rowLabels:rs.map(r=>laneLab(r.l,multi)),colLabels:cols.map(k=>dHead(it.filter(x=>x.dk===k&&rs.some(r=>r.l.k===x.lk&&r.m===x.mg)))),cells}); } }
+    } else if(Mv.length===1){   // 배율 하나 + 날짜 세로: 열 = 조건(well), 행 = 날짜 (2026-12-14 유진: 날짜별도 날짜 방향 고르기)
+      for(let a=0;a<run.length;a+=PPTC.hCols){ const lc=run.slice(a,a+PPTC.hCols), multi=new Set(lc.map(l=>l.c)).size>1;
+        const ds=Dk.filter(k=>it.some(x=>x.dk===k&&lc.some(l=>l.k===x.lk)));
+        let b=0; for(const sz of pptRowChunks(ds.length)){ const rk=ds.slice(b,b+sz); b+=sz;
+          const cols=lc.filter(l=>rk.some(k=>it.some(x=>x.lk===l.k&&x.dk===k)));
+          const cells=rk.map(k=>cols.map(l=>{ const v=pick(x=>x.lk===l.k&&x.dk===k).map(x=>x.f); return v.length?v:null; }));
+          push(cols,{mdir:'h',rowLabels:rk.map(k=>dHead(it.filter(x=>x.dk===k&&cols.some(l=>l.k===x.lk)))),colLabels:cols.map(l=>laneLab(l,multi)||l.c||''),cells}); } }
     } else {   // 가로: 열 = 배율, 행 = 조건 × 날짜
       const units=run.flatMap(l=>Dk.filter(k=>it.some(x=>x.lk===l.k&&x.dk===k)).map(k=>({l,k})));
       for(let a=0;a<Mv.length;a+=PPTC.hCols){ const mc=Mv.slice(a,a+PPTC.hCols), us=units.filter(u=>it.some(x=>x.lk===u.l.k&&x.dk===u.k&&mc.includes(x.mg)));
@@ -8600,20 +8747,24 @@ function pptClassicPlan(g,gi,pt,th,gb,force){
 }
 function pptPackPlan(g,gi,th,r){
   const PER=5, ROWS=3, magN=m=>parseInt(m)||9999;
-  const it=gi.slice().sort((a,b)=>pptCmpArr([a.m.date,a.m.passageVal||0],[b.m.date,b.m.passageVal||0])||pptNatCmp(a.clW||'',b.clW||'')||(a.clWv||0)-(b.clWv||0)||magN(a.m.mag)-magN(b.m.mag)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
+  const it=gi.slice().sort((a,b)=>pptCmpArr([a.m.date,a.m.passageVal||0],[b.m.date,b.m.passageVal||0])||pptNatCmp(a.note||'',b.note||'')||pptNatCmp(a.clW||'',b.clW||'')||(a.clWv||0)-(b.clWv||0)||magN(a.m.mag)-magN(b.m.mag)||(a.m.regionVal||0)-(b.m.regionVal||0)||pptNatCmp(a.f.name,b.f.name));
   const info={}; it.forEach(x=>{ const m=x.m, h=[{text:pptFmtDate(m.date),options:{color:th.txt}}];
     if(m.passage) h.push({text:'  ',options:{color:th.txt}},{text:m.passage.toUpperCase(),options:{color:PPT_P_GREEN,bold:true}});
     if(m.day) h.push({text:'  '+m.day,options:{color:th.txt}});
     if(x.note) h.push({text:'  '+x.note,options:{color:th.txt,fontSize:9}});
     const cap=x.rareCap||x.capT||'';
     info[x.f.id]={head:h,tag:[x.clW,x.noWell?'':x.clWell,cap].filter(Boolean).join(' ')}; });
-  const MAX=PER*ROWS, rem=it.length%MAX, sizes=Array(Math.floor(it.length/MAX)).fill(MAX); if(rem) sizes.push(rem);
-  if(sizes.length>1&&rem&&rem<=2){ const t=MAX+rem; sizes[sizes.length-2]=Math.ceil(t/2); sizes[sizes.length-1]=Math.floor(t/2); }
-  const pages=[], n=sizes.length; let at=0;
-  for(const sz of sizes){ const part=it.slice(at,at+sz), cells=[]; at+=sz;
-    for(let b=0;b<part.length;b+=PER) cells.push(part.slice(b,b+PER).map(x=>[x.f]));
+  // 2026-12-14 유진: 날짜가 바뀌면 새 줄. 같은 날짜 묶음은 남은 칸에 다 들어갈 때만 이어 붙임 (안 들어가면 다음 줄 처음부터)
+  const hk=x=>pptPlain(info[x.f.id].head), runs=[]; it.forEach(x=>{ const l=runs[runs.length-1]; if(l&&hk(l[0])===hk(x)) l.push(x); else runs.push([x]); });
+  const rows=[]; let cur=[];
+  runs.forEach(run=>{ if(cur.length&&cur.length+run.length>PER){ rows.push(cur); cur=[]; }
+    for(let b=0;b<run.length;b+=PER){ const ch=run.slice(b,b+PER); if(cur.length+ch.length>PER){ rows.push(cur); cur=[]; } cur.push(...ch); if(cur.length===PER){ rows.push(cur); cur=[]; } } });
+  if(cur.length) rows.push(cur);
+  const rowPages=[]; for(let b=0;b<rows.length;b+=ROWS) rowPages.push(rows.slice(b,b+ROWS));
+  const pages=[], n=rowPages.length;
+  for(const rs of rowPages){ const cells=rs.map(r=>r.map(x=>[x.f]));
     pages.push({kind:'matrix',classic:true,pack:true,plain:true,fill:true,auto:true,exp:g,pt:g.split(' ')[0],src:it[0].f.name,cut:(gi.find(x=>x.cut)||{}).cut,grp:r.base,baseG:r.base,rareName:r.name||undefined,
-      packInfo:info,fCaps:pptCapMap(gi),nMag:1,nMv:1,msplit:false,laneKeys:[],condT:r.name,memo:'',mdir:'v',lay:'pack',cells,rowLabels:cells.map(()=>''),colLabels:cells[0].map(()=>''),
+      packInfo:info,fCaps:pptCapMap(gi),nMag:1,nMv:1,msplit:false,laneKeys:[],condT:r.name,memo:'',mdir:'v',lay:'pack',cells,rowLabels:cells.map(()=>''),colLabels:Array(Math.max(...cells.map(c=>c.length))).fill(''),
       title:g+(n>1?`  (${pages.length+1}/${n})`:'')}); }
   return pages;
 }
@@ -8637,12 +8788,19 @@ function pptDrawClassic(D,p,th){
     if(mt) D.text(p.memo,mx,my,mw,mh,{fontSize:11,color:'000000',align:'center',valign:'middle',fill:{color:'F2F2F2'}}); else if(D.edit) D.text('메모를 쓰려면 누르기',mx,my,mw,mh,{fontSize:9,color:'A3A3A3',align:'center',valign:'middle'});
     if(D.zone) D.zone('memo',{},mx,my,mw,mh,p.memo||''); }
   const hH=0.27*2.54, hY=y0-hH-0.03*2.54;
-  if(p.pack){ const pitch=C.h+hH+0.03*2.54+C.gy, py=C.y3-0.10*2.54;
+  if(p.pack){ const pitch=C.h+hH+0.03*2.54+C.gy, py=C.y3-0.10*2.54, qOf=c=>{ const f=arrOf(c)[0]; return f&&p.packInfo&&p.packInfo[f.id]||null; };
+    // 같은 날짜가 이어진 칸들 위에 날짜는 한 번만 (칸마다 되풀이하지 않음), 여러 칸이면 아래 가는 줄
+    p.cells.forEach((row,r)=>{ const hy=py+r*pitch-hH-0.03*2.54; let c=0;
+      while(c<row.length){ const q=qOf(row[c]), k=q&&q.head?pptPlain(q.head):''; let e=c+1;
+        while(k&&e<row.length){ const q2=qOf(row[e]); if(!q2||!q2.head||pptPlain(q2.head)!==k) break; e++; }
+        if(k){ const hx=C.x0+c*(C.w+C.gx), hw=(e-c)*(C.w+C.gx)-C.gx;
+          D.text(q.head,hx,hy,hw,hH,{fontSize:12,bold:true,color:th.txt,align:'center',valign:'middle'});
+          if(e-c>1) D.text('',hx+0.15,hy+hH-0.01,hw-0.3,0.03,{fill:{color:th.sub}}); }
+        c=e; } });
     p.cells.forEach((row,r)=>row.forEach((cell,c)=>{ const f=arrOf(cell)[0], cx=C.x0+c*(C.w+C.gx), y=py+r*pitch;
       if(D.zone) D.zone('cell',{r,c},cx,y,C.w,C.h);
       if(!f) return;
       const q=(p.packInfo&&p.packInfo[f.id])||{}, iw=Math.min(C.w,C.h/f.aspect), ih=iw*f.aspect, ix=cx+(C.w-iw)/2, iy=y+(C.h-ih)/2;
-      if(q.head) D.text(q.head,cx,y-hH-0.03*2.54,C.w,hH,{fontSize:12,bold:true,color:th.txt,align:'center',valign:'middle'});
       D.image(f,ix,iy,iw,ih);
       const mg=pptMagOf(f); if(mg) pptBadge(D,mg,ix,iy,iw);
       if(q.tag){ const tw=Math.min(iw*0.8,q.tag.length*0.125+0.2); D.text(q.tag,ix,iy,tw,0.34,{fontSize:7,color:'000000',align:'center',valign:'middle',fill:{color:'FFFFFF'}}); }
@@ -8783,7 +8941,10 @@ function pptSeg(label,opts){
   return `<span class="pl-seg"><span class="pl-sl">${label}</span><span class="pl-sb">${opts.map(([t,on,act,tip])=>`<button type="button" class="${on?'on':''}" aria-pressed="${on?'true':'false'}" onclick="${act}" title="${esc(tip||'')}">${t}</button>`).join('')}</span></span>`;
 }
 function pptSetDir(i,v){ const p=pptLastPages[i]; if(!p||!p.laneKeys||(p.mdir==='h')===(v==='h')) return;
-  p.laneKeys.forEach(k=>{ const q='mdir:'+p.grp+'|'+k; if(v) pptCuts[q]=v; else delete pptCuts[q]; }); savePptCuts(); pptLayRender(); }
+  const def=pptCuts['cdir:'+p.grp]==='h'?'h':'';
+  p.laneKeys.forEach(k=>{ const q='mdir:'+p.grp+'|'+k; if((v||'')===def) delete pptCuts[q]; else pptCuts[q]=v||'v'; }); savePptCuts(); pptLayRender(); }
+// 날짜별 배치의 날짜 방향 (실험 전체): 가로 → 열 = 날짜 / 세로 ↓ 행 = 날짜. 장마다 바꾼 건 지움
+function pptSetCdir(g,v){ if(v) pptCuts['cdir:'+g]=v; else delete pptCuts['cdir:'+g]; Object.keys(pptCuts).forEach(k=>{ if(k.startsWith('mdir:'+g+'|')) delete pptCuts[k]; }); savePptCuts(); pptLayRender(); }
 function pptSetRare(g,v){ if(v) pptCuts['rare:'+g]=v; else delete pptCuts['rare:'+g]; savePptCuts(); pptLayRender(); }
 // 슬라이드 아래: 그 장에만 해당하는 것
 function pptRowsCtl(p){
@@ -8800,6 +8961,7 @@ function pptExpBar(p,pages){
   if(isT||ps.some(x=>x.tableOK)) out.push(pptSeg('배치',[['날짜별',!isT,`pptSetView('${q}','')`,'한 장에 한 조건, 열 = 날짜, 행 = 배율'],['조건 비교 표',isT,`pptSetView('${q}','table')`,'행 = 날짜, 열 = 조건 × well']]));
   if(ps.some(x=>x.nMag>1)){ const sp=main.some(x=>x.msplit); out.push(pptSeg('배율',[['한 장에 같이',!sp,`pptSetMsplit('${q}',0)`,'4x, 10x, 20x를 같은 장에'],['배율마다 따로 장',sp,`pptSetMsplit('${q}',1)`,'4x 장, 10x 장, 20x 장으로 나눔']])); }
   if(isT) out.push(pptSeg('날짜 방향',[['세로 ↓',pptCuts['tdir:'+G]!=='h',`pptSetTdir('${q}','')`,'행 = 날짜, 열 = 조건 × well'],['가로 →',pptCuts['tdir:'+G]==='h',`pptSetTdir('${q}','h')`,'행 = 조건 × well, 열 = 날짜']]));
+  else if(ps.some(x=>x.classic)){ const h=pptCuts['cdir:'+G]==='h'; out.push(pptSeg('날짜 방향',[['세로 ↓',h,`pptSetCdir('${q}','h')`,'행 = 날짜'],['가로 →',!h,`pptSetCdir('${q}','')`,'열 = 날짜']])); }
   if(isT&&pptCuts['tdir:'+G]!=='h'){ const set=+pptCuts['unit:'+G]||0; out.push(pptSeg('한 줄 사진',[['자동',!set,`pptSetUnit('${q}',0)`,'열 수에 맞게']].concat([3,6,9].map(u=>[u+'장',set===u,`pptSetUnit('${q}',${u})`,'한 줄에 '+u+'장'])))); }
   const rn=ps.some(x=>x.rareName||Object.keys(x.fCaps||{}).length)?['특이사항']:[];
   if(rn.length){ const cell=pptCuts['rare:'+G]==='cell'; out.push(pptSeg(esc(rn.join(', ')),[['따로 장',!cell,`pptSetRare('${q}','')`,'이 실험 뒤에 따로 장으로'],['같은 칸',cell,`pptSetRare('${q}','cell')`,'같은 날짜, 같은 well 칸에 넣고 사진 아래 글자']])); }
@@ -8814,9 +8976,9 @@ function pptPlanAll(){
   const dark=pptDark!==null?pptDark:(model.fields['채널']||[]).some(v=>v&&v!=='BF');
   const named=pptPlanAuto(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
   const picked=pptPickPlan(dark?PPT_TH.dark:PPT_TH.light);   // 예전 pptPlanNamed(열 개수 · 배치 설정)는 코드만 남김
-  // 환자 요약은 그 환자 슬라이드들 맨 앞에
+  // 환자 요약은 그 환자 슬라이드들 맨 앞에 (2026-12-14 유진). 미리보기에서 앞 환자 묶음에 붙어 보이던 건 Summary 머리 줄을 따로 달아서 해결
   const sums=pptPatientSummary(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
-  Object.keys(sums).forEach(pt=>{ const i=named.findIndex(p=>(p.exp||p.title).startsWith(pt+' ')); named.splice(i<0?named.length:i,0,...sums[pt]); });
+  Object.keys(sums).forEach(pt=>{ const i=named.findIndex(p=>!p.summary&&(p.exp||p.title||'').startsWith(pt+' ')); named.splice(i<0?named.length:i,0,...sums[pt]); });
   const figPages=pptFigEntries('page').map(e=>({kind:'flow',fig:true,title:e.name,nc:1,nr:1,colMajor:false,cells:[{f:e,cap:''}]}));
   let pages=figPages.concat(named,model.recs.length?pptPlanAux(model,pptLay):[],picked);
   const live=new Set(pptAllFiles()), md=d=>d.slice(2,4)+'.'+d.slice(4,6);
@@ -9164,7 +9326,7 @@ function pptDrawMatrix(D,p,th){
     colW=Math.min(colW,PPTC.w,PPTC.h/mA); }   // 사진이 적어도 커지지 않음, 열 · 행이 많아 안 들어가면(9열 표 등) 그때만 줄어듦
   if(D.cw) D.cw(colW);
   const gridW=labW+labG+nc*colW+(nc-1)*gap, totalH=nb*(hdH+hdG)+colW*nb*rowA.reduce((s,a)=>s+a,0)+gap*nb*(nr-1)+bgap*(nb-1)+brk*nBrk+gTot;
-  const left=PPTG.gridX+(p.fill?Math.max(0,(fullW-gridW)/2):0), x0=left+labW+labG;   // 꽉 채우기 장은 가운데로
+  const left=PPTG.gridX, x0=left+labW+labG;   // 모든 장 왼쪽 위부터 (2026-12-14 유진: 가운데 · 왼쪽 섞여 있던 것 통일)
   let y=gridTop;   // 제목 바로 아래부터 (세로 가운데로 내리지 않음)
   const fsH=p.fill?Math.max(8,Math.min(12,colW*2.6)):13;   // 사진이 작으면 머리 글자도 작게
   bands.forEach(([c0,c1],bi)=>{
@@ -9224,7 +9386,7 @@ function pptDrawFlow(D,p,th){
   const sumA=rowA.reduce((s,a)=>s+a,0);
   const colW=Math.min((fullW-(nc-1)*gap)/nc,(availH-capH*nr-rg*(nr-1))/sumA);
   const gridW=nc*colW+(nc-1)*gap, totalH=colW*sumA+capH*nr+rg*(nr-1);
-  const left=PPTG.gridX+(fullW-gridW)/2, top=gridTop;
+  const left=PPTG.gridX+(p.fig?(fullW-gridW)/2:0), top=gridTop;   // Figure 한 장만 가운데, 사진 칸은 다른 장처럼 왼쪽부터
   const rowY=[]; let yy=top; for(let r=0;r<nr;r++){ rowY.push(yy); yy+=colW*rowA[r]+capH+rg; }
   p.cells.forEach((cell,i)=>{
     const {c,r}=pos(i), x=left+c*(colW+gap), rh=colW*rowA[r], ih=colW*cell.f.aspect, iy=rowY[r]+(rh-ih)/2;
@@ -9356,7 +9518,7 @@ function pptLayRender(fromHist){
   h+=`<div class="pl-sum"><span>슬라이드 <b>${pages.length}</b>장${notes.length?' · '+notes.join(' · '):''}</span></div>`;
   const used=new Set(pages.flatMap(pptPageFiles)), tray=pptFiles.filter(f=>!used.has(f));
   h+=`<div class="pl-thumbs">`+pages.map((p,i)=>{ const edit=p.key===pptEdKey, D=pptHtmlBackend(edit); pptRenderPage(D,p,th);
-    const bar=(p.auto&&!p.pick&&(i===0||(pages[i-1].baseG||pages[i-1].grp)!==(p.baseG||p.grp))?pptExpBar(p,pages):'')+(p.pick&&(i===0||pages[i-1].pick!==p.pick)?`<div class="pk-tag">골라 만든 장${p.pickName?': '+esc(p.pickName):''} <button class="link-btn" onclick="pptPickOpen('${p.pick}')">사진 다시 고르기</button></div>`:'');
+    const bar=(p.summary&&(i===0||!pages[i-1].summary||pages[i-1].pt!==p.pt)?`<div class="pl-exp"><b>${esc(p.pt||'')} Summary</b><span class="pl-mut">${pages.filter(x=>x.summary&&x.pt===p.pt).length}장</span></div>`:'')+(p.auto&&!p.pick&&(i===0||(pages[i-1].baseG||pages[i-1].grp)!==(p.baseG||p.grp))?pptExpBar(p,pages):'')+(p.pick&&(i===0||pages[i-1].pick!==p.pick)?`<div class="pk-tag">골라 만든 장${p.pickName?': '+esc(p.pickName):''} <button class="link-btn" onclick="pptPickOpen('${p.pick}')">사진 다시 고르기</button></div>`:'');
     if(edit) return bar+`<div class="pl-edwrap" id="plEd">
       <div class="pl-edbar"><b>${i+1}번 슬라이드 고치는 중</b>
 
@@ -10207,6 +10369,7 @@ function _dyRecText(lg){
   if(lg.plate) parts.push(lg.plate);
   if(lg.finalWells) parts.push(wellTxt(lg.finalWells,lg.domes));
   if(lg.stocks) parts.push(lg.stocks+' vial');
+  if(lg.pellets) parts.push(lg.pellets+' pellet');
   return parts.join(' · ');
 }
 function _dyDayRecs(ds){
@@ -13119,7 +13282,7 @@ const NEWS={id:'2026-12-03a', date:'2026-12-03', days:7, notices:[['꽃 · 응�
   ['<b>프로젝트 여러 개</b>','라인 프로젝트 칩을 누르면 목록에서 골라요'],
   ['<b>Plate map</b>','Branch 기록에도. 다른 기록은 줄에 마우스를 올리거나 기록 수정 창에서'],
   ['<b>세포 풀어주기</b>','겹친 세포를 광장에 풀어 두면 아무나 데려가요 (풀기 하루 5 · 데려가기 하루 4)'],
-  ['<b>PPT figure</b>','같은 약 농도는 범례 한 줄로 묶어요. Plate map을 틀로 저장해 두고 불러와요'],
+  ['<b>Figure</b>','같은 약 농도는 범례 한 줄로 묶어요. Plate map을 틀로 저장해 두고 불러와요'],
   ['<b>게임 이어하기</b>','창을 닫아도 하던 판이 남아요'],
   ['<b>미니게임</b>','세포 · 광장 › 게임. 7일마다 바뀌고 광장 순위가 있어요'],
   ['<b>세포 · 광장</b>','한 창으로 합쳤어요. 왼쪽 광장 칸을 누르면 열려요'],
@@ -13332,10 +13495,10 @@ let _cntOpen=null;   // 세포 수를 고르는 중인 용도 id
 let cntHist=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
 function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); }
 function cntHistAdd(){ const r=cntCompute(cntSt,cntPurps); if(!r.ok) return toast(cntSt.src==='n'?'세포 수를 넣어 주세요.':'Live 합계를 넣어 주세요.',{warn:true});
-  cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n}))});
+  cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n,eq:!!p.eq}))});
   cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); }
 function cntHistLoad(id){ const h=cntHist.find(x=>x.id===id); if(!h) return; Object.assign(cntSt,{src:h.src||'c',cells:h.cells||'',ce:h.ce||6,sq:h.sq,mode:h.mode,live:h.live||'',dead:h.dead||'',total:h.total||'',vol:h.vol||'',vu:h.vu||'mL',name:h.name||'',nameFree:false});
-  (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; } });
+  (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; p.eq=!!q.eq; } });
   (h.purps||[]).forEach(q=>{ if(!cntPurps.some(p=>p.id===q.id||p.name===q.name)) cntPurps.push(Object.assign({},q,{id:q.id||uid()})); });
   cntSave(); cntSavePurps(); renderCnt(); window.scrollTo({top:0,behavior:'smooth'}); }
 function cntHistDel(id){ cntHist=cntHist.filter(x=>x.id!==id); cntHistSave(); cntHistRender(); }
@@ -13388,14 +13551,18 @@ function cntCompute(st,purps){
   return cntSplit(r,purps);
 }
 // 용도별: 위에서부터 차례로 떼어 감
+// 「똑같이」(p.eq): 다른 용도에 쓰고 남은 세포를 개수만큼 똑같이 (2026-12-14 유진: 튜브 4개로 똑같이 나눠 담기)
 function cntSplit(r,purps){
   let leftCells=r.total, leftUL=r.hasVol?r.volML*1000:NaN;
-  r.rows=(purps||[]).map(p=>{
-    const per=(+p.m||0)*Math.pow(10,+p.e||0), n=Math.max(0,parseInt(p.n)||0), need=per*n;
+  const P=purps||[], nOf=p=>Math.max(0,parseInt(p.n)||0), fixed=P.filter(p=>!p.eq).reduce((a,p)=>a+(+p.m||0)*Math.pow(10,+p.e||0)*nOf(p),0), eqN=P.filter(p=>p.eq).reduce((a,p)=>a+nOf(p),0);
+  const perEq=r.hasTot&&eqN>0?Math.max(0,(r.total-fixed)/eqN):NaN;
+  r.rows=P.map(p=>{
+    const per=p.eq?perEq:(+p.m||0)*Math.pow(10,+p.e||0), n=nOf(p), need=per*n;
     const ulPer=r.conc>0?per/r.perUL:NaN, ul=r.conc>0?need/r.perUL:NaN;
     const max=r.hasTot&&per>0?Math.floor((leftCells+1e-6)/per):NaN;
-    const row={id:p.id,name:p.name,unit:p.unit,per,n,need,ulPer,ul,max,short:false};
-    if(r.hasTot){ row.short=need>0&&need>leftCells+Math.abs(leftCells)*1e-9+1e-6; leftCells-=need; if(r.hasVol) leftUL-=cntULn(ul||0); row.leftCells=leftCells; }
+    const row={id:p.id,name:p.name,unit:p.unit,per,n,need,ulPer,ul,max,short:false,eq:!!p.eq};
+    if(p.eq&&r.hasTot&&n>0&&!(per>0)) row.short=true;
+    if(r.hasTot&&isFinite(need)){ row.short=row.short||need>0&&need>leftCells+Math.abs(leftCells)*1e-9+1e-6; leftCells-=need; if(r.hasVol) leftUL-=cntULn(ul||0); row.leftCells=leftCells; }
     return row; });
   r.leftCells=leftCells; r.leftUL=leftUL;
   return r;
@@ -13416,7 +13583,7 @@ function cntText(r){
   }
   const rows=(r.rows||[]).filter(x=>x.n>0&&x.per>0);
   if(rows.length) a.push('');
-  rows.forEach(x=>{ a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}`);
+  rows.forEach(x=>{ a.push(`${x.name} ${x.n} ${x.unit} × ${cntSci(x.per)} = ${cntSci(x.need)}${x.eq?' (똑같이)':''}`);
     if(r.conc>0) a.push(`  ${x.n>1?`${x.unit}당 ${cntVol(x.ulPer)} · `:''}합 ${cntVol(x.ul)}`); });
   if(r.hasTot&&rows.length) a.push(r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자람`:`남음 ${cntSci(r.leftCells)}`+(r.hasVol?` (${cntVol(Math.max(0,r.leftUL))})`:''));
   return a.join('\n'); }
@@ -13473,16 +13640,16 @@ function cntOut(){
 }
 function cntRowsHtml(r){
   const R={}; (r.rows||[]).forEach(x=>R[x.id]=x);
-  const html=cntPurps.map((p,i)=>{ const x=R[p.id]||{}, open=_cntOpen===p.id, per=(+p.m||0)*Math.pow(10,+p.e||0);
+  const html=cntPurps.map((p,i)=>{ const x=R[p.id]||{}, open=_cntOpen===p.id, per=p.eq?x.per:(+p.m||0)*Math.pow(10,+p.e||0);
     const res=r.ok&&!(r.conc>0)&&r.hasTot&&r.total>0?`<span class="cnt-res${x.short?' short':''}"><b>${cntSci(x.need||0)}</b>${x.short?`<small>모자라요${isFinite(x.max)?` · ${Math.max(0,x.max)}개까지`:''}</small>`:''}</span>`
       :!r.ok||!(r.conc>0)?'<span class="cnt-res nil">-</span>'
       :`<span class="cnt-res${x.short?' short':''}"><b>${cntVol(x.ul)}</b>${x.n>1?`<small>${p.unit}당 ${cntVol(x.ulPer)}</small>`:''}${x.short?`<small>모자라요${isFinite(x.max)?` · ${Math.max(0,x.max)}개까지`:''}</small>`:''}${x.ulPer<2&&x.n>0?'<small>2 µL보다 적어요 · 희석 고려</small>':''}</span>`;
     return `<div class="cnt-p${open?' open':''}">
       <div class="cnt-pr"><span class="cnt-pmove"><button onclick="cntMove(${i},-1)" ${i?'':'disabled'} title="위로">▲</button><button onclick="cntMove(${i},1)" ${i<cntPurps.length-1?'':'disabled'} title="아래로">▼</button></span>
         <input class="cnt-pname" value="${esc(p.name)}" onchange="cntPSet('${p.id}','name',this.value.trim()||'용도')">
-        <button class="cnt-per" onclick="_cntOpen=_cntOpen==='${p.id}'?null:'${p.id}';cntOut()">${esc(cntSci(per))}<small>/ ${esc(p.unit)}</small></button>
+        <button class="cnt-per${p.eq?' eq':''}" onclick="_cntOpen=_cntOpen==='${p.id}'?null:'${p.id}';cntOut()">${p.eq&&!isFinite(per)?'-':esc(cntSci(per))}<small>/ ${esc(p.unit)}</small></button>
         <span class="cnt-step"><button onclick="cntPSet('${p.id}','n',Math.max(0,${+p.n||0}-1))">−</button><input class="cnt-n" type="number" inputmode="numeric" min="0" step="1" value="${+p.n||0}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="cntPSet('${p.id}','n',Math.max(0,parseInt(this.value)||0))"><button onclick="cntPSet('${p.id}','n',${+p.n||0}+1)">+</button><i>${esc(p.unit)}</i></span>
-        ${r.ok&&r.hasTot&&r.total>0&&per>0?`<button class="link-btn cnt-max" onclick="cntFill('${p.id}')" title="남은 세포로 되는 만큼">되는 만큼</button>`:''}
+        <span class="cnt-max"><button class="cnt-eqb${p.eq?' on':''}" aria-pressed="${p.eq?'true':'false'}" onclick="cntPSet('${p.id}','eq',${!p.eq})" title="남은 세포를 개수만큼 똑같이">똑같이</button>${!p.eq&&r.ok&&r.hasTot&&r.total>0&&per>0?`<button class="link-btn" onclick="cntFill('${p.id}')" title="남은 세포로 되는 만큼">되는 만큼</button>`:''}</span>
         ${res}<button class="tbl-btn" onclick="cntDelPurp('${p.id}')" title="빼기">${ic('x','ic-sm')}</button></div>
       ${open?`<div class="cnt-pick"><div><small>앞 숫자</small>${CNT_MAN.map(m=>`<button class="cnt-chip${+p.m===m?' on':''}" onclick="cntPSet('${p.id}','m',${m})">${m}</button>`).join('')}</div>
         <div><small>× 10의</small>${CNT_EXP.map(e=>`<button class="cnt-chip${+p.e===e?' on':''}" onclick="cntPSet('${p.id}','e',${e})">${cntPow(e)}</button>`).join('')}</div>
@@ -13491,17 +13658,164 @@ function cntRowsHtml(r){
   const left=r.ok&&r.hasTot&&r.total>0&&(r.rows||[]).some(x=>x.n>0)?`<div class="cnt-left${r.leftCells<-1e-6?' short':''}">${r.leftCells<-1e-6?`${cntSci(-r.leftCells)}개 모자라요`:`남는 세포 <b>${cntSci(r.leftCells)}</b>${r.hasVol?` · <b>${cntVol(Math.max(0,r.leftUL))}</b>`:''}`}</div>`:'';
   return html+left;
 }
-function cntPSet(id,k,v){ const p=cntPurps.find(x=>x.id===id); if(!p) return; p[k]=v; cntSavePurps(); cntOut(); }
+function cntPSet(id,k,v){ const p=cntPurps.find(x=>x.id===id); if(!p) return; p[k]=v; if(k==='m'||k==='e') p.eq=false; if(k==='eq'&&v&&!(+p.n>0)) p.n=1; cntSavePurps(); cntOut(); }
 function cntMove(i,d){ const j=i+d; if(j<0||j>=cntPurps.length) return; const [p]=cntPurps.splice(i,1); cntPurps.splice(j,0,p); cntSavePurps(); cntOut(); }
 // 되는 만큼: 다른 용도(위 · 아래 모두)에 쓰기로 한 세포를 뺀 나머지로 이 용도를 몇 개 (11-28 유진: 여러 줄 다 누르면 모자라던 것)
 function cntFill(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; const r=cntCompute(cntSt,cntPurps); if(!r.ok||!r.hasTot) return;
   const per=(+p.m||0)*Math.pow(10,+p.e||0); if(!(per>0)) return;
-  const others=cntPurps.filter(x=>x.id!==id).reduce((a,x)=>a+(+x.m||0)*Math.pow(10,+x.e||0)*(+x.n||0),0), avail=r.total-others;
+  const others=cntPurps.filter(x=>x.id!==id&&!x.eq).reduce((a,x)=>a+(+x.m||0)*Math.pow(10,+x.e||0)*(+x.n||0),0), avail=r.total-others;
   p.n=Math.max(0,Math.floor(avail/per+1e-9)); if(avail<per) toast(avail>0?'남은 세포로는 1개도 안 돼요':'남은 세포가 없어요',{warn:true}); cntSavePurps(); cntOut(); }
 function cntZero(){ cntPurps.forEach(p=>p.n=0); cntSavePurps(); cntOut(); }
 function cntAddPurp(){ const i=document.getElementById('cntNewP'), v=(i&&i.value||'').trim(); if(!v) return toast('용도 이름을 적어 주세요.',{warn:true});
   const seed=/seed|시딩|well|org|caf|pf/i.test(v); cntPurps.push({id:uid(),name:v,unit:/stock/i.test(v)?'vial':/pellet/i.test(v)?'tube':seed?'well':'vial',m:1,e:/stock|pellet/i.test(v)?6:5,n:1}); _cntOpen=cntPurps[cntPurps.length-1].id; cntSavePurps(); renderCnt(); }
 function cntDelPurp(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; if(!CNT_DEF.some(d=>d.id===id)&&!confirm(`「${p.name}」 용도를 뺄까요?`)) return; cntPurps=cntPurps.filter(x=>x.id!==id); cntSavePurps(); cntOut(); }
+// ══════════════════════════════════════════
+//  Pellet 박스 (2026-12-14 유진): 프로젝트마다 박스 이름 · 칸 수를 정하고, Pellet 기록을 끌어다(폰은 눌러서) 넣어 얼마나 찼는지 봄
+//  Pellet = 액션이 Pellet인 기록의 Pellet 수만큼 튜브(칸). 오늘 작업 위 「Pellet 후처리」는 최근 14일 박스에 안 넣은 튜브가 있는 기록
+// ══════════════════════════════════════════
+let _pelProj=''; try{ _pelProj=localStorage.getItem('orgPelProj')||''; }catch(e){}
+let _pelSel=null;   // 폰: 누른 Pellet → 박스를 누르면 넣음 ({log} 기록의 남은 튜브 전부 / {key,from} 튜브 하나)
+let _pelView='box'; try{ _pelView=localStorage.getItem('orgPelView')||'box'; }catch(e){}
+function savePelBoxes(){ try{ localStorage.setItem('orgPelletBoxes',JSON.stringify(pelletBoxes)); }catch(e){} cloudPushDebounced(); }
+// 함수 선언으로 (updateUI가 페이지를 읽는 중에 먼저 불러도 되게)
+// 칸 하나 = Pellet 튜브 하나. 키는 「기록 id#번호」(기록의 Pellet 수만큼, 없으면 1개). 튜브마다 Cell 수 · 용도는 기록의 pelT[번호]에 (12-14 유진)
+function pelIsLog(lg){ return /pellet/i.test(lg.action||''); }
+function pelLogs(){ return logs.filter(pelIsLog).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0)); }
+function pelN(lg){ return Math.max(1,Math.min(200,parseInt(lg.pellets)||1)); }
+function pelKeys(lg){ return Array.from({length:pelN(lg)},(_,i)=>lg.id+'#'+(i+1)); }
+function pelSplit(key){ key=String(key); const i=key.lastIndexOf('#'); return i<0?{id:key,k:1}:{id:key.slice(0,i),k:parseInt(key.slice(i+1))||1}; }
+function pelLogOf(key){ const id=pelSplit(key).id; return logs.find(x=>x.id===id)||null; }
+function pelBoxOf(key){ return pelletBoxes.find(b=>(b.items||[]).includes(key)); }
+function pelFree(lg){ return pelKeys(lg).filter(k=>!pelBoxOf(k)); }
+function pelMeta(key){ const q=pelSplit(key), lg=logs.find(x=>x.id===q.id); return (lg&&lg.pelT&&lg.pelT[q.k])||{}; }
+function pelSetMeta(key,f,v){ const q=pelSplit(key), lg=logs.find(x=>x.id===q.id); if(!lg) return; v=String(v==null?'':v).trim();
+  const T=Object.assign({},lg.pelT), m=Object.assign({},T[q.k]); if(v) m[f]=v; else delete m[f];
+  if(Object.keys(m).length) T[q.k]=m; else delete T[q.k];
+  if(Object.keys(T).length) lg.pelT=T; else delete lg.pelT;
+  saveData(); }
+// Pellet 수를 줄이면 넘치는 튜브는 박스 · 메모에서 뺌
+function pelTrim(lg){ if(!lg) return; const n=pelN(lg); let ch=false;
+  pelletBoxes.forEach(b=>{ const it=(b.items||[]).filter(key=>{ const q=pelSplit(key); return !(q.id===lg.id&&q.k>n); }); if(it.length!==(b.items||[]).length){ b.items=it; ch=true; } });
+  if(lg.pelT){ Object.keys(lg.pelT).forEach(k=>{ if(+k>n) delete lg.pelT[k]; }); if(!Object.keys(lg.pelT).length) delete lg.pelT; }
+  if(ch) savePelBoxes(); }
+function pelInfo(lg){ const l=lines.find(x=>x.id===lg.lineId), d=String(lg.date||'');
+  return {l, name:l?lineTag(l):'(지운 라인)', pt:l?l.patientId:'?', type:l?l.type:'', projs:l?lineProjs(l):[], md:d.slice(5).replace('-','.'), ymd:d.slice(2).replace(/-/g,'.'), p:lg.passage!=null&&lg.passage!==''?'P'+String(lg.passage).replace(/^p/i,''):'', d:lg.dayInfo||''}; }
+function pelPut(boxId,key){
+  const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return false;
+  if((b.items||[]).includes(key)) return true;
+  if((b.items||[]).length>=b.cap) { toast('박스가 꽉 찼어요',{warn:true}); return false; }
+  pelletBoxes.forEach(x=>{ if(x.items) x.items=x.items.filter(i=>i!==key); });
+  b.items=(b.items||[]).concat([key]); b.ts=Date.now(); savePelBoxes(); return true;
+}
+// 기록 하나의 안 넣은 튜브를 들어가는 만큼 한꺼번에
+function pelPutLog(boxId,lgId){
+  const b=pelletBoxes.find(x=>x.id===boxId), lg=logs.find(x=>x.id===lgId); if(!b||!lg) return 0;
+  const free=pelFree(lg), room=Math.max(0,b.cap-(b.items||[]).length), put=free.slice(0,room);
+  if(!put.length){ toast('박스가 꽉 찼어요',{warn:true}); return 0; }
+  b.items=(b.items||[]).concat(put); b.ts=Date.now(); savePelBoxes();
+  if(put.length<free.length) toast(`${put.length}개만 들어갔어요 (${free.length-put.length}개 남음)`,{warn:true});
+  return put.length; }
+function pelOut(boxId,key){ const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return; b.items=(b.items||[]).filter(i=>i!==key); b.ts=Date.now(); savePelBoxes(); pelRefresh(); }
+function pelRefresh(){ if(curTab==='pel') renderPel(); renderPelBanner(); }
+function pelDrag(e,d){ e.dataTransfer.setData('text/plain',JSON.stringify(d)); e.dataTransfer.effectAllowed='move'; }
+function pelOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
+function pelLeave(e){ e.currentTarget.classList.remove('over'); }
+function pelMove(d,boxId){ if(!d) return;
+  if(d.log){ if(boxId) pelPutLog(boxId,d.log); }
+  else if(d.key){ if(boxId) pelPut(boxId,d.key); else if(d.from){ const b=pelletBoxes.find(x=>x.id===d.from); if(b){ b.items=b.items.filter(i=>i!==d.key); b.ts=Date.now(); savePelBoxes(); } } } }
+function pelDrop(e,boxId){ e.preventDefault(); e.currentTarget.classList.remove('over'); let d=null; try{ d=JSON.parse(e.dataTransfer.getData('text/plain')); }catch(er){}
+  pelMove(d,boxId); _pelSel=null; pelRefresh(); }
+function pelTapItem(d){ _pelSel=_pelSel&&JSON.stringify(_pelSel)===JSON.stringify(d)?null:d; renderPel(); }
+function pelTapBox(boxId){ if(!_pelSel) return; pelMove(_pelSel,boxId); _pelSel=null; pelRefresh(); }
+function pelSetProj(p){ _pelProj=p; try{ localStorage.setItem('orgPelProj',p); }catch(e){} renderPel(); }
+function pelSetView(v){ _pelView=v; try{ localStorage.setItem('orgPelView',v); }catch(e){} renderPel(); }
+// 박스 고르기 칸: 기록 하나(log)면 남은 튜브 전부, 튜브 하나(key)면 그것만
+function pelPick(sel,lgId,key){ const v=sel.value; sel.value=''; if(!v) return; if(v==='__new'){ pelBoxOpen('',lgId,key); return; } if(key?pelPut(v,key):pelPutLog(v,lgId)) pelRefresh(); }
+function pelBoxOpts(lg){ const pj=pelInfo(lg).projs, bs=pelletBoxes.slice().sort((a,b)=>(pj.includes(b.proj)?1:0)-(pj.includes(a.proj)?1:0)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+  return `<option value="">박스에 넣기</option>${bs.map(b=>`<option value="${esc(b.id)}"${(b.items||[]).length>=b.cap?' disabled':''}>${esc(b.name)}${b.proj?' · '+esc(b.proj):''} (${(b.items||[]).length}/${b.cap})</option>`).join('')}<option value="__new">+ 새 박스</option>`; }
+// 박스 만들기 · 고치기 (바깥 눌러도 안 닫힘: 저장 · 취소 · 지우기만)
+let _pelEd=null;
+function pelBoxOpen(id,addLg,addKey){
+  const b=id?pelletBoxes.find(x=>x.id===id):null, lg=addLg?logs.find(x=>x.id===addLg):null, pj=b?b.proj:(lg?(pelInfo(lg).projs[0]||''):(_pelProj&&_pelProj!=='-'?_pelProj:''));
+  _pelEd={id:id||'',addLg:addLg||'',addKey:addKey||''};
+  let m=document.getElementById('pelBoxModal'); if(!m){ m=document.createElement('div'); m.id='pelBoxModal'; m.className='modal'; document.body.appendChild(m); }
+  const ps=projectsAll(); if(pj&&!ps.includes(pj)) ps.push(pj);
+  m.innerHTML=`<div class="mbox" style="width:420px;"><h2>${b?'박스 고치기':'새 Pellet 박스'}</h2>
+    <div class="mscroll pel-form">
+      <label>이름<input id="pelBName" value="${esc(b?b.name:'')}" placeholder="예: Project 3 RNA" onkeydown="if(event.key==='Enter')pelBoxSave()"></label>
+      <label>프로젝트<select id="pelBProj"><option value="">프로젝트 없음</option>${ps.map(p=>`<option${p===pj?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+      <label>칸 수<span class="pel-caps"><input id="pelBCap" type="number" inputmode="numeric" min="1" max="100" value="${b?b.cap:12}">${[6,9,12,24,81].map(n=>`<button type="button" class="cnt-chip" onclick="document.getElementById('pelBCap').value=${n}">${n}</button>`).join('')}</span></label>
+      <label>메모<input id="pelBMemo" value="${esc(b&&b.memo||'')}" placeholder="예: RNA-seq용"></label>
+    </div>
+    <div class="mfoot">${b?`<button class="btn btn-out" onclick="pelBoxDel()">${ic('trash','ic-sm')}지우기</button>`:''}<button class="btn btn-out" onclick="pelBoxClose()">취소</button><button class="btn btn-pri" onclick="pelBoxSave()">저장</button></div></div>`;
+  m.classList.add('open'); setTimeout(()=>{ const x=document.getElementById('pelBName'); if(x&&!b) x.focus(); },30);
+}
+function pelBoxClose(){ const m=document.getElementById('pelBoxModal'); if(m) m.classList.remove('open'); _pelEd=null; }
+function pelBoxSave(){ if(!_pelEd) return;
+  const name=(document.getElementById('pelBName').value||'').trim(), proj=document.getElementById('pelBProj').value, cap=Math.max(1,Math.min(100,parseInt(document.getElementById('pelBCap').value)||12)), memo=(document.getElementById('pelBMemo').value||'').trim();
+  if(!name) return toast('박스 이름을 적어 주세요.',{warn:true});
+  let b=_pelEd.id?pelletBoxes.find(x=>x.id===_pelEd.id):null;
+  if(b){ if((b.items||[]).length>cap) return toast(`이미 ${b.items.length}개 들어 있어요. 칸 수를 ${b.items.length} 이상으로`,{warn:true}); Object.assign(b,{name,proj,cap,ts:Date.now()}); if(memo) b.memo=memo; else delete b.memo; }
+  else { b={id:'pb'+uid(),name,proj,cap,items:[],ts:Date.now()}; if(memo) b.memo=memo; pelletBoxes.push(b); }
+  savePelBoxes(); const addL=_pelEd.addLg, addK=_pelEd.addKey; pelBoxClose(); if(addK) pelPut(b.id,addK); else if(addL) pelPutLog(b.id,addL); if(proj&&_pelProj&&_pelProj!==proj) _pelProj=proj; pelRefresh(); }
+function pelBoxDel(){ const b=_pelEd&&pelletBoxes.find(x=>x.id===_pelEd.id); if(!b) return; if(!confirm(`「${b.name}」 박스를 지울까요?${b.items.length?` 들어 있던 Pellet ${b.items.length}개는 「넣을 Pellet」로 돌아가요 (기록은 그대로).`:''}`)) return;
+  pelletBoxes=pelletBoxes.filter(x=>x!==b); savePelBoxes(); pelBoxClose(); pelRefresh(); }
+// 오늘 작업 위: 최근 14일 Pellet 중 박스에 안 넣은 튜브가 있는 기록 (Stock 후처리처럼)
+function renderPelBanner(){
+  const el=document.getElementById('pelBanner'); if(!el) return;
+  const from=ymdLocal(new Date(Date.now()-14*864e5)), pend=pelLogs().filter(lg=>(lg.date||'')>=from&&pelFree(lg).length);
+  if(!pend.length){ el.innerHTML=''; return; }
+  el.innerHTML=`<section class="panel sec sec-stock"><div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 후처리</span><span class="panel-act"><em class="panel-n">${pend.length}건 남음</em><button class="btn btn-ghost" onclick="setTab('pel')">박스 보기</button></span></div>${pend.map(lg=>{ const q=pelInfo(lg), n=pelN(lg), f=pelFree(lg).length;
+    return `<div class="sc-row"><span class="sc-name">${esc(q.name)}</span><span class="sc-sub">${q.md}${q.p?' · '+q.p:''} · ${f<n?f+'/'+n:n} tube</span><select class="pel-sel" onchange="pelPick(this,'${lg.id}')">${pelBoxOpts(lg)}</select></div>`; }).join('')}</section>`;
+}
+function renderPel(){
+  const el=document.getElementById('pelContent'); if(!el) return;
+  const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))];
+  if(_pelProj&&_pelProj!=='-'&&!ps.includes(_pelProj)) _pelProj='';
+  const okP=pj=>!_pelProj||(_pelProj==='-'?!pj.length:pj.includes(_pelProj));
+  const pool=pelLogs().filter(lg=>pelFree(lg).length&&okP(pelInfo(lg).projs));
+  const boxes=pelletBoxes.filter(b=>!_pelProj||(_pelProj==='-'?!b.proj:b.proj===_pelProj));
+  const groups={}; boxes.forEach(b=>{ (groups[b.proj||'']=groups[b.proj||'']||[]).push(b); });
+  const gkeys=Object.keys(groups).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,undefined,{numeric:true}));
+  const selIs=d=>_pelSel&&JSON.stringify(_pelSel)===JSON.stringify(d);
+  const dj=d=>esc(JSON.stringify(d));
+  const chip=lg=>{ const q=pelInfo(lg), d={log:lg.id}, f=pelFree(lg).length;
+    return `<button type="button" class="pel-it${selIs(d)?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelTapItem(${dj(d)})" title="${esc(q.name+' '+q.md)}"><i class="tdot"></i><b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
+  const slot=(b,key)=>{ const lg=pelLogOf(key), d={key,from:b.id}; if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`;
+    const q=pelInfo(lg), m=pelMeta(key), k=pelSplit(key).k, n=pelN(lg);
+    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><b>${esc(q.pt)}</b><small>${esc(m.u||q.type)}</small><small>${q.md}${n>1?' #'+k:''}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
+  const card=b=>{ const n=(b.items||[]).length, cols=b.cap>=64?Math.round(Math.sqrt(b.cap)):Math.min(b.cap,6), pc=Math.round(n/b.cap*100);
+    return `<div class="pel-box${_pelSel?' can':''}" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'${b.id}')" onclick="pelTapBox('${b.id}')">
+      <div class="pel-bh"><b>${esc(b.name)}</b><span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span><button class="tbl-btn" onclick="event.stopPropagation();pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
+      ${b.memo?`<div class="pel-bm">${esc(b.memo)}</div>`:''}
+      <div class="pel-bar"><i style="width:${pc}%"></i></div>
+      <div class="pel-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${(b.items||[]).map(id=>slot(b,id)).join('')}${Array.from({length:Math.max(0,b.cap-n)},()=>'<div class="pel-s"></div>').join('')}</div></div>`; };
+  // 목록: 박스마다 칸 번호 · 만든 날 · 라인 · P · d · Cell 수 · 용도 (Cell 수 · 용도는 바로 고침)
+  const row=(key,i,b)=>{ const lg=pelLogOf(key); if(!lg) return `<div class="pel-r gone"><span class="pel-ri">${i}</span><span>지운 기록</span>${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${jsEsc(key)}')" title="빼기">${ic('x','ic-sm')}</button>`:''}</div>`;
+    const q=pelInfo(lg), m=pelMeta(key), n=pelN(lg), k=pelSplit(key).k, kq=jsEsc(key);
+    return `<div class="pel-r" style="${toneVars(getC(q.type,false))}"><span class="pel-ri">${i||''}</span><span class="pel-rd">${q.ymd}</span>
+      <span class="pel-rn"><i class="tdot"></i><b>${esc(q.name)}</b>${n>1?`<em>#${k}/${n}</em>`:''}</span><span class="pel-rp">${q.p}${q.d?' <small>'+esc(q.d)+'</small>':''}</span>
+      <input class="pel-rc" value="${esc(m.c||'')}" placeholder="Cell 수" onchange="pelSetMeta('${kq}','c',this.value)">
+      <input class="pel-ru" value="${esc(m.u||'')}" placeholder="용도 · 메모" onchange="pelSetMeta('${kq}','u',this.value)">
+      ${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${kq}')" title="빼기">${ic('x','ic-sm')}</button>`:`<select class="pel-sel" onchange="pelPick(this,'${lg.id}','${kq}')">${pelBoxOpts(lg)}</select>`}</div>`; };
+  const listHd='<div class="pel-r pel-rh"><span class="pel-ri">칸</span><span class="pel-rd">만든 날</span><span class="pel-rn">라인</span><span class="pel-rp">P · d</span><span class="pel-rc">Cell 수</span><span class="pel-ru">용도 · 메모</span><span></span></div>';
+  const list=()=>{ const poolKeys=pool.flatMap(pelFree);
+    return `<div class="pel-list">${boxes.length?gkeys.map(pj=>groups[pj].map(b=>{ const c=projColor(pj), n=(b.items||[]).length;
+      return `<div class="pel-lb"><div class="pel-lh"><b>${esc(b.name)}</b>${pj?`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj)}</span>`:''}<span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span>${b.memo?`<em>${esc(b.memo)}</em>`:''}<button class="tbl-btn" onclick="pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
+        ${n?listHd+(b.items||[]).map((key,i)=>row(key,i+1,b)).join(''):'<div class="pel-none">비어 있음</div>'}</div>`; }).join('')).join(''):''}
+      <div class="pel-lb"><div class="pel-lh"><b>박스에 안 넣음</b><span class="pel-n">${poolKeys.length}</span></div>${poolKeys.length?listHd+poolKeys.map(key=>row(key,0,null)).join(''):'<div class="pel-none">없음</div>'}</div></div>`; };
+  const seg=(v,t)=>`<button class="seg${_pelProj===v?' on':''}" onclick="pelSetProj('${jsEsc(v)}')">${esc(t)}</button>`;
+  const vseg=(v,t)=>`<button class="seg${_pelView===v?' on':''}" onclick="pelSetView('${v}')">${t}</button>`;
+  el.innerHTML=`<section class="panel sec pel">
+    <div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 박스</span><span class="panel-act"><span class="seg-group">${vseg('box','박스')}${vseg('list','목록')}</span><button class="btn btn-pri" onclick="pelBoxOpen()">${ic('plus','ic-sm')}박스</button></span></div>
+    <div class="pel-projs seg-group">${seg('','전체')}${ps.map(p=>seg(p,p)).join('')}${seg('-','프로젝트 없음')}</div>
+    ${_pelView==='list'?list():`<div class="pel-wrap">
+      <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${pool.reduce((a,lg)=>a+pelFree(lg).length,0)}</em></div>
+        ${pool.length?pool.map(chip).join(''):'<div class="pel-none">없음</div>'}</div>
+      <div class="pel-boxes">${boxes.length?gkeys.map(pj=>{ const c=projColor(pj);
+        return `<div class="pel-grp"><div class="pel-gh"><span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj||'프로젝트 없음')}</span><em>박스 ${groups[pj].length} · Pellet ${groups[pj].reduce((a,b)=>a+(b.items||[]).length,0)} / ${groups[pj].reduce((a,b)=>a+b.cap,0)}</em></div><div class="pel-cards">${groups[pj].map(card).join('')}</div></div>`; }).join(''):'<div class="pel-none">박스 없음</div>'}</div>
+    </div>`}</section>`;
+}
 function cntResetPurps(){ if(!confirm('용도를 기본(Stock · Pellet · Seeding)으로 되돌릴까요? 직접 넣은 용도는 빠져요.')) return; cntPurps=JSON.parse(JSON.stringify(CNT_DEF)); cntSavePurps(); renderCnt(); }
 async function cntCopy(){ const t=cntText(window._cntLast||cntCompute(cntSt,cntPurps)); if(!t) return; try{ await navigator.clipboard.writeText(t); toast('복사했어요. 연구노트 · 메모에 붙여 넣으세요'); }catch(e){ prompt('복사해서 쓰세요',t); } }
 
@@ -14257,7 +14571,7 @@ function figDropPart(id,part){ const f=figById(id); if(!f) return; if(!confirm(p
 function figDel(id){ const f=figById(id); if(!f||!confirm(`「${f.name}」을 지울까요?`)) return; figures=figures.filter(x=>x.id!==id); _figPick.delete(id); if(_figEdit===id) _figEdit=null; saveFigures(); renderFig(); if(f.src) try{ updateUI(); }catch(e){} }
 function figDelMany(ids,all){
   ids=ids.filter(id=>figById(id)); if(!ids.length) return;
-  if(!confirm(all?`PPT figure ${ids.length}개를 모두 지울까요? 되돌릴 수 없어요.`:`고른 figure ${ids.length}개를 지울까요? 되돌릴 수 없어요.`)) return;
+  if(!confirm(all?`Figure ${ids.length}개를 모두 지울까요? 되돌릴 수 없어요.`:`고른 figure ${ids.length}개를 지울까요? 되돌릴 수 없어요.`)) return;
   const del=new Set(ids); figures=figures.filter(f=>!del.has(f.id)); ids.forEach(id=>_figPick.delete(id)); if(del.has(_figEdit)) _figEdit=null;
   saveFigures(); renderFig(); toast(`figure ${ids.length}개를 지웠어요`);
 }
@@ -14312,7 +14626,7 @@ function renderFig(){
   if(_figProj&&!figures.some(figInProj)) _figProj='';   // 고른 프로젝트에 남은 게 없으면 전체로
   const list=figures.filter(figInProj).sort((a,b)=>(b.updated||0)-(a.updated||0));
   const pick=[..._figPick].filter(id=>figById(id));
-  el.innerHTML=`<section class="panel sec"><div class="panel-hd"><span><i class="sec-ic">${ic('slides')}</i>PPT figure</span>
+  el.innerHTML=`<section class="panel sec"><div class="panel-hd"><span><i class="sec-ic">${ic('slides')}</i>Figure</span>
       <span class="panel-act"><button class="btn btn-pri" onclick="figNew()">${ic('plus')}새 Figure</button></span></div>
     <div class="fg-bar">${list.length?`<label class="fg-all"><input type="checkbox" ${pick.length===list.length?'checked':''} onchange="figPickAll(this.checked)"> 전체 선택</label>
       <span class="fg-n">${pick.length}개 골랐어요 · 고른 것마다 슬라이드 한 장</span>
