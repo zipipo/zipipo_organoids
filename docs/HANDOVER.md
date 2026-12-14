@@ -28,7 +28,7 @@
 | 14 | 칭찬 도장판(꺼 둠 `STAMP_ON`) · 사진 폴더 나누기 · 오늘 작업 실험 기록 · 세포 · 광장 한 창 | ✅ 끝 (11-28) | 아래 작업 기록 2026-11-28(5) |
 | 12 | 라인별 Plate map → PPT | ✅ 끝 (11-28, 유진: 기록마다 · PPT 시간순) | 기록 표 Plate 칸 `lmapBtn` → `lmapOpen(logId)`, Figure `src:{lineId,logId}`, 라인 머리 「Map PPT n」 `lmapPpt`. 아래 설계안 그대로, PPT는 (나) 시간순만 |
 | 13 | MC 주기 (종류별 · 라인별) | ✅ 끝 (11-28) | 설정 › MC 주기, `mcRuleOf(line)` → `mcDays` · `selectMcNeeded` · 배양 현황 숫자 · MC 버튼 색. 저장 `orgMcRule` ↔ prefs `mcr`, 라인 `mcW` · `mcD` |
-| 15 | Pellet 박스 (프로젝트별) | ✅ 끝 (12-14) | 사이드바 도구 › Pellet 박스 (`renderPel`, 탭 `pel`). 데이터 `pelletBoxes` [{id,name,proj,cap,items:[Pellet 기록 id],ts}] (동기화 SYNC_ARR, 백업 포함). Pellet = 액션이 Pellet인 기록 한 줄 = 한 칸. 오늘 작업 위 「Pellet 후처리」(`renderPelBanner`, 최근 14일 박스에 안 넣은 것) |
+| 15 | Pellet 박스 (프로젝트별) | ✅ 끝 (12-14) | 사이드바 도구 › Pellet 박스 (`renderPel`, 탭 `pel`, 「박스 · 목록」 보기 `_pelView`). 데이터 `pelletBoxes` [{id,name,proj,cap,memo,items:['기록 id#튜브 번호'],ts}] (동기화 SYNC_ARR, 백업 포함). 칸 하나 = Pellet 튜브 하나: 기록의 `pellets`(Pellet 수, 기록 창 Pellet 액션에 「Pellet 수」 칸, 없으면 1). 튜브마다 Cell 수 · 용도는 기록의 `pelT[번호]={c,u}` (`pelSetMeta`, 목록에서 바로 고침). Pellet 수를 줄이면 넘친 튜브는 박스 · 메모에서 뺌(`pelTrim`). 오늘 작업 위 「Pellet 후처리」(`renderPelBanner`, 최근 14일 안 넣은 튜브가 있는 기록, 고르면 남은 튜브를 들어가는 만큼) |
 
 추천 순서: **2 → 1 → 3 → 4b → 5 → 6** (2·1·3은 기존 데이터만 쓰면 돼서 빠름. 5는 4b의 엑셀 읽기 위에 얹음. 6은 독립적이라 아무 때나).
 
@@ -221,6 +221,7 @@ match /mailbox/{id} {
 5. 3-F 라벨 중복.
 
 ## 작업 기록
+- 2026-12-14(11): (유진) ① 기록에 「Pellet 수」(Pellet 액션 칸 · 수정 창 · 기록 표에 「n pellet」). ② Pellet 박스 칸 = 튜브 하나(`기록 id#번호`), 「넣을 Pellet」 칩은 기록 하나 + 남은 튜브 ×n, 끌거나 누르면 남은 튜브를 박스에 들어가는 만큼. ③ 「목록」 보기: 박스마다 칸 번호 · 만든 날 · 라인(#번호/수) · P · d · Cell 수 · 용도 · 메모(바로 고침), 「박스에 안 넣음」 묶음. 박스 메모(박스 고치기 창). ④ PPT 환자 Summary 장은 다시 그 환자 장 **맨 앞**(유진), 미리보기에 「HCC41 Summary n장」 머리 줄을 따로 달아 앞 환자 묶음에 붙어 보이지 않게.
 - 2026-12-14(10): (유진) 폰에서 배양 라인 카드의 기록 · 나누기 · 수정 · 배양 완료 줄 숨김: 접힌 카드에는 안 보이고, 눌러 펼치면 보임(모바일 CSS `.tl-act{display:none}`, `.tl-hdr.tl-open .tl-act{display:flex}`). 접힌 카드 높이가 약 절반. PC(마우스 올리면 보임)는 그대로.
 - 2026-12-14(9): (유진: Stock 후처리 「LN2 이동」이 체크됐다가 저절로 풀림) 원인은 (3)과 같음: 체크 → 바로 올림(rev 6) 뒤에 리스너가 늦게 준 rev 5 알림을 합쳐서 체크가 풀리고 base가 rev 5로 돌아감 → rev 6 알림이 오면 다시 체크. 재현(`?demo`, 체크 → base rev 6 → 늦은 rev 5 알림): main은 체크 풀림 · base 5, 이 브랜치는 체크 그대로 · base 6. 코드 변경 없음, main에 합쳐야 사이트에 반영됨.
 - 2026-12-14(8): (유진) 배양 라인 「번호」로 묶기: `ptKey`(환자 번호만, HCC18 (100pi) · HCC18 for CM test → HCC18), 머리 `ptHeadHtml`(라인 수 · 진행 · 완료 · 종류별 개수). 진행 중은 타임라인, 완료는 카드, **전체는 진행 · 완료를 한 번호 묶음 카드로**(`body[data-tlnum]`이면 #activeTL 숨김, `renderArchiveGrid(el,all,true)`, 진행 중 카드에 「진행 중」). `_boardBy='num'`은 오늘 작업 배양 현황에서는 종류로 보임.

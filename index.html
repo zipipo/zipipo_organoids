@@ -1057,7 +1057,24 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-s.on:hover button,.pel-s.sel button{display:block;}
 .pel-form{display:grid;gap:10px;} .pel-form label{display:grid;gap:4px;font-size:.78rem;color:var(--sub);} .pel-caps{display:flex;gap:5px;align-items:center;flex-wrap:wrap;} .pel-caps input{width:80px;}
 .pel-sel{margin-left:auto;font-size:.76rem;height:28px;max-width:220px;}
-@media (max-width:760px){ .pel-wrap{grid-template-columns:1fr;} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} }
+.pel-bm{font-size:.72rem;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-s b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-list{padding:12px 14px 16px;display:grid;gap:14px;}
+.pel-lb{border:1px solid var(--bd);border-radius:8px;background:var(--sur);overflow:hidden;}
+.pel-lh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:.84rem;flex-wrap:wrap;} .pel-lh .pel-n{margin-left:0;} .pel-lh em{font-style:normal;font-size:.74rem;color:var(--sub);} .pel-lh .tbl-btn{margin-left:auto;}
+.pel-r{display:grid;grid-template-columns:30px 64px minmax(140px,1.3fr) 70px 110px minmax(140px,1.6fr) auto;gap:8px;align-items:center;padding:5px 10px;border-bottom:1px solid var(--bd2,var(--bd));font-size:.78rem;}
+.pel-r:last-child{border-bottom:0;}
+.pel-rh{font-size:.68rem;color:var(--mut);font-weight:650;background:var(--sur2);padding-top:4px;padding-bottom:4px;}
+.pel-ri{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;} .pel-rd{color:var(--sub);font-variant-numeric:tabular-nums;}
+.pel-rn{display:flex;align-items:center;gap:6px;min-width:0;} .pel-rn b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-rn em{font-style:normal;color:var(--sub);font-size:.72rem;white-space:nowrap;}
+.pel-rp small{color:var(--sub);}
+.pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
+.pel-r .pel-sel{margin-left:0;max-width:160px;}
+.pel-r.gone{color:var(--mut);}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:1fr;} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;}
+  .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
+  .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn{grid-row:1;grid-column:4;max-width:120px;}
+  .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
 .cnt-done{justify-self:start;} .cnt-left{font-size:.84rem;padding:4px 4px 0;color:var(--sub,var(--mut));} .cnt-left.short{color:#B42318;font-weight:700;}
@@ -2417,6 +2434,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
               <input type="text" id="logPlateCustom" placeholder="Plate 종류" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="wells"><label>Well <span class="lbl-sub" id="wellHint"></span><button type="button" class="dome-tg" id="logDomesTg" onclick="domeToggle('log')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="logWells" min="0"><input type="number" id="logDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="stocks"><label>Stock vial</label><input type="number" id="logStocks" min="0"></div>
+            <div class="ef-f" data-f="pellets"><label>Pellet 수</label><input type="number" id="logPellets" min="0" placeholder="tube"></div>
             <div class="ef-f ef-memo" data-f="memo"><label>메모</label><textarea id="logMemo" rows="2"></textarea></div>
           </div>
           <button class="link-btn" id="showAllFields" onclick="toggleAllFields()">모든 칸 보기</button>
@@ -2517,6 +2535,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <div><label>Well 수 <button type="button" class="dome-tg" id="eDomesTg" onclick="domeToggle('e')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="eWells"><input type="number" id="eDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
           <div><label>Stock (vial)</label><input type="number" id="eStocks"></div>
         </div>
+        <div id="ePelRow" style="display:none;"><label>Pellet 수</label><input type="number" id="ePellets" min="0" placeholder="tube"></div>
         <div><label>메모</label><textarea id="eMemo" rows="3"></textarea></div>
       </div>
     </div>
@@ -2684,7 +2703,7 @@ let freeSamples=JSON.parse(localStorage.getItem('orgFreeSamples')||'[]');   // �
 let typeColors  = JSON.parse(localStorage.getItem('orgTypeColors')) || {};    // 종류(type)별로 직접 고른 색상 { type: PAL 인덱스 }
 let mediaDefs = JSON.parse(localStorage.getItem('orgMediaDefs')||'[]');   // 배지 종류·양 설정 (Media 페이지)
 let mediaTubes= JSON.parse(localStorage.getItem('orgMediaTubes')||'[]');  // 만들어 둔 배지 튜브
-let pelletBoxes=JSON.parse(localStorage.getItem('orgPelletBoxes')||'[]');   // Pellet 박스 (프로젝트별): [{id,name,proj,cap,items:[Pellet 기록 id],ts}] (2026-12-14 유진)
+let pelletBoxes=JSON.parse(localStorage.getItem('orgPelletBoxes')||'[]');   // Pellet 박스 (프로젝트별): [{id,name,proj,cap,memo,items:['기록 id#튜브 번호'],ts}] (2026-12-14 유진)
 let exps      = JSON.parse(localStorage.getItem('orgExps')||'[]');        // 실험 기록 (배양 말고 그날 한 실험)
 let figures   = JSON.parse(localStorage.getItem('orgFigures')||'[]');     // PPT figure (일정 도식 · 플레이트) 그리는 정보
 let pptCuts   = JSON.parse(localStorage.getItem('orgPptCuts')) || {};       // PPT 제목 자르기 { JSON[기본, 조각…]: 1 } — 이 조각까지 제목, 뒤는 조건
@@ -3602,7 +3621,7 @@ function buildMiniLog(id){
   return `<div class="bd-mini" onclick="event.stopPropagation()">${sp?`<div class="bm-sp">다음 Split 예상 <b>${sp.date.slice(5).replace('-','.')}</b> · 지난 ${sp.n}번 평균 ${sp.avg}일${sp.ratio?' · 지난번 '+esc(sp.ratio):''} <button class="link-btn" onclick="splitPlanFor('${id}','${sp.date}')">예정에 넣기</button></div>`:''}${lgs.map(lg=>`<div class="bm-row" onclick="openLogModal('${lg.id}')">
       <span class="bm-d">${lg.date.slice(5).replace('-','.')}</span><span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span>
       <span class="bm-pd"><b>P${lg.passage}</b> ${esc(lg.dayInfo||'')}</span>
-      <span class="bm-x">${esc([lg.details,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.memo].filter(Boolean).join(' · '))}</span></div>`).join('')}
+      <span class="bm-x">${esc([lg.details,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':'',lg.memo].filter(Boolean).join(' · '))}</span></div>`).join('')}
     <button class="link-btn bm-all" onclick="openLineTimeline('${id}')">전체 ${n}건 보기</button></div>`;
 }
 // 배양 라인 페이지로 가서 해당 라인 타임라인을 펼치고 그 위치로 스크롤
@@ -4487,7 +4506,7 @@ function buildLogTable(line){
       <td>${esc(lg.plate||'-')}${lmapBtn(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
-      <td>${lg.stocks?lg.stocks+' vial':'<span class="nil">-</span>'}</td>
+      <td>${lg.stocks||lg.pellets?[lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':''].filter(Boolean).join(' · '):'<span class="nil">-</span>'}</td>
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
     </tr>`;
   });
@@ -4847,7 +4866,7 @@ const ACTIONS=[
   {key:'Split', variants:['Split','Split (passage 유지)'], sub:'d0',  fields:['det','plate','wells','stocks','memo']},   // 나누면서 따로 stock하는 경우가 있어 vial 칸도
   {key:'Reseeding',      sub:'d 누적',     fields:['det','plate','wells','memo']},
   {key:'Stock',  variants:['Stock (p+1)','Stock (passage 유지)'],   fields:['stocks','det','plate','wells','memo']},   // Stock은 P+1이 기본
-  {key:'Pellet', variants:['Pellet (passage 유지)','Pellet (p+1)'], fields:['det','plate','wells','memo']},
+  {key:'Pellet', variants:['Pellet (passage 유지)','Pellet (p+1)'], fields:['pellets','det','plate','wells','memo']},   // 12-14 유진: Pellet 튜브 수 → Pellet 박스에 튜브 하나씩
   {key:'Observation',    fields:['memo']},
   {key:'Fixation',       fields:['wells','memo']},
   {key:'Harvest',        fields:['wells','memo']},
@@ -5165,6 +5184,7 @@ function pushDailyLog(line, r){
     const curP = line.passage;
     const curDStr = calcDayStr(line, date);
     const lg={id:uid(),seq:nextSeq(),lineId,date,action,passage:curP,dayInfo:curDStr,details:r.det,plate:r.plate||plateAt(line,date),finalWells:r.wells,stocks:r.stocks,memo:r.memo,printedToNotebook:false};
+    if(parseInt(r.pellets)>0) lg.pellets=String(parseInt(r.pellets));
     if(r.src) lg.src=r.src;
     if(r.domes) lg.domes=String(r.domes);
     if(r.stockP==='0'||r.stockP==='1') lg.stockPOff=+r.stockP;   // 바이알 P를 직접 고른 경우 (안 고르면 액션 따라 자동)
@@ -5208,6 +5228,7 @@ function saveDailyLog(){
   const wells =document.getElementById('logWells').value;
   const domes =document.getElementById('logDomes').value;
   const stocks=document.getElementById('logStocks').value;
+  const pellets=/pellet/i.test(action)?document.getElementById('logPellets').value:'';
   const stockP='';   // 바이알 P는 위 「P 올리지 않기」 체크를 따라감 (따로 고르는 칸은 뺌)
   const memo  =document.getElementById('logMemo').value;
   const dates =bulkDates.length>0?[...bulkDates]:[document.getElementById('logDate').value].filter(Boolean);
@@ -5230,7 +5251,7 @@ function saveDailyLog(){
   dates.slice().sort().forEach(date=>{
     const line=lines.find(l=>l.id===lineId);
     if(!line) return;
-    pushDailyLog(line, {date,action,det,plate,wells,stocks,memo,domes,stockP});
+    pushDailyLog(line, {date,action,det,plate,wells,stocks,pellets,memo,domes,stockP});
   });
   });
 
@@ -5243,7 +5264,7 @@ function saveDailyLog(){
 
   bulkDates=[];renderBulkTags();
   bulkLines=[];
-  ['logDet','logWells','logStocks','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
+  ['logDet','logWells','logStocks','logPellets','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
   domeShow('log',false);
   // 액션 · Plate는 그대로 둔다 (Split을 라인마다 이어서 적을 때 다시 안 고르게). 라인 · 비율 · Well · 메모만 비움
   setAction(document.getElementById('logAction').value==='__custom__'?action:document.getElementById('logAction').value);
@@ -5377,7 +5398,7 @@ function renderTodayLogs(){
   if(!tl.length){ el.innerHTML='<div class="empty">아직 없어요.</div>'; return; }
   el.innerHTML='<div class="tlog-list">'+tl.map(lg=>{
     const ln=lines.find(l=>l.id===lg.lineId);
-    const extra=[lg.details,lg.plate,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':''].filter(Boolean).join(' · ');
+    const extra=[lg.details,lg.plate,lg.finalWells?wellTxt(lg.finalWells,lg.domes):'',lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':''].filter(Boolean).join(' · ');
     return `<div class="tlog" style="${ln?toneVars(getC(ln.type,false)):''}" onclick="openLogModal('${lg.id}')">
       <span class="tlog-name"><i class="tdot"></i>${esc(ln?lineTag(ln):'(삭제된 라인)')}</span>
       <span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span>
@@ -5633,6 +5654,7 @@ function openLogModal(id){
   document.getElementById('eWells').value=lg.finalWells||'';
   document.getElementById('eDomes').value=lg.domes||''; domeShow('e',!!lg.domes);
   document.getElementById('eStocks').value=lg.stocks||'';
+  document.getElementById('ePellets').value=lg.pellets||''; document.getElementById('ePelRow').style.display=/pellet/i.test(lg.action||'')||lg.pellets?'':'none';
   document.getElementById('eMemo').value =lg.memo||'';
   _eOrig={date:lg.date,action:lg.action,p:String(lg.passage),d:lg.dayInfo||'',pinned:!!(lg.pinP||lg.pinD),seed:isSeed(lg.action)};
   _eUnpin=false;
@@ -5682,6 +5704,7 @@ function updateLog(){
   logs[idx].finalWells=document.getElementById('eWells').value;
   { const dm=document.getElementById('eDomes').value; if(dm) logs[idx].domes=dm; else delete logs[idx].domes; }
   logs[idx].stocks    =document.getElementById('eStocks').value;
+  { const pn=parseInt(document.getElementById('ePellets').value); if(pn>0) logs[idx].pellets=String(pn); else delete logs[idx].pellets; pelTrim(logs[idx]); }
   if(logs[idx].action!==_eOrig.action) delete logs[idx].stockPOff;   // 액션(P 올림 여부)을 바꾸면 바이알 P도 그걸 따라감
   if(oldDate!==logs[idx].date){ const sc=stockChecks.find(x=>x.lineId===logs[idx].lineId && x.date===oldDate); if(sc && !logs.some(l=>l!==logs[idx] && l.lineId===sc.lineId && l.date===oldDate && parseInt(l.stocks)>0)) sc.date=logs[idx].date; }   // 날짜를 옮기면 Stock 후처리도 같이
   stockSyncFromLog(logs[idx]);
@@ -8953,9 +8976,9 @@ function pptPlanAll(){
   const dark=pptDark!==null?pptDark:(model.fields['채널']||[]).some(v=>v&&v!=='BF');
   const named=pptPlanAuto(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
   const picked=pptPickPlan(dark?PPT_TH.dark:PPT_TH.light);   // 예전 pptPlanNamed(열 개수 · 배치 설정)는 코드만 남김
-  // 환자 요약은 그 환자 슬라이드들 맨 뒤에 (2026-12-14 유진: 맨 앞이면 앞 환자 장에 붙어 보임)
+  // 환자 요약은 그 환자 슬라이드들 맨 앞에 (2026-12-14 유진). 미리보기에서 앞 환자 묶음에 붙어 보이던 건 Summary 머리 줄을 따로 달아서 해결
   const sums=pptPatientSummary(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
-  Object.keys(sums).forEach(pt=>{ let i=-1; named.forEach((p,k)=>{ if(!p.summary&&(p.exp||p.title||'').startsWith(pt+' ')) i=k; }); named.splice(i<0?named.length:i+1,0,...sums[pt]); });
+  Object.keys(sums).forEach(pt=>{ const i=named.findIndex(p=>!p.summary&&(p.exp||p.title||'').startsWith(pt+' ')); named.splice(i<0?named.length:i,0,...sums[pt]); });
   const figPages=pptFigEntries('page').map(e=>({kind:'flow',fig:true,title:e.name,nc:1,nr:1,colMajor:false,cells:[{f:e,cap:''}]}));
   let pages=figPages.concat(named,model.recs.length?pptPlanAux(model,pptLay):[],picked);
   const live=new Set(pptAllFiles()), md=d=>d.slice(2,4)+'.'+d.slice(4,6);
@@ -9495,7 +9518,7 @@ function pptLayRender(fromHist){
   h+=`<div class="pl-sum"><span>슬라이드 <b>${pages.length}</b>장${notes.length?' · '+notes.join(' · '):''}</span></div>`;
   const used=new Set(pages.flatMap(pptPageFiles)), tray=pptFiles.filter(f=>!used.has(f));
   h+=`<div class="pl-thumbs">`+pages.map((p,i)=>{ const edit=p.key===pptEdKey, D=pptHtmlBackend(edit); pptRenderPage(D,p,th);
-    const bar=(p.auto&&!p.pick&&(i===0||(pages[i-1].baseG||pages[i-1].grp)!==(p.baseG||p.grp))?pptExpBar(p,pages):'')+(p.pick&&(i===0||pages[i-1].pick!==p.pick)?`<div class="pk-tag">골라 만든 장${p.pickName?': '+esc(p.pickName):''} <button class="link-btn" onclick="pptPickOpen('${p.pick}')">사진 다시 고르기</button></div>`:'');
+    const bar=(p.summary&&(i===0||!pages[i-1].summary||pages[i-1].pt!==p.pt)?`<div class="pl-exp"><b>${esc(p.pt||'')} Summary</b><span class="pl-mut">${pages.filter(x=>x.summary&&x.pt===p.pt).length}장</span></div>`:'')+(p.auto&&!p.pick&&(i===0||(pages[i-1].baseG||pages[i-1].grp)!==(p.baseG||p.grp))?pptExpBar(p,pages):'')+(p.pick&&(i===0||pages[i-1].pick!==p.pick)?`<div class="pk-tag">골라 만든 장${p.pickName?': '+esc(p.pickName):''} <button class="link-btn" onclick="pptPickOpen('${p.pick}')">사진 다시 고르기</button></div>`:'');
     if(edit) return bar+`<div class="pl-edwrap" id="plEd">
       <div class="pl-edbar"><b>${i+1}번 슬라이드 고치는 중</b>
 
@@ -10346,6 +10369,7 @@ function _dyRecText(lg){
   if(lg.plate) parts.push(lg.plate);
   if(lg.finalWells) parts.push(wellTxt(lg.finalWells,lg.domes));
   if(lg.stocks) parts.push(lg.stocks+' vial');
+  if(lg.pellets) parts.push(lg.pellets+' pellet');
   return parts.join(' · ');
 }
 function _dyDayRecs(ds){
@@ -13647,41 +13671,73 @@ function cntAddPurp(){ const i=document.getElementById('cntNewP'), v=(i&&i.value
 function cntDelPurp(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; if(!CNT_DEF.some(d=>d.id===id)&&!confirm(`「${p.name}」 용도를 뺄까요?`)) return; cntPurps=cntPurps.filter(x=>x.id!==id); cntSavePurps(); cntOut(); }
 // ══════════════════════════════════════════
 //  Pellet 박스 (2026-12-14 유진): 프로젝트마다 박스 이름 · 칸 수를 정하고, Pellet 기록을 끌어다(폰은 눌러서) 넣어 얼마나 찼는지 봄
-//  Pellet = 액션이 Pellet인 기록 하나가 한 칸. 오늘 작업 위 「Pellet 후처리」는 최근 14일 박스에 안 넣은 Pellet
+//  Pellet = 액션이 Pellet인 기록의 Pellet 수만큼 튜브(칸). 오늘 작업 위 「Pellet 후처리」는 최근 14일 박스에 안 넣은 튜브가 있는 기록
 // ══════════════════════════════════════════
 let _pelProj=''; try{ _pelProj=localStorage.getItem('orgPelProj')||''; }catch(e){}
-let _pelSel=null;   // 폰: 누른 Pellet → 박스를 누르면 넣음 {lg, from}
+let _pelSel=null;   // 폰: 누른 Pellet → 박스를 누르면 넣음 ({log} 기록의 남은 튜브 전부 / {key,from} 튜브 하나)
+let _pelView='box'; try{ _pelView=localStorage.getItem('orgPelView')||'box'; }catch(e){}
 function savePelBoxes(){ try{ localStorage.setItem('orgPelletBoxes',JSON.stringify(pelletBoxes)); }catch(e){} cloudPushDebounced(); }
 // 함수 선언으로 (updateUI가 페이지를 읽는 중에 먼저 불러도 되게)
+// 칸 하나 = Pellet 튜브 하나. 키는 「기록 id#번호」(기록의 Pellet 수만큼, 없으면 1개). 튜브마다 Cell 수 · 용도는 기록의 pelT[번호]에 (12-14 유진)
 function pelIsLog(lg){ return /pellet/i.test(lg.action||''); }
 function pelLogs(){ return logs.filter(pelIsLog).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0)); }
-function pelBoxOf(id){ return pelletBoxes.find(b=>(b.items||[]).includes(id)); }
+function pelN(lg){ return Math.max(1,Math.min(200,parseInt(lg.pellets)||1)); }
+function pelKeys(lg){ return Array.from({length:pelN(lg)},(_,i)=>lg.id+'#'+(i+1)); }
+function pelSplit(key){ key=String(key); const i=key.lastIndexOf('#'); return i<0?{id:key,k:1}:{id:key.slice(0,i),k:parseInt(key.slice(i+1))||1}; }
+function pelLogOf(key){ const id=pelSplit(key).id; return logs.find(x=>x.id===id)||null; }
+function pelBoxOf(key){ return pelletBoxes.find(b=>(b.items||[]).includes(key)); }
+function pelFree(lg){ return pelKeys(lg).filter(k=>!pelBoxOf(k)); }
+function pelMeta(key){ const q=pelSplit(key), lg=logs.find(x=>x.id===q.id); return (lg&&lg.pelT&&lg.pelT[q.k])||{}; }
+function pelSetMeta(key,f,v){ const q=pelSplit(key), lg=logs.find(x=>x.id===q.id); if(!lg) return; v=String(v==null?'':v).trim();
+  const T=Object.assign({},lg.pelT), m=Object.assign({},T[q.k]); if(v) m[f]=v; else delete m[f];
+  if(Object.keys(m).length) T[q.k]=m; else delete T[q.k];
+  if(Object.keys(T).length) lg.pelT=T; else delete lg.pelT;
+  saveData(); }
+// Pellet 수를 줄이면 넘치는 튜브는 박스 · 메모에서 뺌
+function pelTrim(lg){ if(!lg) return; const n=pelN(lg); let ch=false;
+  pelletBoxes.forEach(b=>{ const it=(b.items||[]).filter(key=>{ const q=pelSplit(key); return !(q.id===lg.id&&q.k>n); }); if(it.length!==(b.items||[]).length){ b.items=it; ch=true; } });
+  if(lg.pelT){ Object.keys(lg.pelT).forEach(k=>{ if(+k>n) delete lg.pelT[k]; }); if(!Object.keys(lg.pelT).length) delete lg.pelT; }
+  if(ch) savePelBoxes(); }
 function pelInfo(lg){ const l=lines.find(x=>x.id===lg.lineId), d=String(lg.date||'');
-  return {l, name:l?lineTag(l):'(지운 라인)', pt:l?l.patientId:'?', type:l?l.type:'', projs:l?lineProjs(l):[], md:d.slice(5).replace('-','.'), p:lg.passage!=null&&lg.passage!==''?'P'+String(lg.passage).replace(/^p/i,''):''}; }
-function pelPut(boxId,lgId){
+  return {l, name:l?lineTag(l):'(지운 라인)', pt:l?l.patientId:'?', type:l?l.type:'', projs:l?lineProjs(l):[], md:d.slice(5).replace('-','.'), ymd:d.slice(2).replace(/-/g,'.'), p:lg.passage!=null&&lg.passage!==''?'P'+String(lg.passage).replace(/^p/i,''):'', d:lg.dayInfo||''}; }
+function pelPut(boxId,key){
   const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return false;
-  if((b.items||[]).includes(lgId)) return true;
+  if((b.items||[]).includes(key)) return true;
   if((b.items||[]).length>=b.cap) { toast('박스가 꽉 찼어요',{warn:true}); return false; }
-  pelletBoxes.forEach(x=>{ if(x.items) x.items=x.items.filter(i=>i!==lgId); });
-  b.items=(b.items||[]).concat([lgId]); b.ts=Date.now(); savePelBoxes(); return true;
+  pelletBoxes.forEach(x=>{ if(x.items) x.items=x.items.filter(i=>i!==key); });
+  b.items=(b.items||[]).concat([key]); b.ts=Date.now(); savePelBoxes(); return true;
 }
-function pelOut(boxId,lgId){ const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return; b.items=(b.items||[]).filter(i=>i!==lgId); b.ts=Date.now(); savePelBoxes(); pelRefresh(); }
+// 기록 하나의 안 넣은 튜브를 들어가는 만큼 한꺼번에
+function pelPutLog(boxId,lgId){
+  const b=pelletBoxes.find(x=>x.id===boxId), lg=logs.find(x=>x.id===lgId); if(!b||!lg) return 0;
+  const free=pelFree(lg), room=Math.max(0,b.cap-(b.items||[]).length), put=free.slice(0,room);
+  if(!put.length){ toast('박스가 꽉 찼어요',{warn:true}); return 0; }
+  b.items=(b.items||[]).concat(put); b.ts=Date.now(); savePelBoxes();
+  if(put.length<free.length) toast(`${put.length}개만 들어갔어요 (${free.length-put.length}개 남음)`,{warn:true});
+  return put.length; }
+function pelOut(boxId,key){ const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return; b.items=(b.items||[]).filter(i=>i!==key); b.ts=Date.now(); savePelBoxes(); pelRefresh(); }
 function pelRefresh(){ if(curTab==='pel') renderPel(); renderPelBanner(); }
-function pelDrag(e,lgId,from){ e.dataTransfer.setData('text/plain',JSON.stringify({lg:lgId,from:from||''})); e.dataTransfer.effectAllowed='move'; }
+function pelDrag(e,d){ e.dataTransfer.setData('text/plain',JSON.stringify(d)); e.dataTransfer.effectAllowed='move'; }
 function pelOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
 function pelLeave(e){ e.currentTarget.classList.remove('over'); }
-function pelDrop(e,boxId){ e.preventDefault(); e.currentTarget.classList.remove('over'); let d=null; try{ d=JSON.parse(e.dataTransfer.getData('text/plain')); }catch(er){} if(!d||!d.lg) return;
-  if(boxId) pelPut(boxId,d.lg); else if(d.from) { const b=pelletBoxes.find(x=>x.id===d.from); if(b){ b.items=b.items.filter(i=>i!==d.lg); b.ts=Date.now(); savePelBoxes(); } }
-  _pelSel=null; pelRefresh(); }
-function pelTapItem(lgId,from){ _pelSel=_pelSel&&_pelSel.lg===lgId?null:{lg:lgId,from:from||''}; renderPel(); }
-function pelTapBox(boxId){ if(!_pelSel) return; pelPut(boxId,_pelSel.lg); _pelSel=null; pelRefresh(); }
+function pelMove(d,boxId){ if(!d) return;
+  if(d.log){ if(boxId) pelPutLog(boxId,d.log); }
+  else if(d.key){ if(boxId) pelPut(boxId,d.key); else if(d.from){ const b=pelletBoxes.find(x=>x.id===d.from); if(b){ b.items=b.items.filter(i=>i!==d.key); b.ts=Date.now(); savePelBoxes(); } } } }
+function pelDrop(e,boxId){ e.preventDefault(); e.currentTarget.classList.remove('over'); let d=null; try{ d=JSON.parse(e.dataTransfer.getData('text/plain')); }catch(er){}
+  pelMove(d,boxId); _pelSel=null; pelRefresh(); }
+function pelTapItem(d){ _pelSel=_pelSel&&JSON.stringify(_pelSel)===JSON.stringify(d)?null:d; renderPel(); }
+function pelTapBox(boxId){ if(!_pelSel) return; pelMove(_pelSel,boxId); _pelSel=null; pelRefresh(); }
 function pelSetProj(p){ _pelProj=p; try{ localStorage.setItem('orgPelProj',p); }catch(e){} renderPel(); }
-function pelPick(sel,lgId){ const v=sel.value; sel.value=''; if(!v) return; if(v==='__new'){ pelBoxOpen('',lgId); return; } if(pelPut(v,lgId)) pelRefresh(); }
+function pelSetView(v){ _pelView=v; try{ localStorage.setItem('orgPelView',v); }catch(e){} renderPel(); }
+// 박스 고르기 칸: 기록 하나(log)면 남은 튜브 전부, 튜브 하나(key)면 그것만
+function pelPick(sel,lgId,key){ const v=sel.value; sel.value=''; if(!v) return; if(v==='__new'){ pelBoxOpen('',lgId,key); return; } if(key?pelPut(v,key):pelPutLog(v,lgId)) pelRefresh(); }
+function pelBoxOpts(lg){ const pj=pelInfo(lg).projs, bs=pelletBoxes.slice().sort((a,b)=>(pj.includes(b.proj)?1:0)-(pj.includes(a.proj)?1:0)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
+  return `<option value="">박스에 넣기</option>${bs.map(b=>`<option value="${esc(b.id)}"${(b.items||[]).length>=b.cap?' disabled':''}>${esc(b.name)}${b.proj?' · '+esc(b.proj):''} (${(b.items||[]).length}/${b.cap})</option>`).join('')}<option value="__new">+ 새 박스</option>`; }
 // 박스 만들기 · 고치기 (바깥 눌러도 안 닫힘: 저장 · 취소 · 지우기만)
 let _pelEd=null;
-function pelBoxOpen(id,addLg){
-  const b=id?pelletBoxes.find(x=>x.id===id):null, lg=addLg?logs.find(x=>x.id===addLg):null, pj=b?b.proj:(lg?(pelInfo(lg).projs[0]||''):_pelProj);
-  _pelEd={id:id||'',addLg:addLg||''};
+function pelBoxOpen(id,addLg,addKey){
+  const b=id?pelletBoxes.find(x=>x.id===id):null, lg=addLg?logs.find(x=>x.id===addLg):null, pj=b?b.proj:(lg?(pelInfo(lg).projs[0]||''):(_pelProj&&_pelProj!=='-'?_pelProj:''));
+  _pelEd={id:id||'',addLg:addLg||'',addKey:addKey||''};
   let m=document.getElementById('pelBoxModal'); if(!m){ m=document.createElement('div'); m.id='pelBoxModal'; m.className='modal'; document.body.appendChild(m); }
   const ps=projectsAll(); if(pj&&!ps.includes(pj)) ps.push(pj);
   m.innerHTML=`<div class="mbox" style="width:420px;"><h2>${b?'박스 고치기':'새 Pellet 박스'}</h2>
@@ -13689,58 +13745,76 @@ function pelBoxOpen(id,addLg){
       <label>이름<input id="pelBName" value="${esc(b?b.name:'')}" placeholder="예: Project 3 RNA" onkeydown="if(event.key==='Enter')pelBoxSave()"></label>
       <label>프로젝트<select id="pelBProj"><option value="">프로젝트 없음</option>${ps.map(p=>`<option${p===pj?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
       <label>칸 수<span class="pel-caps"><input id="pelBCap" type="number" inputmode="numeric" min="1" max="100" value="${b?b.cap:12}">${[6,9,12,24,81].map(n=>`<button type="button" class="cnt-chip" onclick="document.getElementById('pelBCap').value=${n}">${n}</button>`).join('')}</span></label>
+      <label>메모<input id="pelBMemo" value="${esc(b&&b.memo||'')}" placeholder="예: RNA-seq용"></label>
     </div>
     <div class="mfoot">${b?`<button class="btn btn-out" onclick="pelBoxDel()">${ic('trash','ic-sm')}지우기</button>`:''}<button class="btn btn-out" onclick="pelBoxClose()">취소</button><button class="btn btn-pri" onclick="pelBoxSave()">저장</button></div></div>`;
   m.classList.add('open'); setTimeout(()=>{ const x=document.getElementById('pelBName'); if(x&&!b) x.focus(); },30);
 }
 function pelBoxClose(){ const m=document.getElementById('pelBoxModal'); if(m) m.classList.remove('open'); _pelEd=null; }
 function pelBoxSave(){ if(!_pelEd) return;
-  const name=(document.getElementById('pelBName').value||'').trim(), proj=document.getElementById('pelBProj').value, cap=Math.max(1,Math.min(100,parseInt(document.getElementById('pelBCap').value)||12));
+  const name=(document.getElementById('pelBName').value||'').trim(), proj=document.getElementById('pelBProj').value, cap=Math.max(1,Math.min(100,parseInt(document.getElementById('pelBCap').value)||12)), memo=(document.getElementById('pelBMemo').value||'').trim();
   if(!name) return toast('박스 이름을 적어 주세요.',{warn:true});
   let b=_pelEd.id?pelletBoxes.find(x=>x.id===_pelEd.id):null;
-  if(b){ if((b.items||[]).length>cap) return toast(`이미 ${b.items.length}개 들어 있어요. 칸 수를 ${b.items.length} 이상으로`,{warn:true}); Object.assign(b,{name,proj,cap,ts:Date.now()}); }
-  else { b={id:'pb'+uid(),name,proj,cap,items:[],ts:Date.now()}; pelletBoxes.push(b); }
-  savePelBoxes(); const add=_pelEd.addLg; pelBoxClose(); if(add) pelPut(b.id,add); if(proj&&_pelProj&&_pelProj!==proj) _pelProj=proj; pelRefresh(); }
+  if(b){ if((b.items||[]).length>cap) return toast(`이미 ${b.items.length}개 들어 있어요. 칸 수를 ${b.items.length} 이상으로`,{warn:true}); Object.assign(b,{name,proj,cap,ts:Date.now()}); if(memo) b.memo=memo; else delete b.memo; }
+  else { b={id:'pb'+uid(),name,proj,cap,items:[],ts:Date.now()}; if(memo) b.memo=memo; pelletBoxes.push(b); }
+  savePelBoxes(); const addL=_pelEd.addLg, addK=_pelEd.addKey; pelBoxClose(); if(addK) pelPut(b.id,addK); else if(addL) pelPutLog(b.id,addL); if(proj&&_pelProj&&_pelProj!==proj) _pelProj=proj; pelRefresh(); }
 function pelBoxDel(){ const b=_pelEd&&pelletBoxes.find(x=>x.id===_pelEd.id); if(!b) return; if(!confirm(`「${b.name}」 박스를 지울까요?${b.items.length?` 들어 있던 Pellet ${b.items.length}개는 「넣을 Pellet」로 돌아가요 (기록은 그대로).`:''}`)) return;
   pelletBoxes=pelletBoxes.filter(x=>x!==b); savePelBoxes(); pelBoxClose(); pelRefresh(); }
-// 오늘 작업 위: 최근 14일 Pellet 중 박스에 안 넣은 것 (Stock 후처리처럼)
+// 오늘 작업 위: 최근 14일 Pellet 중 박스에 안 넣은 튜브가 있는 기록 (Stock 후처리처럼)
 function renderPelBanner(){
   const el=document.getElementById('pelBanner'); if(!el) return;
-  const from=ymdLocal(new Date(Date.now()-14*864e5)), pend=pelLogs().filter(lg=>(lg.date||'')>=from&&!pelBoxOf(lg.id));
+  const from=ymdLocal(new Date(Date.now()-14*864e5)), pend=pelLogs().filter(lg=>(lg.date||'')>=from&&pelFree(lg).length);
   if(!pend.length){ el.innerHTML=''; return; }
-  const opts=lg=>{ const pj=pelInfo(lg).projs, bs=pelletBoxes.slice().sort((a,b)=>(pj.includes(b.proj)?1:0)-(pj.includes(a.proj)?1:0)||String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
-    return `<option value="">박스에 넣기</option>${bs.map(b=>`<option value="${esc(b.id)}"${(b.items||[]).length>=b.cap?' disabled':''}>${esc(b.name)}${b.proj?' · '+esc(b.proj):''} (${(b.items||[]).length}/${b.cap})</option>`).join('')}<option value="__new">+ 새 박스</option>`; };
-  el.innerHTML=`<section class="panel sec sec-stock"><div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 후처리</span><span class="panel-act"><em class="panel-n">${pend.length}건 남음</em><button class="btn btn-ghost" onclick="setTab('pel')">박스 보기</button></span></div>${pend.map(lg=>{ const q=pelInfo(lg);
-    return `<div class="sc-row"><span class="sc-name">${esc(q.name)}</span><span class="sc-sub">${q.md}${q.p?' · '+q.p:''}${lg.det?' · '+esc(lg.det):''}</span><select class="pel-sel" onchange="pelPick(this,'${lg.id}')">${opts(lg)}</select></div>`; }).join('')}</section>`;
+  el.innerHTML=`<section class="panel sec sec-stock"><div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 후처리</span><span class="panel-act"><em class="panel-n">${pend.length}건 남음</em><button class="btn btn-ghost" onclick="setTab('pel')">박스 보기</button></span></div>${pend.map(lg=>{ const q=pelInfo(lg), n=pelN(lg), f=pelFree(lg).length;
+    return `<div class="sc-row"><span class="sc-name">${esc(q.name)}</span><span class="sc-sub">${q.md}${q.p?' · '+q.p:''} · ${f<n?f+'/'+n:n} tube</span><select class="pel-sel" onchange="pelPick(this,'${lg.id}')">${pelBoxOpts(lg)}</select></div>`; }).join('')}</section>`;
 }
 function renderPel(){
   const el=document.getElementById('pelContent'); if(!el) return;
   const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))];
   if(_pelProj&&_pelProj!=='-'&&!ps.includes(_pelProj)) _pelProj='';
   const okP=pj=>!_pelProj||(_pelProj==='-'?!pj.length:pj.includes(_pelProj));
-  const pool=pelLogs().filter(lg=>!pelBoxOf(lg.id)&&okP(pelInfo(lg).projs));
+  const pool=pelLogs().filter(lg=>pelFree(lg).length&&okP(pelInfo(lg).projs));
   const boxes=pelletBoxes.filter(b=>!_pelProj||(_pelProj==='-'?!b.proj:b.proj===_pelProj));
   const groups={}; boxes.forEach(b=>{ (groups[b.proj||'']=groups[b.proj||'']||[]).push(b); });
-  const chip=(lg,from)=>{ const q=pelInfo(lg), on=_pelSel&&_pelSel.lg===lg.id;
-    return `<button type="button" class="pel-it${on?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,'${lg.id}','${from||''}')" onclick="pelTapItem('${lg.id}','${from||''}')" title="${esc(q.name+' '+q.md+(lg.det?' '+lg.det:''))}"><i class="tdot"></i><b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}</small></button>`; };
-  const slot=(b,id)=>{ const lg=logs.find(x=>x.id===id); if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${id}')" title="빼기">×</button></div>`;
-    const q=pelInfo(lg), on=_pelSel&&_pelSel.lg===id;
-    return `<div class="pel-s on${on?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,'${id}','${b.id}')" onclick="event.stopPropagation();pelTapItem('${id}','${b.id}')" title="${esc(q.name+' '+q.md+(q.p?' '+q.p:''))}"><b>${esc(q.pt)}</b><small>${esc(q.type)}</small><small>${q.md}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${id}')" title="빼기">×</button></div>`; };
+  const gkeys=Object.keys(groups).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,undefined,{numeric:true}));
+  const selIs=d=>_pelSel&&JSON.stringify(_pelSel)===JSON.stringify(d);
+  const dj=d=>esc(JSON.stringify(d));
+  const chip=lg=>{ const q=pelInfo(lg), d={log:lg.id}, f=pelFree(lg).length;
+    return `<button type="button" class="pel-it${selIs(d)?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelTapItem(${dj(d)})" title="${esc(q.name+' '+q.md)}"><i class="tdot"></i><b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
+  const slot=(b,key)=>{ const lg=pelLogOf(key), d={key,from:b.id}; if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`;
+    const q=pelInfo(lg), m=pelMeta(key), k=pelSplit(key).k, n=pelN(lg);
+    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><b>${esc(q.pt)}</b><small>${esc(m.u||q.type)}</small><small>${q.md}${n>1?' #'+k:''}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
   const card=b=>{ const n=(b.items||[]).length, cols=b.cap>=64?Math.round(Math.sqrt(b.cap)):Math.min(b.cap,6), pc=Math.round(n/b.cap*100);
     return `<div class="pel-box${_pelSel?' can':''}" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'${b.id}')" onclick="pelTapBox('${b.id}')">
       <div class="pel-bh"><b>${esc(b.name)}</b><span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span><button class="tbl-btn" onclick="event.stopPropagation();pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
+      ${b.memo?`<div class="pel-bm">${esc(b.memo)}</div>`:''}
       <div class="pel-bar"><i style="width:${pc}%"></i></div>
       <div class="pel-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${(b.items||[]).map(id=>slot(b,id)).join('')}${Array.from({length:Math.max(0,b.cap-n)},()=>'<div class="pel-s"></div>').join('')}</div></div>`; };
+  // 목록: 박스마다 칸 번호 · 만든 날 · 라인 · P · d · Cell 수 · 용도 (Cell 수 · 용도는 바로 고침)
+  const row=(key,i,b)=>{ const lg=pelLogOf(key); if(!lg) return `<div class="pel-r gone"><span class="pel-ri">${i}</span><span>지운 기록</span>${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${jsEsc(key)}')" title="빼기">${ic('x','ic-sm')}</button>`:''}</div>`;
+    const q=pelInfo(lg), m=pelMeta(key), n=pelN(lg), k=pelSplit(key).k, kq=jsEsc(key);
+    return `<div class="pel-r" style="${toneVars(getC(q.type,false))}"><span class="pel-ri">${i||''}</span><span class="pel-rd">${q.ymd}</span>
+      <span class="pel-rn"><i class="tdot"></i><b>${esc(q.name)}</b>${n>1?`<em>#${k}/${n}</em>`:''}</span><span class="pel-rp">${q.p}${q.d?' <small>'+esc(q.d)+'</small>':''}</span>
+      <input class="pel-rc" value="${esc(m.c||'')}" placeholder="Cell 수" onchange="pelSetMeta('${kq}','c',this.value)">
+      <input class="pel-ru" value="${esc(m.u||'')}" placeholder="용도 · 메모" onchange="pelSetMeta('${kq}','u',this.value)">
+      ${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${kq}')" title="빼기">${ic('x','ic-sm')}</button>`:`<select class="pel-sel" onchange="pelPick(this,'${lg.id}','${kq}')">${pelBoxOpts(lg)}</select>`}</div>`; };
+  const listHd='<div class="pel-r pel-rh"><span class="pel-ri">칸</span><span class="pel-rd">만든 날</span><span class="pel-rn">라인</span><span class="pel-rp">P · d</span><span class="pel-rc">Cell 수</span><span class="pel-ru">용도 · 메모</span><span></span></div>';
+  const list=()=>{ const poolKeys=pool.flatMap(pelFree);
+    return `<div class="pel-list">${boxes.length?gkeys.map(pj=>groups[pj].map(b=>{ const c=projColor(pj), n=(b.items||[]).length;
+      return `<div class="pel-lb"><div class="pel-lh"><b>${esc(b.name)}</b>${pj?`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj)}</span>`:''}<span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span>${b.memo?`<em>${esc(b.memo)}</em>`:''}<button class="tbl-btn" onclick="pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
+        ${n?listHd+(b.items||[]).map((key,i)=>row(key,i+1,b)).join(''):'<div class="pel-none">비어 있음</div>'}</div>`; }).join('')).join(''):''}
+      <div class="pel-lb"><div class="pel-lh"><b>박스에 안 넣음</b><span class="pel-n">${poolKeys.length}</span></div>${poolKeys.length?listHd+poolKeys.map(key=>row(key,0,null)).join(''):'<div class="pel-none">없음</div>'}</div></div>`; };
   const seg=(v,t)=>`<button class="seg${_pelProj===v?' on':''}" onclick="pelSetProj('${jsEsc(v)}')">${esc(t)}</button>`;
+  const vseg=(v,t)=>`<button class="seg${_pelView===v?' on':''}" onclick="pelSetView('${v}')">${t}</button>`;
   el.innerHTML=`<section class="panel sec pel">
-    <div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 박스</span><span class="panel-act"><button class="btn btn-pri" onclick="pelBoxOpen()">${ic('plus','ic-sm')}박스</button></span></div>
+    <div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 박스</span><span class="panel-act"><span class="seg-group">${vseg('box','박스')}${vseg('list','목록')}</span><button class="btn btn-pri" onclick="pelBoxOpen()">${ic('plus','ic-sm')}박스</button></span></div>
     <div class="pel-projs seg-group">${seg('','전체')}${ps.map(p=>seg(p,p)).join('')}${seg('-','프로젝트 없음')}</div>
-    <div class="pel-wrap">
-      <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${pool.length}</em></div>
-        ${pool.length?pool.map(lg=>chip(lg,'')).join(''):'<div class="pel-none">없음</div>'}</div>
-      <div class="pel-boxes">${boxes.length?Object.keys(groups).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,undefined,{numeric:true})).map(pj=>{ const c=projColor(pj);
+    ${_pelView==='list'?list():`<div class="pel-wrap">
+      <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${pool.reduce((a,lg)=>a+pelFree(lg).length,0)}</em></div>
+        ${pool.length?pool.map(chip).join(''):'<div class="pel-none">없음</div>'}</div>
+      <div class="pel-boxes">${boxes.length?gkeys.map(pj=>{ const c=projColor(pj);
         return `<div class="pel-grp"><div class="pel-gh"><span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj||'프로젝트 없음')}</span><em>박스 ${groups[pj].length} · Pellet ${groups[pj].reduce((a,b)=>a+(b.items||[]).length,0)} / ${groups[pj].reduce((a,b)=>a+b.cap,0)}</em></div><div class="pel-cards">${groups[pj].map(card).join('')}</div></div>`; }).join(''):'<div class="pel-none">박스 없음</div>'}</div>
-    </div></section>`;
+    </div>`}</section>`;
 }
 function cntResetPurps(){ if(!confirm('용도를 기본(Stock · Pellet · Seeding)으로 되돌릴까요? 직접 넣은 용도는 빠져요.')) return; cntPurps=JSON.parse(JSON.stringify(CNT_DEF)); cntSavePurps(); renderCnt(); }
 async function cntCopy(){ const t=cntText(window._cntLast||cntCompute(cntSt,cntPurps)); if(!t) return; try{ await navigator.clipboard.writeText(t); toast('복사했어요. 연구노트 · 메모에 붙여 넣으세요'); }catch(e){ prompt('복사해서 쓰세요',t); } }
