@@ -975,6 +975,11 @@ td{vertical-align:middle;}
 body[data-lnf="active"] #doneWrap{display:none;}
 body[data-lnf="done"] #activeTL{display:none;}
 body[data-lnf="all"] .sec-lbl{display:block;}
+body[data-lnf="all"][data-tlnum] #activeTL,body[data-lnf="all"][data-tlnum] #doneLbl{display:none;}   /* 번호 + 전체: 진행 · 완료를 한 묶음으로 (아래 카드) */
+.pt-hd .pt-tys{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;}
+.pt-ty{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;font-weight:600;color:var(--tt);background:var(--tf);border-radius:4px;padding:2px 6px;white-space:nowrap;}
+.pt-hd{height:auto;min-height:36px;flex-wrap:wrap;row-gap:4px;}
+.arch-live{margin-left:auto;font-size:.66rem;font-weight:700;color:var(--pri);background:var(--acc-bg);border-radius:4px;padding:1px 6px;}
 #lnFilter .seg em{font-style:normal;color:var(--mut);font-size:.7rem;margin-left:2px;}
 .ln-form{padding:14px;}
 .ln-form > div[style*="grid"]{gap:10px!important;}
@@ -2350,7 +2355,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <button class="seg" data-f="done" onclick="setLineFilter('done')">완료 <em id="fnD"></em></button>
           <button class="seg" data-f="all" onclick="setLineFilter('all')">전체</button>
         </span>
-        <span class="seg-group" id="tlBy"><button class="seg" data-b="type" onclick="setBoardBy('type')">종류</button><button class="seg" data-b="project" onclick="setBoardBy('project')">프로젝트</button></span>
+        <span class="seg-group" id="tlBy"><button class="seg" data-b="type" onclick="setBoardBy('type')">종류</button><button class="seg" data-b="project" onclick="setBoardBy('project')">프로젝트</button><button class="seg" data-b="num" onclick="setBoardBy('num')">번호</button></span>
         <button class="btn btn-icon" onclick="openProjMgr()" title="프로젝트 관리 (만들기 · 이름 바꾸기 · 지우기)"><svg class="ic"><use href="#i-folder"/></svg></button>
         <button class="btn btn-icon" onclick="expandAllTL()" title="전체 펼치기"><svg class="ic" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg></button>
         <button class="btn btn-icon" onclick="collapseAllTL()" title="전체 접기"><svg class="ic" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5M7 4l5 5 5-5"/></svg></button>
@@ -4517,15 +4522,21 @@ function renderTimelines(containerId,showDone){
 
   // 사전식(가나다/숫자) 정렬: 종류(대시보드 순서) → 환자ID, 겹치면 (최초 seeding) 날짜순
   filtered.sort((a,b)=> typeCmp(a,b) || lineFirstDate(a).localeCompare(lineFirstDate(b)));
-  document.querySelectorAll('#tlBy .seg').forEach(b=>b.classList.toggle('on',b.dataset.b===(_boardBy==='project'?'project':'type')));
+  document.querySelectorAll('#tlBy .seg').forEach(b=>b.classList.toggle('on',b.dataset.b===(_boardBy==='project'||_boardBy==='num'?_boardBy:'type')));
+  const byNum=_boardBy==='num';
+  document.body.toggleAttribute('data-tlnum',byNum);
 
-  if(showDone){ renderArchiveGrid(el, filtered); return; }
+  if(showDone){
+    // 번호 + 전체: 진행 중 · 완료를 한 번호 묶음에 같이 (카드)
+    if(byNum&&lnFilter==='all'){ const all=lines.filter(l=>lineMatch(l)); renderArchiveGrid(el, all, true); return; }
+    renderArchiveGrid(el, filtered, byNum); return; }
 
   // 묶음: 종류별(기본) 또는 프로젝트별 (오늘 작업 배양 현황의 「종류 / 프로젝트」와 같은 설정). 프로젝트 없는 라인은 맨 뒤 「프로젝트 없음」
   // 프로젝트가 여러 개인 라인은 프로젝트 묶음마다 한 번씩 (11-29 유진)
   const byProj=_boardBy==='project';
-  let ents=filtered.flatMap(l=>(byProj?(lineProjs(l).length?lineProjs(l):['']):[l.type]).map(k=>({l,k})));
+  let ents=filtered.flatMap(l=>(byProj?(lineProjs(l).length?lineProjs(l):['']):byNum?[ptKey(l)]:[l.type]).map(k=>({l,k})));
   if(byProj) ents.sort((a,b)=>((a.k?0:1)-(b.k?0:1))||a.k.localeCompare(b.k,undefined,{numeric:true})||typeCmp(a.l,b.l));
+  if(byNum) ents.sort((a,b)=>ptCmp(a.k,b.k)||typeCmp(a.l,b.l)||lineFirstDate(a.l).localeCompare(lineFirstDate(b.l)));
   const typeN={}, typeW={}; ents.forEach(({l,k})=>{ typeN[k]=(typeN[k]||0)+1; typeW[k]=(typeW[k]||0)+(parseInt(latestWell(l))||0);});
   let curType=null; const seenTL=new Set();
   ents.forEach(({l:line,k:gkey})=>{
@@ -4533,7 +4544,7 @@ function renderTimelines(containerId,showDone){
     // 묶음이 바뀌는 지점마다 머리 줄 (오늘 작업의 배양 현황과 같은 모양)
     if(gkey!==curType){
       curType=gkey;
-      el.innerHTML+=byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
+      el.innerHTML+=byNum?ptHeadHtml(curType,ents.filter(x=>x.k===curType).map(x=>x.l)):byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
         :`<div class="type-hd" style="${toneVars(c)}"><span class="type-chip">${esc(line.type||'(종류 없음)')}</span><em>라인 ${typeN[line.type]}개 · 총 ${typeW[line.type]} well</em>
         <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`;
     }
@@ -4571,10 +4582,16 @@ function renderTimelines(containerId,showDone){
 }
 
 // Archive(완료된 기록): 종류별 그룹 헤더 + 카드 그리드. 카드를 클릭하면 상세 모달로 전체 로그를 보여준다.
-function renderArchiveGrid(el, filtered){
+function renderArchiveGrid(el, filtered, byNum){
   const typeCounts={};
   filtered.forEach(l=>{typeCounts[l.type]=(typeCounts[l.type]||0)+1;});
   let curType=null, gridOpen=false, html='';
+  if(byNum){   // 번호로 묶기: 번호 순, 번호 안에서는 종류 → 처음 날짜
+    const G={}; filtered.forEach(l=>{ (G[ptKey(l)]=G[ptKey(l)]||[]).push(l); });
+    Object.keys(G).sort(ptCmp).forEach(k=>{ const ls=G[k].sort((a,b)=>typeCmp(a,b)||lineFirstDate(a).localeCompare(lineFirstDate(b)));
+      html+=ptHeadHtml(k,ls)+'<div class="arch-grid">'+ls.map(archCardHtml).join('')+'</div>'; });
+    el.innerHTML=html; return;
+  }
 
   filtered.forEach(line=>{
     if(line.type!==curType){
@@ -4585,19 +4602,22 @@ function renderArchiveGrid(el, filtered){
         <button class="bd-color" onclick="openColorModal('${jsEsc(line.type)}')" title="이 종류 색 바꾸기">${ic('palette')}</button></div><div class="arch-grid">`;
       gridOpen=true;
     }
-    const tc=tcm[line.type]||PAL[0];
-    const logCount=logs.filter(lg=>lg.lineId===line.id).length;
-    html+=`<div class="arch-card" style="${toneVars(tc)}" onclick="openArchDetail('${line.id}')">
-      <div class="arch-card-ttl">${esc(lineTag(line))}${lineHasKin(line)?` <span title="나뉜 라인이 있어요" style="color:var(--sub);">${ic('branch','ic-sm')}</span>`:''}</div>
-      <div class="arch-card-meta">
-        <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
-        <span style="font-size:.74rem;color:var(--sub);">/ ${calcDayStr(line)}</span>
-      </div>
-      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건</div>
-    </div>`;
+    html+=archCardHtml(line);
   });
   if(gridOpen) html+='</div>';
   el.innerHTML=html;
+}
+function archCardHtml(line){
+    const tc=tcm[line.type]||PAL[0];
+    const logCount=logs.filter(lg=>lg.lineId===line.id).length;
+    return `<div class="arch-card${line.isCompleted?'':' live'}" style="${toneVars(tc)}" onclick="openArchDetail('${line.id}')">
+      <div class="arch-card-ttl">${esc(lineTag(line))}${lineHasKin(line)?` <span title="나뉜 라인이 있어요" style="color:var(--sub);">${ic('branch','ic-sm')}</span>`:''}</div>
+      <div class="arch-card-meta">
+        <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
+        <span style="font-size:.74rem;color:var(--sub);">/ ${calcDayStr(line)}</span>${line.isCompleted?'':'<span class="arch-live">진행 중</span>'}
+      </div>
+      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건</div>
+    </div>`;
 }
 
 function openArchDetail(lineId){
@@ -5287,7 +5307,14 @@ function projColor(p){
   return _pjColMap[p]||PAL[AUTO_PAL[0]];
 }
 let _boardBy='type'; try{ _boardBy=localStorage.getItem('orgBoardBy')||'type'; }catch(e){}
-function setBoardBy(v){ _boardBy=v; try{ localStorage.setItem('orgBoardBy',v); }catch(e){} renderDash(); renderTimelines('activeTL',false); }   // 오늘 작업 배양 현황 · 배양 라인 같은 설정
+function setBoardBy(v){ _boardBy=v; try{ localStorage.setItem('orgBoardBy',v); }catch(e){} document.body.toggleAttribute('data-tlnum',v==='num'); renderDash(); renderTimelines('activeTL',false); renderTimelines('doneTL',true); }
+// 번호로 묶기 (2026-12-14 유진): 환자 번호만 (HCC18 (100pi) · HCC18 for CM test → HCC18)
+function ptKey(l){ const t=String(l&&l.patientId||'').trim(), m=t.match(/^([A-Za-z]+)[\s_-]?(\d+)/); return m?(m[1]+m[2]).toUpperCase():(t||'(번호 없음)'); }
+const ptCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+// 번호 머리: 라인 수(진행 · 완료) + 종류별 개수
+function ptHeadHtml(key,ls){ const nA=ls.filter(l=>!l.isCompleted).length, nD=ls.length-nA, T={}; ls.forEach(l=>{ T[l.type]=(T[l.type]||0)+1; });
+  const m=String(ls[0]&&ls[0].patientId||'').trim().match(/^([A-Za-z]+)[\s_-]?(\d+)/), lab=m?m[1]+m[2]:key;   // 보이는 이름은 적은 그대로 (HepG2)
+  return `<div class="type-hd pt-hd"><span class="type-chip">${esc(lab)}</span><em>라인 ${ls.length}개${nA&&nD?` · 진행 ${nA} · 완료 ${nD}`:''}</em><span class="pt-tys">${Object.keys(T).sort((a,b)=>typeCmp({type:a,patientId:''},{type:b,patientId:''})).map(t=>`<span class="pt-ty" style="${toneVars(getC(t,false))}"><i class="tdot"></i>${esc(t)} ${T[t]}</span>`).join('')}</span></div>`; }   // 오늘 작업 배양 현황 · 배양 라인 같은 설정
 // 라인 하나 프로젝트 정하기 (배양 라인 머리의 프로젝트 칩)
 function setLineProject(id,btn){ const l=lineById(id); if(!l) return;
   projPick(btn,lineProjs(l),true,a=>{ setLineProjs(l,a); updateUI(); }); }
@@ -6295,7 +6322,9 @@ let lnFilter='active';
 try{ lnFilter=localStorage.getItem('orgLnFilter')||'active'; }catch(e){}
 function setLineFilter(f,silent){
   if(!['active','done','all'].includes(f)) f='active';
+  const was=typeof lnFilter!=='undefined'?lnFilter:'';
   lnFilter=f; document.body.dataset.lnf=f;
+  if(_boardBy==='num'&&was!==f&&(was==='all'||f==='all')&&!silent) renderTimelines('doneTL',true);   // 번호 + 전체는 완료 칸에 전체를 그림
   document.querySelectorAll('#lnFilter .seg').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
   try{ localStorage.setItem('orgLnFilter',f); }catch(e){}
   if(!silent) renderFilterHint();
