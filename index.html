@@ -1079,6 +1079,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
 .cnt-done{justify-self:start;} .cnt-left{font-size:.84rem;padding:4px 4px 0;color:var(--sub,var(--mut));} .cnt-left.short{color:#B42318;font-weight:700;}
+.cnt-save{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd);} .cnt-save .btn{height:46px;font-size:.95rem;justify-content:center;} .cnt-save .btn-pri{flex:1;} .cnt-save .btn-out{min-width:96px;}   /* 12-15 유진: 저장은 맨 아래 크게 */
 .cnt-addp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;} .cnt-addp input{flex:1;min-width:180px;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--sur);color:var(--ink);}
 @media (max-width:760px){ .cnt .cnt-wrap{grid-template-columns:1fr;padding:12px;} .cnt-pname{width:120px;} .cnt-res{margin-left:0;width:100%;justify-items:start;text-align:left;} .cnt-p{position:relative;} .cnt-pr>.tbl-btn{position:absolute;top:8px;right:8px;} .cnt-pr{padding-right:44px;} }
 
@@ -13602,7 +13603,7 @@ function renderCnt(){
   el.innerHTML=`<section class="panel sec cnt">
     <div class="cnt-wrap">
       <div class="cnt-top">${nameSel}${free?`<input class="cnt-name cnt-free" id="cntFree" value="${esc(s.name)}" placeholder="샘플 이름" oninput="cntSt.name=this.value;cntSave();cntOut()">`:''}
-        <span class="cnt-bt"><button class="tbl-btn" onclick="cntHistAdd()" title="목록에 저장">${ic('check','ic-sm')}저장</button><button class="tbl-btn" onclick="cntCopy()" title="글로 복사">${ic('list','ic-sm')}복사</button></span></div>
+</div>
       <div class="cnt-in">
       <div class="cnt-src"><span class="cnt-segs">${seg('src','c','카운트',s.src!=='n')}${seg('src','n','세포 수',s.src==='n')}</span></div>
       ${s.src==='n'?`<div class="cnt-opts"><span class="cnt-segs" id="cntCe">${[4,5,6,7,8].map(e=>seg('ce',e,'× '+cntPow(e),+s.ce===e)).join('')}</span><button class="tbl-btn cnt-rs" onclick="cntReset()" title="새로">${ic('refresh','ic-sm')}</button></div>
@@ -13616,6 +13617,7 @@ function renderCnt(){
     </div><div class="cnt-out" id="cntOut"></div></div>
     <div class="cnt-split"><div class="cnt-sh"><b>나누기</b></div><div id="cntRows"></div>
       <div class="cnt-addp"><input id="cntNewP" placeholder="용도 추가 (예: Seeding Tumor-org, Seeding CAF)" onkeydown="if(event.key==='Enter')cntAddPurp()"><button class="btn btn-out" onclick="cntAddPurp()">${ic('plus','ic-sm')}추가</button><button class="link-btn" onclick="cntZero()">개수 0으로</button><button class="link-btn" onclick="cntResetPurps()">기본으로</button></div></div>
+    <div class="cnt-save"><button class="btn btn-pri" onclick="cntHistAdd()">${ic('check','ic-sm')}저장</button><button class="btn btn-out" onclick="cntCopy()">${ic('list','ic-sm')}복사</button></div>
     <div class="cnt-split" id="cntHist"></div>
   </section>`;
   cntOut(); cntHistRender();
