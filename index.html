@@ -589,6 +589,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .nav-i.on .ic{color:var(--pri);}
 .nav-i em{margin-left:auto;font-style:normal;font-size:.72rem;color:var(--mut);font-weight:500;}
 .nav-i em:empty{display:none;}
+.nav-sub{display:none;flex-direction:column;gap:2px;padding-left:14px;} .nav-sub.open{display:flex;}
+.nav-pic .nav-chev{margin-left:4px;transition:transform .15s;opacity:.6;} .nav-pic em:not(:empty) + .nav-chev{margin-left:4px;} .nav-pic em:empty + .nav-chev{margin-left:auto;} .nav-pic.open .nav-chev{transform:rotate(180deg);}
+body .nav-pic.on.open{background:none;color:inherit;font-weight:inherit;} body .nav-pic.on.open .ic{color:inherit;} body[data-theme="mono"] .nav-pic.on.open .ic, body[data-theme="mono"] .nav-pic.on.open em{color:inherit;}
 .step{width:16px;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.62rem;font-weight:700;
   color:var(--sub);border:1.3px solid #C9C9CF;border-radius:4px;}
 .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:4px;}
@@ -1883,6 +1886,10 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .side-incu .incu-cols{padding:0 5px;}
 .side-incu .incu-p{width:30px;}
 .rec-sw{display:none;margin-left:6px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-sw{display:inline-flex;}
+.rec-note{display:none;height:30px;margin-left:6px;font-size:.78rem;gap:5px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-note{display:inline-flex;align-items:center;}
+.grp-sw{display:none;} body:is([data-tab="ln2"],[data-tab="pel"]) .grp-sw[data-g="store"], body:is([data-tab="cnt"],[data-tab="media"]) .grp-sw[data-g="calc"]{display:inline-flex;}
+body:is([data-tab="ln2"],[data-tab="pel"],[data-tab="cnt"],[data-tab="media"]) #pageTitle{display:none;}
+.grp-sw .seg{font-size:.88rem;font-weight:650;padding:0 12px;}
 .side-incu .incu-p.k-dish{width:28px;}
 .side-incu .incu-p.k-flask{width:24px;}
 .side-incu .incu-l{height:32px;font-size:.58rem;}
@@ -2329,31 +2336,28 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 
   <div class="nav-sec">도구</div>
   <nav class="nav">
-    <button class="nav-i" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg><span>연구노트 인쇄</span></button>
-    <button class="nav-i tab" data-tab="ln2" onclick="setTab('ln2')"><svg class="ic"><use href="#i-tank"/></svg><span>LN2 탱크</span></button>
-    <button class="nav-i tab" data-tab="pel" onclick="setTab('pel')"><svg class="ic"><use href="#i-pellet"/></svg><span>Pellet 박스</span></button>
-    <button class="nav-i tab" data-tab="cnt" onclick="setTab('cnt')"><svg class="ic"><use href="#i-scope"/></svg><span>셀 카운터</span></button>
-    <button class="nav-i tab" data-tab="media" onclick="setTab('media')"><svg class="ic"><use href="#i-drop"/></svg><span>Media</span></button>
-    <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><svg class="ic"><use href="#i-slides"/></svg><span>Figure</span></button>
-  </nav>
-
-  <div class="nav-sec">현미경 사진</div>
-  <nav class="nav nav-steps">
-    <button class="nav-i" onclick="openShotLogModal()"><i class="step">1</i><span>촬영 순서</span><em id="shotCount"></em></button>
-    <button class="nav-i" onclick="openSbarModal()"><i class="step">2</i><span>이름·스케일바</span></button>
-    <button class="nav-i" onclick="openPptModal()"><i class="step">3</i><span>PPT 만들기</span></button>
+    <button class="nav-i tab" data-grp="store" onclick="setTab(grpTab('store'))"><svg class="ic"><use href="#i-tank"/></svg><span>LN2 tank / Pellet box</span></button>
+    <button class="nav-i tab" data-grp="calc" onclick="setTab(grpTab('calc'))"><svg class="ic"><use href="#i-scope"/></svg><span>Cell counter / Media</span></button>
+    <button class="nav-i tab nav-pic" data-grp="pic" onclick="picToggle()"><svg class="ic"><use href="#i-slides"/></svg><span>Pictures / Slides</span><em id="shotCount"></em><svg class="ic ic-sm nav-chev"><use href="#i-down"/></svg></button>
+    <div class="nav-sub nav-steps" id="picSub">
+      <button class="nav-i" onclick="openShotLogModal()"><i class="step">1</i><span>촬영 순서</span></button>
+      <button class="nav-i" onclick="openSbarModal()"><i class="step">2</i><span>이름·스케일바</span></button>
+      <button class="nav-i" onclick="openPptModal()"><i class="step">3</i><span>PPT 만들기</span></button>
+      <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><i class="step">F</i><span>Figure</span></button>
+    </div>
   </nav>
 
   <div id="plazaMini" class="side-plaza" style="display:none;"></div>
   <div id="incubator" class="side-incu"></div>
 
   <div class="side-foot">
-    <button class="nav-i" onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg><span>우체통</span><em id="mailNavN"></em></button>
-    <button class="nav-i" onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg><span>설정</span><em id="setNavN">테마 · 글씨체</em></button>
     <input type="file" id="bkFile" style="display:none;" accept=".json,application/json" onchange="restoreBackup(event)">
     <div class="dd dd-up" id="dataDd">
-      <button class="nav-i" onclick="toggleDd(event,'dataDd')"><svg class="ic"><use href="#i-db"/></svg><span>데이터</span><span id="bkDot" class="dd-dot" style="display:none;"></span><svg class="ic ic-sm" style="margin-left:auto;"><use href="#i-down"/></svg></button>
+      <button class="nav-i" onclick="toggleDd(event,'dataDd')"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span><em id="mailNavN"></em><span id="bkDot" class="dd-dot" style="display:none;"></span><svg class="ic ic-sm" style="margin-left:auto;"><use href="#i-down"/></svg></button>
       <div class="dd-menu">
+        <button onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통<span id="mailDdN" class="dd-n"></span></button>
+        <button onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg>테마 · 글씨체</button>
+        <div class="dd-sep"></div>
         <button onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>CSV 내보내기</button>
         <button onclick="exportJSON()"><svg class="ic"><use href="#i-download"/></svg>백업 파일 내보내기</button>
         <button onclick="document.getElementById('bkFile').click()"><svg class="ic"><use href="#i-upload"/></svg>백업 불러오기</button>
@@ -2376,7 +2380,9 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
     <div class="tb-l">
       <button class="btn btn-icon menu-btn" onclick="openSide()" title="메뉴"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <h1 id="pageTitle">오늘 작업</h1>
-      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button></span>
+      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button></span><button class="btn btn-out rec-note" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg>연구노트</button>
+      <span class="seg-group grp-sw" data-g="store"><button class="seg" data-r="ln2" onclick="setTab('ln2')">LN2 tank</button><button class="seg" data-r="pel" onclick="setTab('pel')">Pellet box</button></span>
+      <span class="seg-group grp-sw" data-g="calc"><button class="seg" data-r="cnt" onclick="setTab('cnt')">Cell counter</button><button class="seg" data-r="media" onclick="setTab('media')">Media</button></span>
       <span id="pageSub" class="tb-sub"></span>
     </div>
     <div class="tb-r">
@@ -6339,6 +6345,12 @@ let curTab='today';
 try{ curTab=localStorage.getItem('orgTab')||'today'; }catch(e){}
 // 다이어리 · 분석은 「기록」 한 메뉴 안에서 위쪽 버튼으로 오감. 마지막에 본 쪽으로 열림
 function recTab(){ try{ return localStorage.getItem('orgRecTab')||'diary'; }catch(e){ return 'diary'; } }
+// 12-16 유진: 왼쪽 메뉴 묶음. 묶음을 누르면 마지막으로 본 쪽, 위 줄 전환으로 바꿈
+const NAV_GRP={store:['ln2','pel'],calc:['cnt','media'],pic:['fig']};
+const grpOf=t=>Object.keys(NAV_GRP).find(g=>NAV_GRP[g].includes(t))||'';
+function grpTab(g){ let v=''; try{ v=localStorage.getItem('orgGrp_'+g)||''; }catch(e){} return NAV_GRP[g].includes(v)?v:NAV_GRP[g][0]; }
+function picToggle(open){ const sub=document.getElementById('picSub'), b=document.querySelector('.nav-pic'); if(!sub) return;
+  const on=open===true?true:!sub.classList.contains('open'); sub.classList.toggle('open',on); if(b) b.classList.toggle('open',on); try{ localStorage.setItem('orgPicOpen',on?'1':''); }catch(e){} }
 function setTab(t, instant){
   if(t==='arch'){ t='tl'; setLineFilter('done',true); }   // 예전 [완료된 배양] 탭은 배양 라인의 '완료' 필터로
   if(!['today','tl','ana','diary','ln2','media','fig','cnt','pel'].includes(t)) t='today';
@@ -6348,10 +6360,12 @@ function setTab(t, instant){
     curTab=t;
     document.body.dataset.tab=t;
     const rec=t==='ana'||t==='diary';
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(rec&&!!b.dataset.rec)));
-    document.querySelectorAll('.rec-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
+    const g=grpOf(t); if(g){ try{ localStorage.setItem('orgGrp_'+g,t); }catch(e){} }
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(rec&&!!b.dataset.rec)||(!!g&&b.dataset.grp===g)));
+    if(g==='pic') picToggle(true);
+    document.querySelectorAll('.rec-sw .seg, .grp-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
     if(rec) try{ localStorage.setItem('orgRecTab',t); }catch(e){}
-    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 탱크',media:'Media',fig:'Figure',cnt:'셀 카운터',pel:'Pellet 박스'}[t];
+    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 tank',media:'Media',fig:'Figure',cnt:'Cell counter',pel:'Pellet box'}[t];
     if(t==='ln2') openLn2();
     if(t==='media' && window._lateReady) renderMedia();
     if(t==='fig' && window._lateReady) renderFig();
@@ -12951,7 +12965,7 @@ async function mailLoadInbox(){
 }
 async function mailMark(id,read){ try{ await fbDb.collection('mailbox').doc(id).update({read}); }catch(e){} mailLoadInbox(); }
 async function mailDel(id){ if(!confirm('이 편지를 지울까요?')) return; try{ await fbDb.collection('mailbox').doc(id).delete(); }catch(e){} mailLoadInbox(); }
-function mailBadge(n){ const b=document.getElementById('mailNavN'); if(b) b.textContent=n?n:''; }
+function mailBadge(n){ ['mailNavN','mailDdN'].forEach(k=>{ const b=document.getElementById(k); if(b) b.textContent=n?n:''; }); }
 // 우체통은 설정이 아니라 사이드바에서 여는 작은 창 (11-28)
 function mailOpen(){ if(typeof closeSide==='function') closeSide(); let m=document.getElementById('mailModal');
   if(!m){ m=document.createElement('div'); m.id='mailModal'; m.className='modal open'; m.innerHTML='<div class="mbox mail-box"><button class="set-x" onclick="document.getElementById(\'mailModal\').remove()">'+ic('x')+'</button><div id="mailBody"></div></div>'; document.body.appendChild(m); }
@@ -15183,6 +15197,7 @@ function expDel(id){ const e=expById(id); if(!e||!confirm(`${e.date} 「${e.name
 const expOnDay=ds=>exps.filter(e=>e.date===ds).sort((a,b)=>(a.created||0)-(b.created||0));
 
 // 스크립트를 끝까지 읽은 뒤에야 분석 · 다이어리를 그릴 수 있다 (setTab 참고)
+try{ if(localStorage.getItem('orgPicOpen')==='1') picToggle(true); }catch(e){}
 window._lateReady=true;
 if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab==='cnt') setTab(curTab,true);
 </script>
