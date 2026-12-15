@@ -636,6 +636,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .tl-tools{display:none;gap:2px;}
 .pj-row{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--bd2);font-size:.82rem;} .pj-row i{width:12px;height:12px;border-radius:4px;border:1px solid;flex:none;} .pj-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pj-row small{color:var(--mut);font-size:.7rem;white-space:nowrap;}
 .pj-add{display:flex;gap:6px;margin-top:12px;} .pj-add input{flex:1;height:36px;}
+.tl-proj:not(.on){display:none!important;} .tl-hdr.tl-open .tl-proj:not(.on){display:inline-flex!important;} @media (hover:hover){ .tl-wrap:hover .tl-proj:not(.on){display:inline-flex!important;} }   /* 12-15 유진: 빈 「프로젝트」 칸은 펼치거나(PC는 마우스 올리면) 보임 */
 .tl-proj{display:inline-flex;align-items:center;gap:3px;border:1px dashed var(--bd);background:transparent;border-radius:99px;font:inherit;font-size:.68rem;color:var(--mut);padding:1px 8px;cursor:pointer;font-weight:500;} .tl-proj.on{border-style:solid;color:var(--sub);background:var(--sur);} .tl-proj:hover{color:var(--tx);border-color:var(--tx);}
 body[data-tab="tl"] .search,body[data-tab="arch"] .search{display:flex;}
 body[data-tab="tl"] .tl-tools{display:flex;}
@@ -2387,7 +2388,6 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
       <div class="today-main">
         <div id="stats" class="stats"></div>
         <div id="stockBanner"></div>
-        <div id="pelBanner"></div>
         <div id="dash"></div>
         <section class="panel sec sec-today">
           <div class="panel-hd"><span><i class="sec-ic"><svg class="ic"><use href="#i-list"/></svg></i>오늘 기록</span></div>
@@ -4585,7 +4585,7 @@ function renderTimelines(containerId,showDone){
           ${lineFromChip(line)}
           <span class="tl-pd"><b>P${line.passage}</b> ${calcDayStr(line)}${rsTag(reseedDays(line))}${(w=>w?`<span class="pd-w">${w} well</span>`:'')(parseInt(latestWell(line))||0)}</span>
           ${curPlate?`<span class="tl-plate">${esc(curPlate)}</span>`:''}
-          <button class="tl-proj${line.project?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
+          <button class="tl-proj${lineProjs(line).length?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
         </div>
         <div class="tl-act" onclick="event.stopPropagation()">
           <button class="btn btn-ghost" onclick="startLogForLine('${line.id}')">${ic('plus')}기록</button>
@@ -4727,7 +4727,7 @@ function updateUI(){
   renderLineList();
   renderDash();
   renderIncubator();
-  renderStockBanner(); renderPelBanner();
+  renderStockBanner();
   ln2Notify();
   const dc=lines.filter(l=>l.isCompleted).length;
   document.getElementById('tlCount').textContent=activeLines.length||'';
@@ -13672,7 +13672,7 @@ function cntAddPurp(){ const i=document.getElementById('cntNewP'), v=(i&&i.value
 function cntDelPurp(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; if(!CNT_DEF.some(d=>d.id===id)&&!confirm(`「${p.name}」 용도를 뺄까요?`)) return; cntPurps=cntPurps.filter(x=>x.id!==id); cntSavePurps(); cntOut(); }
 // ══════════════════════════════════════════
 //  Pellet 박스 (2026-12-14 유진): 프로젝트마다 박스 이름 · 칸 수를 정하고, Pellet 기록을 끌어다(폰은 눌러서) 넣어 얼마나 찼는지 봄
-//  Pellet = 액션이 Pellet인 기록의 Pellet 수만큼 튜브(칸). 오늘 작업 위 「Pellet 후처리」는 최근 14일 박스에 안 넣은 튜브가 있는 기록
+//  Pellet = 액션이 Pellet인 기록의 Pellet 수만큼 튜브(칸). 오늘 작업에는 안 띄움 (12-15 유진: Pellet은 이 탭에서만)
 // ══════════════════════════════════════════
 let _pelProj=''; try{ _pelProj=localStorage.getItem('orgPelProj')||''; }catch(e){}
 let _pelSel=null;   // 폰: 누른 Pellet → 박스를 누르면 넣음 ({log} 기록의 남은 튜브 전부 / {key,from} 튜브 하나)
@@ -13717,7 +13717,7 @@ function pelPutLog(boxId,lgId){
   if(put.length<free.length) toast(`${put.length}개만 들어갔어요 (${free.length-put.length}개 남음)`,{warn:true});
   return put.length; }
 function pelOut(boxId,key){ const b=pelletBoxes.find(x=>x.id===boxId); if(!b) return; b.items=(b.items||[]).filter(i=>i!==key); b.ts=Date.now(); savePelBoxes(); pelRefresh(); }
-function pelRefresh(){ if(curTab==='pel') renderPel(); renderPelBanner(); }
+function pelRefresh(){ if(curTab==='pel') renderPel(); }
 function pelDrag(e,d){ e.dataTransfer.setData('text/plain',JSON.stringify(d)); e.dataTransfer.effectAllowed='move'; }
 function pelOver(e){ e.preventDefault(); e.currentTarget.classList.add('over'); }
 function pelLeave(e){ e.currentTarget.classList.remove('over'); }
@@ -13761,14 +13761,6 @@ function pelBoxSave(){ if(!_pelEd) return;
   savePelBoxes(); const addL=_pelEd.addLg, addK=_pelEd.addKey; pelBoxClose(); if(addK) pelPut(b.id,addK); else if(addL) pelPutLog(b.id,addL); if(proj&&_pelProj&&_pelProj!==proj) _pelProj=proj; pelRefresh(); }
 function pelBoxDel(){ const b=_pelEd&&pelletBoxes.find(x=>x.id===_pelEd.id); if(!b) return; if(!confirm(`「${b.name}」 박스를 지울까요?${b.items.length?` 들어 있던 Pellet ${b.items.length}개는 「넣을 Pellet」로 돌아가요 (기록은 그대로).`:''}`)) return;
   pelletBoxes=pelletBoxes.filter(x=>x!==b); savePelBoxes(); pelBoxClose(); pelRefresh(); }
-// 오늘 작업 위: 최근 14일 Pellet 중 박스에 안 넣은 튜브가 있는 기록 (Stock 후처리처럼)
-function renderPelBanner(){
-  const el=document.getElementById('pelBanner'); if(!el) return;
-  const from=ymdLocal(new Date(Date.now()-14*864e5)), pend=pelLogs().filter(lg=>(lg.date||'')>=from&&pelFree(lg).length);
-  if(!pend.length){ el.innerHTML=''; return; }
-  el.innerHTML=`<section class="panel sec sec-stock"><div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 후처리</span><span class="panel-act"><em class="panel-n">${pend.length}건 남음</em><button class="btn btn-ghost" onclick="setTab('pel')">박스 보기</button></span></div>${pend.map(lg=>{ const q=pelInfo(lg), n=pelN(lg), f=pelFree(lg).length;
-    return `<div class="sc-row"><span class="sc-name">${esc(q.name)}</span><span class="sc-sub">${q.md}${q.p?' · '+q.p:''} · ${f<n?f+'/'+n:n} tube</span><select class="pel-sel" onchange="pelPick(this,'${lg.id}')">${pelBoxOpts(lg)}</select></div>`; }).join('')}</section>`;
-}
 function renderPel(){
   const el=document.getElementById('pelContent'); if(!el) return;
   const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))];
