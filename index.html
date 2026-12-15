@@ -3512,14 +3512,15 @@ function mcDays(line){
 function domeShow(k,on){ const i=document.getElementById(k+'Domes'), t=document.getElementById(k+'DomesTg'); if(!i) return; i.style.display=on?'':'none'; if(t) t.textContent=on?'− dome':'+ dome'; }
 function domeToggle(k){ const i=document.getElementById(k+'Domes'); const on=i.style.display==='none'; domeShow(k,on); if(on) i.focus(); else i.value=''; }
 function latestDomes(line){
-  const w=logs.filter(l=>l.lineId===line.id&&l.finalWells!==''&&l.finalWells!=null).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const w=logs.filter(l=>l.lineId===line.id&&l.finalWells!==''&&l.finalWells!=null).sort((a,b)=>new Date(b.date)-new Date(a.date)||(b.seq||0)-(a.seq||0));
   return w.length&&w[0].domes?w[0].domes:'';
 }
 const wellTxt=(w,d)=>w?(w+' well'+(d?' · '+d+' dome':'')):'';
 
+// 같은 날짜에 well 수를 두 번 적으면 (Pellet 다음 Split 같은 것) 나중에 적은 기록 값 (12-14 유진)
 function latestWell(line){
   const w=logs.filter(l=>l.lineId===line.id&&l.finalWells!==''&&l.finalWells!=null)
-    .sort((a,b)=>new Date(b.date)-new Date(a.date));
+    .sort((a,b)=>new Date(b.date)-new Date(a.date)||(b.seq||0)-(a.seq||0));
   return w.length?w[0].finalWells:(line.initialWells||'');
 }
 
@@ -4337,7 +4338,7 @@ function ymd6(dateStr){
 function microStateAtDate(line, targetDate){
   const tgt=new Date(targetDate); tgt.setHours(0,0,0,0);
   const lls=logs.filter(l=>l.lineId===line.id && !isFin(l.action))
-                .sort((a,b)=>new Date(a.date)-new Date(b.date));
+                .sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.seq||0)-(b.seq||0));
   if(!lls.length) return { passage: line.passage, dayStr: calcDayStr(line, targetDate) };
 
   const anchor = lls.find(lg=>isSeed(lg.action)) || lls[0];
@@ -5101,7 +5102,7 @@ function recalcLogsForLine(lineId) {
 
   const lls = logs
     .filter(l=>l.lineId===lineId)
-    .sort((a,b)=>new Date(a.date)-new Date(b.date));
+    .sort((a,b)=>new Date(a.date)-new Date(b.date)||(a.seq||0)-(b.seq||0));
 
   if(!lls.length) return;
 
@@ -6564,7 +6565,7 @@ lines.forEach(line=>{
   if(typeof line.passage==='string') line.passage=parseP(line.passage);
   if(!line.passage&&line.passage!==0) line.passage=0;
   if(line.isCompleted&&!line.finishDate){
-    const fl=logs.filter(l=>l.lineId===line.id&&isFin(l.action)).sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+    const fl=logs.filter(l=>l.lineId===line.id&&isFin(l.action)).sort((a,b)=>new Date(b.date)-new Date(a.date)||(b.seq||0)-(a.seq||0))[0];
     if(fl){line.finishDate=fl.date;line.finishDayStr=fl.dayInfo||'END';}
   }
   
