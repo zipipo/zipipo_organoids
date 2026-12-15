@@ -1784,6 +1784,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .mc-rule label{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--mut);} .mc-rule input{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;}
 .lmap-b{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 7px;border:1px dashed var(--bd);border-radius:999px;background:transparent;font:inherit;font-size:.68rem;color:var(--mut);cursor:pointer;vertical-align:middle;opacity:.75;} .lmap-b .ic{width:11px;height:11px;}
 .lmap-b.lmap-hv{display:none;} @media (hover:hover){ tr:hover .lmap-b.lmap-hv{display:inline-flex;opacity:.55;} }
+.lmap-t{display:inline;padding:0;border:none;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;line-height:inherit;} .lmap-t:hover{color:var(--pri);text-decoration:underline dotted;text-underline-offset:3px;} .lmap-t.on{color:var(--pri);font-weight:600;} .lmap-t .ic{width:12px;height:12px;margin-left:4px;vertical-align:-2px;}
 .lmap-b:hover{opacity:1;border-color:var(--pri);color:var(--pri);} .lmap-b.on{border-style:solid;border-color:var(--pri);color:var(--pri);opacity:1;font-weight:700;background:var(--psoft);}
 .pet-det{transition:box-shadow .4s;border-radius:12px;} .pet-det.pd-flash{box-shadow:0 0 0 3px var(--pri);}
 .pm-btns .btn{height:28px;font-size:.72rem;}
@@ -4503,8 +4504,9 @@ function lmapSeedLike(a){ return isSeed(a)||isPassageUp(a)||/seed|reseed|thaw|br
 function lmapFor(logId){ return (figures||[]).find(f=>f.src&&f.src.logId===logId); }
 function lmapsOfLine(lineId){ return (figures||[]).filter(f=>f.src&&f.src.lineId===lineId&&logs.some(l=>l.id===f.src.logId)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.created||0)-(b.created||0)); }
 // 그 밖의 기록(완료 빼고)은 줄에 마우스를 올릴 때만 옅게 (11-29 유진: 언제든 추가, 화면은 안 번잡하게). 폰은 기록 수정 창의 「Plate map」
-function lmapBtn(lg){ const f=lmapFor(lg.id); if(!f&&!lmapSeedLike(lg.action)&&isFin(lg.action)) return '';
-  return `<button class="lmap-b${f?' on':lmapSeedLike(lg.action)?'':' lmap-hv'}" onclick="event.stopPropagation();lmapOpen('${lg.id}')" title="${f?'이 기록의 Plate map 열기':'이 기록의 Plate map 만들기 (지난 맵이 있으면 이어서)'}"><svg class="ic"><use href="#i-dish"/></svg>${f?'map':'+ map'}</button>`; }
+// 12-16 유진: 「+ map」 버튼이 마우스 올릴 때 나타나서 줄 높이가 들썩임 → Plate 글자 자체를 누르면 맵 열기/만들기
+function lmapCell(lg){ const t=esc(lg.plate||'-'), f=lmapFor(lg.id); if(!f&&!lmapSeedLike(lg.action)&&isFin(lg.action)) return t;
+  return `<button class="lmap-t${f?' on':''}" onclick="event.stopPropagation();lmapOpen('${lg.id}')" title="${f?'Plate map 열기':'Plate map 만들기'}">${t}${f?'<svg class="ic"><use href="#i-dish"/></svg>':''}</button>`; }
 function lmapFmt(txt){ const m=String(txt||'').match(/(\d+)\s*-?\s*w(ell)?/i); return m&&FIG_FORMATS[m[1]]?m[1]:''; }
 function lmapOpen(logId){
   const lg=logs.find(l=>l.id===logId); if(!lg) return; const line=lineById(lg.lineId); let f=lmapFor(logId), msg='';
@@ -4525,7 +4527,7 @@ function lmapOpen(logId){
   _figEdit=f.id; _figSel.clear(); _figTab=''; setTab('fig'); renderFig(); if(msg) toast(msg);
 }
 // 라인 맵 전부 시간순 PPT (한 장에 맵 하나)
-function lmapPpt(lineId){ const ms=lmapsOfLine(lineId), ln=lineById(lineId); if(!ms.length) return toast('이 라인에 만든 Plate map이 없어요. 기록 표 Plate 칸의 「+ map」으로 만들어요.',{warn:true});
+function lmapPpt(lineId){ const ms=lmapsOfLine(lineId), ln=lineById(lineId); if(!ms.length) return toast('이 라인에 만든 Plate map이 없어요. 기록 표 Plate 글자를 눌러 만들어요.',{warn:true});
   figPpt(ms.map(f=>f.id),`${ln?lineTag(ln):''} Plate map ${ymd6(ms[0].date)}-${ymd6(ms[ms.length-1].date)}`); }
 function buildLogTable(line){
   const lgs=logs.filter(lg=>lg.lineId===line.id).sort((a,b)=>{
@@ -4546,7 +4548,7 @@ function buildLogTable(line){
       <td style="color:var(--sub)">${lg.date}</td>
       <td><span class="badge ${badgeCls(lg.action)}">${esc(actLabel(lg.action))}</span></td>
       <td><span class="pb ${pCls(lg.passage)}">P${lg.passage}</span> <span style="color:var(--sub);font-size:.75rem;">/ ${lg.dayInfo||'-'}</span>${parseInt(lg.stocks)>0?`<small class="vial-p" title="기록의 P는 하기 전 값. 얼린 vial은 이 P">vial P${stockVialP(lg)}</small>`:''}</td>
-      <td>${esc(lg.plate||'-')}${lmapBtn(lg)}</td>
+      <td>${lmapCell(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
       <td>${lg.stocks?esc(lg.stocks)+' vial':'<span class="nil">-</span>'}</td>
@@ -4557,7 +4559,7 @@ function buildLogTable(line){
   while(xi<ex.length){ rows+=exRow(ex[xi]); xi++; }
   return `<table><thead><tr>
     <th style="width:96px">Date</th><th style="width:136px">Action</th>
-    <th style="width:104px">P / D</th><th style="width:12%">Plate</th><th style="width:10%">Ratio</th>
+    <th style="width:104px">P / D</th><th style="width:12%">Plate / map</th><th style="width:10%">Ratio</th>
     <th style="width:68px">Well</th><th style="width:64px">Stock</th><th style="width:64px">Pellet</th>
     <th>Memo</th>
   </tr></thead><tbody>${rows}</tbody></table>`;
