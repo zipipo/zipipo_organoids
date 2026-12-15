@@ -589,6 +589,9 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;bac
 .nav-i.on .ic{color:var(--pri);}
 .nav-i em{margin-left:auto;font-style:normal;font-size:.72rem;color:var(--mut);font-weight:500;}
 .nav-i em:empty{display:none;}
+.nav-sub{display:none;flex-direction:column;gap:2px;padding-left:14px;} .nav-sub.open{display:flex;}
+.nav-pic .nav-chev{margin-left:4px;transition:transform .15s;opacity:.6;} .nav-pic em:not(:empty) + .nav-chev{margin-left:4px;} .nav-pic em:empty + .nav-chev{margin-left:auto;} .nav-pic.open .nav-chev{transform:rotate(180deg);}
+body .nav-pic.on.open{background:none;color:inherit;font-weight:inherit;} body .nav-pic.on.open .ic{color:inherit;} body[data-theme="mono"] .nav-pic.on.open .ic, body[data-theme="mono"] .nav-pic.on.open em{color:inherit;}
 .step{width:16px;height:16px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.62rem;font-weight:700;
   color:var(--sub);border:1.3px solid #C9C9CF;border-radius:4px;}
 .side-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:4px;}
@@ -788,6 +791,20 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .sc-chk{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--ink);font-weight:500;cursor:pointer;margin:0;}
 .sc-chk input{width:14px;height:14px;margin:0;}
 .sc-chk.done{color:var(--mut);text-decoration:line-through;}
+.sc-hd{cursor:pointer;user-select:none;} .sec-stock.fold > .panel-hd{border-bottom:none;}
+/* 예정 작업 5일 달력 */
+.pc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));}
+.pc-day{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--bd2);transition:background .12s;} .pc-day:first-child{border-left:none;} .pc-day.over{background:var(--hov);}
+.pc-h{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:8px 4px 6px;border-bottom:1px solid var(--bd2);font-size:.7rem;color:var(--mut);} .pc-h b{font-size:.86rem;color:var(--ink);font-weight:650;}
+.pc-day.now .pc-h, .pc-day.now .pc-h b{color:var(--acc);} .pc-day.sun .pc-h span{color:#DC2626;} .pc-day.sat .pc-h span{color:#2563EB;}
+.pc-ls{display:flex;flex-direction:column;gap:4px;padding:6px;flex:1;min-height:74px;}
+.pc-it{display:flex;align-items:flex-start;gap:5px;padding:5px 6px;border-radius:6px;background:var(--sur2);border:1px solid var(--bd2);font-size:.77rem;line-height:1.35;cursor:pointer;}
+.pc-it:hover{border-color:var(--bd);} .pc-it.free{background:#F5F2FC;border-color:#E2DCF3;}
+.pc-tx{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);} .pc-tx .badge{font-size:.66rem;padding:1px 5px;} .pc-tx small{color:var(--mut);}
+.pc-late{font-style:normal;color:var(--due);font-weight:650;margin-right:4px;font-size:.7rem;}
+.pc-ck{flex:0 0 auto;width:16px;height:16px;margin-top:1px;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--sur);color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;} .pc-ck .ic{width:10px;height:10px;stroke-width:3;} .pc-ck:hover{border-color:var(--ok);color:var(--ok);}
+.pc-in{margin-top:auto;width:100%;height:26px;padding:0 6px;border:1px dashed transparent;border-radius:6px;background:transparent;font-size:.77rem;color:var(--ink);} .pc-in::placeholder{color:var(--mut);opacity:.7;} .pc-in:hover{border-color:var(--bd2);} .pc-in:focus{border-color:var(--bd);background:var(--sur);outline:none;}
+@media (max-width: 800px){ .pc{grid-template-columns:1fr;} .pc-day{display:grid;grid-template-columns:52px 1fr;border-left:none;border-top:1px solid var(--bd2);} .pc-day:first-child{border-top:none;} .pc-h{flex-direction:column;align-items:center;justify-content:center;gap:0;border-bottom:none;border-right:1px solid var(--bd2);} .pc-ls{min-height:0;} .pc-in{height:24px;} }
 
 /* 오늘 기록 */
 .tlog{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--bd2);cursor:pointer;font-size:.8rem;transition:background .1s;}
@@ -1869,6 +1886,10 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .side-incu .incu-cols{padding:0 5px;}
 .side-incu .incu-p{width:30px;}
 .rec-sw{display:none;margin-left:6px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-sw{display:inline-flex;}
+.rec-note{display:none;height:30px;margin-left:6px;font-size:.78rem;gap:5px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-note{display:inline-flex;align-items:center;}
+.grp-sw{display:none;} body:is([data-tab="ln2"],[data-tab="pel"]) .grp-sw[data-g="store"], body:is([data-tab="cnt"],[data-tab="media"]) .grp-sw[data-g="calc"]{display:inline-flex;}
+body:is([data-tab="ln2"],[data-tab="pel"],[data-tab="cnt"],[data-tab="media"]) #pageTitle{display:none;}
+.grp-sw .seg{font-size:.88rem;font-weight:650;padding:0 12px;}
 .side-incu .incu-p.k-dish{width:28px;}
 .side-incu .incu-p.k-flask{width:24px;}
 .side-incu .incu-l{height:32px;font-size:.58rem;}
@@ -2315,31 +2336,28 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 
   <div class="nav-sec">도구</div>
   <nav class="nav">
-    <button class="nav-i" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg><span>연구노트 인쇄</span></button>
-    <button class="nav-i tab" data-tab="ln2" onclick="setTab('ln2')"><svg class="ic"><use href="#i-tank"/></svg><span>LN2 탱크</span></button>
-    <button class="nav-i tab" data-tab="pel" onclick="setTab('pel')"><svg class="ic"><use href="#i-pellet"/></svg><span>Pellet 박스</span></button>
-    <button class="nav-i tab" data-tab="cnt" onclick="setTab('cnt')"><svg class="ic"><use href="#i-scope"/></svg><span>셀 카운터</span></button>
-    <button class="nav-i tab" data-tab="media" onclick="setTab('media')"><svg class="ic"><use href="#i-drop"/></svg><span>Media</span></button>
-    <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><svg class="ic"><use href="#i-slides"/></svg><span>Figure</span></button>
-  </nav>
-
-  <div class="nav-sec">현미경 사진</div>
-  <nav class="nav nav-steps">
-    <button class="nav-i" onclick="openShotLogModal()"><i class="step">1</i><span>촬영 순서</span><em id="shotCount"></em></button>
-    <button class="nav-i" onclick="openSbarModal()"><i class="step">2</i><span>이름·스케일바</span></button>
-    <button class="nav-i" onclick="openPptModal()"><i class="step">3</i><span>PPT 만들기</span></button>
+    <button class="nav-i tab" data-grp="store" onclick="setTab(grpTab('store'))"><svg class="ic"><use href="#i-tank"/></svg><span>LN2 tank / Pellet box</span></button>
+    <button class="nav-i tab" data-grp="calc" onclick="setTab(grpTab('calc'))"><svg class="ic"><use href="#i-scope"/></svg><span>Cell counter / Media</span></button>
+    <button class="nav-i tab nav-pic" data-grp="pic" onclick="picToggle()"><svg class="ic"><use href="#i-slides"/></svg><span>Pictures / Slides</span><em id="shotCount"></em><svg class="ic ic-sm nav-chev"><use href="#i-down"/></svg></button>
+    <div class="nav-sub nav-steps" id="picSub">
+      <button class="nav-i" onclick="openShotLogModal()"><i class="step">1</i><span>촬영 순서</span></button>
+      <button class="nav-i" onclick="openSbarModal()"><i class="step">2</i><span>이름·스케일바</span></button>
+      <button class="nav-i" onclick="openPptModal()"><i class="step">3</i><span>PPT 만들기</span></button>
+      <button class="nav-i tab" data-tab="fig" onclick="setTab('fig')"><i class="step">F</i><span>Figure</span></button>
+    </div>
   </nav>
 
   <div id="plazaMini" class="side-plaza" style="display:none;"></div>
   <div id="incubator" class="side-incu"></div>
 
   <div class="side-foot">
-    <button class="nav-i" onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg><span>우체통</span><em id="mailNavN"></em></button>
-    <button class="nav-i" onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg><span>설정</span><em id="setNavN">테마 · 글씨체</em></button>
     <input type="file" id="bkFile" style="display:none;" accept=".json,application/json" onchange="restoreBackup(event)">
     <div class="dd dd-up" id="dataDd">
-      <button class="nav-i" onclick="toggleDd(event,'dataDd')"><svg class="ic"><use href="#i-db"/></svg><span>데이터</span><span id="bkDot" class="dd-dot" style="display:none;"></span><svg class="ic ic-sm" style="margin-left:auto;"><use href="#i-down"/></svg></button>
+      <button class="nav-i" onclick="toggleDd(event,'dataDd')"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span><em id="mailNavN"></em><span id="bkDot" class="dd-dot" style="display:none;"></span><svg class="ic ic-sm" style="margin-left:auto;"><use href="#i-down"/></svg></button>
       <div class="dd-menu">
+        <button onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통<span id="mailDdN" class="dd-n"></span></button>
+        <button onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg>테마 · 글씨체</button>
+        <div class="dd-sep"></div>
         <button onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>CSV 내보내기</button>
         <button onclick="exportJSON()"><svg class="ic"><use href="#i-download"/></svg>백업 파일 내보내기</button>
         <button onclick="document.getElementById('bkFile').click()"><svg class="ic"><use href="#i-upload"/></svg>백업 불러오기</button>
@@ -2362,7 +2380,9 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
     <div class="tb-l">
       <button class="btn btn-icon menu-btn" onclick="openSide()" title="메뉴"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <h1 id="pageTitle">오늘 작업</h1>
-      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button></span>
+      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button></span><button class="btn btn-out rec-note" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg>연구노트</button>
+      <span class="seg-group grp-sw" data-g="store"><button class="seg" data-r="ln2" onclick="setTab('ln2')">LN2 tank</button><button class="seg" data-r="pel" onclick="setTab('pel')">Pellet box</button></span>
+      <span class="seg-group grp-sw" data-g="calc"><button class="seg" data-r="cnt" onclick="setTab('cnt')">Cell counter</button><button class="seg" data-r="media" onclick="setTab('media')">Media</button></span>
       <span id="pageSub" class="tb-sub"></span>
     </div>
     <div class="tb-r">
@@ -4218,36 +4238,48 @@ function sbApplyOrder(){
 // ══════════════════════════════════════════
 //  예정 작업 계획 보드 (Plan Board)
 // ══════════════════════════════════════════
+// 12-16 유진: 5일 달력. 날짜 칸 아래에 그냥 글로 적는 예정(text)도 됨 → 체크하면 실험 기록으로
+let _plOff=0;   // 5일 단위로 넘기기 (0 = 오늘부터)
+const planLabel=p=>p.text||p.action||'';
 function buildPlanStrip(){
-  const today0=new Date(); today0.setHours(0,0,0,0);
-  const days=[...Array(7)].map((_,i)=>{ const d=new Date(today0); d.setDate(d.getDate()+i); return ymdLocal(d); });
+  const t0=ymdLocal(new Date());
+  const base=new Date(); base.setHours(0,0,0,0); base.setDate(base.getDate()+_plOff*5);
+  const days=[...Array(5)].map((_,i)=>{ const d=new Date(base); d.setDate(d.getDate()+i); return ymdLocal(d); });
   const wd=['일','월','화','수','목','금','토'];
-  const nameOf=p=>p.lineIds.map(id=>{const l=lines.find(x=>x.id===id);return l?lineTag(l):'?';}).join(', ');
-
-  const dayCells=days.map((ds,i)=>{
-    const d=new Date(ds);
-    const cnt=plans.filter(p=>!p.done && p.date===ds).length;
-    return `<div class="wk-day${i===0?' now':''}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')" onclick="openPlanModal('${ds}')" title="클릭하거나 라인을 끌어다 놓아 예정 작업 추가">
-      <span class="wk-w">${i===0?'오늘':wd[d.getDay()]}</span><span class="wk-n">${d.getDate()}</span>${cnt?`<i class="wk-c">${cnt}</i>`:''}
-    </div>`;
-  }).join('');
-
-  const list=plans.filter(p=>!p.done && p.date<=days[6]).sort((a,b)=>a.date.localeCompare(b.date));
-  const rows=list.map(p=>{
-    const late=p.date<days[0], now=p.date===days[0];
-    return `<div class="pl-row${late?' late':''}${now?' now':''}" onclick="openPlanDetail('${p.id}')">
-      <span class="pl-date">${late?ic('alert','ic-sm'):''}${now?'오늘':p.date.slice(5).replace('-','.')}</span>
-      <span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span>
-      <span class="pl-lines">${esc(nameOf(p))}</span>
-      <button class="btn btn-ghost pl-go" onclick="event.stopPropagation();startLogFromPlan('${p.id}')">기록</button>
-    </div>`;
-  }).join('');
-
+  const nameOf=p=>(p.lineIds||[]).map(id=>{const l=lines.find(x=>x.id===id);return l?lineTag(l):'?';}).join(', ');
+  const item=p=>{ const late=p.date<t0, free=!p.action;
+    return `<div class="pc-it${late?' late':''}${free?' free':''}" onclick="openPlanDetail('${p.id}')">
+      <button class="pc-ck" title="${free?'했어요':'기록'}" onclick="event.stopPropagation();planDone('${p.id}')">${ic('check','ic-sm')}</button>
+      <span class="pc-tx">${late?`<em class="pc-late">${p.date.slice(5).replace('-','.')}</em>`:''}${free?esc(p.text):`<span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span> ${esc(nameOf(p))}${p.note?` <small>${esc(p.note)}</small>`:''}`}</span>
+    </div>`; };
+  const cols=days.map(ds=>{ const d=new Date(ds+'T00:00'), dow=d.getDay();
+    const ps=plans.filter(p=>!p.done&&(p.date===ds||(ds===t0&&p.date<t0))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdTs||0)-(b.createdTs||0));
+    return `<div class="pc-day${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
+      <div class="pc-h"><span>${ds===t0?'오늘':wd[dow]}</span><b>${d.getMonth()+1}/${d.getDate()}</b></div>
+      <div class="pc-ls">${ps.map(item).join('')}<input class="pc-in" placeholder="+" onkeydown="planKey(event,this,'${ds}')" oncompositionend="if(this._pend){this._pend=0;setTimeout(()=>planAddText('${ds}',this,1),0);}" onblur="planAddText('${ds}',this)"></div>
+    </div>`; }).join('');
   return `<section class="panel sec sec-plan">
-    <div class="panel-hd"><span><i class="sec-ic">${ic('pin')}</i>예정 작업</span><span class="panel-act"><button class="btn btn-icon" onclick="openPlanModal()" title="예정 작업 추가">${ic('plus')}</button></span></div>
-    <div class="wk">${dayCells}</div>
-    ${rows?`<div class="pl-list">${rows}</div>`:''}
+    <div class="panel-hd"><span><i class="sec-ic">${ic('pin')}</i>예정 작업</span><span class="panel-act">${_plOff>0?`<button class="btn btn-icon" onclick="planNav(-1)" title="앞으로">${ic('left')}</button>`:''}<button class="btn btn-icon" onclick="planNav(1)" title="다음 5일">${ic('right')}</button><button class="btn btn-icon" onclick="openPlanModal()" title="라인 작업 예정 추가">${ic('plus')}</button></span></div>
+    <div class="pc">${cols}</div>
   </section>`;
+}
+function planNav(k){ _plOff=Math.max(0,_plOff+k); renderDash(); }
+function planKey(e,inp,ds){ if(e.key!=='Enter') return; e.preventDefault(); if(e.isComposing||e.keyCode===229){ inp._pend=1; return; } planAddText(ds,inp,1); }
+function planAddText(ds,inp,refocus){
+  const v=(inp.value||'').trim(); inp.value=''; if(!v) return;
+  plans.push({id:uid(), date:ds, text:v, action:'', lineIds:[], note:'', done:false, createdTs:Date.now()});
+  savePlans(); renderDash();
+  if(refocus){ const n=document.querySelector(`.pc-day[data-d="${ds}"] .pc-in`); if(n) n.focus(); }
+}
+// 체크: 글로 적은 예정 → 실험 기록(그 날, 미래 날짜면 오늘)에 바로. 라인 작업 예정 → 기록 입력 칸 채우기(예전처럼)
+function planDone(id){
+  const p=plans.find(x=>x.id===id); if(!p) return;
+  if(p.action){ startLogFromPlan(id); return; }
+  const t0=ymdLocal(new Date()), now=Date.now();
+  const e={id:uid(), date:p.date<t0?p.date:t0, name:p.text, lineIds:(p.lineIds||[]).slice(), fields:[], memo:'', created:now, updated:now};
+  exps.push(e); plans=plans.filter(x=>x.id!==id); saveExps(); savePlans(); closePlanDetail(); updateUI();
+  if(typeof stampCheck==='function') stampCheck(true);
+  toast('실험 기록에 넣었어요',{undo:()=>{ exps=exps.filter(x=>x.id!==e.id); if(!plans.some(x=>x.id===p.id)) plans.push(p); saveExps(); savePlans(); updateUI(); }, act:['고치기',()=>expOpen(e.id)]});
 }
 
 let _planDragLineId=null;
@@ -4281,20 +4313,26 @@ function savePlanModal(){
 }
 function openPlanDetail(id){
   const p=plans.find(x=>x.id===id); if(!p) return;
+  if(!p.action){
+    document.getElementById('planDetailBody').innerHTML=`<input type="date" value="${p.date}" style="margin-bottom:8px;" onchange="planEdit('${id}','date',this.value)"><textarea rows="3" onchange="planEdit('${id}','text',this.value)">${esc(p.text||'')}</textarea>`;
+  } else {
   const names=p.lineIds.map(id=>{const l=lines.find(x=>x.id===id);return l?`<span class="dtag">${esc(lineTag(l))}</span>`:'';}).join('');
   document.getElementById('planDetailBody').innerHTML=`
     <div style="font-size:.9rem;font-weight:700;margin-bottom:8px;">${esc(p.date)} · <span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span></div>
     <div class="tag-box" style="margin-bottom:8px;">${names||'<span style="color:#94A3B8;font-size:.78rem;">(라인 없음)</span>'}</div>
     ${p.note?`<div style="font-size:.8rem;color:#475569;white-space:pre-line;">메모: ${esc(p.note)}</div>`:''}
 `;
+  }
+  document.getElementById('pdLog').textContent=p.action?'바로 기록하기':'했어요';
   document.getElementById('pdDelete').onclick=()=>{
     const snap=takeSnap();
     plans=plans.filter(x=>x.id!==id); savePlans(); closePlanDetail(); renderDash();
     toast('예정 작업을 지웠어요',{undo:snap});
   };
-  document.getElementById('pdLog').onclick=()=>{ closePlanDetail(); startLogFromPlan(id); };
+  document.getElementById('pdLog').onclick=()=>{ const a=document.activeElement; if(a&&a.blur) a.blur(); closePlanDetail(); planDone(id); };
   document.getElementById('planDetailModal').classList.add('open');
 }
+function planEdit(id,k,v){ const p=plans.find(x=>x.id===id); if(!p) return; v=String(v||'').trim(); if(!v) return; p[k]=v; savePlans(); renderDash(); }
 function closePlanDetail(){ document.getElementById('planDetailModal').classList.remove('open'); }
 
 // 예전 예정 작업(Freeze/Check)은 지금 액션 이름으로 바꿔서 채운다
@@ -4405,8 +4443,10 @@ function renderStockBanner(){
     <label class="sc-chk ${sc.ln2Done?'done':''}"><input type="checkbox" ${sc.ln2Done?'checked':''} onclick="toggleSC('${sc.id}','ln2')">LN2 이동</label>
     <label class="sc-chk ${sc.dbDone?'done':''}"><input type="checkbox" ${sc.dbDone?'checked':''} onclick="toggleSC('${sc.id}','db')">DB 업데이트</label>
   </div>`).join('');
-  el.innerHTML=`<section class="panel sec sec-stock"><div class="panel-hd"><span><i class="sec-ic">${ic('vial')}</i>Stock 후처리</span><em class="panel-n">${pend.length}건 남음</em></div>${items}</section>`;
+  el.innerHTML=`<section class="panel sec sec-stock${_scFold?' fold':''}"><div class="panel-hd sc-hd" onclick="scFoldToggle()"><span><i class="sec-ic">${ic('vial')}</i>Stock 후처리</span><em class="panel-n">${pend.length}건 남음</em>${ic(_scFold?'right':'down','ic-sm')}</div>${_scFold?'':items}</section>`;
 }
+let _scFold=localStorage.getItem('orgStockFold')==='1';
+function scFoldToggle(){ _scFold=!_scFold; localStorage.setItem('orgStockFold',_scFold?'1':''); renderStockBanner(); }
 
 function toggleSC(id,field){
   const sc=stockChecks.find(s=>s.id===id);if(!sc) return;
@@ -6305,6 +6345,12 @@ let curTab='today';
 try{ curTab=localStorage.getItem('orgTab')||'today'; }catch(e){}
 // 다이어리 · 분석은 「기록」 한 메뉴 안에서 위쪽 버튼으로 오감. 마지막에 본 쪽으로 열림
 function recTab(){ try{ return localStorage.getItem('orgRecTab')||'diary'; }catch(e){ return 'diary'; } }
+// 12-16 유진: 왼쪽 메뉴 묶음. 묶음을 누르면 마지막으로 본 쪽, 위 줄 전환으로 바꿈
+const NAV_GRP={store:['ln2','pel'],calc:['cnt','media'],pic:['fig']};
+const grpOf=t=>Object.keys(NAV_GRP).find(g=>NAV_GRP[g].includes(t))||'';
+function grpTab(g){ let v=''; try{ v=localStorage.getItem('orgGrp_'+g)||''; }catch(e){} return NAV_GRP[g].includes(v)?v:NAV_GRP[g][0]; }
+function picToggle(open){ const sub=document.getElementById('picSub'), b=document.querySelector('.nav-pic'); if(!sub) return;
+  const on=open===true?true:!sub.classList.contains('open'); sub.classList.toggle('open',on); if(b) b.classList.toggle('open',on); try{ localStorage.setItem('orgPicOpen',on?'1':''); }catch(e){} }
 function setTab(t, instant){
   if(t==='arch'){ t='tl'; setLineFilter('done',true); }   // 예전 [완료된 배양] 탭은 배양 라인의 '완료' 필터로
   if(!['today','tl','ana','diary','ln2','media','fig','cnt','pel'].includes(t)) t='today';
@@ -6314,10 +6360,12 @@ function setTab(t, instant){
     curTab=t;
     document.body.dataset.tab=t;
     const rec=t==='ana'||t==='diary';
-    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(rec&&!!b.dataset.rec)));
-    document.querySelectorAll('.rec-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
+    const g=grpOf(t); if(g){ try{ localStorage.setItem('orgGrp_'+g,t); }catch(e){} }
+    document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t||(rec&&!!b.dataset.rec)||(!!g&&b.dataset.grp===g)));
+    if(g==='pic') picToggle(true);
+    document.querySelectorAll('.rec-sw .seg, .grp-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
     if(rec) try{ localStorage.setItem('orgRecTab',t); }catch(e){}
-    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 탱크',media:'Media',fig:'Figure',cnt:'셀 카운터',pel:'Pellet 박스'}[t];
+    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 tank',media:'Media',fig:'Figure',cnt:'Cell counter',pel:'Pellet box'}[t];
     if(t==='ln2') openLn2();
     if(t==='media' && window._lateReady) renderMedia();
     if(t==='fig' && window._lateReady) renderFig();
@@ -10422,7 +10470,7 @@ function renderDiary(){
       const short=k=>({'Media Change':'MC','Observation':'Obs','Reseeding':'Reseed'}[k]||k);
       const rows=expOnDay(ds).map(e=>`<span class="dy-it exp"><i></i><b>${esc(e.name)}</b></span>`)
         .concat(items.map(it=>`<span class="dy-it"><i style="background:${it.c}"></i>${esc(short(it.k))}${it.n>1?` <em>${it.n}</em>`:''}</span>`))
-        .concat(pl.map(p=>`<span class="dy-it plan"><i></i>${esc(p.action)}</span>`));
+        .concat(pl.map(p=>`<span class="dy-it plan"><i></i>${esc(planLabel(p))}</span>`));
       const stk=rows.slice(0,3).join('')+(rows.length>3?`<span class="dy-more">+${rows.length-3}</span>`:'');
       const dots=items.slice(0,6).map(it=>`<i style="background:${it.c}"></i>`).join('');
       return `<div class="dy-d${c.getMonth()!==m?' out':''}${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}" onclick="dyOpenWeek('${ds}')" title="${esc(recs.map(lg=>{const l=lineOf(lg.lineId); return (l?lineTag(l):'')+' '+lg.action;}).join('\n'))}">
@@ -10447,7 +10495,7 @@ function renderDiary(){
           ? `<details><summary>${names.length}개 라인</summary><small>${names.map(esc).join(' · ')}</small></details>`
           : `<small>${names.map(esc).join(' · ')}</small>`;
         return `<div class="dy-rec"><i class="dot" style="background:${_dyGc(k)}"></i><b>${esc(lab)}</b>${body}</div>`; }).join('');
-      const pl=ds>=t0?plans.filter(p=>!p.done&&p.date===ds).map(p=>`<div class="dy-rec plan"><i class="dot"></i><b>${esc(p.action)}</b><small>예정 · ${(p.lineIds||[]).length}라인</small></div>`).join(''):'';
+      const pl=ds>=t0?plans.filter(p=>!p.done&&p.date===ds).map(p=>`<div class="dy-rec plan"><i class="dot"></i><b>${esc(planLabel(p))}</b><small>예정${(p.lineIds||[]).length?' · '+p.lineIds.length+'라인':''}</small></div>`).join(''):'';
       // 실험 기록: 이름 굵게 · 라인 · 주요 칸 값 (누르면 고치기)
       const ex=expOnDay(ds).map(e=>{ const sub=[expLineNames(e).join(' · '),expShort(e)].filter(Boolean).join(' / ');
         return `<div class="dy-rec exp" onclick="expOpen('${e.id}')" title="${esc([e.name,...(e.fields||[]).filter(f=>f.v).map(f=>f.k+': '+f.v),e.memo||''].filter(Boolean).join('\n'))}"><i class="dot" style="background:${dyExpColor(e)}"></i><b>${esc(e.name)}</b><small>${esc(sub)}</small></div>`; }).join('');
@@ -10509,7 +10557,7 @@ function buildThisWeek(){
       const lab=g[0]==='Media Change'?'MC':g[0];
       const body=g[0]==='Media Change'||names.length>3?`<span title="${esc(names.join('\n'))}">${names.length}라인</span>`:names.map(esc).join(', ');
       return `<span class="twl-i"><i style="background:${_dyGc(g[0])}"></i><b>${esc(lab)}</b> ${body}</span>`; }).join('')
-      + pl.map(p=>`<span class="twl-i plan"><i></i><b>${esc(p.action)}</b> 예정</span>`).join('');
+      + pl.map(p=>`<span class="twl-i plan"><i></i><b>${esc(planLabel(p))}</b> 예정</span>`).join('');
     return `<div class="twl-r${ds===t0?' now':''}"><span class="twl-d">${wd[i]} <small>${ds.slice(5).replace('-','/')}</small></span><div class="twl-b">${items}</div></div>`;
   }).join('');
   const dlt=(a,b)=>{ if(_fut) return ''; const d=a-b; return d?`<em class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</em>`:''; };
@@ -12917,7 +12965,7 @@ async function mailLoadInbox(){
 }
 async function mailMark(id,read){ try{ await fbDb.collection('mailbox').doc(id).update({read}); }catch(e){} mailLoadInbox(); }
 async function mailDel(id){ if(!confirm('이 편지를 지울까요?')) return; try{ await fbDb.collection('mailbox').doc(id).delete(); }catch(e){} mailLoadInbox(); }
-function mailBadge(n){ const b=document.getElementById('mailNavN'); if(b) b.textContent=n?n:''; }
+function mailBadge(n){ ['mailNavN','mailDdN'].forEach(k=>{ const b=document.getElementById(k); if(b) b.textContent=n?n:''; }); }
 // 우체통은 설정이 아니라 사이드바에서 여는 작은 창 (11-28)
 function mailOpen(){ if(typeof closeSide==='function') closeSide(); let m=document.getElementById('mailModal');
   if(!m){ m=document.createElement('div'); m.id='mailModal'; m.className='modal open'; m.innerHTML='<div class="mbox mail-box"><button class="set-x" onclick="document.getElementById(\'mailModal\').remove()">'+ic('x')+'</button><div id="mailBody"></div></div>'; document.body.appendChild(m); }
@@ -15149,6 +15197,7 @@ function expDel(id){ const e=expById(id); if(!e||!confirm(`${e.date} 「${e.name
 const expOnDay=ds=>exps.filter(e=>e.date===ds).sort((a,b)=>(a.created||0)-(b.created||0));
 
 // 스크립트를 끝까지 읽은 뒤에야 분석 · 다이어리를 그릴 수 있다 (setTab 참고)
+try{ if(localStorage.getItem('orgPicOpen')==='1') picToggle(true); }catch(e){}
 window._lateReady=true;
 if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab==='cnt') setTab(curTab,true);
 </script>
