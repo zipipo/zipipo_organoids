@@ -506,17 +506,18 @@ body[data-theme="dark"] .tbl-btn.sl-pchip{background:#243246;border-color:#3C527
 #notePrintArea th,#notePrintArea td{font-size:7pt;padding:2px 4px;line-height:1.3;border:1px solid #E4E4E7;text-align:center;vertical-align:middle;background:#fff;color:#27272A;}
 #notePrintArea th{background:var(--nl,#FAFAFA);color:var(--nt,#3F3F46);font-weight:700;font-size:6.5pt;letter-spacing:.02em;border-bottom:1px solid var(--nb,#D4D4D8);}
 #notePrintArea tbody tr:nth-child(even) td{background:#FAFAFA;}
-#notePrintArea td:nth-child(5),#notePrintArea td:nth-child(8){text-align:left;}
+#notePrintArea td:nth-child(5),#notePrintArea td:nth-child(9){text-align:left;}
 #notePrintArea .np{display:inline-block;padding:0 4px;border-radius:3px;font-weight:700;border:1px solid transparent;}
 #notePrintArea .nd{color:#71717A;margin-left:2px;}
 #notePrintArea .nil{color:#A1A1AA;}
-/* Date/Action/P·D/Plate/Well/Stock 은 짧은 값이라 한 줄에 딱 붙게, Ratio·Memo(자유 텍스트)만 줄바꿈 허용 */
+/* Date/Action/P·D/Plate/Well/Stock/Pellet 은 짧은 값이라 한 줄에 딱 붙게, Ratio·Memo(자유 텍스트)만 줄바꿈 허용 */
 #notePrintArea th:nth-child(1),#notePrintArea td:nth-child(1),
 #notePrintArea th:nth-child(2),#notePrintArea td:nth-child(2),
 #notePrintArea th:nth-child(3),#notePrintArea td:nth-child(3),
 #notePrintArea th:nth-child(4),#notePrintArea td:nth-child(4),
 #notePrintArea th:nth-child(6),#notePrintArea td:nth-child(6),
-#notePrintArea th:nth-child(7),#notePrintArea td:nth-child(7){ white-space:nowrap; }
+#notePrintArea th:nth-child(7),#notePrintArea td:nth-child(7),
+#notePrintArea th:nth-child(8),#notePrintArea td:nth-child(8){ white-space:nowrap; }
 @media print{
   body{background:#fff !important;}
   body *{visibility:hidden;}
@@ -1408,13 +1409,13 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .ex-pi:hover{background:var(--sur);} .ex-pi span{font-size:.7rem;color:var(--mut);} .ex-pi b{font-size:.8rem;white-space:nowrap;} .ex-pi small{font-size:.72rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .ex-badge{background:#EFEBFA;color:#4B3F86;font-weight:700;} .ex-row td{background:rgba(124,111,176,.04);}
 .ex-box{width:min(560px,94vw);} .ex-body{display:flex;flex-direction:column;gap:12px;}
-.ex-row{display:flex;gap:10px;} .ex-f{display:flex;flex-direction:column;gap:4px;margin:0;font-size:.74rem;color:var(--sub);flex:1;min-width:0;} .ex-f small{color:var(--mut);} .ex-date{flex:none;width:150px;}
+div.ex-row{display:flex;gap:10px;} .ex-f{display:flex;flex-direction:column;gap:4px;margin:0;font-size:.74rem;color:var(--sub);flex:1;min-width:0;} .ex-f small{color:var(--mut);} .ex-date{flex:none;width:150px;}
 .ex-f input{height:36px;} #exName{font-weight:700;font-size:.95rem;} .ex-f textarea{font:inherit;font-size:.82rem;resize:vertical;}
 .ex-fields{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--bd2);border-radius:10px;background:var(--hov);}
 .ex-fl{display:grid;grid-template-columns:110px 1fr auto;gap:6px;align-items:center;margin:0;} .ex-fl input{height:32px;min-width:0;} .ex-k{font-size:.74rem;font-weight:650;color:var(--sub);background:transparent;border-color:transparent;}
 .ex-k:focus{background:var(--sur);border-color:var(--bd);} .ex-addf{align-self:flex-start;font-size:.74rem;margin-top:-6px;}
 .ex-foot{display:flex;gap:8px;} .ex-foot .btn-pri{flex:2;} .ex-foot .btn-out{flex:1;} .ex-del{color:var(--due);flex:none!important;}
-@media (max-width:600px){ .ex-row{flex-direction:column;} .ex-date{width:auto;} .ex-fl{grid-template-columns:90px 1fr auto;} }
+@media (max-width:600px){ div.ex-row{flex-direction:column;} .ex-date{width:auto;} .ex-fl{grid-template-columns:90px 1fr auto;} }
 .dy-it{display:flex;align-items:center;gap:4px;font-size:.66rem;line-height:1.25;color:var(--ink);white-space:nowrap;overflow:hidden;}
 .dy-it i{flex:0 0 6px;height:6px;border-radius:50%;}
 .dy-it em{font-style:normal;color:var(--ink2);}
@@ -4537,7 +4538,7 @@ function buildLogTable(line){
   let rows='';
   // 이 라인을 고른 실험 기록: 날짜만 (P · d 없음), 같은 날이면 배양 기록 위에
   const ex=(typeof exps!=='undefined'?exps:[]).filter(e=>(e.lineIds||[]).includes(line.id)).sort((a,b)=>b.date.localeCompare(a.date));
-  const exRow=e=>`<tr class="lg-row ex-row" onclick="expOpen('${e.id}')" title="클릭해서 수정"><td style="color:var(--sub)">${e.date}</td><td><span class="badge ex-badge">${esc(e.name)}</span></td><td colspan="6"><span class="mcell">${esc([(e.fields||[]).filter(f=>f.v).map(f=>f.k+' '+f.v).join(' · '),e.memo||''].filter(Boolean).join(' / ')||'-')}</span></td></tr>`;
+  const exRow=e=>`<tr class="lg-row ex-row" onclick="expOpen('${e.id}')" title="클릭해서 수정"><td style="color:var(--sub)">${e.date}</td><td><span class="badge ex-badge">${esc(e.name)}</span></td><td colspan="7"><span class="mcell">${esc([(e.fields||[]).filter(f=>f.v).map(f=>f.k+' '+f.v).join(' · '),e.memo||''].filter(Boolean).join(' / ')||'-')}</span></td></tr>`;
   let xi=0;
   lgs.forEach(lg=>{
     while(xi<ex.length&&!isFin(lg.action)&&ex[xi].date>=lg.date){ rows+=exRow(ex[xi]); xi++; }
@@ -4548,15 +4549,16 @@ function buildLogTable(line){
       <td>${esc(lg.plate||'-')}${lmapBtn(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
-      <td>${lg.stocks||lg.pellets?[lg.stocks?lg.stocks+' vial':'',lg.pellets?lg.pellets+' pellet':''].filter(Boolean).join(' · '):'<span class="nil">-</span>'}</td>
+      <td>${lg.stocks?esc(lg.stocks)+' vial':'<span class="nil">-</span>'}</td>
+      <td>${lg.pellets?esc(lg.pellets)+' pellet':'<span class="nil">-</span>'}</td>
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
     </tr>`;
   });
   while(xi<ex.length){ rows+=exRow(ex[xi]); xi++; }
   return `<table><thead><tr>
-    <th style="width:104px">Date</th><th style="width:188px">Action</th>
+    <th style="width:96px">Date</th><th style="width:136px">Action</th>
     <th style="width:104px">P / D</th><th style="width:12%">Plate</th><th style="width:10%">Ratio</th>
-    <th style="width:72px">Well</th><th style="width:72px">Stock</th>
+    <th style="width:68px">Well</th><th style="width:64px">Stock</th><th style="width:64px">Pellet</th>
     <th>Memo</th>
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
@@ -9892,13 +9894,14 @@ function noteDoPrint(){
         <td>${lg.details?esc(lg.details):dash}</td>
         <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):dash}</td>
         <td>${lg.stocks?esc(String(lg.stocks))+' vial':dash}</td>
+        <td>${lg.pellets?esc(String(lg.pellets))+' pellet':dash}</td>
         <td>${lg.memo?esc(lg.memo):dash}</td>
       </tr>`).join('');
     const span=rs.length?(rs[0].date===rs[rs.length-1].date?rs[0].date:rs[0].date+' ~ '+rs[rs.length-1].date):'';
     return `<div class="note-group" style="width:${widthCm}cm;${nv}">
       <div class="note-group-hd">${label}<small>${esc(span)} · ${rs.length}건</small></div>
       <table><thead><tr>
-        <th>Date</th><th>Action</th><th>P / D</th><th>Plate</th><th>Ratio</th><th>Well</th><th>Stock</th><th>Memo</th>
+        <th>Date</th><th>Action</th><th>P / D</th><th>Plate</th><th>Ratio</th><th>Well</th><th>Stock</th><th>Pellet</th><th>Memo</th>
       </tr></thead><tbody>${rows}</tbody></table>
     </div>`;
   };
@@ -9933,14 +9936,14 @@ function noteDoPrint(){
         <td>${pill(esc(actLabel(lg.action)),badgeCls(lg.action))}</td>
         <td>${pill('P'+esc(String(lg.passage)),pCls(lg.passage))}<span class="nd">${esc(lg.dayInfo||'-')}</span></td>
         <td>${lg.plate?esc(lg.plate):dash}</td><td>${lg.details?esc(lg.details):dash}</td>
-        <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):dash}</td><td>${lg.stocks?esc(String(lg.stocks))+' vial':dash}</td>
+        <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):dash}</td><td>${lg.stocks?esc(String(lg.stocks))+' vial':dash}</td><td>${lg.pellets?esc(String(lg.pellets))+' pellet':dash}</td>
         <td>${lg.memo?esc(lg.memo):dash}</td></tr>`; }).join('')+X.map(e=>`<tr>
         <td style="text-align:left;">${esc(expLineNames(e).join(', '))||dash}</td><td><span class="np" style="background:#EFEBFA;color:#4B3F86;border-color:#CFC6EC;">${esc(e.name)}</span></td>
-        <td colspan="5" style="text-align:left;">${(e.fields||[]).filter(f=>f.v).map(f=>`<span class="nd">${esc(f.k)}</span> ${esc(f.v)}`).join(' · ')||''}</td>
+        <td colspan="6" style="text-align:left;">${(e.fields||[]).filter(f=>f.v).map(f=>`<span class="nd">${esc(f.k)}</span> ${esc(f.v)}`).join(' · ')||''}</td>
         <td style="text-align:left;">${e.memo?esc(e.memo).replace(/\n/g,'<br>'):dash}</td></tr>`).join('');
       const dt=new Date(d+'T00:00:00');
       return `<div class="note-group" style="${W}"><div class="note-group-hd">${esc(d.replace(/-/g,'.'))} (${wd[dt.getDay()]})<small>${[L.length?`배양 ${L.length}건`:'',X.length?`실험 ${X.length}건`:''].filter(Boolean).join(' · ')}</small></div>
-        <table style="table-layout:fixed;"><colgroup>${[21,13,10,12,7,9,8,20].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>Line</th><th>Action</th><th>P / D</th><th>Plate</th><th>Ratio</th><th>Well</th><th>Stock</th><th>Memo</th></tr></thead><tbody>${rows}</tbody></table></div>`; }).join(''); };
+        <table style="table-layout:fixed;"><colgroup>${[20,12,10,11,7,8,7,7,18].map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>Line</th><th>Action</th><th>P / D</th><th>Plate</th><th>Ratio</th><th>Well</th><th>Stock</th><th>Pellet</th><th>Memo</th></tr></thead><tbody>${rows}</tbody></table></div>`; }).join(''); };
   // 라인별 표 (Tree 묶음 그대로), 고른 라인만
   const lineTables=ids0=>{ const keep=_lgSel; _lgSel=null; const out=groups.map(g=>{ const gid=g.ids.filter(x=>ids0.includes(x)); if(!gid.length) return '';
       const r=g.root, showTree=withTree&&r&&(lineHasKin(r)||lineSegs(r).length>1);
