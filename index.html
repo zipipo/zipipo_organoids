@@ -5259,6 +5259,7 @@ function saveDailyLog(){
   // (3) 라인 캐시 상태가 과거에 조금이라도 어긋나 있었다면, 방금 추가한 로그까지 포함해
   //     전체 히스토리를 처음부터 다시 훑어서 P/D를 바로잡는다 (재계산 버튼과 동일한 엔진).
   [...new Set(lineIds)].forEach(lineId=>recalcLogsForLine(lineId));
+  if(/pellet/i.test(action)) logs.filter(l=>(l.seq||0)>seq0).forEach(pelAutoCells);   // 셀 카운터의 Pellet 튜브당 세포 수 → Cell 수
 
   let planMsg='';
   if(_planForLog){ plans=plans.filter(x=>x.id!==_planForLog); _planForLog=null; savePlans(); planMsg=' · 예정 작업 완료'; }
@@ -5705,7 +5706,7 @@ function updateLog(){
   logs[idx].finalWells=document.getElementById('eWells').value;
   { const dm=document.getElementById('eDomes').value; if(dm) logs[idx].domes=dm; else delete logs[idx].domes; }
   logs[idx].stocks    =document.getElementById('eStocks').value;
-  { const pn=parseInt(document.getElementById('ePellets').value); if(pn>0) logs[idx].pellets=String(pn); else delete logs[idx].pellets; pelTrim(logs[idx]); }
+  { const pn=parseInt(document.getElementById('ePellets').value); if(pn>0) logs[idx].pellets=String(pn); else delete logs[idx].pellets; pelTrim(logs[idx]); pelAutoCells(logs[idx]); }
   if(logs[idx].action!==_eOrig.action) delete logs[idx].stockPOff;   // 액션(P 올림 여부)을 바꾸면 바이알 P도 그걸 따라감
   if(oldDate!==logs[idx].date){ const sc=stockChecks.find(x=>x.lineId===logs[idx].lineId && x.date===oldDate); if(sc && !logs.some(l=>l!==logs[idx] && l.lineId===sc.lineId && l.date===oldDate && parseInt(l.stocks)>0)) sc.date=logs[idx].date; }   // 날짜를 옮기면 Stock 후처리도 같이
   stockSyncFromLog(logs[idx]);
@@ -13497,7 +13498,7 @@ let cntHist=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')); 
 function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); }
 function cntHistAdd(){ const r=cntCompute(cntSt,cntPurps); if(!r.ok) return toast(cntSt.src==='n'?'세포 수를 넣어 주세요.':'Live 합계를 넣어 주세요.',{warn:true});
   cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n,eq:!!p.eq}))});
-  cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); }
+  cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); if(pelAutoFill(ymdLocal(new Date()))) saveData(); }
 function cntHistLoad(id){ const h=cntHist.find(x=>x.id===id); if(!h) return; Object.assign(cntSt,{src:h.src||'c',cells:h.cells||'',ce:h.ce||6,sq:h.sq,mode:h.mode,live:h.live||'',dead:h.dead||'',total:h.total||'',vol:h.vol||'',vu:h.vu||'mL',name:h.name||'',nameFree:false});
   (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; p.eq=!!q.eq; } });
   (h.purps||[]).forEach(q=>{ if(!cntPurps.some(p=>p.id===q.id||p.name===q.name)) cntPurps.push(Object.assign({},q,{id:q.id||uid()})); });
@@ -13761,8 +13762,28 @@ function pelBoxSave(){ if(!_pelEd) return;
   savePelBoxes(); const addL=_pelEd.addLg, addK=_pelEd.addKey; pelBoxClose(); if(addK) pelPut(b.id,addK); else if(addL) pelPutLog(b.id,addL); if(proj&&_pelProj&&_pelProj!==proj) _pelProj=proj; pelRefresh(); }
 function pelBoxDel(){ const b=_pelEd&&pelletBoxes.find(x=>x.id===_pelEd.id); if(!b) return; if(!confirm(`「${b.name}」 박스를 지울까요?${b.items.length?` 들어 있던 Pellet ${b.items.length}개는 「넣을 Pellet」로 돌아가요 (기록은 그대로).`:''}`)) return;
   pelletBoxes=pelletBoxes.filter(x=>x!==b); savePelBoxes(); pelBoxClose(); pelRefresh(); }
+// 셀 카운터 → Pellet 튜브 Cell 수 (12-15 유진): 같은 날 같은 샘플(라인 이름)을 센 결과에 Pellet 용도가 있으면, 비어 있는 튜브 칸에 튜브당 세포 수.
+// 저장 목록(계정 동기화) + 지금 셀 카운터 화면 값(1시간)을 봄. 이미 적힌 Cell 수는 안 건드림. Pellet 수를 안 적었으면 카운터의 튜브 수로.
+function pelNameKey(t){ return String(t||'').toLowerCase().replace(/[\s_\-·]+/g,''); }
+function pelCntCands(date){ const out=[];
+  try{ const add=(h,purps)=>{ if(!h||!h.ts||ymdLocal(new Date(h.ts))!==date||!String(h.name||'').trim()) return; const r=cntCompute(h,purps||[]); if(!r.ok||!r.rows) return;
+      const per=[]; r.rows.forEach(x=>{ if((x.id==='pellet'||/pellet/i.test(x.name||''))&&x.per>0) for(let i=0;i<x.n;i++) per.push(x.per); });
+      if(per.length) out.push({ts:h.ts,key:pelNameKey(h.name),per}); };
+    cntHist.forEach(h=>add(h,h.purps)); add(cntSt,cntPurps); }catch(e){}
+  return out.sort((a,b)=>b.ts-a.ts); }
+function pelAutoCells(lg){ if(!lg||!pelIsLog(lg)||!lg.date) return false; const l=lines.find(x=>x.id===lg.lineId); if(!l) return false;
+  const c=pelCntCands(lg.date).find(x=>x.key===pelNameKey(lineTag(l))); if(!c) return false;
+  let ch=false; if(!(parseInt(lg.pellets)>0)&&c.per.length>1){ lg.pellets=String(c.per.length); ch=true; }
+  const T=Object.assign({},lg.pelT), n=Math.min(pelN(lg),c.per.length);
+  for(let k=1;k<=n;k++){ if(T[k]&&T[k].c) continue; T[k]=Object.assign({},T[k],{c:cntSci(c.per[k-1])}); ch=true; }
+  if(ch) lg.pelT=T; return ch; }
+// 최근 3일(또는 그 날) Pellet 기록 중 Cell 수가 빈 튜브가 있는 것만
+function pelAutoFill(date){ const from=ymdLocal(new Date(Date.now()-3*864e5)); let n=0;
+  logs.forEach(lg=>{ if(!pelIsLog(lg)||(date?lg.date!==date:(lg.date||'')<from)) return; if(pelKeys(lg).every(k=>pelMeta(k).c)) return; if(pelAutoCells(lg)) n++; });
+  return n; }
 function renderPel(){
   const el=document.getElementById('pelContent'); if(!el) return;
+  if(pelAutoFill()) saveData();
   const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))];
   if(_pelProj&&_pelProj!=='-'&&!ps.includes(_pelProj)) _pelProj='';
   const okP=pj=>!_pelProj||(_pelProj==='-'?!pj.length:pj.includes(_pelProj));
