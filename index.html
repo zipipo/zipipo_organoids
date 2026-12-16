@@ -799,9 +799,9 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .pc-day{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--bd2);transition:background .12s;} .pc-day:first-child{border-left:none;} .pc-day.over{background:var(--hov);}
 .pc-h{display:flex;align-items:baseline;justify-content:center;gap:5px;padding:8px 4px 6px;border-bottom:1px solid var(--bd2);font-size:.7rem;color:var(--mut);} .pc-h b{font-size:.86rem;color:var(--ink);font-weight:650;}
 .pc-day.now .pc-h, .pc-day.now .pc-h b{color:var(--acc);} .pc-day.sun .pc-h span{color:#DC2626;} .pc-day.sat .pc-h span{color:#2563EB;}
-.pc-ls{display:flex;flex-direction:column;gap:4px;padding:6px;flex:1;min-height:74px;}
-.pc-it{display:flex;align-items:flex-start;gap:5px;padding:5px 6px;border-radius:6px;background:var(--sur2);border:1px solid var(--bd2);font-size:.77rem;line-height:1.35;cursor:pointer;}
-.pc-it:hover{border-color:var(--bd);} .pc-it.free{background:#F5F2FC;border-color:#E2DCF3;}
+.pc-ls{display:flex;flex-direction:column;gap:1px;padding:6px 6px;flex:1;min-height:74px;}
+.pc-it{display:flex;align-items:flex-start;gap:6px;padding:3px 4px;border-radius:5px;font-size:.77rem;line-height:1.35;cursor:pointer;}
+.pc-it:hover{background:var(--hov);}
 .pc-tx{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);} .pc-tx .badge{font-size:.66rem;padding:1px 5px;} .pc-tx small{color:var(--mut);}
 .pc-late{font-style:normal;color:var(--due);font-weight:650;margin-right:4px;font-size:.7rem;}
 .pc-ck{flex:0 0 auto;width:16px;height:16px;margin-top:1px;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--sur);color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;} .pc-ck .ic{width:10px;height:10px;stroke-width:3;} .pc-ck:hover{border-color:var(--ok);color:var(--ok);}
@@ -1697,6 +1697,7 @@ html:is([data-fgroup="hand"],[data-fgroup="cute"]) *{font-synthesis:none;}
 .font-card:hover{border-color:var(--pri);}
 .font-card.on{border-color:var(--pri);box-shadow:0 0 0 3px var(--psoft);}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--bd2,var(--bd));cursor:pointer;}
+button.set-row{width:100%;background:none;border:none;border-bottom:1px solid var(--bd2,var(--bd));font:inherit;color:var(--tx);text-align:left;padding:11px 2px;} button.set-row:hover{background:var(--hov);} button.set-row>.ic{flex:none;color:var(--mut);} #bkStatus .bk-mini{margin-left:4px;} .set-st{font-size:.72rem;padding:6px 2px 0;} .set-st:empty{display:none;}
 .set-row b{display:block;font-size:.84rem;} .set-row small{display:block;font-size:.72rem;color:var(--sub);margin-top:2px;}
 .set-tg{appearance:none;-webkit-appearance:none;width:38px;height:22px;border-radius:999px;background:var(--bd);position:relative;cursor:pointer;flex:none;transition:background .2s;}
 .set-tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
@@ -2374,23 +2375,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 
   <div class="side-foot">
     <input type="file" id="bkFile" style="display:none;" accept=".json,application/json" onchange="restoreBackup(event)">
-    <div class="dd dd-up" id="dataDd">
-      <button class="nav-i" onclick="toggleDd(event,'dataDd')"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span><em id="mailNavN"></em><span id="bkDot" class="dd-dot" style="display:none;"></span><svg class="ic ic-sm" style="margin-left:auto;"><use href="#i-down"/></svg></button>
-      <div class="dd-menu">
-        <button onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통<span id="mailDdN" class="dd-n"></span></button>
-        <button onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg>테마 · 글씨체</button>
-        <div class="dd-sep"></div>
-        <button onclick="exportCSV()"><svg class="ic"><use href="#i-download"/></svg>CSV 내보내기</button>
-        <button onclick="exportJSON()"><svg class="ic"><use href="#i-download"/></svg>백업 파일 내보내기</button>
-        <button onclick="document.getElementById('bkFile').click()"><svg class="ic"><use href="#i-upload"/></svg>백업 불러오기</button>
-        <button id="bkBtn" onclick="setupBackupFolder()"><svg class="ic"><use href="#i-folder"/></svg><span id="bkBtnTx">자동백업 폴더 설정</span></button>
-        <div id="bkStatus" class="dd-status"></div>
-        <div class="dd-sep"></div>
-        <button onclick="openTrashModal()"><svg class="ic"><use href="#i-trash"/></svg>휴지통<span id="trashCount" class="dd-n"></span></button>
-        <button onclick="openStorageInfo()"><svg class="ic"><use href="#i-db"/></svg>저장 공간 보기</button>
-        <button onclick="openArchive()"><svg class="ic"><use href="#i-download"/></svg>오래된 기록 엑셀로 정리</button>
-      </div>
-    </div>
+    <button class="nav-i" onclick="openSettings()"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span><em id="mailNavN"></em><span id="bkDot" class="dd-dot" style="display:none;"></span></button>
     <button class="acct" id="cloudBtn" onclick="cloudToggle()"><svg class="ic"><use href="#i-cloud"/></svg><span>Google 로그인</span></button>
     <div id="dataNotice" class="acct-note">이 브라우저에만 저장 중</div>
     <span id="cloudStatus" style="display:none;"></span>
@@ -2608,12 +2593,23 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <div class="mbox set-box">
     <nav class="set-nav">
       <div class="set-h">설정</div>
-      <button data-st="look" onclick="renderSettings('look')"><svg class="ic"><use href="#i-palette"/></svg>모양</button>
-      <button data-st="font" onclick="renderSettings('font')"><svg class="ic"><use href="#i-edit"/></svg>글씨체</button>
-      <button data-st="home" onclick="renderSettings('home')"><svg class="ic"><use href="#i-today"/></svg>홈 화면</button>
+      <button data-st="look" onclick="renderSettings('look')"><svg class="ic"><use href="#i-palette"/></svg>화면</button>
+      <button data-st="data" onclick="renderSettings('data')"><svg class="ic"><use href="#i-db"/></svg>데이터</button>
+      <button id="setMailBtn" data-n="" onclick="closeSettings();mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통</button>
       <button onclick="closeSettings();newsShow(true)" style="margin-top:auto;"><svg class="ic"><use href="#i-flag"/></svg>새로 생긴 기능</button>
     </nav>
     <section class="set-body" id="setBody"></section>
+    <section class="set-body" id="setData" hidden><h3>데이터</h3>
+      <div class="set-sec"><h4>백업</h4>
+        <button class="set-row" onclick="exportJSON()"><b>백업 파일 내보내기</b><svg class="ic"><use href="#i-download"/></svg></button>
+        <button class="set-row" onclick="document.getElementById('bkFile').click()"><b>백업 불러오기</b><svg class="ic"><use href="#i-upload"/></svg></button>
+        <button class="set-row" id="bkBtn" onclick="setupBackupFolder()"><b id="bkBtnTx">자동백업 폴더 설정</b><svg class="ic"><use href="#i-folder"/></svg></button><div id="bkStatus" class="set-st"></div></div>
+      <div class="set-sec"><h4>내보내기 · 정리</h4>
+        <button class="set-row" onclick="exportCSV()"><b>CSV 내보내기</b><svg class="ic"><use href="#i-download"/></svg></button>
+        <button class="set-row" onclick="closeSettings();openArchive()"><b>오래된 기록 엑셀로 정리</b><svg class="ic"><use href="#i-right"/></svg></button>
+        <button class="set-row" onclick="closeSettings();openTrashModal()"><b>휴지통<span id="trashCount" class="dd-n"></span></b><svg class="ic"><use href="#i-right"/></svg></button>
+        <button class="set-row" onclick="closeSettings();openStorageInfo()"><b>저장 공간</b><svg class="ic"><use href="#i-right"/></svg></button></div>
+    </section>
     <button class="set-x" onclick="closeSettings()" title="닫기 (Esc)"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
 </div>
@@ -12168,8 +12164,10 @@ let _petAway=0; document.addEventListener('visibilitychange',()=>{ if(document.h
 let _setTab='look';
 function openSettings(tab){ const pb=document.querySelector('.set-nav button[data-st="plaza"]'); if(pb) pb.style.display='none';   // 광장은 설정이 아니라 메인 광장을 눌러 크게 엶
   if(tab==='plaza') return hubOpen('plaza'); if(tab==='pet') return hubOpen('me');   // 세포 · 광장은 한 창 (11-28)
-  if(!['look','font','home'].includes(tab||_setTab)) tab='look';   // 설정은 시스템만 (11-28): 모양 · 글씨체 · 홈 화면
-  document.getElementById('setModal').classList.add('open'); renderSettings(tab||_setTab); }
+  tab=tab||_setTab; if(tab==='font'||tab==='home') tab='look';   // 12-16: 테마 · 글씨체 · 홈 화면은 「화면」 하나로
+  if(!['look','data'].includes(tab)) tab='look';
+  if(typeof closeSide==='function') closeSide(); closeDd();
+  document.getElementById('setModal').classList.add('open'); renderSettings(tab); }
 function closeSettings(){ document.getElementById('setModal').classList.remove('open'); }
 function incuOn(){ try{ return localStorage.getItem('orgIncuOff')!=='1'; }catch(e){ return true; } }
 function setIncu(on){ try{ localStorage.setItem('orgIncuOff', on?'0':'1'); }catch(e){} document.body.classList.toggle('incu-off',!on); }
@@ -12197,21 +12195,26 @@ function renderSettings(tab){
   _setTab=tab||'look';
   document.querySelectorAll('.set-nav button').forEach(b=>b.classList.toggle('on',b.dataset.st===_setTab));
   const el=document.getElementById('setBody'); let h='';
+  const dp=document.getElementById('setData'); if(dp){ dp.hidden=_setTab!=='data'; el.hidden=_setTab==='data'; }
+  if(_setTab==='data'){ renderBackupStatus(); updateTrashBadge(); dp&&(dp.scrollTop=0); return; }
   if(_setTab==='look'){
     const base=_themeKey, art='';
-    h=`<h3>모양</h3><div class="set-sec"><h4>테마</h4><div class="th-cards">${THEME_CARDS.map(c=>`<button class="th-card${!art&&base===c.k?' on':''}" onclick="setTheme('${c.k}')"><span class="th-prev" style="background:${c.sw[0]}"><i style="background:${c.sw[1]}"></i><b style="background:${c.sw[2]}"></b></span>${c.name}</button>`).join('')}</div></div>
+    h=`<h3>화면</h3><div class="set-sec"><h4>테마</h4><div class="th-cards">${THEME_CARDS.map(c=>`<button class="th-card${!art&&base===c.k?' on':''}" onclick="setTheme('${c.k}')"><span class="th-prev" style="background:${c.sw[0]}"><i style="background:${c.sw[1]}"></i><b style="background:${c.sw[2]}"></b></span>${c.name}</button>`).join('')}</div></div>
 `;
-  } else if(_setTab==='font'){
+  }
+  if(_setTab==='look'){
+    h+=`<div class="set-sec"><h4>홈 화면</h4><label class="set-row"><span><b>Incubator 보이기</b></span><input type="checkbox" class="set-tg" ${incuOn()?'checked':''} onchange="setIncu(this.checked)"></label>
+      <label class="set-row" onclick="event.preventDefault();openIncuWindow()"><span><b>인큐베이터 작은 창 열기</b><small>바탕화면 구석에 띄워 두기</small></span><svg class="ic"><use href="#i-right"/></svg></label>
+      <label class="set-row"><span><b>세포 보이기</b></span><input type="checkbox" class="set-tg" ${!petSt.hidden?'checked':''} onchange="petHide()"></label></div>`;
+  }
+  if(_setTab==='look'){
     const cur=document.documentElement.dataset.font||'pretendard';
     const groups={}; Object.entries(FONTS).forEach(([k,f])=>(groups[f.group||'기본']=groups[f.group||'기본']||[]).push([k,f]));
     const us=+(localStorage.getItem('orgFontSize')||1);
-    h=`<h3>글씨체</h3><div class="set-sec"><h4>크기</h4><div class="fsz seg-group">${FONT_SIZES.map(([v,t])=>`<button class="seg${us===v?' on':''}" data-v="${v}" onclick="setFontSize(${v})">${t}</button>`).join('')}</div></div>`+Object.entries(groups).map(([g,list])=>`<div class="set-sec"><h4>${g}</h4><div class="font-cards">${list.map(([k,f])=>{ loadFont(k);
+    h+=`<div class="set-sec"><h4>글씨 크기</h4><div class="fsz seg-group">${FONT_SIZES.map(([v,t])=>`<button class="seg${us===v?' on':''}" data-v="${v}" onclick="setFontSize(${v})">${t}</button>`).join('')}</div></div>`+Object.entries(groups).map(([g,list])=>`<div class="set-sec"><h4>${g}</h4><div class="font-cards">${list.map(([k,f])=>{ loadFont(k);
       return `<button class="font-card${k===cur?' on':''}" data-font="${k}" ${_fontFail[k]?'hidden':''} onclick="setFont('${k}')"><b style="font-family:${esc(f.family)},'Pretendard';font-size:${(15*(f.scale||1)).toFixed(1)}px;">${esc(f.label)}</b><span style="font-family:${esc(f.family)},'Pretendard';font-size:${(12.5*(f.scale||1)).toFixed(1)}px;">오늘도 배양 파이팅! HCC26 P3</span></button>`; }).join('')}</div></div>`).join('');
-  } else if(_setTab==='home'){
-    h=`<h3>홈 화면</h3><div class="set-sec"><label class="set-row"><span><b>Incubator 보이기</b></span><input type="checkbox" class="set-tg" ${incuOn()?'checked':''} onchange="setIncu(this.checked)"></label>
-      <label class="set-row" onclick="event.preventDefault();openIncuWindow()"><span><b>인큐베이터 작은 창 열기</b><small>바탕화면 구석에 띄워 두기</small></span><svg class="ic"><use href="#i-right"/></svg></label>
-      <label class="set-row"><span><b>세포 보이기</b></span><input type="checkbox" class="set-tg" ${!petSt.hidden?'checked':''} onchange="petHide()"></label></div>`;
-  } else if(_setTab==='stamp'){
+  }
+  if(_setTab==='stamp'){
     h=`<h3>도장판</h3>`+stampHTML();
   } else if(_setTab==='pet'){
     h=`<h3>세포</h3>`+petPanelHTML();
@@ -13005,7 +13008,7 @@ async function mailLoadInbox(){
 }
 async function mailMark(id,read){ try{ await fbDb.collection('mailbox').doc(id).update({read}); }catch(e){} mailLoadInbox(); }
 async function mailDel(id){ if(!confirm('이 편지를 지울까요?')) return; try{ await fbDb.collection('mailbox').doc(id).delete(); }catch(e){} mailLoadInbox(); }
-function mailBadge(n){ ['mailNavN','mailDdN'].forEach(k=>{ const b=document.getElementById(k); if(b) b.textContent=n?n:''; }); }
+function mailBadge(n){ const b=document.getElementById('mailNavN'); if(b) b.textContent=n?n:''; const s=document.getElementById('setMailBtn'); if(s) s.dataset.n=n?n:''; }
 // 우체통은 설정이 아니라 사이드바에서 여는 작은 창 (11-28)
 function mailOpen(){ if(typeof closeSide==='function') closeSide(); let m=document.getElementById('mailModal');
   if(!m){ m=document.createElement('div'); m.id='mailModal'; m.className='modal open'; m.innerHTML='<div class="mbox mail-box"><button class="set-x" onclick="document.getElementById(\'mailModal\').remove()">'+ic('x')+'</button><div id="mailBody"></div></div>'; document.body.appendChild(m); }
