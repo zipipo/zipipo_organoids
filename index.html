@@ -1911,7 +1911,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .side-incu .incu-cols{padding:0 5px;}
 .side-incu .incu-p{width:30px;}
 .rec-sw{display:none;margin-left:6px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-sw{display:inline-flex;}
-.rec-note{display:none;height:30px;margin-left:6px;font-size:.78rem;gap:5px;} body:is([data-tab="ana"],[data-tab="diary"]) .rec-note{display:inline-flex;align-items:center;}
+
 .grp-sw{display:none;} body:is([data-tab="ln2"],[data-tab="pel"]) .grp-sw[data-g="store"], body:is([data-tab="cnt"],[data-tab="media"]) .grp-sw[data-g="calc"]{display:inline-flex;}
 body:is([data-tab="ln2"],[data-tab="pel"],[data-tab="cnt"],[data-tab="media"]) #pageTitle{display:none;}
 .grp-sw .seg{font-size:.88rem;font-weight:650;padding:0 12px;}
@@ -2359,7 +2359,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   <nav class="nav" id="tabs">
     <button class="nav-i tab" data-tab="today" onclick="setTab('today')"><svg class="ic"><use href="#i-today"/></svg><span>오늘 작업</span></button>
     <button class="nav-i tab" data-tab="tl" onclick="setTab('tl')"><svg class="ic"><use href="#i-flask"/></svg><span>배양 라인</span><em id="tlCount"></em></button>
-    <button class="nav-i tab" data-tab="ana" data-rec="1" onclick="setTab(recTab())"><svg class="ic"><use href="#i-book"/></svg><span>기록</span></button>
+    <button class="nav-i tab" data-tab="ana" data-rec="1" onclick="setTab(recTab())"><svg class="ic"><use href="#i-book"/></svg><span>실험 기록</span></button>
   </nav>
 
   <div class="nav-sec">도구</div>
@@ -2392,7 +2392,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
     <div class="tb-l">
       <button class="btn btn-icon menu-btn" onclick="openSide()" title="메뉴"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <h1 id="pageTitle">오늘 작업</h1>
-      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button></span><button class="btn btn-out rec-note" onclick="openNoteModal()"><svg class="ic"><use href="#i-print"/></svg>연구노트</button>
+      <span class="seg-group rec-sw"><button class="seg" data-r="diary" onclick="setTab('diary')">다이어리</button><button class="seg" data-r="ana" onclick="setTab('ana')">분석</button><button class="seg rec-note" onclick="openNoteModal()">연구노트</button></span>
       <span class="seg-group grp-sw" data-g="store"><button class="seg" data-r="ln2" onclick="setTab('ln2')">LN2 tank</button><button class="seg" data-r="pel" onclick="setTab('pel')">Pellet box</button></span>
       <span class="seg-group grp-sw" data-g="calc"><button class="seg" data-r="cnt" onclick="setTab('cnt')">Cell counter</button><button class="seg" data-r="media" onclick="setTab('media')">Media</button></span>
       <span id="pageSub" class="tb-sub"></span>
@@ -2533,7 +2533,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 <nav class="mtabs">
   <button class="tab" data-tab="today" onclick="setTab('today')"><svg class="ic"><use href="#i-today"/></svg>오늘</button>
   <button class="tab" data-tab="tl" onclick="setTab('tl')"><svg class="ic"><use href="#i-flask"/></svg>라인</button>
-  <button class="tab" data-tab="ana" data-rec="1" onclick="setTab(recTab())"><svg class="ic"><use href="#i-book"/></svg>기록</button>
+  <button class="tab" data-tab="ana" data-rec="1" onclick="setTab(recTab())"><svg class="ic"><use href="#i-book"/></svg>실험 기록</button>
   <button onclick="openSide()"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>메뉴</button>
 </nav>
 
@@ -6415,7 +6415,7 @@ function setTab(t, instant){
     if(g==='pic') picToggle(true);
     document.querySelectorAll('.rec-sw .seg, .grp-sw .seg').forEach(b=>b.classList.toggle('on',b.dataset.r===t));
     if(rec) try{ localStorage.setItem('orgRecTab',t); }catch(e){}
-    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'기록',diary:'기록',ln2:'LN2 tank',media:'Media',fig:'Figure',cnt:'Cell counter',pel:'Pellet box'}[t];
+    document.getElementById('pageTitle').textContent={today:'오늘 작업',tl:'배양 라인',ana:'실험 기록',diary:'실험 기록',ln2:'LN2 tank',media:'Media',fig:'Figure',cnt:'Cell counter',pel:'Pellet box'}[t];
     if(t==='ln2') openLn2();
     if(t==='media' && window._lateReady) renderMedia();
     if(t==='fig' && window._lateReady) renderFig();
@@ -10500,7 +10500,7 @@ function renderDiary(){
   const t0=today(), mon=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const head=(title,sub)=>`<div class="dy-top"><div class="dy-title">${title}<small>${sub}</small></div><div class="dy-ctl">
     <span class="seg-group"><button class="seg${_dyMode==='month'?' on':''}" onclick="dySetMode('month')">먼슬리</button><button class="seg${_dyMode==='week'?' on':''}" onclick="dySetMode('week')">위클리</button></span>
-    <span class="seg-group"><button class="seg" onclick="dyMove(-1)">‹</button><button class="seg" onclick="dyMove(0)">오늘</button><button class="seg" onclick="dyMove(1)">›</button></span><span class="dy-search">${ic('search','ic-sm')}<input id="dyQ" placeholder="실험 찾기 (예: Aliquot)" value="${esc(_dyQ)}" oninput="_dyQ=this.value;dySearchRender()"></span><button class="btn dy-addexp" onclick="expOpen()">${ic('plus')}실험 기록</button></div></div><div id="dySearch"></div>`;
+    <span class="seg-group"><button class="seg" onclick="dyMove(-1)">‹</button><button class="seg" onclick="dyMove(0)">오늘</button><button class="seg" onclick="dyMove(1)">›</button></span><span class="dy-search">${ic('search','ic-sm')}<input id="dyQ" placeholder="실험 찾기 (예: Aliquot)" value="${esc(_dyQ)}" oninput="_dyQ=this.value;dySearchRender()"></span><button class="btn dy-addexp" onclick="expOpen()">${ic('plus')}작성</button></div></div><div id="dySearch"></div>`;
   const lineOf=id=>lines.find(l=>l.id===id);
   if(_dyMode==='month'){
     const y=a.getFullYear(), m=a.getMonth();
