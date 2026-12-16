@@ -551,7 +551,7 @@ body[data-theme="dark"] .tbl-btn.sl-pchip{background:#243246;border-color:#3C527
 :root{
   --bg:#EDEEF1; --sur:#FFFFFF; --sur2:#F8F8FA; --hov:#F2F2F5; --act:#E3E4E8;
   --tx:#1F1F24; --sub:#62626C; --mut:#9C9CA6; --bd:#E1E2E6; --bd2:#EEEFF2;
-  --pri:#8A6D00; --pri-h:#735A00; --pri-bg:#E6E7EB; --pri-bgh:#DADBE0; --pri-fg:#1F1F24; --psoft:#FDF7D6;
+  --pri:#8A6D00; --pri-h:#735A00; --pri-bg:#2A2A30; --pri-bgh:#3D3D45; --pri-fg:#FFFFFF; --psoft:#FDF7D6;
   --side:#F6F6F8; --topbar:rgba(237,238,241,.88); --ink:#3F3F46;
   --acc:#8A6D00; --acc-bg:#FDF8DE; --acc-bd:#F2E7AE;
   --ok:#2F7D59; --ok-bg:#EDF8F2; --warn:#8C6D12; --warn-bg:#FBF6E4; --due:#B4413C; --due-bg:#FCEEEE;
@@ -658,8 +658,9 @@ body[data-tab="arch"] .pane[data-pane="arch"]{display:block;animation:paneIn .28
   transition:background .12s,border-color .12s,color .12s,box-shadow .12s;}
 .btn:hover{opacity:1;}
 .btn:active{transform:translateY(.5px);}
-.btn-pri{background:var(--pri-bg);color:var(--pri-fg);border:1px solid #D4D5DB;box-shadow:none;font-weight:650;}
-.btn-pri:hover{background:var(--pri-bgh);border-color:#C8C9D0;}
+.btn-pri{background:var(--pri-bg);color:var(--pri-fg);border:1px solid var(--pri-bg);box-shadow:none;font-weight:650;}
+.btn-pri:hover{background:var(--pri-bgh);border-color:var(--pri-bgh);}
+.btn-pri .ic{color:inherit;} .btn-pri:disabled{opacity:.4;cursor:default;}
 
 .btn-out,.btn-edt{background:var(--sur);border:1px solid var(--bd);color:var(--ink);}
 .btn-out:hover,.btn-edt:hover{border-color:#D4D4D8;background:var(--sur2);}
@@ -805,7 +806,8 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .pc-late{font-style:normal;color:var(--due);font-weight:650;margin-right:4px;font-size:.7rem;}
 .pc-ck{flex:0 0 auto;width:16px;height:16px;margin-top:1px;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--sur);color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;} .pc-ck .ic{width:10px;height:10px;stroke-width:3;} .pc-ck:hover{border-color:var(--ok);color:var(--ok);}
 .pc-in{margin-top:auto;width:100%;height:26px;padding:0 6px;border:1px dashed transparent;border-radius:6px;background:transparent;font-size:.77rem;color:var(--ink);} .pc-in::placeholder{color:var(--mut);opacity:.7;} .pc-in:hover{border-color:var(--bd2);} .pc-in:focus{border-color:var(--bd);background:var(--sur);outline:none;}
-@media (max-width: 800px){ .pc{grid-template-columns:1fr;} .pc-day{display:grid;grid-template-columns:52px 1fr;border-left:none;border-top:1px solid var(--bd2);} .pc-day:first-child{border-top:none;} .pc-h{flex-direction:column;align-items:center;justify-content:center;gap:0;border-bottom:none;border-right:1px solid var(--bd2);} .pc-ls{min-height:0;} .pc-in{height:24px;} }
+@media (max-width: 800px){ .pc{grid-template-columns:1fr;} .pc-day{display:grid;grid-template-columns:52px 1fr;border-left:none;border-top:1px solid var(--bd2);} .pc-day:first-child{border-top:none;} .pc-h{flex-direction:column;align-items:center;justify-content:center;gap:0;border-bottom:none;border-right:1px solid var(--bd2);} .pc-ls{min-height:0;} .pc-in{height:24px;}
+  .pc-day.pc-empty .pc-h{flex-direction:row;gap:4px;padding:3px 4px;font-size:.66rem;} .pc-day.pc-empty .pc-h b{font-size:.74rem;} .pc-day.pc-empty .pc-ls{padding:2px 6px;} .pc-day.pc-empty .pc-in{height:22px;} }
 
 /* 오늘 기록 */
 .tlog{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--bd2);cursor:pointer;font-size:.8rem;transition:background .1s;}
@@ -873,6 +875,7 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 .pv-after{color:var(--acc);font-weight:600;}
 .cp-foot{padding:10px 14px;border-top:1px solid var(--bd2);flex:none;}
 .btn-save{width:100%;height:36px;font-size:.84rem;}
+.e-row3{display:flex;gap:9px;} .e-row3>div{flex:1;min-width:0;}
 .btn-save.save-off,#logDate.date-off{box-shadow:0 0 0 2px var(--warn);}
 .btn-save.save-off{font-weight:700;}
 .line-find{width:100%;}
@@ -926,6 +929,20 @@ th{background:var(--sur2);color:var(--mut);font-weight:550;font-size:.7rem;paddi
 td{padding:8px 10px;font-size:.8rem;border-bottom:1px solid var(--bd2);}
 tr:last-child td{border-bottom:none;}
 .lg-row{cursor:pointer;}
+.lg-tbl td.lg-m{display:none;}
+/* 12-16 점검: 휴대폰 오늘 작업에서 기록 입력이 맨 아래 → 떠 있는 「+ 기록」 (입력 칸이 보이면 숨김) */
+.log-fab{display:none;position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:290;align-items:center;gap:4px;height:44px;padding:0 16px 0 12px;border:none;border-radius:999px;background:var(--pri-bg);color:var(--pri-fg);font:inherit;font-size:.86rem;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer;} .log-fab .ic{width:18px;height:18px;color:inherit;}
+/* 12-16 점검: 휴대폰은 기록 표가 옆으로 잘림 → 한 기록을 두 줄로 (날짜 · 액션 · P/D / Plate · Ratio · Well · Stock · Pellet · 메모) */
+@media (max-width:600px){
+  .lg-tbl{min-width:0!important;width:100%;display:block;} .lg-tbl thead{display:none;} .lg-tbl tbody{display:block;}
+  .lg-tbl tr{display:grid;grid-template-columns:auto auto 1fr;align-items:center;column-gap:8px;row-gap:3px;padding:8px 12px;border-bottom:1px solid var(--bd2);}
+  .lg-tbl tr:last-child{border-bottom:none;}
+  .lg-tbl td{display:none;padding:0;border:none;}
+  .lg-tbl td:nth-child(-n+3){display:block;} .lg-tbl td:nth-child(1){font-size:.74rem;} .lg-tbl td:nth-child(3){justify-self:end;font-size:.76rem;text-align:right;}
+  .lg-tbl td.lg-m{display:block;grid-column:1/-1;font-size:.74rem;color:var(--sub);line-height:1.45;} .lg-tbl td.lg-m:empty{display:none;}
+  .lg-tbl tr.ex-row td:nth-child(3){grid-column:1/-1;justify-self:start;text-align:left;}
+  .lg-tbl tr.ex-row{background:rgba(124,111,176,.04);}
+}
 td .badge{white-space:normal;line-height:1.3;}
 td{vertical-align:middle;}
 .lg-row:hover td{background:var(--sur2);}
@@ -2162,11 +2179,13 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .tb-r{width:100%;}
   body[data-tab="today"] .tb-r{display:none;}
   .search{flex:1;} .search input{width:100%;}
-  .stats{grid-template-columns:repeat(3,1fr);}
-  .stat:nth-child(3n+1){border-left:none;} .stat:nth-child(n+4){border-top:1px solid var(--bd2);}
-  .stat{padding:10px;gap:4px;}
-  .stat-l{font-size:.66rem;white-space:nowrap;}
-  .stat-n{font-size:1.15rem;}
+  /* 12-16 점검: 숫자 6칸이 화면 1/4을 차지 → 옆으로 넘기는 한 줄 */
+  .today-main{min-width:0;}
+  .stats{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-bottom:10px;} .stats::-webkit-scrollbar{display:none;}
+  .stat{flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;padding:8px 12px;}
+  .stat:first-child{border-left:none;}
+  .stat-l{font-size:.7rem;white-space:nowrap;}
+  .stat-n{font-size:1rem;white-space:nowrap;}
   .sc-row{gap:10px;}
   .bd-head{display:none;}
   .bd-row{grid-template-columns:24px 1fr auto 60px 24px;height:auto;min-height:44px;padding:6px 12px 6px 8px;row-gap:0;}
@@ -2182,6 +2201,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .mtabs button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;font:inherit;font-size:.66rem;font-weight:550;color:var(--mut);padding:4px 0;cursor:pointer;}
   .mtabs button .ic{width:20px;height:20px;}
   .mtabs button.on{color:var(--pri);}
+  body[data-tab="today"] .log-fab:not(.near){display:inline-flex;}
   .toast-wrap{bottom:130px;}
   .act-grid{grid-template-columns:repeat(3,1fr);}
   .tlog{flex-wrap:wrap;row-gap:2px;}
@@ -2519,6 +2539,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 </main>
 </div>
 <div class="side-backdrop" onclick="closeSide()"></div>
+<button id="logFab" class="log-fab" onclick="logFabGo()"><svg class="ic"><use href="#i-plus"/></svg>기록</button>
 <nav class="mtabs">
   <button class="tab" data-tab="today" onclick="setTab('today')"><svg class="ic"><use href="#i-today"/></svg>오늘</button>
   <button class="tab" data-tab="tl" onclick="setTab('tl')"><svg class="ic"><use href="#i-flask"/></svg>라인</button>
@@ -2550,13 +2571,13 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <div><label>D</label><input type="text" id="eD" placeholder="d5 또는 d10+3"></div>
         </div>
         <div class="recalc-note" id="eRecalcNote"></div>
-        <div style="height:1px;background:#E2E8F0;"></div>
-        <div><label>Ratio / 과정</label><input type="text" id="eDet"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;">
-          <div><label>Plate 종류</label><select id="ePlate" onchange="onPlateSelectChange('ePlate','ePlateCustom')"></select>
+        <div id="eSep" style="height:1px;background:#E2E8F0;"></div>
+        <div id="eDetW"><label>Ratio / 과정</label><input type="text" id="eDet"></div>
+        <div id="eRow3" class="e-row3">
+          <div id="ePlateW"><label>Plate 종류</label><select id="ePlate" onchange="onPlateSelectChange('ePlate','ePlateCustom')"></select>
             <input type="text" id="ePlateCustom" placeholder="Plate 종류 입력" style="display:none;margin-top:6px;"></div>
-          <div><label>Well 수 <button type="button" class="dome-tg" id="eDomesTg" onclick="domeToggle('e')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="eWells"><input type="number" id="eDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
-          <div><label>Stock (vial)</label><input type="number" id="eStocks"></div>
+          <div id="eWellW"><label>Well 수 <button type="button" class="dome-tg" id="eDomesTg" onclick="domeToggle('e')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="eWells"><input type="number" id="eDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
+          <div id="eStockW"><label>Stock (vial)</label><input type="number" id="eStocks"></div>
         </div>
         <div id="ePelRow" style="display:none;"><label>Pellet 수</label><input type="number" id="ePellets" min="0" placeholder="tube"></div>
         <div><label>메모</label><textarea id="eMemo" rows="3"></textarea></div>
@@ -4256,7 +4277,7 @@ function buildPlanStrip(){
     </div>`; };
   const cols=days.map(ds=>{ const d=new Date(ds+'T00:00'), dow=d.getDay();
     const ps=plans.filter(p=>!p.done&&(p.date===ds||(ds===t0&&p.date<t0))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdTs||0)-(b.createdTs||0));
-    return `<div class="pc-day${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
+    return `<div class="pc-day${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}${ps.length?'':' pc-empty'}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
       <div class="pc-h"><span>${ds===t0?'오늘':wd[dow]}</span><b>${d.getMonth()+1}/${d.getDate()}</b></div>
       <div class="pc-ls">${ps.map(item).join('')}<input class="pc-in" placeholder="+" onkeydown="planKey(event,this,'${ds}')" oncompositionend="if(this._pend){this._pend=0;setTimeout(()=>planAddText('${ds}',this,1),0);}" onblur="planAddText('${ds}',this)"></div>
     </div>`; }).join('');
@@ -4554,10 +4575,11 @@ function buildLogTable(line){
       <td>${lg.stocks?esc(lg.stocks)+' vial':'<span class="nil">-</span>'}</td>
       <td>${lg.pellets?esc(lg.pellets)+' pellet':'<span class="nil">-</span>'}</td>
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
+      <td class="lg-m">${[lg.plate||lmapFor(lg.id)?lmapCell(lg):'',lg.details?esc(lg.details):'',lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'',lg.stocks?esc(lg.stocks)+' vial':'',lg.pellets?esc(lg.pellets)+' pellet':'',lg.memo?esc(lg.memo):''].filter(Boolean).join(' · ')}</td>
     </tr>`;
   });
   while(xi<ex.length){ rows+=exRow(ex[xi]); xi++; }
-  return `<table><thead><tr>
+  return `<table class="lg-tbl"><thead><tr>
     <th style="width:96px">Date</th><th style="width:136px">Action</th>
     <th style="width:104px">P / D</th><th style="width:12%">Plate / map</th><th style="width:10%">Ratio</th>
     <th style="width:68px">Well</th><th style="width:64px">Stock</th><th style="width:64px">Pellet</th>
@@ -4979,6 +5001,15 @@ function onActChange(){ setAction(document.getElementById('logAction').value); }
 function onEActChange(){
   document.getElementById('eActCustom').style.display=
     document.getElementById('eAct').value==='__custom__'?'block':'none';
+  eFieldsShow();
+}
+// 12-16 유진: 기록 수정 창도 액션에 맞는 칸만 (값이 이미 들어 있는 칸은 늘 보임)
+function eFieldsShow(){
+  const v=document.getElementById('eAct').value, F=actionDef(v).fields||[], val=id=>{ const e=document.getElementById(id); return !!(e&&String(e.value||'').trim()&&e.value!=='-'); };
+  const show={eDetW:F.includes('det')||val('eDet'), ePlateW:F.includes('plate')||val('ePlateCustom')||(val('ePlate')&&document.getElementById('ePlate').value!==''), eWellW:F.includes('wells')||val('eWells'), eStockW:F.includes('stocks')||val('eStocks'), ePelRow:F.includes('pellets')||val('ePellets')};
+  Object.entries(show).forEach(([id,on])=>{ const e=document.getElementById(id); if(e) e.style.display=on?'':'none'; });
+  const r3=show.ePlateW||show.eWellW||show.eStockW; document.getElementById('eRow3').style.display=r3?'':'none';
+  document.getElementById('eSep').style.display=(r3||show.eDetW||show.ePelRow)?'':'none';
 }
 // Ratio 빠른 입력 + 라인이 하나만 선택됐으면 지난번 Split 비율 / 현재 Plate·Well 을 힌트로 보여준다
 function renderFieldHints(){
@@ -5701,8 +5732,9 @@ function openLogModal(id){
   document.getElementById('eWells').value=lg.finalWells||'';
   document.getElementById('eDomes').value=lg.domes||''; domeShow('e',!!lg.domes);
   document.getElementById('eStocks').value=lg.stocks||'';
-  document.getElementById('ePellets').value=lg.pellets||''; document.getElementById('ePelRow').style.display=/pellet/i.test(lg.action||'')||lg.pellets?'':'none';
+  document.getElementById('ePellets').value=lg.pellets||'';
   document.getElementById('eMemo').value =lg.memo||'';
+  eFieldsShow();
   _eOrig={date:lg.date,action:lg.action,p:String(lg.passage),d:lg.dayInfo||'',pinned:!!(lg.pinP||lg.pinD),seed:isSeed(lg.action)};
   _eUnpin=false;
   eAutoRecalc();
@@ -6355,6 +6387,9 @@ const grpOf=t=>Object.keys(NAV_GRP).find(g=>NAV_GRP[g].includes(t))||'';
 function grpTab(g){ let v=''; try{ v=localStorage.getItem('orgGrp_'+g)||''; }catch(e){} return NAV_GRP[g].includes(v)?v:NAV_GRP[g][0]; }
 function picToggle(open){ const sub=document.getElementById('picSub'), b=document.querySelector('.nav-pic'); if(!sub) return;
   const on=open===true?true:!sub.classList.contains('open'); sub.classList.toggle('open',on); if(b) b.classList.toggle('open',on); try{ localStorage.setItem('orgPicOpen',on?'1':''); }catch(e){} }
+function logFabGo(){ const c=document.getElementById('logCard'); if(!c) return; c.scrollIntoView({behavior:'smooth',block:'start'}); setTimeout(()=>{ const f=document.getElementById('lineFind'); if(f) f.focus({preventScroll:true}); },450); }
+(function(){ try{ const io=new IntersectionObserver(es=>{ const b=document.getElementById('logFab'); if(b) b.classList.toggle('near',es.some(e=>e.isIntersecting)); });
+  const go=()=>{ const c=document.getElementById('logCard'); if(c) io.observe(c); else setTimeout(go,300); }; go(); }catch(e){} })();
 function setTab(t, instant){
   if(t==='arch'){ t='tl'; setLineFilter('done',true); }   // 예전 [완료된 배양] 탭은 배양 라인의 '완료' 필터로
   if(!['today','tl','ana','diary','ln2','media','fig','cnt','pel'].includes(t)) t='today';
@@ -14697,11 +14732,11 @@ function renderFig(){
   const pick=[..._figPick].filter(id=>figById(id));
   el.innerHTML=`<section class="panel sec"><div class="panel-hd"><span><i class="sec-ic">${ic('slides')}</i>Figure</span>
       <span class="panel-act"><button class="btn btn-pri" onclick="figNew()">${ic('plus')}새 Figure</button></span></div>
-    <div class="fg-bar">${list.length?`<label class="fg-all"><input type="checkbox" ${pick.length===list.length?'checked':''} onchange="figPickAll(this.checked)"> 전체 선택</label>
+    ${list.length?`<div class="fg-bar"><label class="fg-all"><input type="checkbox" ${pick.length===list.length?'checked':''} onchange="figPickAll(this.checked)"> 전체 선택</label>
       <span class="fg-n">${pick.length}개 골랐어요 · 고른 것마다 슬라이드 한 장</span>
       <button class="btn btn-out" ${pick.length?'':'disabled'} onclick="figProjMany([..._figPick],this)">프로젝트 지정</button>
       <button class="btn btn-out fg-delsel" ${pick.length?'':'disabled'} onclick="figDelMany([..._figPick])">${ic('trash','ic-sm')}고른 것 삭제</button>
-      <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button>`:''}</div>
+      <button class="btn btn-pri" ${pick.length?'':'disabled'} onclick="figPpt([..._figPick])">${ic('slides')}고른 것 PPT로</button></div>`:''}
     ${figProjChips('renderFig()')}
     ${figViewBar()}${figGridHTML(list,x=>`<div class="fg-card${_figPick.has(x.id)?' on':''}">
       <label class="fg-chk"><input type="checkbox" ${_figPick.has(x.id)?'checked':''} onchange="figPickOne('${x.id}',this.checked)"></label>
