@@ -2798,8 +2798,8 @@ function savePptCuts(){ localStorage.setItem('orgPptCuts', JSON.stringify(pptCut
 function saveTypeColors(){ localStorage.setItem('orgTypeColors', JSON.stringify(typeColors)); cloudPushDebounced(); }
 function saveShotLog(){ localStorage.setItem('orgShotLog', JSON.stringify(shotLog)); syncShotDraft(); }
 function saveFreeSamples(){ localStorage.setItem('orgFreeSamples', JSON.stringify(freeSamples)); cloudPushDebounced(); }
-function saveShotSets(){ localStorage.setItem('orgShotSets', JSON.stringify(shotSets)); cloudPushDebounced(); }
-function savePlans(){ localStorage.setItem('orgPlans', JSON.stringify(plans)); cloudPushDebounced(); }
+function saveShotSets(){ localStorage.setItem('orgShotSets', JSON.stringify(shotSets)); cloudPushDebounced(); autoBackupSoon(); }
+function savePlans(){ localStorage.setItem('orgPlans', JSON.stringify(plans)); cloudPushDebounced(); autoBackupSoon(); }
 function ymdLocal(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 
@@ -3131,7 +3131,7 @@ function applySyncData(d){
     if(d.prefs&&d.prefs.projects) try{ localStorage.setItem('orgProjects',d.prefs.projects); }catch(e){}
     if(d.prefs&&typeof d.prefs.fac==='string') try{ JSON.parse(d.prefs.fac); localStorage.setItem('orgFigActC',d.prefs.fac); }catch(e){}
     if(d.prefs&&typeof d.prefs.figt==='string'&&d.prefs.figt!==localStorage.getItem('orgFigTpl')) try{ const inc=JSON.parse(d.prefs.figt), cur=JSON.parse(localStorage.getItem('orgFigTpl')||'[]'), m=new Map(); cur.concat(inc).forEach(x=>x&&x.id&&(!m.has(x.id)||(x.ts||0)>(m.get(x.id).ts||0))&&m.set(x.id,x)); localStorage.setItem('orgFigTpl',JSON.stringify([...m.values()].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,40))); }catch(e){}
-    if(d.prefs&&typeof d.prefs.cnth==='string'&&d.prefs.cnth!==localStorage.getItem('orgCntHist')) try{ const inc=JSON.parse(d.prefs.cnth), cur=JSON.parse(localStorage.getItem('orgCntHist')||'[]'), m=new Map(); cur.concat(inc).forEach(x=>x&&x.id&&m.set(x.id,x)); const all=[...m.values()].sort((a,b)=>b.ts-a.ts).slice(0,60); localStorage.setItem('orgCntHist',JSON.stringify(all)); if(typeof cntHist!=='undefined'){ cntHist=all; if(curTab==='cnt') cntHistRender(); } }catch(e){}
+    if(d.prefs&&typeof d.prefs.cnth==='string'&&d.prefs.cnth!==localStorage.getItem('orgCntHist')) try{ const inc=JSON.parse(d.prefs.cnth), cur=JSON.parse(localStorage.getItem('orgCntHist')||'[]'), m=new Map(); cur.concat(inc).forEach(x=>x&&x.id&&m.set(x.id,x)); const all=[...m.values()].sort((a,b)=>b.ts-a.ts).slice(0,60); localStorage.setItem('orgCntHist',JSON.stringify(all)); if(typeof cntHist!=='undefined'){ cntHist=all; if(curTab==='cnt') cntHistRender(); } autoBackupSoon(); }catch(e){}
     if(d.prefs&&typeof d.prefs.mcr==='string'&&d.prefs.mcr!==localStorage.getItem('orgMcRule')) try{ JSON.parse(d.prefs.mcr); localStorage.setItem('orgMcRule',d.prefs.mcr); }catch(e){}
     if(d.prefs&&d.prefs.cntp&&d.prefs.cntp!==localStorage.getItem('orgCntPurps')) try{ localStorage.setItem('orgCntPurps',d.prefs.cntp); if(typeof cntPurps!=='undefined'){ cntPurps=JSON.parse(d.prefs.cntp); if(curTab==='cnt') renderCnt(); } }catch(e){}
     // 광장 별명 · 한 줄 상태 · 대표 세포: 폰 · 노트북이 같은 값 (예전엔 기기마다 따로라 나중에 연 쪽 값으로 뒤집힘)
@@ -4876,8 +4876,12 @@ function _idb(){return new Promise((res,rej)=>{const o=indexedDB.open('orgBackup
 async function idbSet(k,v){const db=await _idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 async function idbGet(k){const db=await _idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readonly');const r=t.objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 
-function bkPayload(){ return JSON.stringify({app:'organoid-log',v:2,exportedAt:new Date().toISOString(),lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes}); }
-function bkSig(){ const s=JSON.stringify({lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes}); let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return s.length+':'+h; }
+// 백업에 들어가는 것 전부 (12-17 유진: 셀 카운터 기록 · 촬영 순서 · 실험 계획도 백업 json에. 파일만 보고 고쳐서 다시 불러올 수 있게)
+// 폰에서 쌓는 중인 촬영 순서도 shotSets의 「작성 중」(draft) 세트로 들어 있음
+function bkCntHist(){ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function bkData(){ return {lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,cntHist:bkCntHist()}; }
+function bkPayload(){ return JSON.stringify(Object.assign({app:'organoid-log',v:2,exportedAt:new Date().toISOString()},bkData())); }
+function bkSig(){ const s=JSON.stringify(bkData()); let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return s.length+':'+h; }
 
 async function bkPerm(request){
   if(!bkHandle) return false;
@@ -4920,6 +4924,8 @@ async function doBackup(force){
 }
 
 function maybeAutoBackup(){ if(DEMO) return; if(bkHandle) doBackup(false).catch(()=>{}); }
+let _bkSoon=null;
+function autoBackupSoon(){ if(DEMO||!bkHandle) return; clearTimeout(_bkSoon); _bkSoon=setTimeout(maybeAutoBackup,1500); }   // 라인 · 기록 말고 셀 카운터 · 촬영 순서 · 계획만 바뀌었을 때
 
 // 수동 백업: 지금 데이터를 JSON 파일 하나로 내려받는다 ([백업 불러오기]로 그대로 복원 가능)
 function exportJSON(){
@@ -4962,6 +4968,18 @@ async function restoreBackup(ev){
     if(Array.isArray(data.figures)){ figures=data.figures; saveFigures(); }
     if(Array.isArray(data.exps)){ exps=data.exps; saveExps(); }
     if(Array.isArray(data.pelletBoxes)){ pelletBoxes=data.pelletBoxes; savePelBoxes(); }
+    // 12-17부터 들어간 것. 예전 백업에는 없으니 있을 때만 바꿈
+    if(Array.isArray(data.plans)){ plans=data.plans; savePlans(); }
+    if(Array.isArray(data.freeSamples)){ freeSamples=data.freeSamples; saveFreeSamples(); }
+    if(Array.isArray(data.shotNotes)){ _slRecentNotes=data.shotNotes; localStorage.setItem('orgSlRecentNotes',JSON.stringify(_slRecentNotes)); }
+    if(Array.isArray(data.cntHist)){ cntHist=data.cntHist; cntHistSave(); }
+    if(Array.isArray(data.shotSets)){
+      // 작성 중 순서를 파일에서 고쳤으면 ext를 달아서, 그 순서를 쌓던 기기(폰)가 고친 순서로 받아 가게 (slAdoptRemoteDraft)
+      const cur=new Map(shotSets.map(z=>[z.id,z])), now=Date.now();
+      shotSets=data.shotSets.map(z=>{ const c=cur.get(z.id); return z.draft&&c&&(shotItemsSig(c.items||[])!==shotItemsSig(z.items||[])||(c.startNo||'')!==(z.startNo||''))?Object.assign({},z,{ext:now}):z; });
+      saveShotSets(); slAdoptRemoteDraft();
+      try{ renderShotSets(); slRenderRecentNotes(); slRenderLineOptions(); }catch(e){}
+    }
     stockChecksFill();   // 12-09: json으로 넣은 Stock 기록은 후처리 목록 칸이 없어서 안 떴음 → 최근 14일 것은 채움
     localStorage.removeItem('orgBkSig');   // 복원 직후 1회 백업되도록
     saveData(); updateUI();
@@ -13665,7 +13683,7 @@ let cntPurps=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntPurps'))
 let _cntOpen=null;   // 세포 수를 고르는 중인 용도 id
 // 저장 목록 (11-28 유진: 촬영 순서처럼 목록이 남게). 이 페이지에만 보이고 계정에 동기화 (prefs.cnth), 최근 60개
 let cntHist=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
-function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); }
+function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); autoBackupSoon(); }
 function cntHistAdd(){ const r=cntCompute(cntSt,cntPurps); if(!r.ok) return toast(cntSt.src==='n'?'세포 수를 넣어 주세요.':'Live 합계를 넣어 주세요.',{warn:true});
   cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n,eq:!!p.eq}))});
   cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); if(pelAutoFill(ymdLocal(new Date()))) saveData(); }
