@@ -11447,7 +11447,13 @@ const FP_OK=.65;   // 성공 확률
 const petFpSum=o=>Object.values((o&&o.fp)||{}).reduce((a,v)=>a+(+v||0),0);
 const petPlain=o=>(o.n||1)-(+o.sh||0)-petFpSum(o);   // 반짝이 · 형광 아닌 보통 세포 수
 const petFpLook=o=>o&&o.fpOn&&fpCol(o.fpOn)&&o.fp&&o.fp[o.fpOn]>0?o.fpOn:'';
-const petCanTf=o=>!!o&&petPlain(o)>=2;   // 보통 세포 2마리면 됨 (12-07 유진: 1마리 안 남아도 됨, 실패하면 그 세포가 없어질 수 있음)
+const petCanTf=o=>!!o&&petPlain(o)>=2;
+// 12-17 한결쌤: 중복 2마리 → 보너스 뽑기 1장. 한 마리는 꼭 남기고, 반짝이 · 형광은 안 씀
+const petCanSwap=o=>!!o&&petPlain(o)>=2&&(o.n||1)>=3;
+function petSwap(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!petCanSwap(o)) return;
+  if(!confirm(`${petName(id)} 중복 2마리를 보너스 뽑기 1장으로 바꿀까요?`)) return;
+  o.n=(o.n||1)-2; petTicketGive('dx:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),'',true); petCnt('dx');
+  savePets(); try{ petSync(); plazaPublish(true); }catch(e){} toast('보너스 뽑기 1장'); _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} }   // 보통 세포 2마리면 됨 (12-07 유진: 1마리 안 남아도 됨, 실패하면 그 세포가 없어질 수 있음)
 function petFluorPx(ctx,W,H,key){ const F=fpCol(key); if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
   const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), C=hx(F.c), D=hx(F.d), Wh=[255,255,255], mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   const on=new Uint8Array(W*H); for(let i=0;i<W*H;i++) on[i]=d[i*4+3]>0?1:0;
@@ -11588,7 +11594,7 @@ function petTicketGive(key,why,quiet){ const a=petSt.tkKeys||(petSt.tkKeys=[]); 
   if(/^lv\d+:/.test(key)&&ymdLocal(new Date())>=S2_START) return false;   // 12-05 유진: 새 업데이트(12/7)부터 쓰다듬기 친화도로는 보너스 안 줌
   // 12-07 유진: 보너스 받는 일 자체를 확 줄임. 시즌 2부터는 랩 미션 달성(다 같이) · 게임 판 1위(1장) · 환불만
   //   (깜짝 선물 · 기록 5건 · 4일 들르기 · 따라잡기 · 친화도 · 도장판은 안 줌)
-  if(semOn()&&!/^(lab:|gmH?1:[^:]+:[123]$|rf1207:)/.test(key)) return false;   // 12-09 유진: 게임 판 1 · 2 · 3위 3 · 2 · 1장, 하드 순위도
+  if(semOn()&&!/^(lab:|gmH?1:[^:]+:[123]$|rf1207:|dx:)/.test(key)) return false;   // dx: 중복 2마리 바꾼 뽑기권 (12-17)   // 12-09 유진: 게임 판 1 · 2 · 3위 3 · 2 · 1장, 하드 순위도
   a.push(key); savePets();
   if(!quiet) toast(`보너스 뽑기 1장 · ${why}`); try{ _petRefresh(); if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} return true; }
 // 깜짝 선물 시간: 주마다 평일 하루 10–17시 중 2시간 (주 번호로 정해서 모두 같음, 미리 안 알려 줌). 그 사이에 앱을 열어 두면 선물
@@ -11902,8 +11908,9 @@ function petPanelHTML(){
   const left=petDrawLeft();
   const draw=`<div class="set-sec pet-draw"><div><b>오늘의 뽑기</b><small>${can?`${left} / ${PET_DRAW_DAY}번 남음`:'내일 또 만나요'}</small></div><span class="pd-btns">${tkBtn}<button class="btn ${can?'btn-pri':'btn-out'}" ${can?'':'disabled'} onclick="petGacha()"><svg class="ic"><use href="#i-gift"/></svg>뽑기</button></span></div>`;
   const got=plazaGotHTML();
+  const repId=mailUser()&&plazaOn()?plazaRep():'';
   const dexCell=k=>{ const o=petSt.owned[k.id];
-      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}${o.sh?' sh':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}${o.sh?' · 반짝이':''}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}${o.sh?`<i class="dex-sh">${ic('sparkle','ic-sm')}</i>`:''}</button>`
+      return o ? `<button class="dex${_petSel===k.id?' on':''}${petSt.active.includes(k.id)?' walk':''}${o.sh?' sh':''}" onclick="petSelect('${k.id}')" title="${esc(petName(k.id))}${o.sh?' · 반짝이':''}"><canvas data-k="${k.id}" width="48" height="48"></canvas><span>${esc(petName(k.id))}</span>${(o.n||1)>=2?`<b class="dex-n">${o.n}</b>`:''}${o.sh?`<i class="dex-sh">${ic('sparkle','ic-sm')}</i>`:''}${k.id===repId?'<i class="pz-rep">대표</i>':''}</button>`
                : `<div class="dex unk"><i>?</i><span>&nbsp;</span></div>`; };
   const S1=PET_KINDS.filter(k=>!k.gift&&!k.s), S2=PET_KINDS.filter(k=>!k.gift&&k.s===2), s2n=S2.filter(k=>petSt.owned[k.id]).length, showS2=ymdLocal(new Date())>=S2_START||s2n;
   const S3=PET_KINDS.filter(k=>!k.gift&&k.s===3), s3n=S3.filter(k=>petSt.owned[k.id]).length, showS3=petS3On()||s3n;
@@ -11936,7 +11943,7 @@ function petPanelHTML(){
         <div class="pm-meta">${l>=PET_LV_MAX?'최고로 친해요!':`Lv.${l+1}까지 ${a1-pts}`}</div>`; })()}
       ${colRow}${petLookRow(id)}
       <div class="pm-meta">${o.flowers&&petFxOn()?`<svg class="ic"><use href="#i-flower"/></svg> 꽃 ${o.flowers}　`:''}<svg class="ic"><use href="#i-heart"/></svg> 쓰다듬기 ${o.pats||0}</div>
-      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${!K.gift&&petCanTf(o)?`<button class="btn btn-out" onclick="petTfOpen('${id}')"><svg class="ic"><use href="#i-flask"/></svg>Transfection</button>`:''}${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
+      <div class="pm-btns"><button class="btn ${walking?'btn-out':'btn-pri'}" onclick="petWalk('${id}')"><svg class="ic"><use href="#i-paw"/></svg>${walking?'쉬게 하기':'산책 보내기'}</button>${walking?`<button class="btn btn-out" onclick="petPin('${id}');renderSettings('pet')"><svg class="ic"><use href="#i-${(PETS.find(p=>p.id===id)||{}).pinned?'paw':'pin'}"/></svg>${(PETS.find(p=>p.id===id)||{}).pinned?'움직이기':'멈추기'}</button>`:''}<button class="btn btn-out" onclick="petRename('${id}')"><svg class="ic"><use href="#i-edit"/></svg>이름 짓기</button>${!K.gift&&petCanTf(o)?`<button class="btn btn-out" onclick="petTfOpen('${id}')"><svg class="ic"><use href="#i-flask"/></svg>Transfection</button>`:''}${!K.gift&&petCanSwap(o)?`<button class="btn btn-out" onclick="petSwap('${id}')"><svg class="ic"><use href="#i-gift"/></svg>2마리 → 뽑기권</button>`:''}${plazaOn()&&mailUser()?`<button class="btn ${plazaRep()===id?'btn-pri':'btn-out'}" onclick="plazaSetRep('${id}')"><svg class="ic"><use href="#i-heart"/></svg>${plazaRep()===id?'광장 대표':'광장 대표로'}</button>${(o.n||1)>=2?`<button class="btn btn-out" onclick="plazaRelease('${id}')"><svg class="ic"><use href="#i-gift"/></svg>광장에 풀어주기</button>`:''}`:''}</div></div>`;
   }
   const tg=`<div class="set-sec"><label class="set-row"><span><b>홈 화면에 세포 보이기</b></span><input type="checkbox" class="set-tg" ${petSt.hidden?'':'checked'} onchange="petHide()"></label></div>`;
   _pp={got,draw,det,dex,tg};
@@ -12130,14 +12137,15 @@ function petPick(tk){
     // 12-08 유진: 하루 3번, 시즌 1도 나오게 (Transfection 재료). 60%는 시즌 2, 40%는 시즌 1
     // 원성 방지: 하루 뽑기 4번 연속 새 시즌 2가 없으면 다음 시즌 2는 꼭 새 친구 (s2dry)
     const fresh2=SEM.filter(k=>!petSt.owned[k.id]);
-    if(!tk&&fresh2.length&&(petSt.s2dry||0)>=4) return petPickFrom(fresh2,1);
+    if(!tk&&fresh2.length&&(petSt.s2dry||0)>=3) return petPickFrom(fresh2,1);   // 12-17 한결쌤(중복 너무 많음): 4번 → 3번
     // 12-09 유진: 보너스도 시즌 2가 나오게. 대신 보너스는 40%만 시즌 2 (하루 뽑기 60%), 천장(s2dry)은 하루 뽑기만 셈
     if(SEM.length&&Math.random()<(tk?.4:.6)){   // 12-07 유진: 시즌 2는 겹치는 일이 더 잦게 (아직 없는 친구 우선 없이, 4번에 1번은 이미 있는 친구에서)
       const have=SEM.filter(k=>petSt.owned[k.id]);
       // 12-08 유진: 가진 게 1종뿐이면 그 친구만 20%쯤 또 나와서, 이미 있는 친구 쪽 확률은 가진 종류 수만큼 천천히 (10종부터 25%)
-      return have.length&&Math.random()<.25*Math.min(1,have.length/10)?petPickFrom(have,0):petPickFrom(SEM,0); }
+      // 12-17 한결쌤: 중복이 너무 많아서 이미 있는 친구 쪽 25% → 12%, 나머지는 20%를 아직 없는 친구에서
+      return have.length&&Math.random()<.12*Math.min(1,have.length/10)?petPickFrom(have,0):petPickFrom(SEM,.2); }
     const lab=labDexMap(), unk=S1.filter(k=>!lab[k.id]);
-    return petPickFrom(unk.length&&Math.random()<.5?unk:S1); }
+    return petPickFrom(unk.length&&Math.random()<.5?unk:S1,.6); }   // 12-17 한결쌤: 아직 없는 친구 48% → 60%
   return petPickFrom(tk?S1:PET_KINDS.filter(k=>!k.gift&&(!k.s||(k.s===2&&petS2On())||(k.s===3&&petS3On()))));
 }
 // 보너스 환불 (12-07 유진): 시즌 2 첫날 보너스가 이미 있는 시즌 2 친구로만 나왔던 것.
@@ -12978,7 +12986,7 @@ function hubRender(){ const side=document.getElementById('pzSide'), tb=document.
   const bx=document.querySelector('#plazaModal .pz-box'); if(bx) bx.dataset.tab=_hubTab;   // 폰: 광장 탭에서만 풀밭
   if(_hubTab==='game'&&_gm&&document.getElementById('gmBox')) return;   // 게임하는 중엔 오른쪽 칸을 다시 그리지 않음
   const keep=side.scrollTop; petPanelHTML(); const P=_pp; let h='';
-  if(_hubTab==='me') h=plazaProfileHTML()+P.got+P.draw+hubStripHTML()+(P.det||'')+(P.dex||'');
+  if(_hubTab==='me') h=plazaProfileHTML()+P.got+P.draw+(P.det||'')+(P.dex||'');   // 12-17 유진: 위 가로 세포 줄은 도감과 겹쳐서 뺌 (도감 칸을 누르면 같음)
   else if(_hubTab==='stamp') h=stampHTML();
   else if(_hubTab==='game') h=gmHTML();
   else h=adoptHTML()+plazaHTML();
@@ -13435,6 +13443,7 @@ if(!STAMP_ON){ const b=document.querySelector('.set-nav button[data-st="stamp"]'
 //  새 기능을 올릴 때 NEWS의 id · date · items만 바꾸면 됨
 // ══════════════════════════════════════════
 const NEWS={id:'2026-12-03a', date:'2026-12-03', days:7, notices:[['꽃 · 응가는 12/4(금)까지예요. 12/5부터는 안 생겨요','2026-12-05'],['12/7(월)부터 말랑이 친구들 30종은 모두에게, 시리즈 2 52종은 도감 88마리부터','2026-12-14']], items:[
+  ['<b>세포 중복 → 뽑기권</b>','같은 세포가 3마리부터 2마리를 보너스 뽑기 1장으로 바꿔요. 중복은 덜 나와요'],
   ['<b>촬영 순서 자유칸</b>','라인 칸에서 「✎ 자유칸」을 골라 이름을 적어요. 나중에 줄을 눌러 라인으로 바꿔요'],
   ['<b>DCIM 시작 번호</b>','촬영 순서에 Image 몇 번부터인지 적어 둬요. 저장된 순서는 「번호」로 고쳐요'],
   ['<b>PPT 조건 비교 표</b>','날짜 방향 세로 ↓ · 가로 →'],
