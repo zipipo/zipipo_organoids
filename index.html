@@ -4342,12 +4342,12 @@ function planAddText(ds,inp,refocus){
   savePlans(); renderDash();
   if(refocus){ const n=document.querySelector(`.pc-day[data-d="${ds}"] .pc-in`); if(n) n.focus(); }
 }
-// 체크: 글로 적은 예정 → 실험 기록(그 날, 미래 날짜면 오늘)에 바로. 라인 작업 예정 → 기록 입력 칸 채우기(예전처럼)
+// 체크: 글로 적은 예정 → 실험 기록(체크한 날 = 오늘. 12-17 유진: 미룬 일을 오늘 하면 원래 날 말고 오늘로)에 바로. 라인 작업 예정 → 기록 입력 칸 채우기(예전처럼)
 function planDone(id){
   const p=plans.find(x=>x.id===id); if(!p) return;
   if(p.action){ startLogFromPlan(id); return; }
   const t0=ymdLocal(new Date()), now=Date.now();
-  const e={id:uid(), date:p.date<t0?p.date:t0, name:p.text, lineIds:(p.lineIds||[]).slice(), fields:[], memo:'', created:now, updated:now};
+  const e={id:uid(), date:t0, name:p.text, lineIds:(p.lineIds||[]).slice(), fields:[], memo:'', created:now, updated:now};
   exps.push(e); plans=plans.filter(x=>x.id!==id); saveExps(); savePlans(); closePlanDetail(); updateUI();
   if(typeof stampCheck==='function') stampCheck(true);
   toast('실험 기록에 넣었어요',{undo:()=>{ exps=exps.filter(x=>x.id!==e.id); if(!plans.some(x=>x.id===p.id)) plans.push(p); saveExps(); savePlans(); updateUI(); }, act:['고치기',()=>expOpen(e.id)]});
