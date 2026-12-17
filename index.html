@@ -803,7 +803,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .pc-ls{display:flex;flex-direction:column;gap:1px;padding:6px 6px;flex:1;min-height:74px;}
 .pc-it{display:flex;align-items:flex-start;gap:6px;padding:3px 4px;border-radius:5px;font-size:.77rem;line-height:1.35;cursor:pointer;}
 .pc-it:hover{background:var(--hov);}
-.pc-tx{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);} .pc-tx .badge{font-size:.66rem;padding:1px 5px;} .pc-tx small{color:var(--mut);}
+.pc-tx{flex:1;min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;color:var(--ink);} .pc-tx .badge{font-size:.66rem;padding:1.75px 5px .25px;} .pc-tx small{color:var(--mut);}
 .pc-late{font-style:normal;color:var(--due);font-weight:650;margin-right:4px;font-size:.7rem;}
 .pc-ck{flex:0 0 auto;width:16px;height:16px;margin-top:1px;padding:0;border:1.5px solid var(--bd);border-radius:50%;background:var(--sur);color:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;} .pc-ck .ic{width:10px;height:10px;stroke-width:3;} .pc-ck:hover{border-color:var(--ok);color:var(--ok);}
 .pc-in{margin-top:auto;width:100%;height:26px;padding:0 6px;border:1px dashed transparent;border-radius:6px;background:transparent;font-size:.77rem;color:var(--ink);} .pc-in::placeholder{color:var(--mut);opacity:.7;} .pc-in:hover{border-color:var(--bd2);} .pc-in:focus{border-color:var(--bd);background:var(--sur);outline:none;}
@@ -920,8 +920,8 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 .tl-hdr .btn-ghost:hover{background:rgba(255,255,255,.65);}
 .tl-plate{color:var(--sub);font-size:.76rem;}
 .tl-nm{display:inline-flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;} .tl-d{margin-left:4px;} .tl-plate:empty,.pd-w:empty{display:none;}
-@media (min-width:821px){ .tl-nm{flex:none;width:var(--tlnw,auto);max-width:46%;} .tl-nm .tl-name{overflow:hidden;text-overflow:ellipsis;}
-  .tl-pd{display:inline-flex;align-items:baseline;flex:none;} .tl-pd b{width:2.6em;} .tl-d{width:3em;margin-left:0;} .tl-pd .pd-w{width:4.4em;margin-left:0;} .tl-pd .pd-w:empty,.tl-plate:empty{display:inline-block;}
+@media (min-width:821px){ .tl-nm{flex:none;width:var(--tlnw,auto);max-width:34vw;} .tl-nm .tl-name{overflow:hidden;text-overflow:ellipsis;}
+  .tl-pd{display:inline-flex;align-items:baseline;flex:none;} .tl-pd b{width:2.6em;} .tl-d{width:3.9em;margin-left:0;white-space:nowrap;} .tl-pd .pd-w{width:4.4em;margin-left:0;} .tl-pd .pd-w:empty,.tl-plate:empty{display:inline-block;}
   .tl-plate{flex:none;width:7.6em;} }
 .tl-n{font-size:.72rem;color:var(--mut);background:var(--hov);border-radius:4px;padding:1px 6px;}
 .tl-act{display:flex;gap:2px;opacity:.0;transition:opacity .12s;}
@@ -1118,6 +1118,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
   .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
+.cnt-man{width:90px;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--sur);color:var(--ink);font:inherit;font-size:1rem;font-weight:600;}
 .cnt-done{justify-self:start;} .cnt-left{font-size:.84rem;padding:4px 4px 0;color:var(--sub,var(--mut));} .cnt-left.short{color:#B42318;font-weight:700;}
 .cnt-save{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--bd);} .cnt-save .btn{height:46px;font-size:.95rem;justify-content:center;} .cnt-save .btn-pri{flex:1;} .cnt-save .btn-out{min-width:96px;}   /* 12-15 유진: 저장은 맨 아래 크게 */
 .cnt-addp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;} .cnt-addp input{flex:1;min-width:180px;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--sur);color:var(--ink);}
@@ -1143,6 +1144,28 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
   .cnt-pr{grid-template-areas:"name per x" "step res res" "max max max";grid-template-columns:minmax(0,1fr) auto auto;} .cnt-no{display:none;} .cnt-pr .cnt-max{justify-self:start;}
   .cnt-res{justify-items:end;text-align:right;margin:0;width:auto;}
   .cnt-addp input{min-width:0;flex-basis:100%;}
+  /* 12-17 유진: 폰에서 버튼 · 칸이 너무 커서 줄임 */
+  .cnt .cnt-wrap{padding:8px 10px;gap:8px;} .cnt-in{gap:6px;} .cnt-name{height:32px;font-size:.86rem;}
+  .cnt-segs .seg,.cnt-opts .seg{height:28px;padding:0 9px;font-size:.76rem;} .cnt-segs{gap:3px;}
+  .cnt-f{font-size:.72rem;gap:2px;} .cnt-f input,.cnt-row3 input{height:34px;font-size:.95rem;} .cnt-row3,.cnt-row2{gap:6px;} .cnt-vu{height:24px;min-width:28px;font-size:.7rem;}
+  .cnt-out{padding:8px 10px;gap:6px;border-radius:10px;} .cnt-big b{font-size:1.25rem;} .cnt-empty{font-size:.8rem;}
+  .cnt-split{padding:8px 10px 10px;gap:5px;} .cnt-sh b{font-size:.86rem;}
+  .cnt-p{border-radius:9px;} .cnt-pr{padding:5px 7px;row-gap:3px;}
+  .cnt-pname{height:26px;font-size:.84rem;padding:0 4px;} .cnt-per{height:26px;padding:0 9px;font-size:.8rem;} .cnt-per small{font-size:.66rem;}
+  .cnt-pr>.tbl-btn{width:26px;height:26px;padding:0;}
+  .cnt-step{gap:3px;} .cnt-step button{width:24px;height:24px;font-size:.85rem;} .cnt-step .cnt-n{width:38px;height:26px;font-size:.86rem;} .cnt-step i{font-size:.7rem;}
+  .cnt-mode button{padding:2px 8px;font-size:.68rem;} .cnt-res b{font-size:.92rem;} .cnt-res small{font-size:.64rem;}
+  .cnt-pick{padding:7px 8px;gap:6px;} .cnt-pick>div{gap:4px;} .cnt-pick small{width:40px;font-size:.66rem;}
+  .cnt-chip{min-width:0;height:28px;padding:0 8px;font-size:.8rem;border-radius:8px;} .cnt-man{height:28px;width:76px;font-size:.88rem;} .cnt-done{height:30px;font-size:.8rem;}
+  .cnt-left{font-size:.76rem;} .cnt-addp input{height:30px;font-size:.8rem;} .cnt-addp .btn{height:30px;font-size:.78rem;}
+  .cnt-save{padding:8px 10px;} .cnt-save .btn{height:38px;font-size:.88rem;} .cnt-save .btn-out{min-width:76px;}
+  .cnt-segs .seg,.cnt-opts .seg{height:26px;padding:0 8px;font-size:.72rem;} .cnt-name{height:30px;font-size:.82rem;}
+  .cnt-f input,.cnt-row3 input{height:32px;font-size:.9rem;} .cnt-out{padding:6px 10px;} .cnt-big b{font-size:1.15rem;}
+  .cnt-pname{height:24px;font-size:.8rem;} .cnt-per{height:24px;padding:0 8px;font-size:.76rem;} .cnt-pr>.tbl-btn{width:24px;height:24px;}
+  .cnt-step button{width:22px;height:22px;font-size:.8rem;} .cnt-step .cnt-n{width:34px;height:24px;font-size:.82rem;}
+  .cnt-mode{padding:1px;} .cnt-mode button{padding:2px 7px;font-size:.66rem;}
+  .cnt-chip{height:26px;padding:0 7px;font-size:.76rem;} .cnt-man{height:26px;width:70px;font-size:.84rem;} .cnt-done{height:28px;font-size:.76rem;padding:0 10px;}
+  .cnt-pick small{width:36px;font-size:.62rem;} .cnt-save .btn{height:36px;font-size:.84rem;}
 }
 /* ═══ PPT figure ═══ */
 .fg-saved{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:var(--ok);white-space:nowrap;}
@@ -1733,7 +1756,7 @@ body.incu-only #incubator{display:block!important;margin:0;padding:10px;min-heig
   .set-nav{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--bd);padding:8px 52px 8px 8px;gap:0;scrollbar-width:none;}
   .set-nav::-webkit-scrollbar{display:none;}
   .set-h{display:none;} .set-nav button{flex:none;height:32px;padding:0 9px;gap:5px;font-size:.78rem;}
-  .set-nav button .ic{width:15px;height:15px;}
+  .set-nav button .ic{display:none;} .set-nav button{padding:0 8px;font-size:.76rem;}   /* 12-17 유진: 설정 탭 줄이 폰 폭에 다 들어가게 */
   .set-nav button[style*="margin-top:auto"]{margin-top:0!important;}
   .set-x{top:9px;right:8px;background:var(--side,var(--bg));box-shadow:-10px 0 10px var(--side,var(--bg));}
   .set-body{padding:16px 16px 22px;}
@@ -2181,10 +2204,18 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
   .menu-btn{display:inline-flex;align-self:center;margin-left:-6px;}
   .tb-l{align-items:center;}
   .tb-l h1{font-size:1.1rem;}
-  .topbar{padding:12px 0 10px;}
+  .topbar{padding:6px 0 6px;margin-bottom:4px;gap:8px;}   /* 12-17 유진: 폰 상단이 너무 큼 */
+  .grp-sw .seg,.rec-sw .seg{height:26px;font-size:.78rem;padding:0 9px;} .tb-l h1{font-size:1rem;} .menu-btn{width:30px;height:30px;}
   .tb-r{width:100%;}
-  body[data-tab="today"] .tb-r{display:none;}
+  body:not([data-tab="tl"]) .tb-r{display:none;}   /* 12-17: 라인 목록 말고는 빈 줄이 생겨 상단이 커짐 */
   .search{flex:1;} .search input{width:100%;}
+  /* 12-17 유진: 라인 목록 상단 3줄 → 2줄 (검색 · 아이콘 · 새 라인 / 필터) */
+  .tb-r{gap:6px;} .tl-tools{display:contents!important;}
+  body[data-tab="tl"] .search{flex:1 1 120px;min-width:0;order:0;}
+  .tl-tools .btn-icon{order:1;width:28px;height:32px;}
+  .tl-tools .btn-pri{order:2;height:32px;padding:0 10px;margin-left:0;}
+  .tl-tools .seg-group{order:3;} .tb-r .filter-hint{order:4;}
+  body:not([data-tab="tl"]) .tl-tools > *{display:none;}
   /* 12-16 점검: 숫자 6칸이 화면 1/4을 차지 → 옆으로 넘기는 한 줄 */
   .today-main{min-width:0;}
   .stats{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-bottom:10px;} .stats::-webkit-scrollbar{display:none;}
@@ -2276,6 +2307,17 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 .lt-detail{margin-top:12px;border-top:1px solid var(--bd);padding-top:10px;}
 .lt-detail-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:.84rem;font-weight:700;}
 .lt-detail-hd span{flex:1;}
+/* 12-17 유진: 칩·탭·배지 글자가 미묘하게 위로 뜸 → 가운데로. body line-height 1.3을 물려받으면 Pretendard 글자가 1px쯤 위로 감 */
+.btn,.seg,.chip,.chip-s,.type-chip,.badge,.plan-tag,.dtag,.fg-chip,.fg-pchip,.fs-chip,.pk-chip,.pl-chip,.plan-chip,.ps-chip,.sl-wchip,.sl-pchip,.tag,.ltag,.mc-tag,.md-chip,.md-pill,.pj-chip,.filter-chip,.dt-pill,.tl-proj,.rs-tag,.cnt-chip{line-height:normal;}
+.chip{display:inline-flex;align-items:center;justify-content:center;padding-top:1px;}
+.badge{padding:2.75px 7px 1.25px;} .plan-tag{padding:1.9px 6px .1px;}
+/* 12-17 유진: 설정 테마 카드 너무 큼 → 한 줄 작은 버튼 */
+.th-mini{grid-template-columns:repeat(3,minmax(0,140px))!important;gap:6px!important;}
+.th-mini .th-card{flex-direction:row;align-items:center;gap:8px;height:38px;padding:0 10px;border-radius:9px;font-size:.78rem;}
+.th-mini .th-prev{flex:none;width:26px;height:18px;border-radius:5px;}
+.th-mini .th-prev i{left:3px;top:4px;right:10px;bottom:4px;border-radius:2px;}
+.th-mini .th-prev b{right:3px;top:3px;width:5px;height:5px;}
+.th-mini .th-card.on{box-shadow:0 0 0 2px var(--psoft);}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/utif@3.1.0/UTIF.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
@@ -2600,7 +2642,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
       <div class="set-h">설정</div>
       <button data-st="look" onclick="renderSettings('look')"><svg class="ic"><use href="#i-palette"/></svg>화면</button>
       <button data-st="data" onclick="renderSettings('data')"><svg class="ic"><use href="#i-db"/></svg>데이터</button>
-      <button id="setMailBtn" data-n="" onclick="closeSettings();mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통</button>
+      <button id="setMailBtn" data-n="" onclick="mailOpen()"><svg class="ic"><use href="#i-mail"/></svg>우체통</button>
       <button onclick="closeSettings();newsShow(true)" style="margin-top:auto;"><svg class="ic"><use href="#i-flag"/></svg>새로 생긴 기능</button>
     </nav>
     <section class="set-body" id="setBody"></section>
@@ -2611,9 +2653,9 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
         <button class="set-row" id="bkBtn" onclick="setupBackupFolder()"><b id="bkBtnTx">자동백업 폴더 설정</b><svg class="ic"><use href="#i-folder"/></svg></button><div id="bkStatus" class="set-st"></div></div>
       <div class="set-sec"><h4>내보내기 · 정리</h4>
         <button class="set-row" onclick="exportCSV()"><b>CSV 내보내기</b><svg class="ic"><use href="#i-download"/></svg></button>
-        <button class="set-row" onclick="closeSettings();openArchive()"><b>오래된 기록 엑셀로 정리</b><svg class="ic"><use href="#i-right"/></svg></button>
-        <button class="set-row" onclick="closeSettings();openTrashModal()"><b>휴지통<span id="trashCount" class="dd-n"></span></b><svg class="ic"><use href="#i-right"/></svg></button>
-        <button class="set-row" onclick="closeSettings();openStorageInfo()"><b>저장 공간</b><svg class="ic"><use href="#i-right"/></svg></button></div>
+        <button class="set-row" onclick="openArchive()"><b>오래된 기록 엑셀로 정리</b><svg class="ic"><use href="#i-right"/></svg></button>
+        <button class="set-row" onclick="openTrashModal()"><b>휴지통<span id="trashCount" class="dd-n"></span></b><svg class="ic"><use href="#i-right"/></svg></button>
+        <button class="set-row" onclick="openStorageInfo()"><b>저장 공간</b><svg class="ic"><use href="#i-right"/></svg></button></div>
     </section>
     <button class="set-x" onclick="closeSettings()" title="닫기 (Esc)"><svg class="ic"><use href="#i-x"/></svg></button>
   </div>
@@ -12224,7 +12266,7 @@ function renderSettings(tab){
   if(_setTab==='data'){ renderBackupStatus(); updateTrashBadge(); dp&&(dp.scrollTop=0); return; }
   if(_setTab==='look'){
     const base=_themeKey, art='';
-    h=`<h3>화면</h3><div class="set-sec"><h4>테마</h4><div class="th-cards">${THEME_CARDS.map(c=>`<button class="th-card${!art&&base===c.k?' on':''}" onclick="setTheme('${c.k}')"><span class="th-prev" style="background:${c.sw[0]}"><i style="background:${c.sw[1]}"></i><b style="background:${c.sw[2]}"></b></span>${c.name}</button>`).join('')}</div></div>
+    h=`<h3>화면</h3><div class="set-sec"><h4>테마</h4><div class="th-cards th-mini">${THEME_CARDS.map(c=>`<button class="th-card${!art&&base===c.k?' on':''}" onclick="setTheme('${c.k}')"><span class="th-prev" style="background:${c.sw[0]}"><i style="background:${c.sw[1]}"></i><b style="background:${c.sw[2]}"></b></span>${c.name}</button>`).join('')}</div></div>
 `;
   }
   if(_setTab==='look'){
@@ -13772,7 +13814,7 @@ function cntRowsHtml(r){
         <span class="cnt-step"><button onclick="cntPSet('${p.id}','n',Math.max(0,${+p.n||0}-1))">−</button><input class="cnt-n" type="number" inputmode="numeric" min="0" step="1" value="${+p.n||0}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="cntPSet('${p.id}','n',Math.max(0,parseInt(this.value)||0))"><button onclick="cntPSet('${p.id}','n',${+p.n||0}+1)">+</button><i>${esc(p.unit)}</i></span>
         <span class="cnt-max cnt-mode"><button class="${p.eq?'':'on'}" onclick="cntPSet('${p.id}','eq',false)">개당 지정</button><button class="${p.eq?'on':''}" onclick="cntPSet('${p.id}','eq',true)">남은 거 다</button></span>
         ${res}<button class="tbl-btn" onclick="cntDelPurp('${p.id}')" title="빼기">${ic('x','ic-sm')}</button></div>
-      ${open?`<div class="cnt-pick"><div><small>앞 숫자</small>${CNT_MAN.map(m=>`<button class="cnt-chip${+p.m===m?' on':''}" onclick="cntPSet('${p.id}','m',${m})">${m}</button>`).join('')}</div>
+      ${open?`<div class="cnt-pick"><div><small>앞 숫자</small><input class="cnt-man" type="text" inputmode="decimal" value="${esc(String(p.m??''))}" onfocus="this.select()" onkeydown="if(event.key==='Enter')this.blur()" onchange="cntManSet('${p.id}',this.value)"></div>
         <div><small>× 10의</small>${CNT_EXP.map(e=>`<button class="cnt-chip${+p.e===e?' on':''}" onclick="cntPSet('${p.id}','e',${e})">${cntPow(e)}</button>`).join('')}</div>
         <div><small>단위</small>${CNT_UNITS.map(u=>`<button class="cnt-chip${p.unit===u?' on':''}" onclick="cntPSet('${p.id}','unit','${u}')">${u}</button>`).join('')}</div>
         <button class="btn btn-pri cnt-done" onclick="_cntOpen=null;cntOut()">${ic('check','ic-sm')}${esc(cntSci(per))} / ${esc(p.unit)}</button></div>`:''}</div>`; }).join('');
@@ -13780,6 +13822,10 @@ function cntRowsHtml(r){
   return html+left;
 }
 function cntPSet(id,k,v){ const p=cntPurps.find(x=>x.id===id); if(!p) return; p[k]=v; if(k==='m'||k==='e') p.eq=false; if(k==='eq'&&v&&!(+p.n>0)) p.n=1; cntSavePurps(); cntOut(); }
+// 12-17 유진: 앞 숫자는 칩 대신 직접 입력. 2.5처럼 쓰면 앞 숫자만, 200000 · 2e5처럼 10 이상이면 앞 숫자 × 10ⁿ으로 나눠 넣음
+function cntManSet(id,v){ const n=cntNum(v); if(!(n>0)) return cntOut();
+  if(n>=10){ const e=Math.floor(Math.log10(n)+1e-9), m=+(n/Math.pow(10,e)).toPrecision(4); const p=cntPurps.find(x=>x.id===id); if(p){ p.e=e; } return cntPSet(id,'m',m); }
+  cntPSet(id,'m',+n.toPrecision(4)); }
 function cntMove(i,d){ const j=i+d; if(j<0||j>=cntPurps.length) return; const [p]=cntPurps.splice(i,1); cntPurps.splice(j,0,p); cntSavePurps(); cntOut(); }
 // 되는 만큼: 다른 용도(위 · 아래 모두)에 쓰기로 한 세포를 뺀 나머지로 이 용도를 몇 개 (11-28 유진: 여러 줄 다 누르면 모자라던 것)
 function cntFill(id){ const p=cntPurps.find(x=>x.id===id); if(!p) return; const r=cntCompute(cntSt,cntPurps); if(!r.ok||!r.hasTot) return;
