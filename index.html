@@ -1886,7 +1886,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-cards .gm-card{border-radius:10px;border:1.5px solid var(--bd);background:var(--psoft);padding:0;position:relative;cursor:pointer;min-width:0;min-height:0;touch-action:manipulation;transition:background .15s;} .gm-card canvas{position:absolute;left:15%;top:15%;width:70%;height:70%;image-rendering:pixelated;} .gm-card.on{background:var(--sur);} .gm-card.ok{background:#EEF9F1;border-color:#B6DEC2;}
 .gm-field{position:relative;width:min(320px,100%);height:320px;border-radius:16px;background:linear-gradient(#FBF8FF,#F3EEFC);border:1px solid var(--bd);overflow:hidden;user-select:none;} .gm-fall{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;image-rendering:pixelated;pointer-events:none;} .gm-dish{position:absolute;bottom:14px;width:26%;height:14px;margin-left:-13%;border-radius:0 0 40px 40px;background:#fff;border:2px solid #C9C0DE;border-top-width:3px;} .gm-dish.pop{animation:tfPop .25s ease-out;}
 .gm-cv{width:min(320px,100%);aspect-ratio:1;border-radius:16px;border:1px solid var(--bd);user-select:none;-webkit-user-select:none;cursor:pointer;}
-.gm-mode{display:flex;gap:4px;} .gm-mode button{flex:0 0 auto;padding:5px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sur);color:var(--sub);font-weight:700;font-size:.8rem;cursor:pointer;} .gm-mode button.on{background:var(--ink);border-color:var(--ink);color:var(--sur);} .gm-hard{font-style:normal;font-size:.7rem;font-weight:800;color:#fff;background:#D64545;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px;} .gm-hint{font-size:.74rem;color:var(--mut);} .gm-hole.bomb{border-color:#9A9AA5;} .gm-hole.bad{background:#FDE2E2;border-color:#D64545;} .gm-hole.miss{background:#FDE2E2;border-color:#D64545;box-shadow:0 0 0 3px #D6454555;} .gm-pop2 .gm-hole canvas{transform:none;transition:none;}
+.gm-mode{display:flex;gap:4px;} .gm-mode button{flex:0 0 auto;padding:5px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--sur);color:var(--sub);font-weight:700;font-size:.8rem;cursor:pointer;} .gm-mode button.on{background:var(--ink);border-color:var(--ink);color:var(--sur);} .gm-hard{font-style:normal;font-size:.7rem;font-weight:800;color:#fff;background:#D64545;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:2px;} .gm-hint{font-size:.74rem;color:var(--mut);} .gm-hole.bomb{border-color:#9A9AA5;} .gm-hole.bad{background:#FDE2E2;border-color:#D64545;} .gm-hole.miss{background:#FDE2E2;border-color:#D64545;box-shadow:0 0 0 3px #D6454555;} .gm-pop2 .gm-hole canvas{transform:translateY(150%);} .gm-pop2 .gm-hole.up canvas{transform:none;}
 .gm-next{font-size:.76rem;color:var(--sub);padding-top:8px;border-top:1px dashed var(--bd);} .gm-next b{color:var(--pri);} .gm-next small{color:var(--mut);margin-left:4px;}
 .gm-rank:has(i.tie) .gm-rk i{width:auto;min-width:44px;white-space:nowrap;}
 .gm-tie{margin-left:4px;font-size:.66rem;color:var(--pri);font-weight:700;}
@@ -13310,12 +13310,13 @@ function gmPopHard(box){ const K=gmKinds(); let score=0, done=false, tm=0, t0=pe
         live[i]={k,sh,t:setTimeout(()=>{ if(live[i]&&!live[i].hit) over(i); },Math.max(800,1800-el/40))}; gmDraw(cv,k,{sh}); hs[i].classList.add('up'); if(sh) hs[i].classList.add('sh'); } }
     tm=setTimeout(spawn,Math.max(480,1100-el/60)); };
   tm=setTimeout(spawn,800); return {stop(){ done=true; clearTimeout(tm); Object.keys(live).forEach(hide); }}; }
-// ── 톡톡세포 ver 2 (12-19 유진): 하드 기반. 시간 제한 없음, 세포는 칸에 그대로 나타남(숨었다 올라오는 움직임 없음).
+// ── 톡톡세포 ver 2 (12-19 유진): 하드 기반. 시간 제한 없음, 세포는 올라왔다 내려감(보통과 같은 움직임).
+//    (12-19) 내려간 세포 머리 끝이 칸 아래에 보이던 것: 내려가는 거리 110% → 150%, 내려간 뒤 그림도 지움.
 //    세포 없는 칸을 누르면 바로 끝, 세포를 놓치면 끝, 폭탄은 3번 누르면 끝(점수 안 깎음). 빨라지는 속도는 보통 톡톡 세포와 같음(26초쯤 가장 빠름), 폭탄 비율도 같이 올라감
 function gmPop2(box){ const K=gmKinds(); let score=0, done=false, tm=0, t0=performance.now(), live={}, bombs=0;
   box.innerHTML=`<div class="gm-sc">0</div><div class="gm-pop gm-pop2">${Array.from({length:9},(_,i)=>`<button class="gm-hole" data-i="${i}"><canvas width="48" height="48"></canvas></button>`).join('')}</div><div class="gm-msg">폭탄 0 / 3</div>`;
   const hs=[...box.querySelectorAll('.gm-hole')], sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
-  const clr=i=>hs[i].querySelector('canvas').getContext('2d').clearRect(0,0,48,48);
+  const clr=i=>setTimeout(()=>{ if(!live[i]) hs[i].querySelector('canvas').getContext('2d').clearRect(0,0,48,48); },200);   // 내려간 뒤 지움 (머리 끝이 칸에 남지 않게)
   const hide=i=>{ const L=live[i]; if(!L) return; clearTimeout(L.t); delete live[i]; hs[i].classList.remove('up','sh','hit','bomb','bad'); clr(i); };
   const over=(i,t)=>{ if(done) return; done=true; clearTimeout(tm); hs[i].classList.add('miss'); msg.textContent=t; Object.keys(live).forEach(j=>{ if(+j!==i) hide(+j); }); setTimeout(()=>gmEnd(score),600); };
   hs.forEach((h,i)=>h.onpointerdown=e=>{ e.preventDefault(); if(done) return; const L=live[i];
