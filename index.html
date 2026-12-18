@@ -1084,17 +1084,20 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-it.on,.pel-s.sel{outline:2px solid var(--pri);background:var(--acc-bg);}
 .pel-none{font-size:.78rem;color:var(--mut);padding:6px;}
 .pel-grp{margin-bottom:14px;} .pel-gh{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .pel-gh em{font-style:normal;font-size:.74rem;color:var(--sub);}
-.pel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;}
+.pel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px;}
 .pel-box{border:1px solid var(--bd);border-radius:8px;background:var(--sur);padding:10px;}
 .pel-box.can{cursor:copy;}
 .pel-bh{display:flex;align-items:center;gap:8px;font-size:.84rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pel-n{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--sub);white-space:nowrap;} .pel-n.full{color:var(--ok,#15803D);}
 .pel-bar{height:5px;border-radius:3px;background:var(--sur2);margin:7px 0 8px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);border-radius:3px;}
-.pel-grid{display:grid;gap:4px;}
-.pel-s{position:relative;min-height:42px;border:1px dashed var(--bd);border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;line-height:1.15;padding:2px;overflow:hidden;}
+.pel-grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));}
+.pel-s{position:relative;min-height:74px;border:1px solid var(--bd);border-radius:7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;font-size:.72rem;line-height:1.25;padding:6px 8px 6px;overflow:hidden;}
 .pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;}
-.pel-s b{font-size:.68rem;color:var(--tt,var(--ink));} .pel-s small{color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pel-s button{position:absolute;top:0;right:1px;border:0;background:none;color:var(--mut);font-size:.72rem;cursor:pointer;line-height:1;padding:1px 2px;display:none;}
+.pel-s b{font-size:.86rem;font-weight:750;color:var(--tt,var(--ink));padding-right:16px;} .pel-s small{color:var(--sub);font-size:.68rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto;padding-top:2px;}
+.pel-si{position:absolute;top:5px;right:7px;font-size:.62rem;color:var(--mut);font-variant-numeric:tabular-nums;} .pel-s.on:hover .pel-si,.pel-s.sel .pel-si{display:none;}
+.pel-st{font-size:.74rem;font-weight:650;color:var(--tt,var(--ink));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85;}
+.pel-su{font-size:.72rem;color:var(--ink);max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all;}
+.pel-s button{position:absolute;top:3px;right:4px;border:0;background:none;color:var(--mut);font-size:.9rem;cursor:pointer;line-height:1;padding:1px 3px;display:none;}
 .pel-s.on:hover button,.pel-s.sel button{display:block;}
 .pel-form{display:grid;gap:10px;} .pel-form label{display:grid;gap:4px;font-size:.78rem;color:var(--sub);} .pel-caps{display:flex;gap:5px;align-items:center;flex-wrap:wrap;} .pel-caps input{width:80px;}
 .pel-sel{margin-left:auto;font-size:.76rem;height:28px;max-width:220px;}
@@ -1112,7 +1115,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
 .pel-r .pel-sel{margin-left:0;max-width:160px;}
 .pel-r.gone{color:var(--mut);}
-@media (max-width:760px){ .pel-wrap{grid-template-columns:1fr;} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:1fr;} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} .pel-si{display:none;} .pel-cards{grid-template-columns:1fr;} .pel-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));}
   .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
   .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn{grid-row:1;grid-column:4;max-width:120px;}
   .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
@@ -11507,14 +11510,24 @@ function petSwap(id){ const o=petSt.owned[id], K=petKind(id); if(!K||K.gift||!pe
   if(!confirm(`${petName(id)} 중복 2마리를 보너스 뽑기 1장으로 바꿀까요?`)) return;
   o.n=(o.n||1)-2; petTicketGive('dx:'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),'',true); petCnt('dx');
   savePets(); try{ petSync(); plazaPublish(true); }catch(e){} toast('보너스 뽑기 1장'); _petRefresh(); try{ if(document.querySelector('.pet-draw')) renderSettings('pet'); }catch(e){} }   // 보통 세포 2마리면 됨 (12-07 유진: 1마리 안 남아도 됨, 실패하면 그 세포가 없어질 수 있음)
-function petFluorPx(ctx,W,H,key){ const F=fpCol(key); if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
-  const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), C=hx(F.c), D=hx(F.d), Wh=[255,255,255], mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
-  const on=new Uint8Array(W*H); for(let i=0;i<W*H;i++) on[i]=d[i*4+3]>0?1:0;
-  for(let i=0;i<W*H;i++){ const j=i*4; if(on[i]){ const L=(.3*d[j]+.59*d[j+1]+.11*d[j+2])/255, c=L>.78?mx(C,Wh,Math.max(0,L-.9)*2.5):mx(D,C,Math.max(0,Math.min(1,(L-.4)/.38))); d[j]=c[0]; d[j+1]=c[1]; d[j+2]=c[2]; continue; }
-    // 둘레 빛 (몸에서 5px 안쪽까지 옅게)
-    const x=i%W, y=(i-x)/W; let best=9; for(let dy=-5;dy<=5;dy++) for(let dx=-5;dx<=5;dx++){ const xx=x+dx, yy=y+dy; if(xx<0||yy<0||xx>=W||yy>=H||!on[yy*W+xx]) continue; const r=Math.hypot(dx,dy); if(r<best) best=r; }
-    if(best<=5.5){ d[j]=C[0]; d[j+1]=C[1]; d[j+2]=C[2]; d[j+3]=Math.round(175*(1-best/6.2)); } }
-  ctx.putImageData(im,0,0); }
+// 12-18 유진: 형광이어도 모양은 그대로 (둘레 빛 없앰). 한 색으로 통째로 덮지 않고, 원래 칠해진 색마다 따로 바꿈
+// 몸(제일 많이 칠한 색) = 고른 형광 색, 나머지 색(무늬 · 머리 등) = 팔레트에서 랜덤, 테두리 = 몸 색의 진한 쪽. 랜덤은 세포 종류 + 형광 색으로 고정 (움직여도 안 바뀜)
+function petFluorPx(ctx,W,H,key,seed,edge){ const F=fpCol(key); if(!F) return; let im; try{ im=ctx.getImageData(0,0,W,H); }catch(e){ return; } const d=im.data;
+  const cnt=new Map(); for(let j=0;j<d.length;j+=4){ if(!d[j+3]) continue; const k=(d[j]<<16)|(d[j+1]<<8)|d[j+2]; cnt.set(k,(cnt.get(k)||0)+1); }
+  if(!cnt.size) return;
+  const lum=k=>(.3*(k>>16)+.59*((k>>8)&255)+.11*(k&255))/255;
+  const cs=[...cnt.keys()].sort((a,b)=>lum(a)-lum(b)), ek=/^#[0-9a-f]{6}$/i.test(edge||'')?parseInt(edge.slice(1),16):-1, outline=cnt.has(ek)?ek:cs.length>1?cs[0]:null;   // 테두리 = 세포의 테두리 색(없으면 제일 어두운 색)
+  const rest=cs.filter(k=>k!==outline), body=rest.slice().sort((a,b)=>cnt.get(b)-cnt.get(a))[0];
+  const base=+/^p(\d+)$/.exec(key)[1], N=PAL.length, near=(i,j,w)=>{ const dd=Math.abs(i-j)%N; return Math.min(dd,N-dd)<=w; };
+  let s=pmHash(String(seed||'')+'|'+key)||1; const rnd=()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; };
+  const used=[base], pick=()=>{ const ok=PAL.map((_,i)=>i).filter(i=>!used.some(u=>near(i,u,4))), arr=ok.length?ok:PAL.map((_,i)=>i).filter(i=>i!==base); const i=arr[Math.floor(rnd()*arr.length)]; used.push(i); return i; };
+  const map=new Map(), hx=h=>parseInt(h.slice(1),16);
+  // 원래 색이 밝을수록 팔레트의 옅은 쪽(bg), 어두울수록 진한 쪽(bd)
+  const tone=(P,L)=>_mix(P.bg,P.bd,Math.max(0,Math.min(1,(.9-L)/.4)));
+  rest.forEach(k=>{ map.set(k, hx(k===body?F.c:tone(PAL[pick()],lum(k)))); });
+  const oc=_mix(F.d,PAL[base].tx,.3); if(outline!=null) map.set(outline, hx(oc));
+  for(let j=0;j<d.length;j+=4){ if(!d[j+3]) continue; const c=map.get((d[j]<<16)|(d[j+1]<<8)|d[j+2]); if(c==null) continue; d[j]=c>>16; d[j+1]=(c>>8)&255; d[j+2]=c&255; }
+  ctx.putImageData(im,0,0); return oc; }   // 테두리 색 (발도 이 색으로)
 function drawPet(cv, kindId, st){
   let K=PET_KINDS.find(k=>k.id===kindId)||PET_KINDS[0];
   if(K.cols){ const own=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null, vi=st.cv!=null&&typeof st.cv!=='object'?+st.cv:own?+own.cv||0:0; /* 12-07 유진: 홈에서 걷는 세포는 st.cv가 캔버스라 늘 기본 색이던 것 */ const c=K.cols[vi]; if(vi>0&&c) K=Object.assign({},K,{c:c[0],d:c[1],a:c[2]}); }   // 색 여러 가지 (2번째 시리즈)
@@ -11531,7 +11544,7 @@ function drawPet(cv, kindId, st){
   const own0=typeof petSt!=='undefined'&&petSt&&petSt.owned?petSt.owned[kindId]:null;
   const fpK=st.fp!=null?st.fp:st.lv!=null?'':petFpLook(own0);   // 형광이 보이면 반짝이는 안 보임
   const shiny=!fpK&&(st.sh!=null?!!st.sh:st.lv!=null?false:!!(own0&&own0.sh>0&&!own0.shOff));
-  if(fpK) petFluorPx(ctx,cv.width,cv.height,fpK); else if(shiny) petShinyPx(ctx,cv.width,cv.height);
+  let ftC=K.d; if(fpK) ftC=petFluorPx(ctx,cv.width,cv.height,fpK,kindId+'|'+(K.c||''),K.d)||K.d; else if(shiny) petShinyPx(ctx,cv.width,cv.height);
   const ink='#3B3346', ey=9, fx=PET_FACE_DX[K.shape]||0;   // 얼굴이 몸 가운데가 아닌 모양은 얼굴을 옮김 (정자: 머리 쪽, 11-28 제보)
   if(st.mode==='faint') [6+fx,10+fx].forEach(x=>{ P(x,ey-1,ink); P(x+1,ey,ink); P(x+1,ey-1,ink); P(x,ey,ink); });   // 쓰러짐: 꽉 감은 눈
   else if(st.mode==='sleep'||(st.blink>0)) [6+fx,10+fx].forEach(x=>{ P(x,ey,ink); P(x+1,ey,ink); });
@@ -11545,7 +11558,7 @@ function drawPet(cv, kindId, st){
   if(lv>=8){ const c='#F5C542'; [5,6,7,8,9].forEach(x=>P(x,2,c)); P(5,1,c); P(7,1,c); P(9,1,c); P(7,0,'#FFE37A'); }
   if(lv>=10&&(st.frame||0)%2===0){ const c='#FFE37A'; [[1,1],[14,4],[1,12],[14,13]].forEach(([x,y])=>{ P(x,y,c); }); }
   if(shiny){ const f2=(st.frame||0)%2, sp=f2?[[2,3],[13,12]]:[[13,2],[2,12]]; sp.forEach(([x,y])=>{ P(x,y,'#FFFFFF'); P(x-1,y,'#FFE37A'); P(x+1,y,'#FFE37A'); P(x,y-1,'#FFE37A'); P(x,y+1,'#FFE37A'); }); }
-  if(!['stamp','doorpal','phage','tardi','antibody','pcrtube','gel','vortex','hood','dome','parafilm','coffee','flask','sperm','trophy','ice','camera','loupe','rainbow','pipette','conical','etube','cryo','glove','wellplate','petri','hemo','scope','tipbox','incub','labnote','bottle','ln2','centri','beaker','erlen','s2octo','s2ghost','s2slime','s2balloon','s2cloud','s2whale','s2dice','s2gift','s2moon','truck','letter','gameboy','graphpal','shield','adopthome','bulb','disco','xmastree'].includes(K.shape)){ const f=st.mode==='walk'?(st.frame||0)%2:0; P(5+f,15,K.d); P(10-f,15,K.d); }
+  if(!['stamp','doorpal','phage','tardi','antibody','pcrtube','gel','vortex','hood','dome','parafilm','coffee','flask','sperm','trophy','ice','camera','loupe','rainbow','pipette','conical','etube','cryo','glove','wellplate','petri','hemo','scope','tipbox','incub','labnote','bottle','ln2','centri','beaker','erlen','s2octo','s2ghost','s2slime','s2balloon','s2cloud','s2whale','s2dice','s2gift','s2moon','truck','letter','gameboy','graphpal','shield','adopthome','bulb','disco','xmastree'].includes(K.shape)){ const f=st.mode==='walk'?(st.frame||0)%2:0; P(5+f,15,ftC); P(10-f,15,ftC); }
 }
 function petItemSprite(type){
   const cv=document.createElement('canvas'); cv.width=7*PET_PX; cv.height=8*PET_PX;
@@ -14048,15 +14061,15 @@ function renderPel(){
   const dj=d=>esc(JSON.stringify(d));
   const chip=lg=>{ const q=pelInfo(lg), d={log:lg.id}, f=pelFree(lg).length;
     return `<button type="button" class="pel-it${selIs(d)?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelTapItem(${dj(d)})" title="${esc(q.name+' '+q.md)}"><i class="tdot"></i><b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
-  const slot=(b,key)=>{ const lg=pelLogOf(key), d={key,from:b.id}; if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`;
+  const slot=(b,key,i)=>{ const lg=pelLogOf(key), d={key,from:b.id}; if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`;
     const q=pelInfo(lg), m=pelMeta(key), k=pelSplit(key).k, n=pelN(lg);
-    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><b>${esc(q.pt)}</b><small>${esc(m.u||q.type)}</small><small>${q.md}${n>1?' #'+k:''}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
-  const card=b=>{ const n=(b.items||[]).length, cols=b.cap>=64?Math.round(Math.sqrt(b.cap)):Math.min(b.cap,6), pc=Math.round(n/b.cap*100);
+    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><span class="pel-si">${i}</span><b>${esc(q.pt)}</b><span class="pel-st">${esc([q.type,q.l&&q.l.detail].filter(Boolean).join('_'))}</span>${m.u?`<span class="pel-su">${esc(m.u)}</span>`:''}<small>${q.md}${n>1?' #'+k:''}${q.p?' | '+q.p:''}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
+  const card=b=>{ const n=(b.items||[]).length, pc=Math.round(n/b.cap*100);   // 12-18 유진: 빈 칸은 안 그리고 들어 있는 Pellet만, 칸을 크게
     return `<div class="pel-box${_pelSel?' can':''}" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'${b.id}')" onclick="pelTapBox('${b.id}')">
       <div class="pel-bh"><b>${esc(b.name)}</b><span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span><button class="tbl-btn" onclick="event.stopPropagation();pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
       ${b.memo?`<div class="pel-bm">${esc(b.memo)}</div>`:''}
       <div class="pel-bar"><i style="width:${pc}%"></i></div>
-      <div class="pel-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${(b.items||[]).map(id=>slot(b,id)).join('')}${Array.from({length:Math.max(0,b.cap-n)},()=>'<div class="pel-s"></div>').join('')}</div></div>`; };
+      ${n?`<div class="pel-grid">${(b.items||[]).map((id,i)=>slot(b,id,i+1)).join('')}</div>`:'<div class="pel-none">비어 있음 (여기로 끌어다 넣기)</div>'}</div>`; };
   // 목록: 박스마다 칸 번호 · 만든 날 · 라인 · P · d · Cell 수 · 용도 (Cell 수 · 용도는 바로 고침)
   const row=(key,i,b)=>{ const lg=pelLogOf(key); if(!lg) return `<div class="pel-r gone"><span class="pel-ri">${i}</span><span>지운 기록</span>${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${jsEsc(key)}')" title="빼기">${ic('x','ic-sm')}</button>`:''}</div>`;
     const q=pelInfo(lg), m=pelMeta(key), n=pelN(lg), k=pelSplit(key).k, kq=jsEsc(key);
