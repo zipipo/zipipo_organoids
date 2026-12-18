@@ -2262,6 +2262,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 .sl-free{font-size:.62rem;background:#FEF3C7;color:#B45309;padding:1px 6px;border-radius:8px;font-weight:700;margin-right:4px;}
 .sl-start{display:flex;align-items:center;gap:6px;margin-bottom:10px;font-size:.76rem;color:var(--sub);}
 .sl-start b{color:var(--tx);font-weight:700;} .sl-start input{width:90px;flex:none;height:32px;margin:0;}
+.sl-start input[type=date]{width:150px;} .sl-start .tbl-btn{flex:none;}   /* 촬영 날짜 (12-18) */
 .sl-dcim{font-size:.62rem;background:#E0F2FE;color:#0369A1;padding:1px 6px;border-radius:8px;font-weight:700;}
 .sl-note-x{border:none;background:none;color:var(--mut,#94A3B8);cursor:pointer;font-size:.8rem;padding:0 3px;line-height:1;}
 .sl-note-x:hover{color:#DC2626;}
@@ -3977,12 +3978,44 @@ function slAdoptRemoteDraft(){
     return true;
   }catch(e){ return false; }
 }
+// ── 촬영 날짜 (2026-12-18, 유진: 기본은 오늘, 골라서 이전 날짜로도 순서 저장) ──
+// 고른 날짜는 컷마다 date로 들어간다 (오늘이면 date 없이, 예전 형식 그대로). 저장 · 작성 중 세트 이름 · 사진 적용이 모두 이 date를 따른다.
+// 순서가 있으면 마지막 컷의 날짜가 지금 날짜. 비어 있을 때 고른 날짜는 그날 안에서만 기억한다(orgShotPick, 이 기기만).
+function slPickGet(){ try{ const o=JSON.parse(localStorage.getItem('orgShotPick')||'null'); if(o&&o.on===ymdLocal(new Date())&&o.d) return o.d; }catch(e){} return ''; }
+function slPickSet(d){ try{ if(d) localStorage.setItem('orgShotPick',JSON.stringify({d,on:ymdLocal(new Date())})); else localStorage.removeItem('orgShotPick'); }catch(e){} }
+function slCurDate(){
+  const t0=ymdLocal(new Date());
+  if(shotLog.length) return shotLog[shotLog.length-1].date||t0;
+  return slPickGet()||t0;
+}
+function slDateOf(){ const d=slCurDate(); return d!==ymdLocal(new Date())?{date:d}:{}; }
+function slRenderDate(){
+  const t0=ymdLocal(new Date()), d=slCurDate();
+  const inp=document.getElementById('slDate'); if(inp){ inp.max=t0; inp.value=d; }
+  const b=document.getElementById('slDateToday'); if(b) b.style.display=d===t0?'none':'';
+  const h=document.getElementById('slListTitle'); if(h) h.textContent=d===t0?'오늘 순서':`${dateKo(d)} 순서`;
+}
+function slSetDate(v){
+  const t0=ymdLocal(new Date());
+  let d=/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:t0;
+  if(d>t0){ toast('앞으로의 날짜는 고를 수 없어요'); d=t0; }
+  if(shotLog.length){
+    const ds=new Set(shotLog.map(x=>x.date||t0));
+    if(ds.size===1 && ds.has(d)){ slPickSet(d===t0?'':d); slRenderDate(); return; }
+    if(ds.size>1 && !confirm(`지금 순서에 날짜가 ${ds.size}개 섞여 있어요.\n모든 컷을 ${dateKo(d)}로 바꿀까요?`)){ slRenderDate(); return; }
+    shotLog.forEach(x=>{ if(d===t0) delete x.date; else x.date=d; });
+    saveShotLog(); renderShotLog();
+  }
+  slPickSet(d===t0?'':d);
+  slRenderDate();
+  if(d!==t0) toast(`${dateKo(d)} 촬영 순서로 쌓아요`);
+}
 function slAdd(mag){
   const lineId=slPickedLineId();
   if(!lineId) return;
   const note=document.getElementById('slNote').value.trim();
   if(!slCheckNote(note)) return;
-  slPut([{lineId, mag, note, ts:Date.now()}]);
+  slPut([{lineId, mag, note, ts:Date.now(), ...slDateOf()}]);
   document.getElementById('slNote').value='';
   _slTouchRecent(lineId);
   _slTouchRecentNote(note);
@@ -3994,7 +4027,8 @@ function slAddSet(){
   const note=document.getElementById('slNote').value.trim();
   if(!slCheckNote(note)) return;
   const ts=Date.now();
-  slPut(ALL_MAGS.map(m=>({lineId, mag:m, note, ts})));
+  const dt=slDateOf();
+  slPut(ALL_MAGS.map(m=>({lineId, mag:m, note, ts, ...dt})));
   document.getElementById('slNote').value='';
   _slTouchRecent(lineId);
   _slTouchRecentNote(note);
@@ -4103,14 +4137,14 @@ function shotSetToQueue(s){
 }
 function slSaveAsSet(){
   if(!shotLog.length) return alert('저장할 촬영 순서가 없습니다. 먼저 순서를 쌓아주세요.');
-  const defName=shotSetDefaultName(ymdLocal(new Date()), shotLog.length);
+  const defName=shotSetDefaultName(shotLog[0].date||ymdLocal(new Date()), shotLog.length);   // 12-18: 고른 촬영 날짜로
   const name=prompt('이 촬영 순서를 세트로 저장합니다. 이름을 입력하세요:', defName);
   if(name===null) return;
   const items=shotLog.map(s=>({lineId:s.lineId, mag:s.mag, note:s.note||''}));
   shotSets.push({id:uid(), name:(name.trim()||defName), items, createdTs:Date.now(), updatedTs:Date.now(), ...(shotStartNo?{startNo:shotStartNo}:{})});
   dedupeShotSets(); saveShotSets(); renderShotSets();
-  // 세트로 저장했으니 오늘 쌓아둔 작업 큐는 비운다 (다음 촬영을 위해 새로 쌓기 시작)
-  slClearStartNo();
+  // 세트로 저장했으니 오늘 쌓아둔 작업 큐는 비운다 (다음 촬영을 위해 새로 쌓기 시작). 날짜도 다시 오늘로
+  slClearStartNo(); slPickSet('');
   shotLog=[]; saveShotLog(); renderShotLog(); slRenderLineOptions();
 }
 // 자정이 지나면 어제까지 쌓아 둔 촬영 순서를 그날 날짜 이름으로 알아서 세트 저장하고 비움 (직접 저장 안 해도 됨)
@@ -4215,7 +4249,7 @@ function slGroups(){
 }
 function slPut(items){
   if(_slIns>=0 && _slIns<shotLog.length){
-    const nb=shotLog[_slIns]||shotLog[_slIns-1]; if(nb&&nb.date) items.forEach(x=>x.date=nb.date);   // 불러온 순서 사이에 넣으면 그 날짜로
+    const nb=shotLog[_slIns]||shotLog[_slIns-1]; items.forEach(x=>{ if(nb&&nb.date) x.date=nb.date; else delete x.date; });   // 불러온 순서 사이에 넣으면 그 날짜로
     shotLog.splice(_slIns,0,...items); _slIns+=items.length;
   } else { _slIns=-1; shotLog.push(...items); }
 }
@@ -4264,6 +4298,7 @@ function slMoveGroup(gi,dir){
 function renderShotLog(){
   const el=document.getElementById('slList');
   if(!el) return;
+  slRenderDate();
   if(!shotLog.length){ el.innerHTML='<div class="hint" style="padding:8px 2px;">없음</div>'; return; }
   const groups=slGroups();
   const insMark=`<div class="sl-insmark">▸ 여기에 끼워 넣는 중</div>`;
@@ -15421,9 +15456,10 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       <div id="slWellChips" style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;"></div>
       <div id="slRecentNotes" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;max-height:132px;overflow-y:auto;"></div>
       <input id="slNote" placeholder="특이사항 (다음 1건에만)" style="margin-bottom:10px;" oninput="slRenderWellChips()">
-      <div class="sl-start"><b>DCIM</b><span>Image</span><input id="slStartNo" inputmode="numeric" placeholder="번호" oninput="slSetStartNo(this.value)"><span>부터 오늘 촬영</span></div>
+      <div class="sl-start"><b>촬영 날짜</b><input type="date" id="slDate" onchange="slSetDate(this.value)"><button type="button" class="tbl-btn" id="slDateToday" onclick="slSetDate('')">오늘로</button></div>
+      <div class="sl-start"><b>DCIM</b><span>Image</span><input id="slStartNo" inputmode="numeric" placeholder="번호" oninput="slSetStartNo(this.value)"><span>부터 촬영</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
-        <span style="font-size:.76rem;font-weight:700;color:#475569;">오늘 순서</span>
+        <span id="slListTitle" style="font-size:.76rem;font-weight:700;color:#475569;">오늘 순서</span>
         <button class="tbl-btn" style="flex:none;color:#DC2626;" onclick="slClear()">전체 삭제</button>
       </div>
       <div id="slList"></div>
