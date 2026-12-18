@@ -11086,7 +11086,7 @@ const PET_KINDS=[
   {id:'s2duck',name:'오리',shape:'s2duck',c:'#FFE87A',d:'#D2B33A',a:'#F7A84A',r:1,s:2,cols:[['#FFE87A','#D2B33A','#F7A84A'],['#FFFFFF','#BFBFC6','#F7A84A']]},
   {id:'s2penguin',name:'펭귄',shape:'s2penguin',c:'#FFFFFF',d:'#5C6474',a:'#3C4454',r:2,s:2,cols:[['#FFFFFF','#5C6474','#3C4454'],['#FFFFFF','#6B7A9A','#7FA6D8']]},
   {id:'s2koala',name:'코알라',shape:'s2koala',c:'#C9CCD3',d:'#868B96',a:'#F3F4F7',r:2,s:2,cols:[['#C9CCD3','#868B96','#F3F4F7']]},
-  {id:'s2lion',name:'사자',shape:'s2lion',c:'#FFD9A0',d:'#C9944E',a:'#E8963A',r:3,s:2,cols:[['#FFD9A0','#C9944E','#E8963A'],['#FFE6C2','#C9A272','#B9763A']]},
+  {id:'s2lion',name:'사자',shape:'s2lion',c:'#FFE4BC',d:'#D2A06A',a:'#FFC98A',r:3,s:2,cols:[['#FFE4BC','#D2A06A','#FFC98A'],['#FFF0DC','#C9A27E','#E8BC94']]},
   {id:'s2tiger',name:'호랑이',shape:'s2tiger',c:'#FFB870',d:'#C9772E',a:'#5A3A24',r:2,s:2,cols:[['#FFB870','#C9772E','#5A3A24'],['#FFFFFF','#B5B5BE','#3E3E48']]},
   {id:'s2raccoon',name:'너구리',shape:'s2raccoon',c:'#C2BDB6',d:'#7E7870',a:'#4E4A46',r:2,s:2,cols:[['#C2BDB6','#7E7870','#4E4A46']]},
   {id:'s2sheep',name:'양',shape:'s2sheep',c:'#FBE9D9',d:'#C7A88E',a:'#FFFFFF',r:1,s:2,cols:[['#FBE9D9','#C7A88E','#FFFFFF'],['#E8E0F2','#A99BBE','#FFFFFF'],['#FDE2EA','#D49BAE','#FFFFFF']]},
@@ -11125,7 +11125,7 @@ const PET_KINDS=[
   {id:'s2robot',name:'로봇',shape:'s2robot',c:'#D2D9E2',d:'#8A96A8',a:'#9FE0F2',r:3,s:2,cols:[['#D2D9E2','#8A96A8','#9FE0F2'],['#F7D27A','#B9963E','#9FE0F2']]},
   {id:'s2dice',name:'주사위',shape:'s2dice',c:'#FFFFFF',d:'#B9B9C6',a:'#F26A7A',r:2,s:2,cols:[['#FFFFFF','#B9B9C6','#F26A7A'],['#FFF3D6','#C9B08A','#5A86C9']]},
   {id:'s2gift',name:'선물 상자',shape:'s2gift',c:'#9FD4F2',d:'#5A94C0',a:'#F7A8C8',r:2,s:2,cols:[['#9FD4F2','#5A94C0','#F7A8C8'],['#F7B6C8','#C47A92','#FFE48A']]},
-  {id:'s2balloon',name:'풍선',shape:'s2balloon',c:'#F7A8B8',d:'#C9667A',a:'#8A8A96',r:1,s:2,cols:[['#F7A8B8','#C9667A','#8A8A96'],['#9FD4F2','#5A94C0','#8A8A96'],['#FFE48A','#C9A93E','#8A8A96']]},
+  {id:'s2balloon',name:'풍선',shape:'s2balloon',c:'#F7A8B8',d:'#D27D90',a:'#FFFFFF',r:1,s:2,cols:[['#F7A8B8','#D27D90','#FFFFFF'],['#A8D8F4','#6FA2CC','#FFFFFF'],['#FFE48A','#D2B24E','#FFFFFF']]},
   // 말랑이 친구들 30종 (11-30 유진: 귀여운 세포 많이, 도감 조건 없이 모두에게). s:3, S3_START부터
   {id:'s2mallang',name:'말랑이',shape:'s2mallang',c:'#FFC8D6',d:'#D98AA0',a:'#FFEEF3',r:1,s:3,cols:[['#FFC8D6','#D98AA0','#FFEEF3'],['#BFEEDC','#5FB596','#EFFFF8'],['#DCCBF7','#9C82D6','#F5F0FF'],['#FFF0A8','#D2B54E','#FFFBE0'],['#C4E2FA','#6FA6D6','#F0F8FF'],['#FFD3B6','#D9926A','#FFF1E6']]},
   {id:'s2mochi',name:'찹쌀 말랑이',shape:'s2mochi',c:'#FFFFFF',d:'#C9C2CC',a:'#F4EEF7',r:1,s:3,cols:[['#FFFFFF','#C9C2CC','#F4EEF7'],['#FFD6E0','#D99AAE','#FFFFFF'],['#D6F0C8','#88B86E','#FFFFFF']]},
@@ -11255,7 +11255,7 @@ function petGrid(shape, frame){
     case 's2duck': ell(8,9.6,5.6,5.2,'b'); set(8,3,'b'); set(9,3,'b'); set(9,2,'b'); rect(7,11,9,11,'a'); set(8,12,'a'); break;
     case 's2penguin': ell(8,9.6,6,5.8,'a'); ell(8,10.6,4.3,4.4,'b'); set(8,11,'n'); set(2,10,'a'); set(14,10,'a'); break;
     case 's2koala': ell(2.8,6,2.6,2.6,'b'); ell(13.2,6,2.6,2.6,'b'); ell(2.8,6,1.3,1.3,'a'); ell(13.2,6,1.3,1.3,'a'); ell(8,9.8,5.6,5,'b'); ell(8,11.2,1.2,1.4,'n'); break;
-    case 's2lion': ell(8,9.6,7.4,6.6,'a'); ell(8,9.8,4.8,4.4,'b'); set(8,11,'n'); break;
+    case 's2lion': for(let i=0;i<8;i++){ const t=i/8*Math.PI*2+Math.PI/8+(w?.2:0); ell(8+Math.cos(t)*5.3,9.4+Math.sin(t)*4.9,2.6,2.5,'a'); } ell(8,9.6,5,4.5,'b'); break;   // 12-18 유진: 몽글몽글 갈기 8개, 연한 색
     case 's2tiger': ell(4,4.8,1.5,1.5,'b'); ell(12,4.8,1.5,1.5,'b'); ell(8,9.6,6,5,'b'); set(8,5,'a'); set(8,6,'a'); set(7,5,'a'); set(9,5,'a'); [3,4].forEach(x=>{ set(x,9,'a'); set(15-x,9,'a'); }); set(3,11,'a'); set(12,11,'a'); break;
     case 's2raccoon': ell(4,5,1.6,1.6,'a'); ell(12,5,1.6,1.6,'a'); ell(8,9.6,6,5,'b'); rect(4,8,12,9,'a'); ell(8,12,2.2,1.2,'n'); break;
     case 's2sheep': [[4,6],[8,4.6],[12,6],[3.4,10],[12.6,10],[5,13],[11,13],[8,13.6]].forEach(([x,y])=>ell(x,y,3,2.8,'a')); ell(8,9.8,4.4,4,'b'); break;
@@ -11290,11 +11290,11 @@ function petGrid(shape, frame){
     case 's2cloud': ell(4.8,10.4,4,3.4,'b'); ell(11.2,10.4,4,3.4,'b'); ell(8,8,4.6,4.2,'b'); break;
     case 's2moon': ell(8,9,6.6,6.6,'b'); set(4,6,'a'); set(5,6,'a'); set(11,12,'a'); set(12,6,'a'); set(12,7,'a'); set(4,13,'a'); break;
     case 's2ghost': ell(8,7.6,6,5.6,'b'); rect(2,8,14,13,'b'); [2,5,8,11,14].forEach((x,i)=>set(x+(w&&i%2?0:0),14,'b')); set(3,14,'b'); set(9,14,'b'); break;
-    case 's2slime': ell(8,10.6,6.6,4.6,'b'); ell(8,6.4,2.6,3,'b'); set(5,7,'a'); set(5,8,'a'); break;
+    case 's2slime': ell(8,10,6.2,5.2,'b'); rect(2,13,13,14,'b'); rect(1,14,14,14,'b'); set(8,4,'b'); set(4,8,'a'); set(5,7,'a'); set(4,9,'a'); break;   // 12-18 유진: 둥근 젤리 몸에 작은 꼭지, 바닥에 살짝 퍼짐
     case 's2robot': set(8,2,'a'); set(8,3,'n'); set(8,4,'n'); rect(3,5,13,14,'b'); rect(4,7,12,11,'a'); set(2,9,'n'); set(14,9,'n'); break;
     case 's2dice': rect(2,3,14,15,'b'); set(2,3,''); set(14,3,''); set(2,15,''); set(14,15,''); [[4,5],[12,5],[4,13],[12,13]].forEach(([x,y])=>set(x,y,'a')); break;
     case 's2gift': rect(2,7,14,15,'b'); rect(1,5,15,7,'b'); rect(7,5,9,15,'a'); set(5,3,'a'); set(6,4,'a'); set(10,4,'a'); set(11,3,'a'); set(5,4,'a'); set(11,4,'a'); break;
-    case 's2balloon': ell(8,7.6,5.6,6,'b'); set(8,14,'b'); line(8,15,7,15,'a'); set(5,4,'a'); set(5,5,'a'); break;
+    case 's2balloon': ell(8,7.4,5.6,5.8,'b'); set(7,13,'b'); set(8,13,'b'); set(8,14,'n'); set(7,15,'n'); set(4,5,'a'); set(5,4,'a'); set(4,6,'a'); break;   // 12-18 유진: 반짝임은 흰색, 매듭 아래 짧은 끈
     // ── 말랑이 친구들 (11-30) ──
     case 's2mallang': if(w) ell(8,10.6,7,4.4,'b'); else ell(8,9.8,6.2,5.2,'b'); set(4,7,'a'); set(5,6,'a'); break;
     case 's2mochi': ell(8,11,7.2,4.2,'b'); set(3,12,'a'); set(12,12,'a'); set(8,14,'a'); set(10,13,'a'); break;
@@ -11317,7 +11317,7 @@ function petGrid(shape, frame){
     case 's2earmuff': ell(8,9.8,6,5,'b'); [[3,6],[3,5],[4,4],[5,3],[6,2],[7,2],[8,2],[9,2],[10,3],[11,4],[12,5],[12,6]].forEach(([x,y])=>set(x,y,'n')); ell(2.2,9,1.7,2,'a'); ell(13.8,9,1.7,2,'a'); break;
     case 's2sleepy': ell(8,10.4,6.2,4.8,'b'); rect(3,5,12,5,'a'); rect(4,4,12,4,'a'); rect(6,3,13,3,'a'); rect(10,2,14,2,'a'); set(14,3,'a'); set(15,4,'a'); set(15,5,'h'); set(6,5,'h'); set(9,4,'h'); set(12,3,'h'); break;
     case 's2buddy': ell(7.4,10.2,5.8,4.8,'b'); ell(13.2,5.4,2.6,2.4,'b'); set(12,5,'n'); set(14,5,'n'); set(13,6,'a'); break;
-    case 's2baby': ell(8,10.8,4.8,4,'b'); set(8,6,'n'); set(9,5,'n'); set(5,8,'a'); break;
+    case 's2baby': ell(8,10.2,5.8,5,'b'); set(8,4,'n'); set(9,5,'n'); set(9,6,'n'); set(8,6,'n'); set(4,8,'a'); set(5,7,'a'); break;   // 12-18 유진: 통통한 얼굴, 이마에 꼬불 머리 한 가닥
     case 's2clear': ell(8,9.6,6.4,5.6,'b'); ell(11,12.4,1.8,1.4,'a'); set(4,12,'n'); set(5,6,'n'); set(12,6,'n'); set(7,13,'n'); break;
     case 's2tofu': rect(3,5,12,14,'b'); set(3,5,''); set(12,5,''); set(3,14,''); set(12,14,''); set(4,6,'a'); set(5,6,'a'); set(4,7,'a'); break;
     case 's2peach': ell(8,10,6.4,5.2,'b'); set(8,5,'n'); set(8,4,'n'); ell(10.2,3.4,1.8,1,'a'); break;
