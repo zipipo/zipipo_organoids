@@ -1079,21 +1079,24 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-pool{border:1px dashed var(--bd);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto;position:sticky;top:10px;}
 .pel-pool.over,.pel-box.over{outline:2px solid var(--pri);outline-offset:2px;}
 .pel-sh{display:flex;align-items:center;gap:6px;font-size:.8rem;padding:0 2px 4px;} .pel-sh em{font-style:normal;color:var(--mut);margin-left:auto;}
-.pel-it{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:1px solid var(--bd2);border-radius:6px;background:var(--sur);padding:6px 8px;font:inherit;font-size:.78rem;color:inherit;cursor:grab;}
+.pel-it{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid var(--bd2);border-radius:999px;background:var(--sur);padding:6px 12px 6px 9px;font:inherit;font-size:.78rem;color:inherit;cursor:grab;}
 .pel-it b{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-it small{margin-left:auto;color:var(--mut);white-space:nowrap;}
 .pel-it.on,.pel-s.sel{outline:2px solid var(--pri);background:var(--acc-bg);}
 .pel-none{font-size:.78rem;color:var(--mut);padding:6px;}
 .pel-grp{margin-bottom:14px;} .pel-gh{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .pel-gh em{font-style:normal;font-size:.74rem;color:var(--sub);}
 .pel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:10px;}
-.pel-box{border:1px solid var(--bd);border-radius:8px;background:var(--sur);padding:10px;min-width:0;}
+.pel-box{border:1px solid var(--bd);border-radius:14px;background:var(--sur);padding:10px;min-width:0;}
 .pel-boxes,.pel-grp,.pel-pool,.pel-s{min-width:0;}
 .pel-box.can{cursor:copy;}
 .pel-bh{display:flex;align-items:center;gap:8px;font-size:.84rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pel-n{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--sub);white-space:nowrap;} .pel-n.full{color:var(--ok,#15803D);}
 .pel-bar{height:5px;border-radius:3px;background:var(--sur2);margin:7px 0 8px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);border-radius:3px;}
-.pel-grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));}
-.pel-s{position:relative;min-height:74px;border:1px solid var(--bd);border-radius:7px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px;font-size:.72rem;line-height:1.25;padding:6px 8px 6px;overflow:hidden;}
-.pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;}
+.pel-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));}
+.pel-s{position:relative;min-height:74px;border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:row;align-items:stretch;gap:7px;font-size:.72rem;line-height:1.25;padding:8px 10px 8px 7px;overflow:hidden;}
+.pel-sx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;}
+.pel-tube{flex:none;width:21px;height:34px;align-self:center;transition:transform .15s;overflow:visible;} .pel-s.on:hover .pel-tube,.pel-s.sel .pel-tube{transform:translateY(-2px) rotate(-6deg);}
+.pel-tube.sm{width:13px;height:21px;align-self:center;} .pel-it:hover .pel-tube.sm{transform:rotate(-6deg);}
+.pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;box-shadow:none;}
 .pel-s b{font-size:.86rem;font-weight:750;color:var(--tt,var(--ink));padding-right:16px;} .pel-s small{color:var(--sub);font-size:.68rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto;padding-top:2px;}
 .pel-si{position:absolute;top:5px;right:7px;font-size:.62rem;color:var(--mut);font-variant-numeric:tabular-nums;} .pel-s.on:hover .pel-si,.pel-s.sel .pel-si{display:none;}
 .pel-st{font-size:.74rem;font-weight:650;color:var(--tt,var(--ink));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85;}
@@ -1116,7 +1119,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
 .pel-r .pel-sel{margin-left:0;max-width:160px;}
 .pel-r.gone{color:var(--mut);}
-@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} .pel-si{display:none;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-grid{grid-template-columns:repeat(2,minmax(0,1fr));} .pel-bm{white-space:normal;word-break:break-all;} .pel-gh{flex-wrap:wrap;} .pel-s .pel-st{white-space:normal;word-break:break-all;}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} .pel-si{display:none;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .pel-s{padding:8px 8px 8px 6px;gap:6px;} .pel-tube{width:18px;height:30px;} .pel-bm{white-space:normal;word-break:break-all;} .pel-gh{flex-wrap:wrap;} .pel-s .pel-st{white-space:normal;word-break:break-all;}
   .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
   .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn{grid-row:1;grid-column:4;max-width:120px;}
   .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
@@ -13949,6 +13952,8 @@ let _pelView='box'; try{ _pelView=localStorage.getItem('orgPelView')||'box'; }ca
 function savePelBoxes(){ try{ localStorage.setItem('orgPelletBoxes',JSON.stringify(pelletBoxes)); }catch(e){} cloudPushDebounced(); }
 // 함수 선언으로 (updateUI가 페이지를 읽는 중에 먼저 불러도 되게)
 // 칸 하나 = Pellet 튜브 하나. 키는 「기록 id#번호」(기록의 Pellet 수만큼, 없으면 1개). 튜브마다 Cell 수 · 용도는 기록의 pelT[번호]에 (12-14 유진)
+// EP 튜브 그림 (12-19 유진: LN2 탱크 cryovial처럼 귀엽게, 동그란 느낌). 뚜껑 = 라인 종류 색, 끝에 pellet 한 알
+function pelTube(cls){ return `<svg class="pel-tube${cls?' '+cls:''}" viewBox="0 0 26 42" aria-hidden="true"><rect x="19" y="2.6" width="5.6" height="4.2" rx="2.1" style="fill:var(--tl,#C4C9D1)"/><rect x="2.5" y="1" width="18" height="7.4" rx="3.7" style="fill:var(--tl,#C4C9D1)"/><rect x="3.6" y="7.2" width="15.8" height="3.4" rx="1.7" style="fill:var(--td,#D4D4D8)"/><path d="M4.6 10.4h13.8v9.8c0 3.1-1.1 5.3-2.5 8.3l-2.6 6.3a1.9 1.9 0 0 1-3.6 0l-2.6-6.3c-1.4-3-2.5-5.2-2.5-8.3z" fill="#fff" stroke="#C4C9D1" stroke-width="1"/><path d="M7 12.6v6.6" stroke="#E8ECF2" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.5" cy="32.4" rx="2.1" ry="1.5" style="fill:var(--tt,#8A8F99)" opacity=".55"/></svg>`; }
 function pelIsLog(lg){ return /pellet/i.test(lg.action||''); }
 function pelLogs(){ return logs.filter(pelIsLog).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0)); }
 function pelN(lg){ return Math.max(1,Math.min(200,parseInt(lg.pellets)||1)); }
@@ -14062,10 +14067,10 @@ function renderPel(){
   const selIs=d=>_pelSel&&JSON.stringify(_pelSel)===JSON.stringify(d);
   const dj=d=>esc(JSON.stringify(d));
   const chip=lg=>{ const q=pelInfo(lg), d={log:lg.id}, f=pelFree(lg).length;
-    return `<button type="button" class="pel-it${selIs(d)?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelTapItem(${dj(d)})" title="${esc(q.name+' '+q.md)}"><i class="tdot"></i><b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
+    return `<button type="button" class="pel-it${selIs(d)?' on':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelTapItem(${dj(d)})" title="${esc(q.name+' '+q.md)}">${pelTube('sm')}<b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
   const slot=(b,key,i)=>{ const lg=pelLogOf(key), d={key,from:b.id}; if(!lg) return `<div class="pel-s on gone" title="지운 기록"><small>-</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`;
     const q=pelInfo(lg), m=pelMeta(key), k=pelSplit(key).k, n=pelN(lg);
-    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><span class="pel-si">${i}</span><b>${esc(q.pt)}</b><span class="pel-st">${esc([q.type,q.l&&q.l.detail].filter(Boolean).join('_'))}</span>${m.u?`<span class="pel-su">${esc(m.u)}</span>`:''}<small>${q.md}${n>1?' #'+k:''}${q.p?' | '+q.p:''}</small><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
+    return `<div class="pel-s on${selIs(d)?' sel':''}" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="event.stopPropagation();pelTapItem(${dj(d)})" title="${esc([q.name,q.md,q.p,q.d,m.c,m.u].filter(Boolean).join(' · '))}"><span class="pel-si">${i}</span>${pelTube()}<span class="pel-sx"><b>${esc(q.pt)}</b><span class="pel-st">${esc([q.type,q.l&&q.l.detail].filter(Boolean).join('_'))}</span>${m.u?`<span class="pel-su">${esc(m.u)}</span>`:''}<small>${q.md}${n>1?' #'+k:''}${q.p?' | '+q.p:''}</small></span><button onclick="event.stopPropagation();pelOut('${b.id}','${jsEsc(key)}')" title="빼기">×</button></div>`; };
   const card=b=>{ const n=(b.items||[]).length, pc=Math.round(n/b.cap*100);   // 12-18 유진: 빈 칸은 안 그리고 들어 있는 Pellet만, 칸을 크게
     return `<div class="pel-box${_pelSel?' can':''}" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'${b.id}')" onclick="pelTapBox('${b.id}')">
       <div class="pel-bh"><b>${esc(b.name)}</b><span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span><button class="tbl-btn" onclick="event.stopPropagation();pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
