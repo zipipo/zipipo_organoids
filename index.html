@@ -1091,11 +1091,11 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-bh{display:flex;align-items:center;gap:8px;font-size:.84rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pel-n{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--sub);white-space:nowrap;} .pel-n.full{color:var(--ok,#15803D);}
 .pel-bar{height:5px;border-radius:3px;background:var(--sur2);margin:7px 0 8px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);border-radius:3px;}
-.pel-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));}
+.pel-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));}
 .pel-s{position:relative;min-height:74px;border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:row;align-items:stretch;gap:7px;font-size:.72rem;line-height:1.25;padding:8px 10px 8px 7px;overflow:hidden;}
 .pel-sx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;}
-.pel-tube{flex:none;width:21px;height:34px;align-self:center;transition:transform .15s;overflow:visible;} .pel-s.on:hover .pel-tube,.pel-s.sel .pel-tube{transform:translateY(-2px) rotate(-6deg);}
-.pel-tube.sm{width:13px;height:21px;align-self:center;} .pel-it:hover .pel-tube.sm{transform:rotate(-6deg);}
+.pel-tube{flex:none;width:27px;height:41px;align-self:center;transition:transform .15s;overflow:visible;} .pel-s.on:hover .pel-tube,.pel-s.sel .pel-tube{transform:translateY(-2px) rotate(-6deg);}
+.pel-tube.sm{width:15px;height:23px;align-self:center;} .pel-it:hover .pel-tube.sm{transform:rotate(-6deg);}
 .pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;box-shadow:none;}
 .pel-s b{font-size:.86rem;font-weight:750;color:var(--tt,var(--ink));padding-right:16px;} .pel-s small{color:var(--sub);font-size:.68rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto;padding-top:2px;}
 .pel-si{position:absolute;top:5px;right:7px;font-size:.62rem;color:var(--mut);font-variant-numeric:tabular-nums;} .pel-s.on:hover .pel-si,.pel-s.sel .pel-si{display:none;}
@@ -1119,7 +1119,7 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
 .pel-r .pel-sel{margin-left:0;max-width:160px;}
 .pel-r.gone{color:var(--mut);}
-@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} .pel-si{display:none;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .pel-s{padding:8px 8px 8px 6px;gap:6px;} .pel-tube{width:18px;height:30px;} .pel-bm{white-space:normal;word-break:break-all;} .pel-gh{flex-wrap:wrap;} .pel-s .pel-st{white-space:normal;word-break:break-all;}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .pel-s button{display:block;} .pel-si{display:none;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .pel-s{padding:8px 8px 8px 6px;gap:6px;} .pel-tube{width:23px;height:35px;} .pel-bm{white-space:normal;word-break:break-all;} .pel-gh{flex-wrap:wrap;} .pel-s .pel-st{white-space:normal;word-break:break-all;}
   .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
   .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn{grid-row:1;grid-column:4;max-width:120px;}
   .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
@@ -13953,7 +13953,7 @@ function savePelBoxes(){ try{ localStorage.setItem('orgPelletBoxes',JSON.stringi
 // 함수 선언으로 (updateUI가 페이지를 읽는 중에 먼저 불러도 되게)
 // 칸 하나 = Pellet 튜브 하나. 키는 「기록 id#번호」(기록의 Pellet 수만큼, 없으면 1개). 튜브마다 Cell 수 · 용도는 기록의 pelT[번호]에 (12-14 유진)
 // EP 튜브 그림 (12-19 유진: LN2 탱크 cryovial처럼 귀엽게, 동그란 느낌). 뚜껑 = 라인 종류 색, 끝에 pellet 한 알
-function pelTube(cls){ return `<svg class="pel-tube${cls?' '+cls:''}" viewBox="0 0 26 42" aria-hidden="true"><rect x="19" y="2.6" width="5.6" height="4.2" rx="2.1" style="fill:var(--tl,#C4C9D1)"/><rect x="2.5" y="1" width="18" height="7.4" rx="3.7" style="fill:var(--tl,#C4C9D1)"/><rect x="3.6" y="7.2" width="15.8" height="3.4" rx="1.7" style="fill:var(--td,#D4D4D8)"/><path d="M4.6 10.4h13.8v9.8c0 3.1-1.1 5.3-2.5 8.3l-2.6 6.3a1.9 1.9 0 0 1-3.6 0l-2.6-6.3c-1.4-3-2.5-5.2-2.5-8.3z" fill="#fff" stroke="#C4C9D1" stroke-width="1"/><path d="M7 12.6v6.6" stroke="#E8ECF2" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="11.5" cy="32.4" rx="2.1" ry="1.5" style="fill:var(--tt,#8A8F99)" opacity=".55"/></svg>`; }
+function pelTube(cls){ return `<svg class="pel-tube${cls?' '+cls:''}" viewBox="0 0 30 46" aria-hidden="true"><rect x="21.5" y="3.4" width="7.4" height="5.2" rx="2.6" style="fill:var(--tl,#C4C9D1)"/><rect x="2.4" y="1.4" width="21.2" height="9.2" rx="4.6" style="fill:var(--tl,#C4C9D1)"/><rect x="6" y="3.5" width="8.5" height="2.3" rx="1.15" fill="#fff" opacity=".6"/><rect x="3.8" y="9.4" width="18.4" height="3.7" rx="1.85" style="fill:var(--td,#D4D4D8)"/><path d="M5 12.8h16v9.5c0 4-1.4 6.6-3 9.8l-2.6 6.6a2.6 2.6 0 0 1-4.8 0l-2.6-6.6C6.4 28.9 5 26.3 5 22.3z" fill="#fff" style="stroke:var(--tl,#C4C9D1)" stroke-width="1.3"/><path d="M7.3 27h11.4c-.5 1.6-1.2 3-2 4.6l-2.3 5.8a1.7 1.7 0 0 1-3.1 0l-2.3-5.8c-.8-1.6-1.4-3-1.7-4.6z" style="fill:var(--td,#E4E4E7)"/><path d="M8.2 15.6v7" stroke="#EDF0F5" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="37.4" rx="2.3" ry="1.6" style="fill:var(--tt,#8A8F99)" opacity=".6"/></svg>`; }
 function pelIsLog(lg){ return /pellet/i.test(lg.action||''); }
 function pelLogs(){ return logs.filter(pelIsLog).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0)); }
 function pelN(lg){ return Math.max(1,Math.min(200,parseInt(lg.pellets)||1)); }
