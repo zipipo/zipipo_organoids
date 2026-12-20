@@ -1457,6 +1457,11 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .note-exr{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid #F1F5F9;font-size:.78rem;flex-wrap:wrap;background:rgba(124,111,176,.05);}
 .note-exr input{width:auto;flex:none;} .note-exr .d{color:var(--sub);width:78px;flex:none;} .note-exr b{flex:none;} .note-exr .t{flex:1;min-width:60px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .note-exr .ok{font-size:.68rem;color:#16A34A;font-weight:700;}
 .ex-past>.link-btn{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;font-weight:600;color:#4B3F86;}
+/* 실험 이름 추천 (12-20 유진: 한 번 쓴 이름 목록 기억) */
+.ex-nsug{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 4px;}
+.ex-nsug:empty{display:none;}
+.ex-nchip{font-size:.74rem;padding:3px 9px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);color:inherit;line-height:normal;cursor:pointer;}
+@media (hover:hover){.ex-nchip:hover{background:var(--psoft);}}
 .ex-plist{margin-top:6px;border:1px solid var(--bd2);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;background:var(--hov);}
 .ex-plist input{height:32px;margin-bottom:4px;} .ex-pi{display:grid;grid-template-columns:40px auto 1fr;gap:8px;align-items:baseline;text-align:left;border:none;background:none;font:inherit;padding:6px 8px;border-radius:7px;cursor:pointer;color:var(--tx);}
 .ex-pi:hover{background:var(--sur);} .ex-pi span{font-size:.7rem;color:var(--mut);} .ex-pi b{font-size:.8rem;white-space:nowrap;} .ex-pi small{font-size:.72rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
@@ -15343,6 +15348,14 @@ const EXP_CLR='#7C6FB0';
 function saveExps(){ localStorage.setItem('orgExps',JSON.stringify(exps)); cloudPushDebounced(); }
 const expById=id=>exps.find(e=>e.id===id);
 function expNames(){ const s=new Set(Object.keys(EXP_TPL)); exps.forEach(e=>e.name&&s.add(e.name)); return [...s]; }
+// 실험 이름 추천 (12-20 유진: 한 번 쓴 이름 목록 기억해서 같은 이름으로): 실제로 쓴 이름만, 많이 쓴 순 → 최근 순. 치는 글자가 들어간 것만 10개
+function expNameRank(){ const m={}; exps.forEach(e=>{ if(!e.name) return; const r=m[e.name]||(m[e.name]={n:0,d:''}); r.n++; if((e.date||'')>r.d) r.d=e.date||''; });
+  return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||b[1].d.localeCompare(a[1].d)).map(x=>x[0]); }
+function expNameSugHtml(){ const q=String((_expD&&_expD.name)||'').toLowerCase();
+  const ls=expNameRank().filter(n=>!q||(n.toLowerCase().includes(q)&&n.toLowerCase()!==q)).slice(0,10);
+  return ls.map(n=>`<button type="button" class="ex-nchip" data-n="${esc(n)}" onclick="expPickName(this.dataset.n)">${esc(n)}</button>`).join(''); }
+function expNameSugUpd(){ const b=document.getElementById('exNameSug'); if(b) b.innerHTML=expNameSugHtml(); }
+function expPickName(n){ if(!_expD) return; _expD.name=n; const i=document.getElementById('exName'); if(i){ i.value=n; i.focus(); i.setSelectionRange(n.length,n.length); } expNameSugUpd(); }
 function expKeysFor(name){
   if(EXP_TPL[name]) return EXP_TPL[name].slice();
   const last=exps.filter(e=>e.name===name&&(e.fields||[]).length).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
@@ -15375,7 +15388,8 @@ function expRender(){
   m.querySelector('.ex-box').innerHTML=`<h2>${d.id?'실험 기록 고치기':'실험 기록 추가'}</h2>
     <div class="mscroll ex-body">
       <div class="ex-row"><label class="ex-f ex-date">날짜<input type="date" value="${d.date}" onchange="_expD.date=this.value"></label>
-        <label class="ex-f">실험 이름<input id="exName" value="${esc(d.name)}" placeholder="예: Aliquot, qPCR" oninput="_expD.name=this.value.trim()"></label></div>
+        <label class="ex-f">실험 이름<input id="exName" value="${esc(d.name)}" placeholder="예: TrypLE aliquot, qPCR" autocomplete="off" oninput="_expD.name=this.value.trim();expNameSugUpd()"></label></div>
+      <div class="ex-nsug" id="exNameSug">${expNameSugHtml()}</div>
       <div class="ex-past"><button class="link-btn" onclick="_expPast=!_expPast;expRender()">${ic(_expPast?'down':'right','ic-sm')}지난 기록 불러오기</button>${_expPast?expPastHtml():''}</div>
       <div class="ex-f"><span>라인 <small>(선택)</small></span>
         <div class="fg-chips">${d.lineIds.map(id=>{ const l=lineById(id); return l?`<span class="fg-chip"><button>${esc(lineTag(l))}</button><button class="x" onclick="expLineDel('${id}')">×</button></span>`:''; }).join('')}
