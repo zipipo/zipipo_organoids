@@ -791,6 +791,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .sc-name{font-weight:600;}
 .sc-sub{color:var(--mut);font-size:.74rem;margin-right:auto;}
 .sc-warn{color:#B91C1C;font-weight:700;margin-left:4px;} .stk-in{display:flex;gap:5px;} .stk-in input{flex:1;min-width:0;} .stk-in select{width:auto;flex:0 0 auto;font-size:.78rem;padding-left:6px;padding-right:22px;}
+.sc-row .sc-memo{flex:0 1 220px;width:220px;min-width:120px;height:28px;font-size:.78rem;padding:0 8px;} .stk-memo{display:block;font-size:.68rem;color:var(--sub);line-height:1.25;}
 .sc-chk{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--ink);font-weight:500;cursor:pointer;margin:0;}
 .sc-chk input{width:14px;height:14px;margin:0;}
 .sc-chk.done{color:var(--mut);text-decoration:line-through;}
@@ -859,7 +860,7 @@ body[data-theme="mono"] .cp-exp{color:var(--ch);}
 .ef-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
 .ef-f{animation:tagIn .2s var(--ease);min-width:0;}
 .ef-f.hide{display:none;}
-.ef-memo,.ef-f[data-f="det"]{grid-column:1 / -1;}
+.ef-memo,.ef-f[data-f="det"],.ef-f[data-f="smemo"]{grid-column:1 / -1;}
 .ratio-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
 .ratio-chips:empty{display:none;}
 .chip{height:24px;padding:0 8px;border:1px solid var(--bd);border-radius:4px;background:var(--sur);font:inherit;font-size:.74rem;font-weight:550;color:var(--sub);cursor:pointer;transition:all .12s;}
@@ -2523,6 +2524,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
               <input type="text" id="logPlateCustom" placeholder="Plate 종류" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="wells"><label>Well <span class="lbl-sub" id="wellHint"></span><button type="button" class="dome-tg" id="logDomesTg" onclick="domeToggle('log')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="logWells" min="0"><input type="number" id="logDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
             <div class="ef-f" data-f="stocks"><label>Stock vial</label><input type="number" id="logStocks" min="0"></div>
+            <div class="ef-f" data-f="smemo"><label>스탁 메모 <span class="lbl-sub">LN2 엑셀에도 들어감</span></label><input type="text" id="logSMemo" placeholder="2 well 분량, 5×10⁵ cells"></div>
             <div class="ef-f" data-f="pellets"><label>Pellet 수</label><input type="number" id="logPellets" min="0" placeholder="tube"></div>
             <div class="ef-f ef-memo" data-f="memo"><label>메모</label><textarea id="logMemo" rows="2"></textarea></div>
           </div>
@@ -2625,6 +2627,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
           <div id="eWellW"><label>Well 수 <button type="button" class="dome-tg" id="eDomesTg" onclick="domeToggle('e')" title="한 well에 dome이 여러 개일 때만">+ dome</button></label><input type="number" id="eWells"><input type="number" id="eDomes" min="0" placeholder="dome 수 (전체)" style="display:none;margin-top:6px;"></div>
           <div id="eStockW"><label>Stock (vial)</label><input type="number" id="eStocks"></div>
         </div>
+        <div id="eSMemoW"><label>스탁 메모 (LN2 엑셀에도 들어감)</label><input type="text" id="eSMemo" placeholder="2 well 분량, 5×10⁵ cells"></div>
         <div id="ePelRow" style="display:none;"><label>Pellet 수</label><input type="number" id="ePellets" min="0" placeholder="tube"></div>
         <div><label>메모</label><textarea id="eMemo" rows="3"></textarea></div>
       </div>
@@ -4559,6 +4562,7 @@ function renderStockBanner(){
   if(!pend.length){el.innerHTML='';return;}
   const items=pend.map(sc=>`<div class="sc-row">
     <span class="sc-name">${esc((()=>{ const l=lines.find(x=>x.id===sc.lineId); if(!l) return sc.lineLabel; const d=stockDetail(l.detail); return l.patientId+'_'+stockType(l.patientId,l.type)+(d?' '+d:''); })())}</span><span class="sc-sub">${sc.date.slice(5).replace('-','.')}${(()=>{ const p=stockVialP(stockLogOf(sc)); return p!=null?' · p'+p:''; })()} · ${sc.stocks} vial${stockPWarn(sc)?` <b class="sc-warn" title="${esc(stockPWarn(sc))}">P 확인</b>`:''}</span>
+    ${stockLogOf(sc)?`<input class="sc-memo" value="${esc(stockLogOf(sc).stockMemo||'')}" placeholder="스탁 메모" title="LN2 탱크 Stock 넣기 때 엑셀에도 들어가요" onchange="stockMemoSet('${stockLogOf(sc).id}',this.value)">`:''}
     <label class="sc-chk ${sc.ln2Done?'done':''}"><input type="checkbox" ${sc.ln2Done?'checked':''} onclick="toggleSC('${sc.id}','ln2')">LN2 이동</label>
     <label class="sc-chk ${sc.dbDone?'done':''}"><input type="checkbox" ${sc.dbDone?'checked':''} onclick="toggleSC('${sc.id}','db')">DB 업데이트</label>
   </div>`).join('');
@@ -4567,6 +4571,13 @@ function renderStockBanner(){
 let _scFold=localStorage.getItem('orgStockFold')==='1';
 function scFoldToggle(){ _scFold=!_scFold; localStorage.setItem('orgStockFold',_scFold?'1':''); renderStockBanner(); }
 
+// 스탁 메모: 기록 창 · Stock 후처리 · LN2 탱크 어디서 고쳐도 같은 기록(lg.stockMemo)
+function stockMemoSet(logId,v){
+  const lg=logs.find(x=>x.id===logId); if(!lg) return;
+  v=String(v||'').trim(); if((lg.stockMemo||'')===v) return;
+  if(v) lg.stockMemo=v; else delete lg.stockMemo;
+  saveData(); updateUI();
+}
 function toggleSC(id,field){
   const sc=stockChecks.find(s=>s.id===id);if(!sc) return;
   if(field==='ln2') sc.ln2Done=!sc.ln2Done;
@@ -4668,10 +4679,10 @@ function buildLogTable(line){
       <td>${lmapCell(lg)}</td>
       <td>${esc(lg.details||'-')}</td>
       <td>${lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'<span class="nil">-</span>'}</td>
-      <td>${lg.stocks?esc(lg.stocks)+' vial':'<span class="nil">-</span>'}</td>
+      <td>${lg.stocks?esc(lg.stocks)+' vial':'<span class="nil">-</span>'}${lg.stockMemo?`<small class="stk-memo">${esc(lg.stockMemo)}</small>`:''}</td>
       <td>${lg.pellets?esc(lg.pellets)+' pellet':'<span class="nil">-</span>'}</td>
       <td><span class="mcell">${esc(lg.memo||'-')}</span></td>
-      <td class="lg-m">${[lg.plate||lmapFor(lg.id)?lmapCell(lg):'',lg.details?esc(lg.details):'',lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'',lg.stocks?esc(lg.stocks)+' vial':'',lg.pellets?esc(lg.pellets)+' pellet':'',lg.memo?esc(lg.memo):''].filter(Boolean).join(' · ')}</td>
+      <td class="lg-m">${[lg.plate||lmapFor(lg.id)?lmapCell(lg):'',lg.details?esc(lg.details):'',lg.finalWells?esc(wellTxt(lg.finalWells,lg.domes)):'',lg.stocks?esc(lg.stocks)+' vial':'',lg.stockMemo?esc(lg.stockMemo):'',lg.pellets?esc(lg.pellets)+' pellet':'',lg.memo?esc(lg.memo):''].filter(Boolean).join(' · ')}</td>
     </tr>`;
   });
   while(xi<ex.length){ rows+=exRow(ex[xi]); xi++; }
@@ -5050,15 +5061,15 @@ async function initBackup(){
 const ACTIONS=[
   {key:'Media Change',   fields:['memo']},
   {key:'Media Addition', fields:['memo']},
-  {key:'Split', variants:['Split','Split (passage 유지)'], sub:'d0',  fields:['det','plate','wells','stocks','memo']},   // 나누면서 따로 stock하는 경우가 있어 vial 칸도
+  {key:'Split', variants:['Split','Split (passage 유지)'], sub:'d0',  fields:['det','plate','wells','stocks','smemo','memo']},   // 나누면서 따로 stock하는 경우가 있어 vial 칸도
   {key:'Reseeding',      sub:'d 누적',     fields:['det','plate','wells','memo']},
-  {key:'Stock',  variants:['Stock (p+1)','Stock (passage 유지)'],   fields:['stocks','det','plate','wells','memo']},   // Stock은 P+1이 기본
+  {key:'Stock',  variants:['Stock (p+1)','Stock (passage 유지)'],   fields:['stocks','smemo','det','plate','wells','memo']},   // Stock은 P+1이 기본
   {key:'Pellet', variants:['Pellet (passage 유지)','Pellet (p+1)'], fields:['pellets','det','plate','wells','memo']},   // 12-14 유진: Pellet 튜브 수 → Pellet 박스에 튜브 하나씩
   {key:'Observation',    fields:['memo']},
   {key:'Fixation',       fields:['wells','memo']},
   {key:'Harvest',        fields:['wells','memo']},
   {key:'Finish (완료)', label:'배양 완료', sub:'라인 완료 처리', fields:['memo']},   // 저장하면 라인이 「완료」로 (타임라인의 배양 완료 버튼과 같음)
-  {key:'__custom__', label:'직접 입력', fields:['det','plate','wells','stocks','memo']},
+  {key:'__custom__', label:'직접 입력', fields:['det','plate','wells','stocks','smemo','memo']},
 ];
 const RATIO_PRESETS=['1:2','1:3','1:4','1:6','1:8'];
 let showAllFields=false;
@@ -5125,7 +5136,7 @@ function onEActChange(){
 // 12-16 유진: 기록 수정 창도 액션에 맞는 칸만 (값이 이미 들어 있는 칸은 늘 보임)
 function eFieldsShow(){
   const v=document.getElementById('eAct').value, F=actionDef(v).fields||[], val=id=>{ const e=document.getElementById(id); return !!(e&&String(e.value||'').trim()&&e.value!=='-'); };
-  const show={eDetW:F.includes('det')||val('eDet'), ePlateW:F.includes('plate')||val('ePlateCustom')||(val('ePlate')&&document.getElementById('ePlate').value!==''), eWellW:F.includes('wells')||val('eWells'), eStockW:F.includes('stocks')||val('eStocks'), ePelRow:F.includes('pellets')||val('ePellets')};
+  const show={eDetW:F.includes('det')||val('eDet'), ePlateW:F.includes('plate')||val('ePlateCustom')||(val('ePlate')&&document.getElementById('ePlate').value!==''), eWellW:F.includes('wells')||val('eWells'), eStockW:F.includes('stocks')||val('eStocks'), eSMemoW:F.includes('stocks')||val('eStocks')||val('eSMemo'), ePelRow:F.includes('pellets')||val('ePellets')};
   Object.entries(show).forEach(([id,on])=>{ const e=document.getElementById(id); if(e) e.style.display=on?'':'none'; });
   const r3=show.ePlateW||show.eWellW||show.eStockW; document.getElementById('eRow3').style.display=r3?'':'none';
   document.getElementById('eSep').style.display=(r3||show.eDetW||show.ePelRow)?'':'none';
@@ -5381,6 +5392,7 @@ function pushDailyLog(line, r){
     const curDStr = calcDayStr(line, date);
     const lg={id:uid(),seq:nextSeq(),lineId,date,action,passage:curP,dayInfo:curDStr,details:r.det,plate:r.plate||plateAt(line,date),finalWells:r.wells,stocks:r.stocks,memo:r.memo,printedToNotebook:false};
     if(parseInt(r.pellets)>0) lg.pellets=String(parseInt(r.pellets));
+    if(r.stockMemo&&parseInt(r.stocks)>0) lg.stockMemo=String(r.stockMemo).trim();   // 스탁 메모: LN2 탱크 Stock 넣기에서 박스 칸 · Information에 들어감
     if(r.src) lg.src=r.src;
     if(r.domes) lg.domes=String(r.domes);
     if(r.stockP==='0'||r.stockP==='1') lg.stockPOff=+r.stockP;   // 바이알 P를 직접 고른 경우 (안 고르면 액션 따라 자동)
@@ -5424,6 +5436,7 @@ function saveDailyLog(){
   const wells =document.getElementById('logWells').value;
   const domes =document.getElementById('logDomes').value;
   const stocks=document.getElementById('logStocks').value;
+  const stockMemo=document.getElementById('logSMemo').value.trim();
   const pellets=/pellet/i.test(action)?document.getElementById('logPellets').value:'';
   const stockP='';   // 바이알 P는 위 「P 올리지 않기」 체크를 따라감 (따로 고르는 칸은 뺌)
   const memo  =document.getElementById('logMemo').value;
@@ -5447,7 +5460,7 @@ function saveDailyLog(){
   dates.slice().sort().forEach(date=>{
     const line=lines.find(l=>l.id===lineId);
     if(!line) return;
-    pushDailyLog(line, {date,action,det,plate,wells,stocks,pellets,memo,domes,stockP});
+    pushDailyLog(line, {date,action,det,plate,wells,stocks,stockMemo,pellets,memo,domes,stockP});
   });
   });
 
@@ -5461,7 +5474,7 @@ function saveDailyLog(){
 
   bulkDates=[];renderBulkTags();
   bulkLines=[];
-  ['logDet','logWells','logStocks','logPellets','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
+  ['logDet','logWells','logStocks','logSMemo','logPellets','logMemo','logActionCustom','logDomes'].forEach(i=>document.getElementById(i).value='');
   domeShow('log',false);
   // 액션 · Plate는 그대로 둔다 (Split을 라인마다 이어서 적을 때 다시 안 고르게). 라인 · 비율 · Well · 메모만 비움
   setAction(document.getElementById('logAction').value==='__custom__'?action:document.getElementById('logAction').value);
@@ -5851,6 +5864,7 @@ function openLogModal(id){
   document.getElementById('eWells').value=lg.finalWells||'';
   document.getElementById('eDomes').value=lg.domes||''; domeShow('e',!!lg.domes);
   document.getElementById('eStocks').value=lg.stocks||'';
+  document.getElementById('eSMemo').value=lg.stockMemo||'';
   document.getElementById('ePellets').value=lg.pellets||'';
   document.getElementById('eMemo').value =lg.memo||'';
   eFieldsShow();
@@ -5902,6 +5916,7 @@ function updateLog(){
   logs[idx].finalWells=document.getElementById('eWells').value;
   { const dm=document.getElementById('eDomes').value; if(dm) logs[idx].domes=dm; else delete logs[idx].domes; }
   logs[idx].stocks    =document.getElementById('eStocks').value;
+  { const sm=document.getElementById('eSMemo').value.trim(); if(sm) logs[idx].stockMemo=sm; else delete logs[idx].stockMemo; }
   { const pn=parseInt(document.getElementById('ePellets').value); if(pn>0) logs[idx].pellets=String(pn); else delete logs[idx].pellets; pelTrim(logs[idx]); pelAutoCells(logs[idx]); }
   if(logs[idx].action!==_eOrig.action) delete logs[idx].stockPOff;   // 액션(P 올림 여부)을 바꾸면 바이알 P도 그걸 따라감
   if(oldDate!==logs[idx].date){ const sc=stockChecks.find(x=>x.lineId===logs[idx].lineId && x.date===oldDate); if(sc && !logs.some(l=>l!==logs[idx] && l.lineId===sc.lineId && l.date===oldDate && parseInt(l.stocks)>0)) sc.date=logs[idx].date; }   // 날짜를 옮기면 Stock 후처리도 같이
@@ -10515,10 +10530,11 @@ window.cclLn2={
       // Stock 이름: 엑셀 STAR_ID 모양(HCC39 / Tumor-org A / p1 / 26.11.03)에 맞춰 세부명은 「for …」 앞까지만, HCC 환자 PHH-org는 Adj(N) PHH-org
       const det=stockDetail(l.detail), typ=stockType(l.patientId,l.type);
       return {logId:lg.id||('sc_'+sc.id), lineId:sc.lineId, name:l.patientId?[l.patientId,typ+(det?' '+det:'')].join('_'):(sc.lineLabel||'(삭제된 라인)'), patientId:l.patientId||'', type:typ+(det?' '+det:''), detail:det,
-        date:sc.date, passage:lg0?stockVialP(lg0):(l.passage!=null?l.passage:''), vials:parseInt(sc.stocks)||0, memo:lg.memo||'', plate:lg.plate||'', wells:lg.finalWells||'',
+        date:sc.date, passage:lg0?stockVialP(lg0):(l.passage!=null?l.passage:''), vials:parseInt(sc.stocks)||0, memo:lg.memo||'', stockMemo:lg.stockMemo||'', plate:lg.plate||'', wells:lg.finalWells||'',
         ln2Done:!!sc.ln2Done, dbDone:!!sc.dbDone, checkId:sc.id, pWarn:stockPWarn(sc)};
     }).sort((a,b)=>(a.ln2Done-b.ln2Done)||String(b.date).localeCompare(String(a.date)));
   },
+  setStockMemo(logId,v){ stockMemoSet(logId,v); },
   // LN2에서 vial을 해동 → 새 라인 칸을 채워서 연다 (passage는 그대로, 이름은 고쳐서 추가)
   thaw(v){
     // vial 글자는 사람마다 쓰는 법이 달라서, 어디에 있든 환자번호 · passage · 날짜를 찾아 쓰고 원래 글자는 메모에 그대로 남긴다
@@ -10553,7 +10569,7 @@ window.cclLn2={
 // 앱의 Stock 기록이 바뀌면(다른 기기 동기화 · 기록 수정) 열려 있는 LN2 탱크의 「넣을 바이알」도 다시 그림
 let _ln2Sig='';
 function ln2Notify(){
-  try{ const sig=JSON.stringify(stockChecks.map(s=>[s.id,s.stocks,s.ln2Done,s.date]))+JSON.stringify(logs.filter(l=>parseInt(l.stocks)>0).map(l=>[l.id,l.passage,l.action,l.stockPOff]));
+  try{ const sig=JSON.stringify(stockChecks.map(s=>[s.id,s.stocks,s.ln2Done,s.date]))+JSON.stringify(logs.filter(l=>parseInt(l.stocks)>0).map(l=>[l.id,l.passage,l.action,l.stockPOff,l.stockMemo]));
     if(sig===_ln2Sig) return; _ln2Sig=sig;
     const f=document.getElementById('ln2Frame'); const w=f&&f.contentWindow; if(w && typeof w.renderStockPanel==='function') w.renderStockPanel(); }catch(e){}
 }
@@ -10785,7 +10801,7 @@ function renderAnalytics(){
   }
   function recOut(lg){
     return {id:lg.id, lineId:lg.lineId, date:lg.date, action:lg.action, P:lg.passage, d:lg.dayInfo||'',
-      ratio:lg.details||'', plate:lg.plate||'', wells:lg.finalWells||'', stock:lg.stocks||'', memo:lg.memo||'', src:lg.src||''};
+      ratio:lg.details||'', plate:lg.plate||'', wells:lg.finalWells||'', stock:lg.stocks||'', stockMemo:lg.stockMemo||'', memo:lg.memo||'', src:lg.src||''};
   }
   // 이름 일부("HCC18 IFNg")로 찾기. 띄어쓰기·_·- 로 나눈 조각이 모두 들어 있는 라인. 이름이 정확히 같으면 그 라인만.
   function matchLines(query, includeDone){
@@ -10852,7 +10868,7 @@ function renderAnalytics(){
         warnings.push(`${tag}: 중복 가능 (${lineTag(line)} · ${date} · ${action} 기록이 이미 있음)`);
       const wells=str(r.wells), stocks=(r.stock===0||r.stock==='0')?'':str(r.stock);
       if(wells && !/^\d+$/.test(wells)) warnings.push(`${tag}: wells가 숫자가 아님 "${wells}"`);
-      items.push({line, date, action, det:str(r.ratio), plate:str(r.plate), wells, stocks, memo:str(r.memo), src:'claude'});
+      items.push({line, date, action, det:str(r.ratio), plate:str(r.plate), wells, stocks, stockMemo:str(r.stockMemo), memo:str(r.memo), src:'claude'});
     });
     return {items, errors, warnings};
   }
@@ -10932,7 +10948,7 @@ function renderAnalytics(){
   }
 
   // P/d에 영향 없는 칸만 고친다. 고치기 전 값을 같이 돌려준다.
-  const EDITABLE={memo:'memo', ratio:'details', wells:'finalWells', plate:'plate', stock:'stocks'};
+  const EDITABLE={memo:'memo', ratio:'details', wells:'finalWells', plate:'plate', stock:'stocks', stockMemo:'stockMemo'};
   async function editRecord(recordId, patch){
     if(!loggedIn()) return denied();
     const lg=logs.find(l=>l.id===recordId);
@@ -15830,6 +15846,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .src-card.done{ opacity:.55; }
   .src-name{ font:inherit; font-weight:700; font-size:13px; color:var(--ink); border:1px dashed #d6d9de; background:transparent; border-radius:6px; padding:2px 4px; margin-left:-5px; width:100%; }
   .src-name:hover,.src-name:focus{ border-color:#e3e6ea; background:#fff; outline:none; }
+  .src-memo{ font:inherit; font-size:12px; color:var(--ink); border:1px solid #e3e6ea; background:#fff; border-radius:6px; padding:3px 6px; margin-top:4px; width:100%; }
   .src-hd b{ display:block; font-size:12.5px; } .src-hd small{ font-size:11px; color:var(--sub); }
   .vials{ display:flex; flex-wrap:wrap; gap:3px; margin-top:6px; }
   .vial{ cursor:grab; transition:transform .15s; display:inline-block; line-height:0; border-radius:6px; }
@@ -17322,19 +17339,20 @@ function stSources(){
   ST.names=ST.names||{};
   // 이름을 고쳤으면 박스 칸 글자도 「고친 이름 / p / 날짜」로
   return src.concat(ST.custom).map(s=>{ const n=ST.names[s.logId]; if(!n) return s;
-    const p=s.passage!==''&&s.passage!=null?'p'+s.passage:''; return Object.assign({},s,{name:n, text:stJoin([n],p,s.date)}); });
+    const p=s.passage!==''&&s.passage!=null?'p'+s.passage:''; return Object.assign({},s,{name:n, text:stJoin([n],p,s.date,s.stockMemo)}); });
 }
 const pad2=n=>String(n).padStart(2,'0');
 function stYmd(ds){ const [y,m,d]=String(ds).split('-'); return y? `${y.slice(2)}.${m}.${d}`:''; }
 function stCellText(s){
   if(s.text) return s.text;
   const p = s.passage!==''&&s.passage!=null ? 'p'+s.passage : '';
-  return stJoin([s.patientId||s.name, s.type||''], p, s.date);
+  return stJoin([s.patientId||s.name, s.type||''], p, s.date, s.stockMemo);
 }
 // 이름 / p / 날짜. 이름에 이미 passage나 날짜가 있으면 또 붙이지 않음 (「HCC27 p7 26.10.23」에 날짜가 두 번 붙던 것)
-function stJoin(head,p,date){
+// 스탁 메모는 날짜 앞 줄 (랩에서 쓰던 「HCC39 PF p2 / thaw to 100pi / 26.11.02」 순서)
+function stJoin(head,p,date,memo){
   const h=head.filter(Boolean).join('\n'), hasP=/(^|[\s_])p\.?\s*\d{1,3}(?!\d)/i.test(h), hasD=/\b(20)?\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}\b|\b2\d[01]\d[0-3]\d\b/.test(h);
-  return [h, hasP?'':p, hasD?'':stYmd(date)].filter(Boolean).join('\n');
+  return [h, hasP?'':p, String(memo||'').trim(), hasD?'':stYmd(date)].filter(Boolean).join('\n');
 }
 // 종류별 순서: Tumor-org, PHH-org, Chol-org, 그 밖의 org, CAF, PF, 나머지
 const ST_KINDS=[['Tumor-org',/tumor[\s_-]*org/i],['PHH-org',/phh[\s_-]*org/i],['Chol-org',/chol[\s_-]*org/i],['Organoid',/organoid|[\s_-]orgs?\b/i],['CAF',/caf/i],['PF',/(^|[^a-z])pf([^a-z]|$)|fibroblast/i],['Tissue',/tissue|margin|digest/i]];
@@ -17370,6 +17388,8 @@ function renderStockPanel(){
   const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, grid:(q0('.st-grid')||{}).scrollLeft||0, y:window.scrollY};
   const ini=stInitials();
   const src=stSorted(stSources().filter(s=>ST.showDone || !s.ln2Done || ST.placed.some(p=>p.src.logId===s.logId)));
+  // 박스에 넣은 뒤 스탁 메모를 고쳐도 박스 칸 · Information이 따라감
+  { const by=new Map(src.map(x=>[x.s.logId,x.s])); let ch=false; ST.placed.forEach(p=>{ const n=by.get(p.src.logId); if(n&&(n.stockMemo||'')!==(p.src.stockMemo||'')){ p.src=n; ch=true; } }); if(ch) stGroups().forEach(stForm); }
   { const live=new Set(src.flatMap(x=>stLeft(x.s))); ST.picks=ST.picks.filter(k=>live.has(k)); }
   let lastHd='';
   const srcHTML = src.length ? src.map(({s,k:kd,full})=>{
@@ -17377,7 +17397,7 @@ function renderStockPanel(){
     const col=stColor(s);
     const vials=Array.from({length:s.vials},(_,i)=>{ const k=stVialKey(s,i), pl=ST.placed.find(p=>p.key===k);
       return `<span class="vial${pl?' used':''}${ST.picks.includes(k)?' picked':''}" data-key="${k}" title="${pl?escHtml(pl.where):'끌어서 빈 칸에 놓기. 꾹 누르면 남은 것 전부'}">${vialSVG(col)}</span>`; }).join('');
-    return `${hd}<div class="src-card${full?' done':''}" data-log="${escHtml(s.logId)}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><div class="vials">${vials}</div></div>`;
+    return `${hd}<div class="src-card${full?' done':''}" data-log="${escHtml(s.logId)}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><input class="src-memo" data-log="${escHtml(s.logId)}" value="${escHtml(s.stockMemo||'')}" placeholder="스탁 메모 (예: 2 well 분량)" title="박스 칸과 Cell information의 Information에 같이 들어가요"><div class="vials">${vials}</div></div>`;
   }).join('') : `<div class="empty small">Stock 기록 없음</div>`;
 
   const sheets=[...new Set(STATE.allBoxes.map(b=>b.sheet))];
@@ -17445,6 +17465,9 @@ function renderStockPanel(){
   el.querySelector('#stSheet').onchange=e=>{ ST.sel.sheet=e.target.value; ST.sel.code=''; renderStockPanel(); };
   el.querySelectorAll('.st-bx').forEach(x=>x.onclick=()=>{ ST.sel.code=x.dataset.code; renderStockPanel(); });
   stSrcEvents(el, b);
+  el.querySelectorAll('.src-memo').forEach(i=>i.onchange=()=>{ const id=i.dataset.log, v=i.value.trim(), c=ST.custom.find(x=>x.logId===id);
+    if(c) c.stockMemo=v; else try{ parent.cclLn2.setStockMemo(id,v); }catch(err){}
+    renderStockPanel(); });
   el.querySelectorAll('.ci-box').forEach(d=>d.querySelector('summary').onclick=()=>{ ST.ciOpen[d.dataset.bk]=!d.open; });
   stGridEvents(el, b);
   stToolEvents(el);
@@ -17890,11 +17913,11 @@ function stForm(g){
     passage: s.passage!==''&&s.passage!=null ? 'p'+s.passage : '',
     from: '',
     cat: stGuessCat(s),
-    info: `Total: ${n} vial${n===1?'':'s'}`,
+    info: `Total: ${n} vial${n===1?'':'s'}`+(s.stockMemo?'\n'+s.stockMemo:''),
     loc: `${tankLineText(g.sheet)}-${letter}\n${box.title||''}\n${g.posText} (${n} vial)`,
     who: stInitials(), used:'', note:'',
   };
-  if(f._infoEdited && f._n!==n) f.info=String(f.info||'').replace(/^Total: \d+ vials?/, auto.info);   // 글을 덧붙인 뒤에 vial을 더 넣어도 수는 맞게
+  if(f._infoEdited && f._n!==n) f.info=String(f.info||'').replace(/^Total: \d+ vials?/, auto.info.split('\n')[0]);   // 글을 덧붙인 뒤에 vial을 더 넣어도 수는 맞게
   f._n=n;
   Object.keys(auto).forEach(k=>{ if(!f['_'+k+'Edited']) f[k]=auto[k]; });
   // 박스 칸 글자 = STAR_ID
