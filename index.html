@@ -15835,7 +15835,12 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .vial{ cursor:grab; transition:transform .15s; display:inline-block; line-height:0; border-radius:6px; }
   .vial:hover{ transform:translateY(-3px) rotate(-4deg); }
   .vial.picked{ outline:2px solid #6366f1; outline-offset:1px; transform:translateY(-3px); }
+  .vial{ touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   .vial.used{ opacity:.25; cursor:default; transform:none; }
+  .vial-ghost{ position:fixed; z-index:99; pointer-events:none; transform:translate(-50%,-70%) rotate(-6deg); line-height:0; filter:drop-shadow(0 3px 5px rgba(0,0,0,.25)); }
+  .vial-ghost b{ position:absolute; top:-8px; right:-12px; min-width:18px; line-height:18px; padding:0 3px; border-radius:9px; background:#6366f1; color:#fff; font-size:11px; text-align:center; }
+  .src-kind{ font-size:11.5px; font-weight:700; color:var(--sub); margin:12px 0 5px; } .src-tip{ font-size:11px; color:var(--sub); }
+  .ci-box{ margin-bottom:10px; } .ci-box>summary{ cursor:pointer; font-size:13px; padding:7px 0; } .ci-box>summary small{ color:var(--sub); }
   .st-my{ font-size:12px; padding:6px 10px; margin:0 0 8px 6px; } .st-my.on{ color:#b45309; }
   .st-pick select{ font:inherit; font-size:13px; padding:7px 10px; border-radius:9px; border:1px solid #e3e6ea; margin-bottom:8px; }
   .st-boxes{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
@@ -17310,21 +17315,35 @@ function renderSummary(){
    9. STOCK 넣기  —  앱의 Stock 기록(바이알)을 박스 빈 칸에 드래그 → 원본 서식 그대로 엑셀 ver+1 내려받기
    엑셀은 JSZip으로 열어 바뀐 칸의 XML만 고친다 (SheetJS로 다시 쓰면 서식이 사라져서).
    ============================================================ */
-const ST = { sel:{sheet:'', code:''}, placed:[], forms:{}, custom:[], showDone:false, pick:null };
+const ST = { sel:{sheet:'', code:''}, placed:[], forms:{}, custom:[], showDone:false, picks:[], ciOpen:{} };
 function stInitials(){ try{ return parent.cclLn2.getInitials()||''; }catch(err){ return ''; } }
 function stSources(){
   let src=[]; try{ src=parent.cclLn2.getStocks(); }catch(err){}
   ST.names=ST.names||{};
   // 이름을 고쳤으면 박스 칸 글자도 「고친 이름 / p / 날짜」로
   return src.concat(ST.custom).map(s=>{ const n=ST.names[s.logId]; if(!n) return s;
-    const p=s.passage!==''&&s.passage!=null?'p'+s.passage:''; return Object.assign({},s,{name:n, text:[n,p,stYmd(s.date)].filter(Boolean).join('\n')}); });
+    const p=s.passage!==''&&s.passage!=null?'p'+s.passage:''; return Object.assign({},s,{name:n, text:stJoin([n],p,s.date)}); });
 }
 const pad2=n=>String(n).padStart(2,'0');
 function stYmd(ds){ const [y,m,d]=String(ds).split('-'); return y? `${y.slice(2)}.${m}.${d}`:''; }
 function stCellText(s){
   if(s.text) return s.text;
   const p = s.passage!==''&&s.passage!=null ? 'p'+s.passage : '';
-  return [s.patientId||s.name, s.type||'', p, stYmd(s.date)].filter(Boolean).join('\n');
+  return stJoin([s.patientId||s.name, s.type||''], p, s.date);
+}
+// 이름 / p / 날짜. 이름에 이미 passage나 날짜가 있으면 또 붙이지 않음 (「HCC27 p7 26.10.23」에 날짜가 두 번 붙던 것)
+function stJoin(head,p,date){
+  const h=head.filter(Boolean).join('\n'), hasP=/(^|[\s_])p\.?\s*\d{1,3}(?!\d)/i.test(h), hasD=/\b(20)?\d{2}[.\-/]\d{1,2}[.\-/]\d{1,2}\b|\b2\d[01]\d[0-3]\d\b/.test(h);
+  return [h, hasP?'':p, hasD?'':stYmd(date)].filter(Boolean).join('\n');
+}
+// 종류별 순서: Tumor-org, PHH-org, Chol-org, 그 밖의 org, CAF, PF, 나머지
+const ST_KINDS=[['Tumor-org',/tumor[\s_-]*org/i],['PHH-org',/phh[\s_-]*org/i],['Chol-org',/chol[\s_-]*org/i],['Organoid',/organoid|[\s_-]orgs?\b/i],['CAF',/caf/i],['PF',/(^|[^a-z])pf([^a-z]|$)|fibroblast/i],['Tissue',/tissue|margin|digest/i]];
+function stKind(s){ const x=String(s.type||'')+' '+String(s.name||''); const i=ST_KINDS.findIndex(k=>k[1].test(x)); return i<0?{i:ST_KINDS.length,n:s.type||'기타'}:{i,n:ST_KINDS[i][0]}; }
+function stLeft(s){ const used=new Set(ST.placed.map(p=>p.key)); return Array.from({length:s.vials},(_,i)=>stVialKey(s,i)).filter(k=>!used.has(k)); }
+function stSorted(src){
+  const num=s=>+((String(s.patientId||s.name).match(/\d+/)||[])[0]||0);
+  return src.map(s=>({s, k:stKind(s), full:(s.ln2Done||!stLeft(s).length)?1:0}))
+    .sort((a,b)=>a.full-b.full||a.k.i-b.k.i||a.k.n.localeCompare(b.k.n)||num(a.s)-num(b.s)||String(a.s.date).localeCompare(String(b.s.date)));
 }
 function stVialKey(s,i){ return s.logId+'#'+i; }
 function stNewFileName(){
@@ -17347,14 +17366,18 @@ function stColor(s){ return '#F59E3B'; }   // cryovial은 주황색 하나로
 
 function renderStockPanel(){
   const el=document.getElementById('panel-stock'); if(!el || !STATE.allBoxes.length) return;
+  if(ST.drag){ ST.late=true; return; }   // 끄는 중에 동기화로 다시 그리면 손에서 떨어지므로 놓은 뒤에
+  const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, grid:(q0('.st-grid')||{}).scrollLeft||0, y:window.scrollY};
   const ini=stInitials();
-  const src=stSources().filter(s=>ST.showDone || !s.ln2Done || ST.placed.some(p=>p.src.logId===s.logId));
-  const placedKeys=new Set(ST.placed.map(p=>p.key));
-  const srcHTML = src.length ? src.map(s=>{
+  const src=stSorted(stSources().filter(s=>ST.showDone || !s.ln2Done || ST.placed.some(p=>p.src.logId===s.logId)));
+  { const live=new Set(src.flatMap(x=>stLeft(x.s))); ST.picks=ST.picks.filter(k=>live.has(k)); }
+  let lastHd='';
+  const srcHTML = src.length ? src.map(({s,k:kd,full})=>{
+    const hdT=full?'다 넣음':kd.n, hd=hdT!==lastHd?`<div class="src-kind">${escHtml(hdT)}</div>`:''; lastHd=hdT;
     const col=stColor(s);
     const vials=Array.from({length:s.vials},(_,i)=>{ const k=stVialKey(s,i), pl=ST.placed.find(p=>p.key===k);
-      return `<span class="vial${pl?' used':''}${ST.pick===k?' picked':''}" draggable="${pl?'false':'true'}" data-key="${k}" title="${pl?escHtml(pl.where):'끌어서 박스 빈 칸에 놓기 (또는 눌러서 고른 뒤 칸 누르기)'}">${vialSVG(col)}</span>`; }).join('');
-    return `<div class="src-card${s.ln2Done?' done':''}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><div class="vials">${vials}</div></div>`;
+      return `<span class="vial${pl?' used':''}${ST.picks.includes(k)?' picked':''}" data-key="${k}" title="${pl?escHtml(pl.where):'끌어서 빈 칸에 놓기. 꾹 누르면 남은 것 전부'}">${vialSVG(col)}</span>`; }).join('');
+    return `${hd}<div class="src-card${full?' done':''}" data-log="${escHtml(s.logId)}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><div class="vials">${vials}</div></div>`;
   }).join('') : `<div class="empty small">Stock 기록 없음</div>`;
 
   const sheets=[...new Set(STATE.allBoxes.map(b=>b.sheet))];
@@ -17383,12 +17406,17 @@ function renderStockPanel(){
     grid+='</div>';
   }
   const groups=stGroups();
-  const formHTML = groups.length ? groups.map(g=>{
+  const ciCard=g=>{
     const f=stForm(g);
     const inp=(k,label,ta)=>`<label class="ci-f${ta?' wide':''}"><span>${label}</span>${ta?`<textarea data-g="${g.key}" data-k="${k}" rows="3">${escHtml(f[k]||'')}</textarea>`:`<input data-g="${g.key}" data-k="${k}" value="${escHtml(f[k]||'')}">`}</label>`;
     return `<div class="ci-card"><div class="ci-hd"><b>${escHtml(g.src.name)}</b> → ${escHtml(boxLabel(g.code))} · ${escHtml(g.posText)} (${g.items.length} vial)</div>
       <div class="ci-grid">${inp('star','STAR_ID (Cell name) · 박스 칸에도 이 글자',true)}${inp('full','Full name')}${inp('date','Date (YYYY-MM-DD)')}${inp('passage','Passage')}${inp('from','from')}${inp('cat','Catalog number (From)')}${inp('info','Information',true)}${inp('loc','위치',true)}${inp('who','stock한 사람')}${inp('used','사용날짜')}${inp('note','비고')}</div></div>`;
-  }).join('') : `<div class="empty small">없음</div>`;
+  };
+  const byBox=new Map(); groups.forEach(g=>{ const k=g.sheet+'|'+g.code; if(!byBox.has(k)) byBox.set(k,[]); byBox.get(k).push(g); });
+  const curBox=ST.sel.sheet+'|'+ST.sel.code;
+  const boxOrd=[...byBox.keys()].sort((a,b)=>(b===curBox)-(a===curBox)||a.localeCompare(b));
+  const formHTML = groups.length ? boxOrd.map(k=>{ const gs=byBox.get(k), open=ST.ciOpen[k]!=null?ST.ciOpen[k]:k===curBox;
+    return `<details class="ci-box" data-bk="${escHtml(k)}"${open?' open':''}><summary><b>${escHtml(gs[0].title||gs[0].code)}</b> <small>${escHtml(boxLabel(gs[0].code))}, ${gs.length}줄, ${gs.reduce((n,g)=>n+g.items.length,0)} vial</small></summary>${gs.map(ciCard).join('')}</details>`; }).join('') : `<div class="empty small">없음</div>`;
 
   el.innerHTML=`<div class="st-top">
       <label>내 이니셜 <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="YJ" style="width:70px;"></label>
@@ -17397,6 +17425,7 @@ function renderStockPanel(){
     </div>
     <div class="st-layout">
       <aside class="st-src"><div class="fs-head"><h4>넣을 바이알</h4><label class="st-chk"><input type="checkbox" id="stShowDone" ${ST.showDone?'checked':''}> 넣은 것도</label></div>
+        <div class="src-tip">꾹 누르면 그 stock 전부 집힘</div>
         ${srcHTML}
         <button class="btn" id="stAddCustom" type="button" style="width:100%;margin-top:8px;">+ 앱에 없는 바이알 직접 추가</button>
       </aside>
@@ -17415,15 +17444,8 @@ function renderStockPanel(){
   el.querySelector('#stMy').onclick=()=>{ try{ parent.cclLn2.setMyLine(ST.sel.sheet===myLine?'':ST.sel.sheet); }catch(err){} renderStockPanel(); };
   el.querySelector('#stSheet').onchange=e=>{ ST.sel.sheet=e.target.value; ST.sel.code=''; renderStockPanel(); };
   el.querySelectorAll('.st-bx').forEach(x=>x.onclick=()=>{ ST.sel.code=x.dataset.code; renderStockPanel(); });
-  el.querySelectorAll('.vial[draggable=true]').forEach(v=>{
-    v.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',v.dataset.key); e.dataTransfer.effectAllowed='move'; });
-    v.addEventListener('click',()=>{ ST.pick = ST.pick===v.dataset.key?null:v.dataset.key; renderStockPanel(); });
-  });
-  el.querySelectorAll('.sc.sc-e').forEach(c=>{
-    c.addEventListener('dragover',e=>{ e.preventDefault(); c.classList.add('over'); });
-    c.addEventListener('dragleave',()=>c.classList.remove('over'));
-    c.addEventListener('drop',e=>{ e.preventDefault(); stPlace(e.dataTransfer.getData('text/plain'), +c.dataset.r, +c.dataset.c); });
-  });
+  stSrcEvents(el, b);
+  el.querySelectorAll('.ci-box').forEach(d=>d.querySelector('summary').onclick=()=>{ ST.ciOpen[d.dataset.bk]=!d.open; });
   stGridEvents(el, b);
   stToolEvents(el);
   el.querySelectorAll('.ci-grid [data-g]').forEach(i=>i.oninput=e=>{ const f=ST.forms[i.dataset.g]; f[i.dataset.k]=e.target.value; f['_'+i.dataset.k+'Edited']=true;
@@ -17437,21 +17459,71 @@ function renderStockPanel(){
     renderStockPanel();
   };
   const dl=el.querySelector('#stDl'); if(dl) dl.onclick=stDownload;
+  if(q0('.st-src')) q0('.st-src').scrollTop=keep.src; if(q0('.st-grid')) q0('.st-grid').scrollLeft=keep.grid;
+  if(window.scrollY!==keep.y) window.scrollTo(0,keep.y);
 }
-function stPlace(key,rowIdx,col){
-  if(!key) return;
-  const b=stBox(); if(!b) return;
-  if(ST.placed.some(p=>p.key===key)) return;
-  if(stCell(b,rowIdx,col).kind!=='empty') return;
-  const [logId,i]=key.split('#'); const src=stSources().find(s=>s.logId===logId); if(!src) return;
-  const gkey=logId+'@'+b.sheet+'@'+b.box_code;
-  const f=ST.forms[gkey];
-  const text=f&&f.star?f.star:stCellText(src);
+// (r,c)부터 오른쪽 → 아래로 빈 칸 n개
+function stFreeFrom(b,r,c,n){
+  const out=[], nc=b.ncols||9;
+  for(let i=r*nc+c-1; i<b.rowLabels.length*nc && out.length<n; i++){ const rr=Math.floor(i/nc), cc=i%nc+1; if(stValid(b,rr,cc) && stCell(b,rr,cc).kind==='empty') out.push([rr,cc]); }
+  return out;
+}
+function stPlace(keys,rowIdx,col){
+  const b=stBox(); if(!b || !stValid(b,rowIdx,col) || stCell(b,rowIdx,col).kind!=='empty') return;
+  const used=new Set(ST.placed.map(p=>p.key)), srcs=stSources();
+  keys=[].concat(keys).filter(k=>k && !used.has(k) && srcs.some(s=>s.logId===k.slice(0,k.lastIndexOf('#')))); if(!keys.length) return;
+  const cells=stFreeFrom(b,rowIdx,col,keys.length);
   stPush();
-  ST.placed.push({id:'p'+Date.now()+Math.random().toString(36).slice(2,6), key, src, sheet:b.sheet, code:b.box_code, title:b.title, rowIdx, col,
-    rowLabel:b.rowLabels[rowIdx], r:b.rowRows[rowIdx], c:b.c0+col-1, text, gkey, where:`${boxLabel(b.box_code)} ${b.rowLabels[rowIdx]}-${col}`});
-  ST.pick=null;
+  cells.forEach(([r,c],i)=>{
+    const key=keys[i], logId=key.slice(0,key.lastIndexOf('#')), src=srcs.find(s=>s.logId===logId), gkey=logId+'@'+b.sheet+'@'+b.box_code, f=ST.forms[gkey];
+    ST.placed.push(Object.assign({id:'p'+Date.now()+Math.random().toString(36).slice(2,6), key, src, text:f&&f.star?f.star:stCellText(src), gkey}, stPosOf(b,r,c)));
+  });
+  // 남은 것은 계속 집고 있음: 한 개씩 넣을 때는 같은 stock의 다음 바이알, 자리가 모자라면 못 넣은 것
+  const last=keys[cells.length-1], src=srcs.find(s=>s.logId===last.slice(0,last.lastIndexOf('#')));
+  ST.picks = keys.length>cells.length ? keys.slice(cells.length) : keys.length===1 ? stLeft(src).slice(0,1) : [];
+  ST.sel2.clear();
   renderStockPanel();
+}
+// 넣을 바이알 집기: 끌면 1개, 꾹 누르면(0.35초) 그 stock의 남은 것 전부, 그냥 누르면 고르기
+function stSrcEvents(el, b){
+  const box=el.querySelector('.st-src'), grid=el.querySelector('.st-grid'); if(!box) return;
+  let d=null;
+  const cellAt=(x,y)=>{ const n=document.elementFromPoint(x,y), c=n&&n.closest&&n.closest('.st-grid [data-r]'); return c&&grid&&grid.contains(c)?c:null; };
+  const clear=()=>grid&&grid.querySelectorAll('.tgt,.bad').forEach(x=>x.classList.remove('tgt','bad'));
+  const mark=()=>box.querySelectorAll('.vial').forEach(v=>v.classList.toggle('picked', d.keys.includes(v.dataset.key)));
+  const ghost=e=>{ if(!d.g){ d.g=document.createElement('div'); d.g.className='vial-ghost'; document.body.appendChild(d.g); }
+    d.g.innerHTML=vialSVG(stColor())+(d.keys.length>1?`<b>${d.keys.length}</b>`:''); d.g.style.left=e.clientX+'px'; d.g.style.top=e.clientY+'px'; };
+  const stop=()=>{ clearTimeout(d.tm); if(d.g) d.g.remove(); clear(); d=null; ST.drag=false; };
+  box.addEventListener('contextmenu',e=>{ if(e.target.closest('.vial')) e.preventDefault(); });
+  box.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || d) return;
+    const v=e.target.closest('.vial'); if(!v || v.classList.contains('used')) return;
+    e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if(!v.isConnected) return;   // 고치던 칸이 저장되면서 다시 그려진 경우
+    const key=v.dataset.key;
+    d={key, keys:ST.picks.includes(key)?ST.picks.slice():[key], sx:e.clientX, sy:e.clientY, moved:false, all:false}; ST.drag=true;
+    const at={clientX:e.clientX, clientY:e.clientY};
+    d.tm=setTimeout(()=>{ if(!d||d.moved) return; const s=stSources().find(x=>x.logId===key.slice(0,key.lastIndexOf('#'))); if(!s) return;
+      d.all=true; d.keys=stLeft(s); mark(); ghost(at); if(navigator.vibrate) try{ navigator.vibrate(15); }catch(err){} },350);
+    try{ box.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!d) return;
+    if(!d.moved && Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6) return;
+    if(!d.moved){ d.moved=true; clearTimeout(d.tm); mark(); }
+    ghost(e); clear();
+    if(e.clientY<36) window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-36) window.scrollBy(0,14);
+    const c=cellAt(e.clientX,e.clientY); if(!c||!b) return;
+    if(stCell(b,+c.dataset.r,+c.dataset.c).kind!=='empty'){ c.classList.add('bad'); return; }
+    stFreeFrom(b,+c.dataset.r,+c.dataset.c,d.keys.length).forEach(([r,cc])=>{ const x=grid.querySelector(`[data-r="${r}"][data-c="${cc}"]`); if(x) x.classList.add('tgt'); });
+  });
+  box.addEventListener('pointerup',e=>{
+    if(!d) return; const o=d, c=o.moved?cellAt(e.clientX,e.clientY):null; stop(); ST.late=false;
+    if(o.moved){ if(c){ const n=ST.placed.length; stPlace(o.keys, +c.dataset.r, +c.dataset.c); if(ST.placed.length===n) renderStockPanel(); else if(o.keys.length===1){ ST.picks=[]; renderStockPanel(); } } else { ST.picks=o.all||o.keys.length>1?o.keys:[]; renderStockPanel(); } return; }
+    ST.picks = o.all ? o.keys : (ST.picks.length===1&&ST.picks[0]===o.key) ? [] : [o.key];
+    ST.sel2.clear(); renderStockPanel();
+  });
+  box.addEventListener('pointercancel',()=>{ if(d){ stop(); ST.late=false; renderStockPanel(); } });
 }
 /* ---- 박스 안 바이알 고치기: 원래 있던 칸도 끌어서 옮기기 · 여러 칸 한꺼번에 · 해동해서 빼기 · 글자 고치기 · 되돌리기 ----
    ST.ed[칸 키] = {text, from(원래 칸 키), thaw:{text,origin,date}}  · 키 = 시트|박스|행번호|열번호
@@ -17633,8 +17705,8 @@ function stToolHTML(){
   return `<div class="st-tool">
     <button type="button" class="btn st-ic" id="stUndo" ${ST.hist.length?'':'disabled'} title="되돌리기 (Ctrl+Z)">↶</button><button type="button" class="btn st-ic" id="stRedo" ${ST.fut.length?'':'disabled'} title="다시 (Ctrl+Y)">↷</button>
     ${n?`<span class="st-seln">고른 칸 <b>${n}</b>개</span>
-      <button type="button" class="btn" id="stThaw">해동 · 빼기</button>
-      <button type="button" class="btn" id="stThawLine">해동 · 새 라인 등록</button>
+      <button type="button" class="btn" id="stThaw">${cells.every(x=>x.kind==='new')?'목록으로 돌려놓기':'해동 · 빼기'}</button>
+      ${cells.every(x=>x.kind==='new')?'':'<button type="button" class="btn" id="stThawLine">해동 · 새 라인 등록</button>'}
       <button type="button" class="btn" id="stSelClr">고르기 풀기</button>
       <small class="st-tip">다른 박스: 그 박스 열고 빈 칸</small>`:``}
     ${one?`<div class="st-edtxt"><span>${escHtml(stWhere(one.k))} 글자</span><textarea id="stEdTxt" rows="3">${escHtml(one.text)}</textarea></div>`:''}
@@ -17702,15 +17774,19 @@ function stGridEvents(el, b){
     if(!d.moved){
       const x=d.x;
       if(x.kind==='empty'){
-        if(ST.pick) return stPlace(ST.pick, x.r, x.c);
+        if(ST.picks.length) return stPlace(ST.picks, x.r, x.c);
         const sel=stSelCells();
         if(sel.length){ const msg=stMoveTo(sel, b, x.r, x.c); if(msg) alert(msg); renderStockPanel(); }
         return;
       }
-      if(ST.sel2.has(x.k)) ST.sel2.delete(x.k); else ST.sel2.add(x.k);
+      ST.picks=[]; if(ST.sel2.has(x.k)) ST.sel2.delete(x.k); else ST.sel2.add(x.k);
       return renderStockPanel();
     }
-    if(!h) return;
+    if(!h){   // 방금 넣은 바이알을 왼쪽 목록에 놓으면 목록으로 돌려놓기
+      const o=document.elementFromPoint(e.clientX,e.clientY);
+      if(d.mode==='move' && o && o.closest && o.closest('.st-src') && d.cells.every(x=>x.kind==='new')){ const ids=new Set(d.cells.map(x=>x.pl.id)); stPush(); ST.placed=ST.placed.filter(p=>!ids.has(p.id)); ST.sel2.clear(); renderStockPanel(); }
+      return;
+    }
     if(d.mode==='rub'){
       const r0=Math.min(d.start.r,h.r), r1=Math.max(d.start.r,h.r), c0=Math.min(d.start.c,h.c), c1=Math.max(d.start.c,h.c);
       for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){ const x=stCell(b,r,c); if(x.kind!=='empty') ST.sel2.add(x.k); }
@@ -17730,7 +17806,7 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey) && k==='z' && !e.shiftKey){ e.preventDefault(); stUndo(); }
   else if((e.ctrlKey||e.metaKey) && (k==='y' || (k==='z'&&e.shiftKey))){ e.preventDefault(); stRedo(); }
-  else if(k==='escape' && ST.sel2.size){ ST.sel2.clear(); renderStockPanel(); }
+  else if(k==='escape' && (ST.sel2.size||ST.picks.length)){ ST.sel2.clear(); ST.picks=[]; renderStockPanel(); }
 });
 
 /* ---- 고른 바이알의 Cell information 줄: 이름으로 찾아 띄우고 바로 고치기 (내려받을 때 엑셀에) ---- */
@@ -17775,10 +17851,7 @@ function stGroups(){
   ST.placed.forEach(p=>{ (m[p.gkey]=m[p.gkey]||{key:p.gkey, src:p.src, sheet:p.sheet, code:p.code, title:p.title, items:[]}).items.push(p); });
   return Object.values(m).map(g=>{
     g.items.sort((a,b)=>a.rowIdx-b.rowIdx||a.col-b.col);
-    // 같은 행에 이어진 칸은 B-4~B-6 으로
-    const parts=[]; let run=null;
-    g.items.forEach(p=>{ if(run && run.row===p.rowLabel && p.col===run.end+1){ run.end=p.col; } else { run={row:p.rowLabel,start:p.col,end:p.col}; parts.push(run); } });
-    g.posText=parts.map(r=>r.start===r.end?`${r.row}-${r.start}`:`${r.row}-${r.start}~${r.row}-${r.end}`).join(', ');
+    g.posText=g.items.map(p=>`${p.rowLabel}-${p.col}`).join(', ');   // 하나씩 적어야 해동할 때 위치 칸에서 뺄 수 있음
     return g;
   });
 }
@@ -17794,6 +17867,16 @@ function stGuessFull(typeTok){
   for(const k of keys){ if(!k) continue; const v=stGuess('Full name', t=>t.toLowerCase().replace(/_/g,' ').includes(k)); if(v) return v; }
   return '';
 }
+// Catalog: 같은 환자 줄 중 Tumor / Adj(N)이 맞는 줄. 없으면 같은 환자 줄에서 끝만 바꿈
+function stGuessCat(s){
+  const pid=String(s.patientId||''); if(!pid) return '';
+  const own=t=>new RegExp('^'+pid.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\d)','i').test(t.trim());
+  if(!/^HCC\d+$/i.test(pid)) return stGuess('Catalog number (From)', own);
+  const kd=stKind(s).n, adj=kd==='PF'||kd==='PHH-org'||kd==='Chol-org'||/adj/i.test(s.type||''), end=adj?/adj\s*\(n\)\s*$/i:/tumor(\s+[A-Z])?\s*$/i;
+  const v=stGuess('Catalog number (From)', (t,r)=>own(t)&&end.test(String(r['Catalog number (From)']||''))); if(v) return v;
+  const any=stGuess('Catalog number (From)', own), m=any.match(new RegExp('^[\\s\\S]*?'+pid,'i'));
+  return m?m[0]+(adj?' ADJ(N)':' Tumor'):any;
+}
 function stForm(g){
   const s=g.src, f=ST.forms[g.key]=ST.forms[g.key]||{};
   const n=g.items.length;
@@ -17802,15 +17885,17 @@ function stForm(g){
   const typeTok=String(s.type||'').toLowerCase();
   const auto={
     star: stCellText(s),
-    full: stGuessFull(typeTok),
+    full: stGuessFull(typeTok).replace(/HCC\d+/g, m=>/^HCC\d+$/i.test(s.patientId||'')?s.patientId:m),   // 다른 환자 줄에서 가져온 번호는 이 환자로
     date: s.date||'',
     passage: s.passage!==''&&s.passage!=null ? 'p'+s.passage : '',
     from: '',
-    cat: s.patientId? stGuess('Catalog number (From)', t=>t.toLowerCase().startsWith(String(s.patientId).toLowerCase())) : '',
+    cat: stGuessCat(s),
     info: `Total: ${n} vial${n===1?'':'s'}`,
-    loc: `${tankLineText(g.sheet)}-${letter}\n${box.title||''}\n${g.posText} (${n} vial${n>1?'s':''})`,
+    loc: `${tankLineText(g.sheet)}-${letter}\n${box.title||''}\n${g.posText} (${n} vial)`,
     who: stInitials(), used:'', note:'',
   };
+  if(f._infoEdited && f._n!==n) f.info=String(f.info||'').replace(/^Total: \d+ vials?/, auto.info);   // 글을 덧붙인 뒤에 vial을 더 넣어도 수는 맞게
+  f._n=n;
   Object.keys(auto).forEach(k=>{ if(!f['_'+k+'Edited']) f[k]=auto[k]; });
   // 박스 칸 글자 = STAR_ID
   g.items.forEach(p=>p.text=f.star);
@@ -17909,9 +17994,12 @@ async function buildPatched(){
     });
     // 직접 고친 칸 (해동 · 이동으로 자동으로 바뀐 값보다 나중에, 그 값을 덮어씀)
     Object.entries(ST.ciEd||{}).forEach(([r,ed])=>Object.entries(ed).forEach(([f,v])=>{ if(cols[f]!=null) xml=setCellInXml(xml, +r, cols[f], v); }));
-    const rows=[...xml.matchAll(/<row r="(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)];
-    const last=rows[rows.length-1]; let rn=last?+last[1]:1;
-    const rowAttr=(last?last[2]:'').replace(/\s*spans="[^"]*"/,'');
+    // 서식만 남은 빈 행이 엑셀 마지막 행(1048576)에 있으면 새 줄이 시트 밖에 적혀 사라짐 → 글자가 있는 마지막 줄 다음에 적고 그 뒤 빈 행은 지움
+    const all=[...xml.matchAll(/<row r="(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)], has=r=>/<v>|<is>/.test(r[3]||'');
+    let li=all.length-1; while(li>=0 && !has(all[li])) li--;
+    const rows=all.slice(0,li+1), last=rows[li]; let rn=last?+last[1]:1;
+    if(stGroups().length) all.slice(li+1).forEach(r=>{ xml=xml.replace(r[0],''); });
+    const rowAttr=(last?last[2]:'').replace(/\s*(spans|hidden)="[^"]*"/g,'');
     const styleOf={};   // 열마다 최근 줄의 서식
     rows.slice(-40).forEach(r=>{ for(const cm of (r[3]||'').matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>)/g)){ const s=(cm[2].match(/\ss="(\d+)"/)||[])[1]; if(s!=null) styleOf[cm[1]]=s; } });
     const order=['star','full','date','passage','from','cat','info','loc','who','used','note'];
@@ -17924,10 +18012,20 @@ async function buildPatched(){
         return cellXml(ref, styleOf[cl], v); }).join('')+`</row>`;
     });
     xml=xml.replace('</sheetData>', add+'</sheetData>');
-    xml=xml.replace(/<dimension ref="([A-Z]+\d+):([A-Z]+)(\d+)"\s*\/>/, (a,s,c,r)=>`<dimension ref="${s}:${c}${Math.max(+r,rn)}"/>`);
+    xml=xml.replace(/<dimension ref="([A-Z]+\d+):([A-Z]+)(\d+)"\s*\/>/, (a,s,c,r)=>`<dimension ref="${s}:${c}${add?rn:Math.max(+r,rn)}"/>`);
     zip.file(path, xml);
   }
   return await zip.generateAsync({type:'uint8array', compression:'DEFLATE', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// 내려받기 전에 만든 엑셀을 다시 읽어, 넣은 바이알이 박스 칸과 Cell information에 다 있는지 확인
+function stVerify(out){
+  const wb=XLSX.read(out,{type:'array'}), bad=[], nz=v=>String(v==null?'':v).replace(/\r/g,'').trim();
+  ST.placed.forEach(p=>{ const c=(wb.Sheets[p.sheet]||{})[XLSX.utils.encode_cell({r:p.r,c:p.c})]; if(!c || nz(c.v)!==nz(p.text)) bad.push('박스 칸: '+p.where); });
+  const cn=wb.SheetNames.find(n=>n.trim().toLowerCase()==='cell information');
+  if(cn){ const ws=wb.Sheets[cn], seen={};
+    Object.keys(ws).forEach(k=>{ const m=k.match(/^A(\d+)$/); if(m && +m[1]<=1048576){ const v=nz(ws[k].v), l=nz((ws['H'+m[1]]||{}).v); seen[v+'@'+l]=1; } });
+    stGroups().forEach(g=>{ const f=stForm(g); if(!seen[nz(f.star)+'@'+nz(f.loc)]) bad.push('Cell information: '+String(f.star).split('\n').join(' ')); }); }
+  return bad;
 }
 async function stDownload(){
   if(!stInitials()){ const v=(prompt('내 이니셜 (파일 이름 끝에 붙어요, 예: YJ)','')||'').trim(); if(!v) return; try{ parent.cclLn2.setInitials(v); }catch(err){} }
@@ -17935,10 +18033,12 @@ async function stDownload(){
   try{
     const name=stNewFileName();
     const out=await buildPatched();
+    const bad=stVerify(out);
+    if(bad.length){ alert('엑셀에 안 들어간 것이 있어서 내려받지 않았어요. 넣은 바이알은 화면에 그대로 있어요.\n\n'+bad.slice(0,8).join('\n')); return; }
     downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name);
     const used=[...new Map(ST.placed.filter(p=>!p.src.custom).map(p=>[p.src.logId,p.src])).values()];
     used.forEach(s=>{ try{ parent.cclLn2.markDone(s.lineId, s.date); }catch(err){} });
-    ST.placed=[]; ST.forms={}; ST.custom=[]; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={};
+    ST.placed=[]; ST.forms={}; ST.custom=[]; ST.picks=[]; ST.ciOpen={}; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={};
     processBuffer(out, name);
     document.querySelector('.tab[data-tab="stock"]').click();
     alert(`${name} 내려받았어요.\n앱의 Stock 후처리에서 LN2 이동 · DB 업데이트도 체크했어요.`);
