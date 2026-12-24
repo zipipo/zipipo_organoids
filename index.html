@@ -4068,6 +4068,10 @@ function shotSetDefaultName(dateStr, count){
   return `${yy}.${mm}.${dd} ${wd}요일 순서 ${count}컷`;
 }
 const WD_KO=['일','월','화','수','목','금','토'];
+/* 공휴일 (우주항공청 월력요항, 2025~2027). 2028년 것은 발표되면 추가. 공휴일은 일요일처럼 빨강 */
+const HOL_KR={"2025-01-01":"1월 1일","2025-01-27":"임시공휴일","2025-01-28":"설날 전날","2025-01-29":"설날","2025-01-30":"설날 다음 날","2025-03-01":"3·1절","2025-03-03":"대체공휴일(3·1절)","2025-05-05":"어린이날·부처님 오신 날","2025-05-06":"대체공휴일(부처님 오신 날)","2025-06-03":"임시공휴일(대통령선거)","2025-06-06":"현충일","2025-08-15":"광복절","2025-10-03":"개천절","2025-10-05":"추석 전날","2025-10-06":"추석","2025-10-07":"추석 다음 날","2025-10-08":"대체공휴일(추석)","2025-10-09":"한글날","2025-12-25":"기독탄신일","2026-01-01":"1월 1일","2026-02-16":"설날 전날","2026-02-17":"설날","2026-02-18":"설날 다음 날","2026-03-01":"3·1절","2026-03-02":"대체공휴일(3·1절)","2026-05-01":"노동절","2026-05-05":"어린이날","2026-05-24":"부처님 오신 날","2026-05-25":"대체공휴일(부처님 오신 날)","2026-06-03":"전국동시지방선거","2026-06-06":"현충일","2026-07-17":"제헌절","2026-08-15":"광복절","2026-08-17":"대체공휴일(광복절)","2026-09-24":"추석 전날","2026-09-25":"추석","2026-09-26":"추석 다음 날","2026-10-03":"개천절","2026-10-05":"대체공휴일(개천절)","2026-10-09":"한글날","2026-12-25":"기독탄신일","2027-01-01":"1월 1일","2027-02-06":"설날 전날","2027-02-07":"설날","2027-02-08":"설날 다음 날","2027-02-09":"대체공휴일(설날)","2027-03-01":"3·1절","2027-05-01":"노동절","2027-05-03":"대체공휴일(노동절)","2027-05-05":"어린이날","2027-05-13":"부처님 오신 날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"대체공휴일(제헌절)","2027-08-15":"광복절","2027-08-16":"대체공휴일(광복절)","2027-09-14":"추석 전날","2027-09-15":"추석","2027-09-16":"추석 다음 날","2027-10-03":"개천절","2027-10-04":"대체공휴일(개천절)","2027-10-09":"한글날","2027-10-11":"대체공휴일(한글날)","2027-12-25":"기독탄신일","2027-12-27":"대체공휴일(기독탄신일)"};
+const dayCls=(ds,dow)=>HOL_KR[ds]||dow===0?' sun':dow===6?' sat':'';
+const holT=ds=>HOL_KR[ds]?` title="${HOL_KR[ds]}"`:'';
 // "2026-10-03" → "10월 3일(금)" (UTC로 읽혀 하루 밀리지 않게 현지 날짜로 직접 만든다)
 function dateKo(ds){
   const [y,m,d]=String(ds).split('-').map(Number);
@@ -4376,7 +4380,7 @@ function buildPlanStrip(){
     </div>`; };
   const cols=days.map(ds=>{ const d=new Date(ds+'T00:00'), dow=d.getDay();
     const ps=plans.filter(p=>!p.done&&(p.date===ds||(ds===t0&&p.date<t0))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdTs||0)-(b.createdTs||0));
-    return `<div class="pc-day${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}${ps.length?'':' pc-empty'}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
+    return `<div class="pc-day${ds===t0?' now':''}${dayCls(ds,dow)}${ps.length?'':' pc-empty'}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
       <div class="pc-h"><span>${ds===t0?'오늘':wd[dow]}</span><b>${d.getMonth()+1}/${d.getDate()}</b></div>
       <div class="pc-ls">${ps.map(item).join('')}<input class="pc-in" placeholder="+" onkeydown="planKey(event,this,'${ds}')" oncompositionend="if(this._pend){this._pend=0;setTimeout(()=>planAddText('${ds}',this,1),0);}" onblur="planAddText('${ds}',this)"></div>
     </div>`; }).join('');
@@ -10658,7 +10662,7 @@ function renderDiary(){
         .concat(pl.map(p=>`<span class="dy-it plan"><i></i>${esc(planLabel(p))}</span>`));
       const stk=rows.slice(0,3).join('')+(rows.length>3?`<span class="dy-more">+${rows.length-3}</span>`:'');
       const dots=items.slice(0,6).map(it=>`<i style="background:${it.c}"></i>`).join('');
-      return `<div class="dy-d${c.getMonth()!==m?' out':''}${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}" onclick="dyOpenWeek('${ds}')" title="${esc(recs.map(lg=>{const l=lineOf(lg.lineId); return (l?lineTag(l):'')+' '+lg.action;}).join('\n'))}">
+      return `<div class="dy-d${c.getMonth()!==m?' out':''}${ds===t0?' now':''}${dayCls(ds,dow)}" onclick="dyOpenWeek('${ds}')" title="${esc(recs.map(lg=>{const l=lineOf(lg.lineId); return (l?lineTag(l):'')+' '+lg.action;}).join('\n'))}">
         <span class="dy-n">${c.getDate()}</span><div class="dy-stk">${stk}</div><div class="dy-dots">${dots}</div></div>`;
     }).join('');
     el.innerHTML=`<div class="dy">${head(mon[m],y+'년 '+(m+1)+'월')}
@@ -10684,7 +10688,7 @@ function renderDiary(){
       // 실험 기록: 이름 굵게 · 라인 · 주요 칸 값 (누르면 고치기)
       const ex=expOnDay(ds).map(e=>{ const sub=[expLineNames(e).join(' · '),expShort(e)].filter(Boolean).join(' / ');
         return `<div class="dy-rec exp" onclick="expOpen('${e.id}')" title="${esc([e.name,...(e.fields||[]).filter(f=>f.v).map(f=>f.k+': '+f.v),e.memo||''].filter(Boolean).join('\n'))}"><i class="dot" style="background:${dyExpColor(e)}"></i><b>${esc(e.name)}</b><small>${esc(sub)}</small></div>`; }).join('');
-      return `<div class="dy-wd${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}"><h4><span>${c.getMonth()+1}/${c.getDate()}</span><small>${wd[i]}</small><button class="dy-add" onclick="expOpen('','${ds}')" title="이 날 실험 기록 추가">+</button></h4>${ex+rows+pl||(ds<t0?'<div class="dy-empty">쉬는 날</div>':ds===t0?'<div class="dy-empty">아직 기록 없음</div>':'')}</div>`;
+      return `<div class="dy-wd${ds===t0?' now':''}${dayCls(ds,dow)}"><h4><span${holT(ds)}>${c.getMonth()+1}/${c.getDate()}</span><small>${wd[i]}</small><button class="dy-add" onclick="expOpen('','${ds}')" title="이 날 실험 기록 추가">+</button></h4>${ex+rows+pl||(ds<t0?'<div class="dy-empty">쉬는 날</div>':ds===t0?'<div class="dy-empty">아직 기록 없음</div>':'')}</div>`;
     };
     const from=ymdLocal(days[0]), to=ymdLocal(days[6]), st=_twStats(from,to);
     const typeCnt={}; st.ls.forEach(lg=>{ const l=lineOf(lg.lineId); if(l) typeCnt[l.type]=(typeCnt[l.type]||0)+1; });
