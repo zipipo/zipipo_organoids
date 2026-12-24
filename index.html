@@ -9192,6 +9192,11 @@ function pptPlanAuto(files,th,ctxFiles){
     pages.push(...pptNumber(gp,g));
   });
   pages.forEach(p=>{ if(extraG.has(p.baseG||p.grp)) p.hasExtra=1; });
+  // 2026-12-24 유진: 「조건 없음」 장은 날짜 순서로 — 그 사진 날짜가 실험 표보다 앞이면 실험 맨 앞에
+  const pMin=ps=>ps.flatMap(pptPageFiles).map(f=>pptParse(f.name).date||'').filter(Boolean).sort()[0]||'';
+  Object.values(freeG).forEach(({base})=>{ const fp=pages.filter(p=>p.rareName==='조건 없음'&&p.baseG===base); if(!fp.length) return;
+    const mp=pages.filter(p=>!p.rareName&&(p.baseG||p.grp)===base); if(!mp.length||pMin(fp)>pMin(mp)) return;
+    fp.forEach(p=>pages.splice(pages.indexOf(p),1)); pages.splice(pages.indexOf(mp[0]),0,...fp); });
   pptMergePts=[];
   return pages;
 }
