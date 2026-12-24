@@ -1377,7 +1377,8 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .md-pw{display:flex;align-items:center;gap:5px;margin:0;font-size:.76rem;color:var(--sub);}
 .md-pw input{width:52px;height:30px;}
 .md-del{margin-left:auto;color:var(--due);}
-.md-types-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px;}
+.md-dnm{display:block;color:var(--sub);font-size:.82em;font-weight:500;line-height:1.2;white-space:normal;}
+  .md-types-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px;}
 .md-types-pick small{font-size:.72rem;color:var(--sub);margin-right:4px;}
 .md-chip{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:.74rem;padding:3px 9px;border:1px solid var(--bd);border-radius:99px;cursor:pointer;}
 .md-chip input{display:none;}
@@ -13661,10 +13662,16 @@ const mdYmd=()=>ymdLocal(new Date());
 const mdDays=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000);
 const mdAddDays=(d,n)=>{ const x=new Date(d); x.setDate(x.getDate()+n); return ymdLocal(x); };
 const mdFmt=v=>String(Math.round((+v||0)*100)/100);
-function mdOfType(type){ return mediaDefs.find(d=>(d.types||[]).includes(type))||null; }
+// 12-24 유진: 같은 종류라도 샘플 세부명(for CM test 등)마다 다른 배지를 쓸 수 있게. 「종류 · 세부명」을 고르면 그 종류만 고른 것보다 먼저
+const MD_SEP=' · ';
+const mdLineKey=l=>l.detail&&String(l.detail).trim()?l.type+MD_SEP+String(l.detail).trim():l.type;
+const mdKeyBase=k=>String(k).split(MD_SEP)[0];
+function mdOfLine(l){ if(!l||!l.type) return null; const k=mdLineKey(l);
+  let def=k!==l.type&&mediaDefs.find(d=>(d.types||[]).includes(k)); if(def) return {def,key:k};
+  def=mediaDefs.find(d=>(d.types||[]).includes(l.type)); return def?{def,key:l.type}:null; }
 function mdVol(def,type,plate,kind){
-  const rows=def.rows||[], k=kind==='ma'?'ma':'mc';
-  const tries=[[type,plate],['*',plate],[type,'*'],['*','*']];
+  const rows=def.rows||[], k=kind==='ma'?'ma':'mc', base=mdKeyBase(type);
+  const tries=base!==type?[[type,plate],[base,plate],['*',plate],[type,'*'],[base,'*'],['*','*']]:[[type,plate],['*',plate],[type,'*'],['*','*']];
   for(const [t,p] of tries){ const r=rows.find(r=>r.type===t&&r.plate===p&&r[k]!==''&&r[k]!=null&&!isNaN(parseFloat(r[k]))); if(r) return parseFloat(r[k]); }
   return null;
 }
@@ -13679,10 +13686,10 @@ function mdKind(a){
 function mdLogUse(lg){
   const kind=mdKind(lg.action); if(!kind) return null;
   const line=lines.find(l=>l.id===lg.lineId); if(!line) return null;
-  const def=mdOfType(line.type); if(!def) return null;
+  const mo=mdOfLine(line); if(!mo) return null; const def=mo.def;
   const wells=parseInt(lg.finalWells)||wellAt(line,lg.date)||0;
   const plate=lg.plate||plateAt(line,lg.date)||'';
-  const v=mdVol(def,line.type,plate,kind);
+  const v=mdVol(def,mo.key,plate,kind);
   return {def,line,kind,wells,plate,v,ml:v==null?null:wells*v};
 }
 // 튜브별 남은 양 계산
@@ -13721,10 +13728,10 @@ function mdCalc(){
   const st=mdState(), out=[];
   mediaDefs.forEach(def=>{
     const rows=[], miss=[];
-    lines.filter(l=>!l.isCompleted&&(def.types||[]).includes(l.type)).forEach(l=>{
-      const w=parseInt(latestWell(l))||0, plate=latestPlate(l)||'';
-      const v=mdVol(def,l.type,plate,'mc');
-      if(v==null) miss.push({l,plate,w}); else rows.push({l,plate,w,v,ml:w*v});
+    lines.filter(l=>!l.isCompleted&&(mdOfLine(l)||{}).def===def).forEach(l=>{
+      const w=parseInt(latestWell(l))||0, plate=latestPlate(l)||'', key=mdOfLine(l).key;
+      const v=mdVol(def,key,plate,'mc');
+      if(v==null) miss.push({l,plate,w,key}); else rows.push({l,plate,w,v,ml:w*v,key});
     });
     const per=rows.reduce((s,r)=>s+r.ml,0), pw=+def.perWeek||3, week=per*pw;
     const tubes=(st[def.id]||{tubes:[]}).tubes;
@@ -14150,7 +14157,9 @@ async function cntCopy(){ const t=cntText(window._cntLast||cntCompute(cntSt,cntP
 function renderMedia(){
   const el=document.getElementById('mediaContent'); if(!el) return;
   const calc=mdCalc(), now=mdYmd();
-  const types=[...new Set(lines.map(l=>l.type).filter(Boolean))].sort();
+  // 종류, 그 뒤에 그 종류의 「종류 · 세부명」 (세부명이 있는 라인만)
+  const types=[...new Set(lines.flatMap(l=>l.type?[l.type,mdLineKey(l)]:[]))].sort((a,b)=>mdKeyBase(a).localeCompare(mdKeyBase(b))||(a===mdKeyBase(a)?-1:b===mdKeyBase(b)?1:a.localeCompare(b)));
+  const tLab=t=>esc(t), tLab2=t=>t.includes(MD_SEP)?`${esc(mdKeyBase(t))}<small class="md-dnm">${esc(t.slice(mdKeyBase(t).length+MD_SEP.length))}</small>`:esc(t);
   const usedPlates=[...new Set(lines.filter(l=>!l.isCompleted).map(l=>latestPlate(l)).filter(Boolean))];
   const plates=[...new Set([...PLATE_TYPES,...usedPlates])];
   // 배지 설정 (카드 안에서 펼침 · 새 배지 칸에서도 같은 모양)
@@ -14164,8 +14173,8 @@ function renderMedia(){
         <label class="md-pw">1주일에 <input type="number" min="1" max="14" value="${+d.perWeek||3}" onchange="mdSetDef('${d.id}','perWeek',Math.max(1,parseInt(this.value)||3))"> 번 교체</label>
         ${draft?'':`<button class="link-btn md-del" onclick="mdDelDef('${d.id}')">배지 삭제</button>`}
       </div>
-      <div class="md-types-pick"><small>이 배지를 쓰는 종류</small>${types.map(t=>{ const on=(d.types||[]).includes(t), taken=!on&&others.has(t);
-        return `<label class="md-chip${on?' on':''}${taken?' taken':''}" title="${taken?'다른 배지에 이미 들어 있어요':''}"><input type="checkbox" ${on?'checked':''} ${taken?'disabled':''} onchange="mdToggleType('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},this.checked)">${esc(t)}</label>`; }).join('')||'<span class="nil">라인을 먼저 등록하세요</span>'}</div>
+      <div class="md-types-pick"><small>이 배지를 쓰는 종류 · 샘플 세부명</small>${types.map(t=>{ const on=(d.types||[]).includes(t), taken=!on&&others.has(t);
+        return `<label class="md-chip${on?' on':''}${taken?' taken':''}" title="${taken?'다른 배지에 이미 들어 있어요':''}"><input type="checkbox" ${on?'checked':''} ${taken?'disabled':''} onchange="mdToggleType('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},this.checked)">${tLab(t)}</label>`; }).join('')||'<span class="nil">라인을 먼저 등록하세요</span>'}</div>
       <div class="md-scroll"><table class="md-rows"><thead><tr><th>종류</th><th>Plate</th><th>교체 (ml/well)</th><th>Addition (ml/well)</th><th></th></tr></thead><tbody>
         ${(d.rows||[]).map((r,i)=>`<tr>
           <td><select onchange="mdSetRow('${d.id}',${i},'type',this.value)">${opt(d.types||[],r.type,'모든 종류')}</select></td>
@@ -14198,15 +14207,15 @@ function renderMedia(){
     // 12-09 유진: 「설정」 창 없이 카드 목록에서 바로 고침. 종류 × plate 줄마다 ml/well 칸 (그 조합 줄을 고치거나 새로 넣음)
     const others=new Set(mediaDefs.filter(o=>o.id!==d.id).flatMap(o=>o.types||[]));
     const free=types.filter(t=>!(d.types||[]).includes(t)&&!others.has(t));
-    const typeChips=(d.types||[]).map(t=>`<span class="md-tc">${esc(t)}<button onclick="mdToggleType('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},false)" title="이 배지에서 빼기">×</button></span>`).join('')
-      +(free.length?`<select class="md-tadd" onchange="if(this.value)mdToggleType('${d.id}',this.value,true)" title="이 배지를 쓰는 종류 더하기"><option value="">+ 종류</option>${free.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`:'');
-    const combos={}; [...c.rows,...c.miss].forEach(r=>{ const k=r.l.type+'\u0001'+(r.plate||''); const o=combos[k]||(combos[k]={type:r.l.type,plate:r.plate||'',n:0,w:0,names:[]}); o.n++; o.w+=r.w; o.names.push(lineTag(r.l)); });
+    const typeChips=(d.types||[]).map(t=>`<span class="md-tc">${tLab(t)}<button onclick="mdToggleType('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},false)" title="이 배지에서 빼기">×</button></span>`).join('')
+      +(free.length?`<select class="md-tadd" onchange="if(this.value)mdToggleType('${d.id}',this.value,true)" title="이 배지를 쓰는 종류 더하기"><option value="">+ 종류 · 세부명</option>${free.map(t=>`<option value="${esc(t)}">${t.includes(MD_SEP)?'　└ ':''}${esc(t)}</option>`).join('')}</select>`:'');
+    const combos={}; [...c.rows,...c.miss].forEach(r=>{ const k=r.key+'\u0001'+(r.plate||''); const o=combos[k]||(combos[k]={type:r.key,plate:r.plate||'',n:0,w:0,names:[]}); o.n++; o.w+=r.w; o.names.push(lineTag(r.l)); });
     const cl=Object.values(combos).sort((x,y)=>x.type.localeCompare(y.type)||x.plate.localeCompare(y.plate));
     const exact=(t,p,k)=>{ const r=(d.rows||[]).find(r=>r.type===t&&r.plate===p); return r&&r[k]!==''&&r[k]!=null?r[k]:''; };
     const used=new Set(cl.map(o=>o.type+'\u0001'+o.plate));
     const numIn=(t,p,k,ph)=>`<input type="number" min="0" step="0.05" value="${exact(t,p,k)}" placeholder="${ph==null?'-':mdFmt(ph)}" onchange="mdSetCombo('${d.id}',${JSON.stringify(t).replace(/"/g,'&quot;')},${JSON.stringify(p).replace(/"/g,'&quot;')},'${k}',this.value)">`;
     const comboRows=cl.map(o=>{ const v=mdVol(d,o.type,o.plate||'*','mc'), va=mdVol(d,o.type,o.plate||'*','ma');
-      return `<tr class="${v==null?'miss':''}" title="${esc(o.names.join(', '))}"><td>${esc(o.type)}</td><td>${esc((o.plate||'plate 없음').replace(/ plate$/i,''))}</td><td>${o.n}줄 · ${o.w}</td><td>${numIn(o.type,o.plate||'*','mc',v)}</td><td>${numIn(o.type,o.plate||'*','ma',va)}</td><td>${v==null?'<i>미설정</i>':`<b>${mdFmt(v*o.w)}</b>`}</td></tr>`; }).join('');
+      return `<tr class="${v==null?'miss':''}" title="${esc(o.names.join(', '))}"><td>${tLab2(o.type)}</td><td>${esc((o.plate||'plate 없음').replace(/ plate$/i,''))}</td><td>${o.n}줄 · ${o.w}</td><td>${numIn(o.type,o.plate||'*','mc',v)}</td><td>${numIn(o.type,o.plate||'*','ma',va)}</td><td>${v==null?'<i>미설정</i>':`<b>${mdFmt(v*o.w)}</b>`}</td></tr>`; }).join('');
     // 지금 라인에 안 걸리는 줄(모든 종류 · 모든 plate 같은 기본값, 예전 줄)도 여기서 고치고 지움
     const extra=(d.rows||[]).map((r,i)=>({r,i})).filter(({r})=>!used.has(r.type+'\u0001'+r.plate)).map(({r,i})=>`<tr class="md-ex"><td>${r.type==='*'?'모든 종류':esc(r.type)}</td><td>${r.plate==='*'?'모든 plate':esc(String(r.plate).replace(/ plate$/i,''))}</td><td></td>
       <td><input type="number" min="0" step="0.05" value="${r.mc??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'mc',this.value)"></td><td><input type="number" min="0" step="0.05" value="${r.ma??''}" placeholder="-" onchange="mdSetRow('${d.id}',${i},'ma',this.value)"></td>
@@ -14277,8 +14286,8 @@ function mdDelRow(id,i){ const d=mdDef(id); if(!d) return; d.rows.splice(i,1); s
 function mdFillRows(id){
   const d=mdDef(id); if(!d) return; if(!(d.types||[]).length) return toast('먼저 이 배지를 쓰는 종류를 골라 주세요.',{warn:true});
   let n=0;
-  lines.filter(l=>!l.isCompleted&&d.types.includes(l.type)).forEach(l=>{ const p=latestPlate(l)||'*';
-    if(!d.rows.some(r=>r.type===l.type&&r.plate===p)&&mdVol(d,l.type,p,'mc')==null){ d.rows.push({type:l.type,plate:p,mc:'',ma:''}); n++; } });
+  lines.filter(l=>!l.isCompleted&&(mdOfLine(l)||{}).def===d).forEach(l=>{ const p=latestPlate(l)||'*', k=mdOfLine(l).key;
+    if(!d.rows.some(r=>r.type===k&&r.plate===p)&&mdVol(d,k,p,'mc')==null){ d.rows.push({type:k,plate:p,mc:'',ma:''}); n++; } });
   saveMedia(); renderMedia(); toast(n?`양이 비어 있는 조합 ${n}개를 추가했어요. ml/well을 채워 주세요.`:'채울 조합이 없어요. 지금 라인은 모두 양이 정해져 있어요.');
 }
 function mdSz(b){ b.parentElement.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); const i=document.getElementById('mdAddMl'); if(i) i.value=b.dataset.sz; }
