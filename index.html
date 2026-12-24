@@ -786,13 +786,14 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .mc-none{background:var(--hov);color:var(--mut);}
 
 /* Stock 후처리 */
-.sc-row{display:flex;align-items:center;gap:14px;padding:8px 14px;border-top:1px solid var(--bd2);font-size:.8rem;flex-wrap:wrap;}
+.sc-row{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--bd2);font-size:.8rem;flex-wrap:nowrap;}   /* 한 줄로 (12-24 유진: 두 줄이라 뚱뚱함) */
+@media (max-width:560px){ .sc-row{flex-wrap:wrap;row-gap:6px;} }
 .panel-hd + .sc-row{border-top:none;}
-.sc-name{font-weight:600;}
-.sc-sub{color:var(--mut);font-size:.74rem;margin-right:auto;}
+.sc-name{font-weight:600;white-space:nowrap;}
+.sc-sub{color:var(--mut);font-size:.74rem;margin-right:auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;}
 .sc-warn{color:#B91C1C;font-weight:700;margin-left:4px;} .stk-in{display:flex;gap:5px;} .stk-in input{flex:1;min-width:0;} .stk-in select{width:auto;flex:0 0 auto;font-size:.78rem;padding-left:6px;padding-right:22px;}
-.sc-row .sc-memo{flex:0 1 220px;width:220px;min-width:120px;height:28px;font-size:.78rem;padding:0 8px;} .stk-memo{display:block;font-size:.68rem;color:var(--sub);line-height:1.25;}
-.sc-chk{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--ink);font-weight:500;cursor:pointer;margin:0;}
+.sc-row .sc-memo{flex:1 1 150px;width:auto;min-width:80px;max-width:220px;height:26px;font-size:.78rem;padding:0 8px;} .stk-memo{display:block;font-size:.68rem;color:var(--sub);line-height:1.25;}
+.sc-chk{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none;font-size:.78rem;color:var(--ink);font-weight:500;cursor:pointer;margin:0;}
 .sc-chk input{width:14px;height:14px;margin:0;}
 .sc-chk.done{color:var(--mut);text-decoration:line-through;}
 .sc-hd{cursor:pointer;user-select:none;} .sec-stock.fold > .panel-hd{border-bottom:none;}
@@ -4068,6 +4069,10 @@ function shotSetDefaultName(dateStr, count){
   return `${yy}.${mm}.${dd} ${wd}요일 순서 ${count}컷`;
 }
 const WD_KO=['일','월','화','수','목','금','토'];
+/* 공휴일 (우주항공청 월력요항, 2025~2027). 2028년 것은 발표되면 추가. 공휴일은 일요일처럼 빨강 */
+const HOL_KR={"2025-01-01":"1월 1일","2025-01-27":"임시공휴일","2025-01-28":"설날 전날","2025-01-29":"설날","2025-01-30":"설날 다음 날","2025-03-01":"3·1절","2025-03-03":"대체공휴일(3·1절)","2025-05-05":"어린이날·부처님 오신 날","2025-05-06":"대체공휴일(부처님 오신 날)","2025-06-03":"임시공휴일(대통령선거)","2025-06-06":"현충일","2025-08-15":"광복절","2025-10-03":"개천절","2025-10-05":"추석 전날","2025-10-06":"추석","2025-10-07":"추석 다음 날","2025-10-08":"대체공휴일(추석)","2025-10-09":"한글날","2025-12-25":"기독탄신일","2026-01-01":"1월 1일","2026-02-16":"설날 전날","2026-02-17":"설날","2026-02-18":"설날 다음 날","2026-03-01":"3·1절","2026-03-02":"대체공휴일(3·1절)","2026-05-01":"노동절","2026-05-05":"어린이날","2026-05-24":"부처님 오신 날","2026-05-25":"대체공휴일(부처님 오신 날)","2026-06-03":"전국동시지방선거","2026-06-06":"현충일","2026-07-17":"제헌절","2026-08-15":"광복절","2026-08-17":"대체공휴일(광복절)","2026-09-24":"추석 전날","2026-09-25":"추석","2026-09-26":"추석 다음 날","2026-10-03":"개천절","2026-10-05":"대체공휴일(개천절)","2026-10-09":"한글날","2026-12-25":"기독탄신일","2027-01-01":"1월 1일","2027-02-06":"설날 전날","2027-02-07":"설날","2027-02-08":"설날 다음 날","2027-02-09":"대체공휴일(설날)","2027-03-01":"3·1절","2027-05-01":"노동절","2027-05-03":"대체공휴일(노동절)","2027-05-05":"어린이날","2027-05-13":"부처님 오신 날","2027-06-06":"현충일","2027-07-17":"제헌절","2027-07-19":"대체공휴일(제헌절)","2027-08-15":"광복절","2027-08-16":"대체공휴일(광복절)","2027-09-14":"추석 전날","2027-09-15":"추석","2027-09-16":"추석 다음 날","2027-10-03":"개천절","2027-10-04":"대체공휴일(개천절)","2027-10-09":"한글날","2027-10-11":"대체공휴일(한글날)","2027-12-25":"기독탄신일","2027-12-27":"대체공휴일(기독탄신일)"};
+const dayCls=(ds,dow)=>HOL_KR[ds]||dow===0?' sun':dow===6?' sat':'';
+const holT=ds=>HOL_KR[ds]?` title="${HOL_KR[ds]}"`:'';
 // "2026-10-03" → "10월 3일(금)" (UTC로 읽혀 하루 밀리지 않게 현지 날짜로 직접 만든다)
 function dateKo(ds){
   const [y,m,d]=String(ds).split('-').map(Number);
@@ -4376,7 +4381,7 @@ function buildPlanStrip(){
     </div>`; };
   const cols=days.map(ds=>{ const d=new Date(ds+'T00:00'), dow=d.getDay();
     const ps=plans.filter(p=>!p.done&&(p.date===ds||(ds===t0&&p.date<t0))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdTs||0)-(b.createdTs||0));
-    return `<div class="pc-day${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}${ps.length?'':' pc-empty'}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
+    return `<div class="pc-day${ds===t0?' now':''}${dayCls(ds,dow)}${ps.length?'':' pc-empty'}" data-d="${ds}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="planDrop(event,'${ds}')">
       <div class="pc-h"><span>${ds===t0?'오늘':wd[dow]}</span><b>${d.getMonth()+1}/${d.getDate()}</b></div>
       <div class="pc-ls">${ps.map(item).join('')}<input class="pc-in" placeholder="+" onkeydown="planKey(event,this,'${ds}')" oncompositionend="if(this._pend){this._pend=0;setTimeout(()=>planAddText('${ds}',this,1),0);}" onblur="planAddText('${ds}',this)"></div>
     </div>`; }).join('');
@@ -10658,7 +10663,7 @@ function renderDiary(){
         .concat(pl.map(p=>`<span class="dy-it plan"><i></i>${esc(planLabel(p))}</span>`));
       const stk=rows.slice(0,3).join('')+(rows.length>3?`<span class="dy-more">+${rows.length-3}</span>`:'');
       const dots=items.slice(0,6).map(it=>`<i style="background:${it.c}"></i>`).join('');
-      return `<div class="dy-d${c.getMonth()!==m?' out':''}${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}" onclick="dyOpenWeek('${ds}')" title="${esc(recs.map(lg=>{const l=lineOf(lg.lineId); return (l?lineTag(l):'')+' '+lg.action;}).join('\n'))}">
+      return `<div class="dy-d${c.getMonth()!==m?' out':''}${ds===t0?' now':''}${dayCls(ds,dow)}" onclick="dyOpenWeek('${ds}')" title="${esc(recs.map(lg=>{const l=lineOf(lg.lineId); return (l?lineTag(l):'')+' '+lg.action;}).join('\n'))}">
         <span class="dy-n">${c.getDate()}</span><div class="dy-stk">${stk}</div><div class="dy-dots">${dots}</div></div>`;
     }).join('');
     el.innerHTML=`<div class="dy">${head(mon[m],y+'년 '+(m+1)+'월')}
@@ -10684,7 +10689,7 @@ function renderDiary(){
       // 실험 기록: 이름 굵게 · 라인 · 주요 칸 값 (누르면 고치기)
       const ex=expOnDay(ds).map(e=>{ const sub=[expLineNames(e).join(' · '),expShort(e)].filter(Boolean).join(' / ');
         return `<div class="dy-rec exp" onclick="expOpen('${e.id}')" title="${esc([e.name,...(e.fields||[]).filter(f=>f.v).map(f=>f.k+': '+f.v),e.memo||''].filter(Boolean).join('\n'))}"><i class="dot" style="background:${dyExpColor(e)}"></i><b>${esc(e.name)}</b><small>${esc(sub)}</small></div>`; }).join('');
-      return `<div class="dy-wd${ds===t0?' now':''}${dow===6?' sat':dow===0?' sun':''}"><h4><span>${c.getMonth()+1}/${c.getDate()}</span><small>${wd[i]}</small><button class="dy-add" onclick="expOpen('','${ds}')" title="이 날 실험 기록 추가">+</button></h4>${ex+rows+pl||(ds<t0?'<div class="dy-empty">쉬는 날</div>':ds===t0?'<div class="dy-empty">아직 기록 없음</div>':'')}</div>`;
+      return `<div class="dy-wd${ds===t0?' now':''}${dayCls(ds,dow)}"><h4><span${holT(ds)}>${c.getMonth()+1}/${c.getDate()}</span><small>${wd[i]}</small><button class="dy-add" onclick="expOpen('','${ds}')" title="이 날 실험 기록 추가">+</button></h4>${ex+rows+pl||(ds<t0?'<div class="dy-empty">쉬는 날</div>':ds===t0?'<div class="dy-empty">아직 기록 없음</div>':'')}</div>`;
     };
     const from=ymdLocal(days[0]), to=ymdLocal(days[6]), st=_twStats(from,to);
     const typeCnt={}; st.ls.forEach(lg=>{ const l=lineOf(lg.lineId); if(l) typeCnt[l.type]=(typeCnt[l.type]||0)+1; });
@@ -15908,6 +15913,17 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .ci-f input,.ci-f textarea{ font:inherit; font-size:12.5px; color:var(--ink); border:1px solid #e3e6ea; border-radius:8px; padding:6px 8px; resize:vertical; }
   .empty.small{ font-size:12px; padding:14px; }
   .st-layout>*{ min-width:0; }
+  /* Stock 넣기: 넓은 화면은 왼쪽 목록 · 오른쪽 박스를 화면 높이에 맞춘 두 칸으로, 각자 스크롤 (끝까지 가도 다른 쪽 · 페이지는 그대로) */
+  .st-grid{ --cs:48px; }
+  .sc{ width:var(--cs); height:var(--cs); font-size:calc(var(--cs) * .18); }
+  .st-bx.hov{ border-color:#6366f1; background:#eef2ff; box-shadow:0 0 0 2px #c7d2fe; }
+  @media (min-width:761px){
+    .st-layout{ height:var(--st-h,calc(100vh - 140px)); min-height:420px; align-items:stretch; }
+    .st-src{ position:static; max-height:none; height:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
+    .st-main{ height:100%; min-height:0; min-width:0; display:flex; flex-direction:column; }
+    .st-pick{ flex:none; }
+    .st-mscroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
+  }
   @media (max-width:760px){ .st-layout{ grid-template-columns:1fr; gap:14px; } .st-src{ position:static; max-height:none; } .ci-grid{ grid-template-columns:1fr 1fr; }
     .st-grid{ grid-template-columns:16px repeat(var(--nc,9),minmax(0,1fr))!important; gap:3px; } .sc{ width:auto; height:auto; aspect-ratio:1; font-size:7px; }
     .st-top .btn.primary{ margin-left:0; width:100%; } .st-fn{ word-break:break-all; } }
@@ -17382,10 +17398,11 @@ function vialSVG(color,label){
 const VIAL_COLS=['#f59e9e','#f6c66b','#8fd19e','#86b7f0','#c3a3f3','#f3a3d4','#7fd6d0','#f0a575'];
 function stColor(s){ return '#F59E3B'; }   // cryovial은 주황색 하나로
 
-function renderStockPanel(){
+function renderStockPanel(opt){
   const el=document.getElementById('panel-stock'); if(!el || !STATE.allBoxes.length) return;
-  if(ST.drag){ ST.late=true; return; }   // 끄는 중에 동기화로 다시 그리면 손에서 떨어지므로 놓은 뒤에
-  const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, grid:(q0('.st-grid')||{}).scrollLeft||0, y:window.scrollY};
+  const mainOnly=!!(opt&&opt.mainOnly) && !!el.querySelector('.st-main');   // 끄는 중 박스를 바꿀 때: 왼쪽 목록(잡고 있는 바이알)은 그대로 두고 오른쪽만
+  if(ST.drag && !mainOnly){ ST.late=true; return; }   // 끄는 중에 동기화로 다시 그리면 손에서 떨어지므로 놓은 뒤에
+  const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, grid:(q0('.st-grid')||{}).scrollLeft||0, ms:(q0('.st-mscroll')||{}).scrollTop||0, y:window.scrollY};
   const ini=stInitials();
   const src=stSorted(stSources().filter(s=>ST.showDone || !s.ln2Done || ST.placed.some(p=>p.src.logId===s.logId)));
   // 박스에 넣은 뒤 스탁 메모를 고쳐도 박스 칸 · Information이 따라감
@@ -17410,7 +17427,7 @@ function renderStockPanel(){
   let grid='';
   if(b){
     const ncols=b.ncols||9, nrows=b.rowLabels.length;
-    grid=`<div class="st-grid" style="--nc:${ncols};grid-template-columns:20px repeat(${ncols},48px);"><i></i>`+Array.from({length:ncols},(_,i)=>`<i class="sh">${i+1}</i>`).join('');
+    grid=`<div class="st-grid" data-nc="${ncols}" data-nr="${nrows}" style="--nc:${ncols};grid-template-columns:20px repeat(${ncols},var(--cs));"><i></i>`+Array.from({length:ncols},(_,i)=>`<i class="sh">${i+1}</i>`).join('');
     for(let r=0;r<nrows;r++){
       const lab=b.rowLabels[r]||'?'; grid+=`<i class="sh">${lab}</i>`;
       for(let c=1;c<=ncols;c++){
@@ -17438,7 +17455,7 @@ function renderStockPanel(){
   const formHTML = groups.length ? boxOrd.map(k=>{ const gs=byBox.get(k), open=ST.ciOpen[k]!=null?ST.ciOpen[k]:k===curBox;
     return `<details class="ci-box" data-bk="${escHtml(k)}"${open?' open':''}><summary><b>${escHtml(gs[0].title||gs[0].code)}</b> <small>${escHtml(boxLabel(gs[0].code))}, ${gs.length}줄, ${gs.reduce((n,g)=>n+g.items.length,0)} vial</small></summary>${gs.map(ciCard).join('')}</details>`; }).join('') : `<div class="empty small">없음</div>`;
 
-  el.innerHTML=`<div class="st-top">
+  const html=`<div class="st-top">
       <label>내 이니셜 <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="YJ" style="width:70px;"></label>
       <span class="st-fn">내려받을 파일: <b>${escHtml(stNewFileName())}</b></span>
       <button class="btn primary" id="stDl" type="button" ${stChangeCount()?'':'disabled'}>엑셀 내려받기 (${stChangeCount()}칸)</button>
@@ -17453,27 +17470,21 @@ function renderStockPanel(){
         <div class="st-pick"><select id="stSheet">${(myLine?[myLine]:[]).concat(sheets.filter(n=>n!==myLine)).map(n=>`<option value="${escHtml(n)}" ${n===ST.sel.sheet?'selected':''}>${n===myLine?'★ ':''}${escHtml(n)}</option>`).join('')}</select>
           <button type="button" class="btn st-my${ST.sel.sheet===myLine?' on':''}" id="stMy">${ST.sel.sheet===myLine?'★ 내 라인':'☆ 내 라인으로'}</button>
           <div class="st-boxes">${boxes.map(x=>`<button type="button" class="st-bx${x.box_code===ST.sel.code?' on':''}" data-code="${escHtml(x.box_code)}" title="${escHtml(x.title)}">${escHtml(x.box_code)} <small>${escHtml(x.title)}</small> <em>${x.well_count}${(x.ncols||9)*x.rowLabels.length?'/'+(x.ncols||9)*x.rowLabels.length:''}</em></button>`).join('')}</div></div>
-        ${b?`<div class="st-boxhd"><b>${escHtml(boxLabel(b.box_code))}</b> · ${escHtml(b.title)}</div>${stToolHTML()}${grid}${stOpsHTML()}`:''}
-        <h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}
+        <div class="st-mscroll">${b?`<div class="st-boxhd"><b>${escHtml(boxLabel(b.box_code))}</b> · ${escHtml(b.title)}</div>${stToolHTML()}${grid}${stOpsHTML()}`:''}
+        <h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}</div>
       </main></div>`;
+  if(mainOnly){ const t=document.createElement('div'); t.innerHTML=html; el.querySelector('.st-main').replaceWith(t.querySelector('.st-main')); }
+  else el.innerHTML=html;
 
-  // 이벤트
+  // 이벤트 (mainOnly면 오른쪽 칸 것만 다시 붙임)
+  if(!mainOnly){
   el.querySelector('#stIni').onchange=e=>{ try{ parent.cclLn2.setInitials(e.target.value); }catch(err){} ST.groupsDirty=true; Object.values(ST.forms).forEach(f=>{ if(!f._whoEdited) f.who=stInitials(); }); renderStockPanel(); };
   el.querySelectorAll('.src-name').forEach(i=>i.onchange=()=>{ ST.names[i.dataset.log]=i.value.trim(); Object.keys(ST.forms).filter(k=>k.startsWith(i.dataset.log+'@')).forEach(k=>{ delete ST.forms[k]._starEdited; }); ST.placed.forEach(p=>{ if(p.src.logId===i.dataset.log) p.src=stSources().find(x=>x.logId===p.src.logId)||p.src; }); renderStockPanel(); });
   el.querySelector('#stShowDone').onchange=e=>{ ST.showDone=e.target.checked; renderStockPanel(); };
-  el.querySelector('#stMy').onclick=()=>{ try{ parent.cclLn2.setMyLine(ST.sel.sheet===myLine?'':ST.sel.sheet); }catch(err){} renderStockPanel(); };
-  el.querySelector('#stSheet').onchange=e=>{ ST.sel.sheet=e.target.value; ST.sel.code=''; renderStockPanel(); };
-  el.querySelectorAll('.st-bx').forEach(x=>x.onclick=()=>{ ST.sel.code=x.dataset.code; renderStockPanel(); });
-  stSrcEvents(el, b);
+  stSrcEvents(el);
   el.querySelectorAll('.src-memo').forEach(i=>i.onchange=()=>{ const id=i.dataset.log, v=i.value.trim(), c=ST.custom.find(x=>x.logId===id);
     if(c) c.stockMemo=v; else try{ parent.cclLn2.setStockMemo(id,v); }catch(err){}
     renderStockPanel(); });
-  el.querySelectorAll('.ci-box').forEach(d=>d.querySelector('summary').onclick=()=>{ ST.ciOpen[d.dataset.bk]=!d.open; });
-  stGridEvents(el, b);
-  stToolEvents(el);
-  el.querySelectorAll('.ci-grid [data-g]').forEach(i=>i.oninput=e=>{ const f=ST.forms[i.dataset.g]; f[i.dataset.k]=e.target.value; f['_'+i.dataset.k+'Edited']=true;
-    if(i.dataset.k==='star'){ ST.placed.filter(p=>p.gkey===i.dataset.g).forEach(p=>p.text=e.target.value); document.querySelectorAll('.sc.new').forEach(()=>{}); } });
-  el.querySelectorAll('.ci-grid textarea[data-k=star]').forEach(t=>t.onchange=()=>renderStockPanel());
   el.querySelector('#stAddCustom').onclick=()=>{
     const name=prompt('바이알 이름 (박스 칸 첫 줄, 예: HCC40 Tumor-org)'); if(!name) return;
     const n=parseInt(prompt('바이알 수','1'),10)||1;
@@ -17482,9 +17493,37 @@ function renderStockPanel(){
     renderStockPanel();
   };
   const dl=el.querySelector('#stDl'); if(dl) dl.onclick=stDownload;
-  if(q0('.st-src')) q0('.st-src').scrollTop=keep.src; if(q0('.st-grid')) q0('.st-grid').scrollLeft=keep.grid;
+  }
+  el.querySelector('#stMy').onclick=()=>{ try{ parent.cclLn2.setMyLine(ST.sel.sheet===myLine?'':ST.sel.sheet); }catch(err){} renderStockPanel(); };
+  el.querySelector('#stSheet').onchange=e=>{ ST.sel.sheet=e.target.value; ST.sel.code=''; ST.resetMain=true; renderStockPanel(); };
+  el.querySelectorAll('.st-bx').forEach(x=>x.onclick=()=>{ ST.sel.code=x.dataset.code; ST.resetMain=true; renderStockPanel(); });
+  el.querySelectorAll('.ci-box').forEach(d=>d.querySelector('summary').onclick=()=>{ ST.ciOpen[d.dataset.bk]=!d.open; });
+  stGridEvents(el, b);
+  stToolEvents(el);
+  el.querySelectorAll('.ci-grid [data-g]').forEach(i=>i.oninput=e=>{ const f=ST.forms[i.dataset.g]; f[i.dataset.k]=e.target.value; f['_'+i.dataset.k+'Edited']=true;
+    if(i.dataset.k==='star'){ ST.placed.filter(p=>p.gkey===i.dataset.g).forEach(p=>p.text=e.target.value); document.querySelectorAll('.sc.new').forEach(()=>{}); } });
+  el.querySelectorAll('.ci-grid textarea[data-k=star]').forEach(t=>t.onchange=()=>renderStockPanel());
+  stFit(el);
+  // 다시 그려도 양쪽 스크롤 위치 그대로 (박스를 바꿨을 때만 오른쪽 칸을 맨 위로)
+  if(q0('.st-src') && !mainOnly) q0('.st-src').scrollTop=keep.src; if(q0('.st-grid')) q0('.st-grid').scrollLeft=keep.grid;
+  if(q0('.st-mscroll')) q0('.st-mscroll').scrollTop=ST.resetMain?0:keep.ms; ST.resetMain=false;
   if(window.scrollY!==keep.y) window.scrollTo(0,keep.y);
 }
+// 넓은 화면: 두 칸 높이를 화면에 맞추고, 박스 칸 크기를 남은 높이 · 너비에 맞춰 9×9가 스크롤 없이 보이게
+function stFit(el){
+  const lay=el&&el.querySelector('.st-layout'); if(!lay || !lay.offsetParent) return;
+  const wide=window.innerWidth>760;
+  if(wide) lay.style.setProperty('--st-h', Math.max(420, Math.floor(window.innerHeight-(lay.getBoundingClientRect().top+window.scrollY)-12))+'px');
+  else lay.style.removeProperty('--st-h');
+  const g=el.querySelector('.st-grid'), ms=el.querySelector('.st-mscroll'); if(!g) return;
+  const nc=+g.dataset.nc||9, nr=+g.dataset.nr||9, gap=4;
+  const W=g.parentElement.clientWidth; if(!W) return;
+  let cs=Math.min(48, Math.floor((W-20-gap*nc-6)/nc));
+  if(wide && ms){ const off=g.getBoundingClientRect().top-ms.getBoundingClientRect().top+ms.scrollTop;
+    cs=Math.min(cs, Math.floor((ms.clientHeight-off-16-gap*nr-10)/nr)); }
+  g.style.setProperty('--cs', Math.max(26,cs)+'px');
+}
+addEventListener('resize',()=>{ clearTimeout(stFit._t); stFit._t=setTimeout(()=>stFit(document.getElementById('panel-stock')),120); });
 // (r,c)부터 오른쪽 → 아래로 빈 칸 n개
 function stFreeFrom(b,r,c,n){
   const out=[], nc=b.ncols||9;
@@ -17508,15 +17547,36 @@ function stPlace(keys,rowIdx,col){
   renderStockPanel();
 }
 // 넣을 바이알 집기: 끌면 1개, 꾹 누르면(0.35초) 그 stock의 남은 것 전부, 그냥 누르면 고르기
-function stSrcEvents(el, b){
-  const box=el.querySelector('.st-src'), grid=el.querySelector('.st-grid'); if(!box) return;
+function stSrcEvents(el){
+  const box=el.querySelector('.st-src'); if(!box) return;
+  const G=()=>el.querySelector('.st-grid'), B=()=>stBox();   // 끄는 중에 박스가 바뀌어도 지금 박스를 봄
   let d=null;
-  const cellAt=(x,y)=>{ const n=document.elementFromPoint(x,y), c=n&&n.closest&&n.closest('.st-grid [data-r]'); return c&&grid&&grid.contains(c)?c:null; };
-  const clear=()=>grid&&grid.querySelectorAll('.tgt,.bad').forEach(x=>x.classList.remove('tgt','bad'));
+  const cellAt=(x,y)=>{ const n=document.elementFromPoint(x,y), c=n&&n.closest&&n.closest('.st-grid [data-r]'), grid=G(); return c&&grid&&grid.contains(c)?c:null; };
+  const clear=()=>{ const grid=G(); if(grid) grid.querySelectorAll('.tgt,.bad').forEach(x=>x.classList.remove('tgt','bad')); };
+  // 놓일 칸 표시 (마우스를 멈춘 채 자동 스크롤될 때도 다시)
+  const upd=()=>{ clear(); const b=B(), grid=G(), c=cellAt(d.px,d.py); if(!c||!b||!grid) return;
+    if(stCell(b,+c.dataset.r,+c.dataset.c).kind!=='empty'){ c.classList.add('bad'); return; }
+    stFreeFrom(b,+c.dataset.r,+c.dataset.c,d.keys.length).forEach(([r,cc])=>{ const x=grid.querySelector(`[data-r="${r}"][data-c="${cc}"]`); if(x) x.classList.add('tgt'); }); };
+  // 바이알을 집은 채 박스 버튼 위에 0.5초 있으면 그 박스로
+  const hover=()=>{ const n=document.elementFromPoint(d.px,d.py), bx=n&&n.closest&&n.closest('.st-bx'), code=bx&&bx.dataset.code;
+    if(code && code!==ST.sel.code){ if(d.hb===code) return; clearTimeout(d.ht); el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); d.hb=code; bx.classList.add('hov');
+      d.ht=setTimeout(()=>{ if(!d||d.hb!==code) return; ST.sel.code=code; ST.resetMain=true; d.hb=null; renderStockPanel({mainOnly:true}); upd(); },500); }
+    else if(d.hb){ clearTimeout(d.ht); d.hb=null; el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); } };
+  // 칸 위아래 끝 60px에서는 마우스를 멈춰도 계속 스크롤 (휴대폰 한 줄 화면은 페이지를)
+  const speed=dist=>Math.max(2,Math.round(18*(1-dist/60)));
+  const tick=()=>{ if(!d) return; d.raf=requestAnimationFrame(tick); if(!d.moved) return;
+    let mv=false;
+    if(window.innerWidth>760){ [box, el.querySelector('.st-mscroll')].forEach(s=>{ if(!s) return; const r=s.getBoundingClientRect();
+        if(d.px<r.left||d.px>r.right||d.py<r.top||d.py>r.bottom) return;
+        const v=d.py<r.top+60?-speed(d.py-r.top):d.py>r.bottom-60?speed(r.bottom-d.py):0;
+        if(v){ const t=s.scrollTop; s.scrollTop+=v; if(s.scrollTop!==t) mv=true; } }); }
+    else { const v=d.py<60?-speed(d.py):d.py>window.innerHeight-60?speed(window.innerHeight-d.py):0;
+      if(v){ const t=window.scrollY; window.scrollBy(0,v); if(window.scrollY!==t) mv=true; } }
+    if(mv) upd(); };
   const mark=()=>box.querySelectorAll('.vial').forEach(v=>v.classList.toggle('picked', d.keys.includes(v.dataset.key)));
   const ghost=e=>{ if(!d.g){ d.g=document.createElement('div'); d.g.className='vial-ghost'; document.body.appendChild(d.g); }
     d.g.innerHTML=vialSVG(stColor())+(d.keys.length>1?`<b>${d.keys.length}</b>`:''); d.g.style.left=e.clientX+'px'; d.g.style.top=e.clientY+'px'; };
-  const stop=()=>{ clearTimeout(d.tm); if(d.g) d.g.remove(); clear(); d=null; ST.drag=false; };
+  const stop=()=>{ clearTimeout(d.tm); clearTimeout(d.ht); cancelAnimationFrame(d.raf); if(d.g) d.g.remove(); clear(); el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); d=null; ST.drag=false; };
   box.addEventListener('contextmenu',e=>{ if(e.target.closest('.vial')) e.preventDefault(); });
   box.addEventListener('pointerdown',e=>{
     if(e.button!==0 || d) return;
@@ -17524,7 +17584,7 @@ function stSrcEvents(el, b){
     e.preventDefault(); if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     if(!v.isConnected) return;   // 고치던 칸이 저장되면서 다시 그려진 경우
     const key=v.dataset.key;
-    d={key, keys:ST.picks.includes(key)?ST.picks.slice():[key], sx:e.clientX, sy:e.clientY, moved:false, all:false}; ST.drag=true;
+    d={key, keys:ST.picks.includes(key)?ST.picks.slice():[key], sx:e.clientX, sy:e.clientY, px:e.clientX, py:e.clientY, moved:false, all:false}; ST.drag=true;
     const at={clientX:e.clientX, clientY:e.clientY};
     d.tm=setTimeout(()=>{ if(!d||d.moved) return; const s=stSources().find(x=>x.logId===key.slice(0,key.lastIndexOf('#'))); if(!s) return;
       d.all=true; d.keys=stLeft(s); mark(); ghost(at); if(navigator.vibrate) try{ navigator.vibrate(15); }catch(err){} },350);
@@ -17533,12 +17593,9 @@ function stSrcEvents(el, b){
   box.addEventListener('pointermove',e=>{
     if(!d) return;
     if(!d.moved && Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6) return;
-    if(!d.moved){ d.moved=true; clearTimeout(d.tm); mark(); }
-    ghost(e); clear();
-    if(e.clientY<36) window.scrollBy(0,-14); else if(e.clientY>window.innerHeight-36) window.scrollBy(0,14);
-    const c=cellAt(e.clientX,e.clientY); if(!c||!b) return;
-    if(stCell(b,+c.dataset.r,+c.dataset.c).kind!=='empty'){ c.classList.add('bad'); return; }
-    stFreeFrom(b,+c.dataset.r,+c.dataset.c,d.keys.length).forEach(([r,cc])=>{ const x=grid.querySelector(`[data-r="${r}"][data-c="${cc}"]`); if(x) x.classList.add('tgt'); });
+    if(!d.moved){ d.moved=true; clearTimeout(d.tm); mark(); d.raf=requestAnimationFrame(tick); }
+    d.px=e.clientX; d.py=e.clientY;
+    ghost(e); upd(); hover();
   });
   box.addEventListener('pointerup',e=>{
     if(!d) return; const o=d, c=o.moved?cellAt(e.clientX,e.clientY):null; stop(); ST.late=false;
