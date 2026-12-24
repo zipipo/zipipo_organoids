@@ -8842,9 +8842,9 @@ function pptTablePlan(g,gi,pt,th,gb){
 //    사진 2.44 × 1.38 in 고정. 다음 조건을 이어 붙여 4행까지 채우고, 4행 장은 회색 메모 칸을 뺌
 const PPTC={w:2.44*2.54,h:1.38*2.54,gx:0.13*2.54,gy:0.07*2.54,x0:0.33*2.54,y3:2.25*2.54,y4:1.48*2.54,maxCols:5,maxRows:4,hLab:1.75*2.54,hCols:4};
 const PPT_P_GREEN='059669', PPT_P_ALT='EA580C';
-// 2026-12-24 유진: passage가 바뀌면 대비되게. 실험(배율로 나눈 장도 같이) 안의 passage를 작은 순서로 세서 초록 · 주황 번갈아
+// 2026-12-24 유진: passage가 바뀌면 대비되게, 초록 · 주황 두 색 말고 여러 색 → passage 숫자마다 다른 색 (앱 passage 뱃지와 같은 색)
 let pptPOrd={};
-const pptPCol=(G,v)=>{ const a=pptPOrd[G]||[], i=a.indexOf(+v||0); return i>0&&i%2?PPT_P_ALT:PPT_P_GREEN; };
+const pptPCol=(G,v)=>pptPassageColor(+v||0);
 function pptSetTdir(g,v){ if(v) pptCuts['tdir:'+g]=v; else delete pptCuts['tdir:'+g]; savePptCuts(); pptLayRender(); }
 function pptSetView(g,v){ if(v) pptCuts['view:'+g]=v; else delete pptCuts['view:'+g]; savePptCuts(); pptLayRender(); }
 function pptFlipDir(i){ const p=pptLastPages[i]; if(!p||!p.laneKeys) return; const to=p.mdir==='h'?'':'h';
@@ -9100,12 +9100,18 @@ function pptPlanAuto(files,th,ctxFiles){
   pptNameInfo=Object.keys(groups).sort(pptNatCmp).map(g=>({g,files:groups[g].map(x=>x.f)}));
   Object.keys(groups).forEach(g=>{ pptPOrd[g]=[...new Set(groups[g].map(x=>+x.m.passageVal||0))].sort((a,b)=>a-b); });
   pptToksOf={}; Object.keys(groups).forEach(g=>{ pptToksOf[g]=pptExpToks(groups[g]); });
+  // 2026-12-24 유진: 조건 비교 표에서 조건 없는 사진(처리 전 날, plate-1 ~ 4)이 표 칸을 작게 만들지 않게 → 표에서 빼서 「조건 없음」 장으로 따로
+  const freeG={};
+  Object.keys(groups).forEach(g=>{ if(pptCuts['view:'+g]!=='table') return; const a=groups[g], hasC=x=>pptCondSplit(x.cond).w.length>0;
+    if(!a.some(hasC)||a.every(hasC)) return;
+    groups[g]=a.filter(hasC); const k=g+'  조건 없음';
+    groups[k]=a.filter(x=>!hasC(x)).map(x=>Object.assign({},x,{capT:'',rareCap:x.capT||''})); freeG[k]={base:g,name:'조건 없음'}; });
   // 배율마다 따로 장으로 정했으면(실험마다 또는 덱 전체) 실험을 배율별로 나눠서 「제목  4x」 실험처럼 배치
   const gBase={};
-  Object.keys(groups).forEach(g=>{ const ms=[...new Set(groups[g].map(x=>x.m.mag||''))]; if(ms.length<2||pptMsplitSet(g)!==1) return;
+  Object.keys(groups).forEach(g=>{ if(freeG[g]) return; const ms=[...new Set(groups[g].map(x=>x.m.mag||''))]; if(ms.length<2||pptMsplitSet(g)!==1) return;
     ms.forEach(m=>{ const k=g+'  '+(m||'–'); groups[k]=groups[g].filter(x=>(x.m.mag||'')===m); gBase[k]=g; }); delete groups[g]; });
   // 하나뿐인 조건(detached): 기본은 실험 바로 뒤 따로 장, 「같은 칸」을 고르면 그 칸에 + 사진 아래 글자
-  const rareG={};
+  const rareG=Object.assign({},freeG);
   Object.keys(groups).forEach(g=>{ const G=gBase[g]||g; if(pptCuts['rare:'+G]==='cell') return;
     const r=groups[g].filter(x=>x.capT); if(!r.length) return;
     groups[g]=groups[g].filter(x=>!x.capT); if(!groups[g].length) delete groups[g];
