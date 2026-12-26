@@ -233,7 +233,7 @@ td{padding:6px 8px;border-bottom:1px solid var(--bd);font-size:.78rem;vertical-a
 .pl-th{position:relative;aspect-ratio:16/9;container-type:inline-size;overflow:hidden;border:1px solid var(--bd);border-radius:4px;cursor:zoom-in;}
 .pl-th.big{grid-column:1/-1;cursor:zoom-out;}
 .pl-slide{position:absolute;inset:0;}
-.pl-slide .t{position:absolute;display:flex;flex-direction:column;overflow:hidden;line-height:1.15;font-size:1cqw;font-family:Pretendard,sans-serif;white-space:normal;}
+.pl-slide .t{position:absolute;display:flex;flex-direction:column;overflow:hidden;line-height:1.15;font-size:1cqw;font-family:var(--outfont,'Pretendard'),'Pretendard',sans-serif;white-space:normal;}
 /* 작은 미리보기에서 글자가 위로 밀려 잘리지 않게: 4배로 그리고 1/4로 줄임 */
 .pl-slide .t>div{width:400%;flex:none;transform:scale(.25);}
 .pl-slide img{position:absolute;display:block;}
@@ -268,7 +268,7 @@ td{padding:6px 8px;border-bottom:1px solid var(--bd);font-size:.78rem;vertical-a
 .pl-slide .z-ph.sel{outline:3px solid var(--acc);}
 .pl-slide .zx{position:absolute;left:2px;top:2px;width:18px;height:18px;line-height:15px;padding:0;border:1px solid var(--bd);border-radius:50%;background:#fff;color:#444;font-size:13px;cursor:pointer;display:none;}
 .pl-slide .z:hover>.zx{display:block;}
-.pl-slide .z textarea{position:absolute;left:0;top:0;width:100%;min-height:100%;min-width:90px;box-sizing:border-box;font:600 1.25cqw Pretendard,sans-serif;padding:2px 4px;border:1.5px solid var(--acc);border-radius:3px;background:#fff;color:#111;resize:none;z-index:5;}
+.pl-slide .z textarea{position:absolute;left:0;top:0;width:100%;min-height:100%;min-width:90px;box-sizing:border-box;font:600 1.25cqw var(--outfont,'Pretendard'),'Pretendard',sans-serif;padding:2px 4px;border:1.5px solid var(--acc);border-radius:3px;background:#fff;color:#111;resize:none;z-index:5;}
 .fg-pchips{display:flex;flex-wrap:wrap;gap:5px;padding:10px 14px 0;} .pf-box .fg-pchips{padding:4px 0 8px;}
 .fg-pchip{border:1px solid var(--bd2);background:var(--sur);border-radius:99px;font:inherit;font-size:.74rem;font-weight:600;color:var(--sub);padding:4px 11px;cursor:pointer;} .fg-pchip small{color:var(--mut);font-weight:500;}
 .fg-pchip.on{background:var(--pri-bg);border-color:var(--pri-bg);color:var(--pri-fg);} .fg-pchip.on small{color:var(--pri-fg);opacity:.75;}
@@ -2911,7 +2911,7 @@ const syncClone = d => JSON.parse(JSON.stringify(d));
 // 펫은 Google 계정에 같이 저장 (펫 코드가 뒤에 있어서 window._petsOut / _petsIn으로 이어 줌)
 function localSync(){ return syncClone(pickSync({lines,logs,stockChecks,trash,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,mediaDefs,mediaTubes,figures,exps,pelletBoxes,tlCollapsed,typeColors,pptCuts,pets:window._petsOut?window._petsOut():{}, prefs:_prefsOut()})); }
 // 이니셜처럼 기기마다 다시 입력하기 귀찮은 설정은 계정에 같이 저장
-function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp; const fac=localStorage.getItem('orgFigActC'); if(fac&&fac!=='{}') o.fac=fac;
+function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const of=localStorage.getItem('orgOutFont'); if(of) o.ofont=of; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp; const fac=localStorage.getItem('orgFigActC'); if(fac&&fac!=='{}') o.fac=fac;
   [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
 const syncHas = d => d.lines.length>0 || d.logs.length>0 || d.freeSamples.length>0;
 
@@ -3147,6 +3147,7 @@ function applySyncData(d){
     if(d.prefs&&d.prefs.ini) try{ localStorage.setItem('orgInitials',d.prefs.ini); }catch(e){}
     if(d.prefs&&d.prefs.size) try{ setFontSize(d.prefs.size,true); }catch(e){}
     if(d.prefs&&d.prefs.font&&d.prefs.font!==document.documentElement.dataset.font) try{ setFont(d.prefs.font); }catch(e){}
+    if(d.prefs&&d.prefs.ofont&&d.prefs.ofont!==window.OUT_FONT_KEY) try{ setOutFont(d.prefs.ofont,true); }catch(e){}
     if(d.prefs&&d.prefs.myLine) try{ localStorage.setItem('orgMyLine',d.prefs.myLine); }catch(e){}
     if(d.prefs&&d.prefs.projects) try{ localStorage.setItem('orgProjects',d.prefs.projects); }catch(e){}
     if(d.prefs&&typeof d.prefs.fac==='string') try{ JSON.parse(d.prefs.fac); localStorage.setItem('orgFigActC',d.prefs.fac); }catch(e){}
@@ -4945,7 +4946,7 @@ async function idbGet(k){const db=await _idb();return new Promise((res,rej)=>{co
 // 백업에 들어가는 것 전부 (12-17 유진: 셀 카운터 기록 · 촬영 순서 · 실험 계획도 백업 json에. 파일만 보고 고쳐서 다시 불러올 수 있게)
 // 폰에서 쌓는 중인 촬영 순서도 shotSets의 「작성 중」(draft) 세트로 들어 있음
 function bkCntHist(){ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
-function bkData(){ return {lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,cntHist:bkCntHist()}; }
+function bkData(){ return {lines,logs,stockChecks,mediaDefs,mediaTubes,figures,exps,pelletBoxes,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,cntHist:bkCntHist(),outFont:window.OUT_FONT_KEY||'neohyundai'}; }
 function bkPayload(){ return JSON.stringify(Object.assign({app:'organoid-log',v:2,exportedAt:new Date().toISOString()},bkData())); }
 function bkSig(){ const s=JSON.stringify(bkData()); let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return s.length+':'+h; }
 
@@ -6632,7 +6633,7 @@ function setTheme(t){
   try{ localStorage.setItem('orgTheme',t); }catch(e){}
 }
 // 화면 글씨체: 고른 것만 그때 불러온다. 불러오기에 실패해도 Pretendard로 자연스럽게 대체된다.
-// (PPT 만들기는 이 설정과 무관하게 항상 Pretendard)
+// (PPT · 그림 글꼴은 이 설정과 따로: 아래 OUT_FONTS, 설정 › 화면 › 「PPT · 그림 글꼴」)
 // 눈누(projectnoonnu) 무료 폰트는 jsDelivr에서 받고, 안 되면 GitHub 원본에서 받는다. 둘 다 안 되면 그 카드는 숨김
 const NN=(repo,file)=>[`https://cdn.jsdelivr.net/gh/projectnoonnu/${repo}/${file}`,`https://raw.githubusercontent.com/projectnoonnu/${repo}/main/${file}`,`https://raw.githubusercontent.com/projectnoonnu/${repo}/master/${file}`];
 const PN=(repo,tag,path)=>[`https://cdn.jsdelivr.net/gh/Project-Noonnu/${repo}@${tag}/${path}`,`https://raw.githubusercontent.com/Project-Noonnu/${repo}/${tag}/${path}`];
@@ -6677,6 +6678,48 @@ const FONTS={
   // 귀여운 손글씨
   ryuttung:{group:'손글씨', label:'온글잎 류뚱체', family:"'Ownglyph_ryuttung'", face:NN('2405-2','Ownglyph_ryuttung-Rg.woff2'), scale:1.15},
 };
+// ── 출력 글꼴 (PPT · Figure 그림 · LN2 표 PNG/PPT): 이 표 한 곳에서만 정함 (12-26 유진: 내 미팅 덱은 네오현대 R이라 CCL 출력도 고를 수 있게) ──
+// 설정 › 화면 › 「PPT · 그림 글꼴」에서 고름. localStorage orgOutFont ↔ 계정 prefs.ofont, 백업 json의 outFont (meeting-deck ccl_style.py도 이 값을 읽음)
+//  ppt: PPT 파일에 적히는 글꼴 이름 (네오현대 R은 meeting-deck config.py FONT와 같은 이름)
+//  local: 이 컴퓨터에 깔려 있는지 볼 이름 (전체 이름 · PostScript 이름)
+//  font: 그림(canvas) · 미리보기를 그릴 웹 글꼴 = 위 FONTS 키. 깔려 있지 않아도 웹 글꼴로 그림은 같은 모양
+const OUT_FONTS={
+  neohyundai:{label:'네오현대 R', ppt:'네오현대 R', local:['NeoHyundai R','NeoHyundaiR','네오현대 R'], font:'neohyundai'},
+  pretendard:{label:'Pretendard', ppt:'Pretendard', local:['Pretendard','Pretendard Regular','Pretendard-Regular','Pretendard Variable'], font:'pretendard'},
+};
+const OUT_FONT_DEFAULT='neohyundai';
+const PPT_FONT_FALLBACK='Malgun Gothic';   // 고른 글꼴이 이 컴퓨터에 없을 때 PPT에 적는 글꼴 (열 때 모양이 바뀌지 않게)
+window.OUT_FONT_KEY=(()=>{ try{ const k=localStorage.getItem('orgOutFont'); return OUT_FONTS[k]?k:OUT_FONT_DEFAULT; }catch(e){ return OUT_FONT_DEFAULT; } })();
+const outFont=()=>OUT_FONTS[window.OUT_FONT_KEY]||OUT_FONTS[OUT_FONT_DEFAULT];
+// 그림 · 미리보기용 CSS font-family (웹 글꼴을 못 받으면 Pretendard로)
+function outFontCss(){ return `${FONTS[outFont().font].family},'Pretendard',sans-serif`; }
+async function outFontReady(){
+  const ok=await loadFont(outFont().font);
+  try{ await document.fonts.load(`600 24px ${FONTS[outFont().font].family}`,'가A1'); await document.fonts.load(`400 24px ${FONTS[outFont().font].family}`,'가A1'); await document.fonts.ready; }catch(e){}
+  return ok;
+}
+// LN2 탱크(iframe)처럼 다른 문서에서 그릴 때: 그 문서에도 웹 글꼴을 넣어 줌
+async function outFontInto(win){
+  const f=FONTS[outFont().font]; if(!f||!f.face||!win||!win.FontFace) return;
+  const fam=f.family.split(',')[0].replace(/'/g,'');
+  if(![...win.document.fonts].some(x=>x.family.replace(/["']/g,'')===fam)){
+    const ff=new win.FontFace(fam, f.face.map(u=>`url('${new URL(u,location.href).href}') format('${/woff2$/.test(u)?'woff2':'woff'}')`).join(','));
+    win.document.fonts.add(ff); try{ await ff.load(); }catch(e){}
+  }
+  try{ await win.document.fonts.ready; }catch(e){}
+}
+function setOutFont(k,silent){
+  if(!OUT_FONTS[k]) k=OUT_FONT_DEFAULT;
+  const was=window.OUT_FONT_KEY; window.OUT_FONT_KEY=k;
+  try{ localStorage.setItem('orgOutFont',k); }catch(e){}
+  document.documentElement.style.setProperty('--outfont',FONTS[outFont().font].family);
+  window._pptFontChecked=null; window.PPT_FONT=outFont().ppt;
+  if(typeof figMeasure==='function') figMeasure._c=null;
+  // 웹 글꼴이 늦게 오면 먼저 그린 Figure 미리보기는 다른 글꼴이라 다시 그림
+  outFontReady().then(()=>{ try{ if(typeof figMeasure==='function') figMeasure._c=null; _figThumbs={}; if(curTab==='fig') renderFig(); }catch(e){} });
+  document.querySelectorAll('.font-card[data-ofont]').forEach(c=>c.classList.toggle('on',c.dataset.ofont===k));
+  if(!silent){ if(typeof cloudPushDebounced==='function') cloudPushDebounced(); if(typeof toast==='function') toast(`PPT · 그림 글꼴: ${outFont().label}`); }
+}
 const _fontFail={};
 // 불러온 결과: true(됨) / false(안 됨). 안 되는 글씨체 카드는 숨긴다
 function loadFont(k){
@@ -6719,7 +6762,7 @@ function setFont(k){
   document.documentElement.dataset.fgroup=/손글씨/.test(f.group||'')?'hand':'';
   let was=''; try{ was=localStorage.getItem('orgFont')||''; localStorage.setItem('orgFont',k); }catch(e){}
   if(was&&was!==k&&typeof cloudPushDebounced==='function') cloudPushDebounced();   // 고른 글씨체는 계정에 같이 저장(prefs.font)
-  document.querySelectorAll('.font-card').forEach(c=>c.classList.toggle('on',c.dataset.font===k));
+  document.querySelectorAll('.font-card[data-font]').forEach(c=>c.classList.toggle('on',c.dataset.font===k));
 }
 (function(){
   const sel=document.getElementById('fontSel');
@@ -6822,6 +6865,7 @@ let _theme='pastel'; try{ _theme=localStorage.getItem('orgTheme')||'pastel'; }ca
 setTheme(_theme);
 let _font='pretendard'; try{ _font=localStorage.getItem('orgFont')||'pretendard'; }catch(e){}
 setFont(_font);
+setOutFont(window.OUT_FONT_KEY,true);
 setLineFilter(lnFilter,true);
 setTab(curTab,true);
 previewDay();
@@ -7609,7 +7653,7 @@ async function sbarSaveAll(btn){
   }
   const ext='.png';
   const ot=btn.textContent; btn.disabled=true; btn.textContent='저장 중…';
-  try{ await document.fonts.load('600 24px Pretendard'); await document.fonts.ready; }catch(e){}
+  try{ await outFontReady(); }catch(e){}
   _sbSaving=true; _sbCancel=false;
   sbLoading(true,'저장 중…'); let saved=0;
   const cnt={};
@@ -8005,7 +8049,7 @@ async function pptBuildFromFiles(btn){
   sbLoading(true,'준비 중…');
   try{
     await pptEnsureLib();
-    try{ await document.fonts.load('600 24px Pretendard'); await document.fonts.ready; }catch(e){}
+    try{ await outFontReady(); }catch(e){}
     await pptResolveFont();
     const {pages,dark}=pptPlanAll();
     if(!pages.length) throw new Error('넣을 사진이 없어요. 배치 창에서 뺀 값이 있는지 확인해 주세요.');
@@ -9569,20 +9613,24 @@ function pptEdText(z){
 }
 
 // ── 그리기: 같은 좌표로 PPT 슬라이드와 미리보기(HTML)를 그림 ──
-// PPT 글꼴: 이 컴퓨터에 Pretendard가 깔려 있으면 Pretendard, 없으면 맑은 고딕 (PPT를 열 때 글꼴이 없어서 모양이 바뀌지 않게)
-window.PPT_FONT='Pretendard';
+// PPT 글꼴: 설정에서 고른 출력 글꼴(OUT_FONTS). 이 컴퓨터에 깔려 있으면 그 이름, 없으면 맑은 고딕 (PPT를 열 때 글꼴이 없어서 모양이 바뀌지 않게)
+window.PPT_FONT=outFont().ppt;
 async function pptResolveFont(){
-  if(window._pptFontChecked) return window.PPT_FONT;
+  const want=outFont();
+  if(window._pptFontChecked===window.OUT_FONT_KEY) return window.PPT_FONT;
   let ok=false;
-  try{ const ff=new FontFace('__pretendardLocal','local("Pretendard"), local("Pretendard Regular"), local("Pretendard-Regular"), local("Pretendard Variable")'); await ff.load(); ok=true; }catch(e){ ok=false; }
-  window.PPT_FONT=ok?'Pretendard':'Malgun Gothic'; window._pptFontChecked=true; return window.PPT_FONT;
+  try{ const ff=new FontFace('__outLocal_'+window.OUT_FONT_KEY, want.local.map(n=>`local("${n}")`).join(', ')); await ff.load(); ok=true; }catch(e){ ok=false; }
+  window.PPT_FONT=ok?want.ppt:PPT_FONT_FALLBACK; window._pptFontChecked=window.OUT_FONT_KEY;
+  if(!ok&&typeof toast==='function') toast(`이 컴퓨터에 ${want.label} 글꼴이 없어서 PPT 글자는 맑은 고딕으로 넣었어요. (그림 PNG는 ${want.label} 모양 그대로)`,{warn:true});
+  try{ await outFontReady(); }catch(e){}
+  return window.PPT_FONT;
 }
 // PPT에 들어가는 글자: 파일 이름 때문에 쓴 _ 는 띄어쓰기로 (사진 PPT · PPT figure · LN2 PPT 모두)
 const pptSp=t=>Array.isArray(t)?t.map(x=>Object.assign({},x,{text:String(x.text==null?'':x.text).replace(/_/g,' ')})):String(t==null?'':t).replace(/_/g,' ');
 function pptSlideBackend(slide,data){
   return {
     bg(c){ slide.background={color:c}; },
-    text(t,x,y,w,h,o){ t=pptSp(t); slide.addText(t,Object.assign({x:pptIN(x),y:pptIN(y),w:pptIN(w),h:pptIN(h),fontFace:window.PPT_FONT||'Pretendard',margin:0},o)); },
+    text(t,x,y,w,h,o){ t=pptSp(t); slide.addText(t,Object.assign({x:pptIN(x),y:pptIN(y),w:pptIN(w),h:pptIN(h),fontFace:window.PPT_FONT||outFont().ppt,margin:0},o)); },
     image(f,x,y,w,h){ slide.addImage({data:data.get(f).dataURL,x:pptIN(x),y:pptIN(y),w:pptIN(w),h:pptIN(h)}); }
   };
 }
@@ -12522,6 +12570,9 @@ function renderSettings(tab){
     const cur=document.documentElement.dataset.font||'pretendard';
     const groups={}; Object.entries(FONTS).forEach(([k,f])=>(groups[f.group||'기본']=groups[f.group||'기본']||[]).push([k,f]));
     const us=+(localStorage.getItem('orgFontSize')||1);
+    const ocur=window.OUT_FONT_KEY;
+    h+=`<div class="set-sec"><h4>PPT · 그림 글꼴</h4><div class="font-cards">${Object.entries(OUT_FONTS).map(([k,o])=>{ loadFont(o.font); const fam=esc(FONTS[o.font].family);
+      return `<button class="font-card${k===ocur?' on':''}" data-ofont="${k}" onclick="setOutFont('${k}')"><b style="font-family:${fam},'Pretendard';font-size:15px;">${esc(o.label)}</b><span style="font-family:${fam},'Pretendard';font-size:12.5px;">HCC41 CAF P2 · Ctrl · IFN-γ 10</span></button>`; }).join('')}</div><small style="display:block;color:var(--sub);margin-top:6px;">PPT 만들기 · Figure PNG/PPT · Plate map · LN2 표에 쓰는 글꼴이에요. 화면 글씨체와 따로예요. 이 컴퓨터에 글꼴이 없으면 PPT 글자만 맑은 고딕으로 들어가요.</small></div>`;
     h+=`<div class="set-sec"><h4>글씨 크기</h4><div class="fsz seg-group">${FONT_SIZES.map(([v,t])=>`<button class="seg${us===v?' on':''}" data-v="${v}" onclick="setFontSize(${v})">${t}</button>`).join('')}</div></div>`+Object.entries(groups).map(([g,list])=>`<div class="set-sec"><h4>${g}</h4><div class="font-cards">${list.map(([k,f])=>{ loadFont(k);
       return `<button class="font-card${k===cur?' on':''}" data-font="${k}" ${_fontFail[k]?'hidden':''} onclick="setFont('${k}')"><b style="font-family:${esc(f.family)},'Pretendard';font-size:${(15*(f.scale||1)).toFixed(1)}px;">${esc(f.label)}</b><span style="font-family:${esc(f.family)},'Pretendard';font-size:${(12.5*(f.scale||1)).toFixed(1)}px;">오늘도 배양 파이팅! HCC26 P3</span></button>`; }).join('')}</div></div>`).join('');
   }
@@ -14514,7 +14565,7 @@ const figMaxTracks=f=>f.plate?FIG_MAX.tracksWith:FIG_MAX.tracks, figMaxPlates=f=
 let _figEdit=null, _figAnchor=null, _figSel=new Set(), _figPick=new Set(), _figDrag=null, _figThumbs={};
 function saveFigures(){ localStorage.setItem('orgFigures',JSON.stringify(figures)); cloudPushDebounced(); }
 const figById=id=>figures.find(f=>f.id===id);
-const figFont=()=>getComputedStyle(document.body).fontFamily||'Pretendard, sans-serif';
+const figFont=()=>outFontCss();   // 12-26: 화면 글씨체가 아니라 설정의 「PPT · 그림 글꼴」
 const figSp=t=>String(t==null?'':t).replace(/_/g,' ');   // 그림 · PPT에 들어가는 글자는 _ 대신 띄어쓰기
 // 일정 색 (12-05 유진): 액션마다 기본 색을 미리 골라 둠(설정 orgFigActC ↔ prefs fac) → 새로 넣는 기록은 그 색, 하나씩은 따로 고침. 처음 값은 우유빛 파스텔(PAL bg)
 const FIG_ACT_KEYS=['Seeding','Split','Reseeding','Media Change','Stock','Fixation','Harvest','Observation','기타'];
@@ -14763,7 +14814,7 @@ function figPptD(pptx,slide,X0,Y0,k){
     text(t,x,y,o){ o=o||{}; const size=o.size||20, w=figMeasure(t,size,o.weight)*1.12+6, h=size*1.4;
       const bx=o.align==='center'?x-w/2:o.align==='right'?x-w:x, by=o.base==='middle'?y-h/2:o.base==='bottom'?y-h:y-(h-size)/2;
       const c=col(o.color||'#1F2328');
-      slide.addText(String(t),{x:X(bx),y:Y(by),w:S(w),h:S(h),fontSize:PT(size)*(window.PPT_FONT==='Pretendard'?1:0.94),bold:(o.weight||400)>=600,color:c.color,align:o.align||'left',valign:'middle',margin:0,fontFace:window.PPT_FONT||'Pretendard',wrap:false}); },
+      slide.addText(String(t),{x:X(bx),y:Y(by),w:S(w),h:S(h),fontSize:PT(size)*(window.PPT_FONT===outFont().ppt?1:0.94),bold:(o.weight||400)>=600,color:c.color,align:o.align||'left',valign:'middle',margin:0,fontFace:window.PPT_FONT||outFont().ppt,wrap:false}); },
     line(x1,y1,x2,y2,o){ o=o||{}; const c=col(o.color||'#000');
       slide.addShape(ST.line||'line',{x:X(Math.min(x1,x2)),y:Y(Math.min(y1,y2)),w:Math.max(0,Math.abs(x2-x1)*k),h:Math.max(0,Math.abs(y2-y1)*k),flipV:(x2-x1)*(y2-y1)<0,line:{color:c.color,width:PT(o.width||1),dashType:o.dash?'dash':'solid'}}); },
     circle(cx,cy,r,o){ o=o||{}; slide.addShape(ST.ellipse||'ellipse',{x:X(cx-r),y:Y(cy-r),w:S(2*r),h:S(2*r),fill:fillOf(o),line:lineOf(o)}); },
@@ -15059,10 +15110,10 @@ function figSlideStrip(f){ const d=figDeckOf(f);
 async function figBlob(f){ const {canvas}=figRender(f,2); return await new Promise(r=>canvas.toBlob(r,'image/png')); }
 async function figCopy(id){
   const f=figById(id); if(!f) return;
-  try{ await document.fonts.ready; await navigator.clipboard.write([new ClipboardItem({'image/png':figBlob(f)})]); toast('이미지를 복사했어요. PPT에서 Ctrl+V 하세요'); }
+  try{ await outFontReady(); await navigator.clipboard.write([new ClipboardItem({'image/png':figBlob(f)})]); toast('이미지를 복사했어요. PPT에서 Ctrl+V 하세요'); }
   catch(e){ toast('이 브라우저에서는 복사가 안 돼요. PNG로 내려받아 주세요.',{warn:true}); }
 }
-async function figPng(id){ const f=figById(id); if(!f) return; await document.fonts.ready; const b=await figBlob(f); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=safeFileName(f.name||'figure')+'.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
+async function figPng(id){ const f=figById(id); if(!f) return; await outFontReady(); const b=await figBlob(f); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=safeFileName(f.name||'figure')+'.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000); }
 async function figPpt(ids,fname){
   ids=ids.filter(id=>figById(id)); if(!ids.length) return toast('PPT로 만들 figure를 골라 주세요.',{warn:true});
   try{ await pptEnsureLib(); }catch(e){ return toast(e.message,{warn:true}); }
@@ -17252,7 +17303,7 @@ async function renderMatchPNG(m){
   const th = 'text-align:left;font-size:12px;font-weight:700;color:#454b53;padding:10px 12px;background:#f4f5f7;';
   const td = 'padding:10px 12px;border-bottom:1px solid #eceef1;vertical-align:top;';
   const node = document.createElement('div');
-  node.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.max(720, 200+m.cats.length*250)}px;background:#fff;padding:28px 30px;font-family:'Pretendard',sans-serif;color:#1f2328;`;
+  node.style.cssText = `position:fixed;left:-20000px;top:0;width:${Math.max(720, 200+m.cats.length*250)}px;background:#fff;padding:28px 30px;font-family:${(parent.outFontCss&&parent.outFontCss())||"'Pretendard',sans-serif"};color:#1f2328;`;
   node.innerHTML = `
     <div style="font-size:19px;font-weight:800;letter-spacing:-0.01em;margin-bottom:6px;">${escHtml(matchTitle(m))}</div>
     <div style="font-size:12px;color:#454b53;margin-bottom:16px;">${escHtml(matchConditions())}</div>
@@ -17272,6 +17323,7 @@ async function renderMatchPNG(m){
     </table>`;
   document.body.appendChild(node);
   try{
+    try{ await parent.outFontInto(window); }catch(err){}
     if(document.fonts && document.fonts.ready) await document.fonts.ready;
     const canvas = await html2canvas(node, {scale:2, backgroundColor:'#ffffff', logging:false});
     return await new Promise(res=>canvas.toBlob(res,'image/png'));
@@ -17285,7 +17337,7 @@ async function exportMatchPPT(m){
   if(!window.PptxGenJS) throw new Error('pptxgenjs not loaded');
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
-  let FONT='Pretendard'; try{ FONT=await parent.pptResolveFont(); }catch(err){}   // 없는 컴퓨터는 맑은 고딕
+  let FONT='Pretendard'; try{ FONT=await parent.pptResolveFont(); }catch(err){}   // 설정의 「PPT · 그림 글꼴」, 없는 컴퓨터는 맑은 고딕
   const PER = 8;
   const pages = Math.ceil(m.rows.length/PER);
   const X = 0.5, TW = 13.333-1;
