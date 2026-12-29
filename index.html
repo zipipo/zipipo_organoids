@@ -4793,6 +4793,12 @@ function renderArchiveGrid(el, filtered, byNum){
   const typeCounts={};
   filtered.forEach(l=>{typeCounts[l.type]=(typeCounts[l.type]||0)+1;});
   let curType=null, gridOpen=false, html='';
+  if(!byNum&&_boardBy==='project'){   // 프로젝트로 묶기 (12-29 유진): 진행 중 목록과 같은 순서. 여러 프로젝트면 묶음마다, 없으면 맨 뒤
+    const G={}; filtered.forEach(l=>(lineProjs(l).length?lineProjs(l):['']).forEach(k=>{ (G[k]=G[k]||[]).push(l); }));
+    Object.keys(G).sort((a,b)=>((a?0:1)-(b?0:1))||a.localeCompare(b,undefined,{numeric:true})).forEach(k=>{
+      html+=`<div class="type-hd" style="${toneVars(projColor(k))}"><span class="type-chip">${esc(k||'프로젝트 없음')}</span><em>라인 ${G[k].length}개</em></div><div class="arch-grid">`+G[k].map(archCardHtml).join('')+'</div>'; });
+    el.innerHTML=html; return;
+  }
   if(byNum){   // 번호로 묶기: 번호 순, 번호 안에서는 종류 → 처음 날짜
     const G={}; filtered.forEach(l=>{ (G[ptKey(l)]=G[ptKey(l)]||[]).push(l); });
     Object.keys(G).sort(ptCmp).forEach(k=>{ const ls=G[k].sort((a,b)=>typeCmp(a,b)||lineFirstDate(a).localeCompare(lineFirstDate(b)));
