@@ -539,7 +539,7 @@ body[data-theme="dark"] .tbl-btn.sl-pchip{background:#243246;border-color:#3C527
   .dgrp .btn{flex-shrink:0;}
   .modal{padding:8px;}
   .mbox{padding:13px;}
-  .tl-hdr{font-size:.79rem;}
+  .tl-hdr{font-size:.79rem;} .tl-wrap .tl-hdr{padding-top:6px;padding-bottom:6px;}
   .tl-body{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
   table{table-layout:auto;min-width:640px;}
   .sb-row{flex-wrap:wrap;}
@@ -739,7 +739,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .pl-row:hover .pl-go{opacity:1;}
 
 /* 배양 현황 표 */
-.bd-head,.bd-row{display:grid;grid-template-columns:28px minmax(110px,1.4fr) 110px minmax(90px,1fr) 72px 68px 24px;align-items:center;gap:10px;padding:0 10px 0 14px;}
+.bd-head,.bd-row{display:grid;grid-template-columns:28px minmax(150px,2.2fr) 88px minmax(84px,1fr) 64px 68px 24px;align-items:center;gap:8px;padding:0 10px 0 14px;}
 .bd-head{height:30px;font-size:.7rem;color:var(--mut);font-weight:550;border-bottom:1px solid var(--bd2);}
 .bd-head > span:nth-child(5){text-align:right;}
 .bd-head > span:nth-child(6){text-align:right;}
@@ -790,6 +790,7 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .sc-row{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--bd2);font-size:.8rem;flex-wrap:nowrap;}   /* 한 줄로 (12-24 유진: 두 줄이라 뚱뚱함) */
 @media (max-width:560px){ .sc-row{flex-wrap:wrap;row-gap:6px;} }
 .panel-hd + .sc-row{border-top:none;}
+@media (min-width:761px){ .sc-row .sc-sub{flex:none;} }
 .sc-name{font-weight:600;white-space:nowrap;}
 .sc-sub{color:var(--mut);font-size:.74rem;margin-right:auto;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;}
 .sc-warn{color:#B91C1C;font-weight:700;margin-left:4px;} .stk-in{display:flex;gap:5px;} .stk-in input{flex:1;min-width:0;} .stk-in select{width:auto;flex:0 0 auto;font-size:.78rem;padding-left:6px;padding-right:22px;}
