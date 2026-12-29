@@ -11833,9 +11833,9 @@ window._petsIn=p=>{
   if(p.giftStart&&p.giftStart!==petSt.giftStart){ if(!petSt.giftStart||p.giftStart>petSt.giftStart){ petSt.giftStart=p.giftStart; petSt.cleaned=p.cleaned||0; petSt.flowersAll=p.flowersAll||0; petSt.patsAll=p.patsAll||0; petSt.fedAll=p.fedAll||0; petSt.cnt={}; } }
   if(p.labDone) petSt.labDone=p.labDone;
   if(p.sem1&&p.sem1.d&&(!petSt.sem1||p.sem1.d<petSt.sem1.d)) petSt.sem1=p.sem1;   // 1학기 배지: 먼저 찍은 기기 값
-  if(p.gmh&&typeof p.gmh==='object'){ petSt.gmh=petSt.gmh||{}; Object.entries(p.gmh).forEach(([k,v])=>{ if(+v>(+petSt.gmh[k]||0)) petSt.gmh[k]=+v; }); }
+  if(p.gmh&&typeof p.gmh==='object'){ petSt.gmh=petSt.gmh||{}; Object.entries(p.gmh).forEach(([k,v])=>{ v=gmOk(k,v); if(v>gmOk(k,petSt.gmh[k])) petSt.gmh[k]=v; }); }
   if(p.gmhH&&typeof p.gmhH==='object'){ petSt.gmhH=petSt.gmhH||{}; Object.entries(p.gmhH).forEach(([k,v])=>{ if(+v>(+petSt.gmhH[k]||0)) petSt.gmhH[k]=+v; }); }
-  if(p.gm&&p.gm.key&&(!petSt.gm||p.gm.key>petSt.gm.key||(p.gm.key===petSt.gm.key&&+p.gm.best>+petSt.gm.best))) petSt.gm={key:p.gm.key,best:+p.gm.best||0};   // 미니게임 최고 점수: 같은 판이면 큰 쪽
+  if(p.gm&&p.gm.key&&(!petSt.gm||p.gm.key>petSt.gm.key||(p.gm.key===petSt.gm.key&&gmOk(p.gm.key,p.gm.best)>gmOk(p.gm.key,petSt.gm.best)))) petSt.gm={key:p.gm.key,best:gmOk(p.gm.key,p.gm.best)};   // 미니게임 최고 점수: 같은 판이면 큰 쪽
   if(p.stampStart&&(!petSt.stampStart||p.stampStart<petSt.stampStart)) petSt.stampStart=p.stampStart;   // 도장판 시작일: 먼저 시작한 기기 날짜
   if(p.lvTk&&p.lvTk>(petSt.lvTk||'')) petSt.lvTk=p.lvTk;
   ['relDay','adoptDay'].forEach(k=>{ const a=petSt[k], b=p[k]; if(b&&b.d&&(!a||b.d>a.d||(b.d===a.d&&(+b.n||0)>(+a.n||0)))) petSt[k]={d:b.d,n:+b.n||0}; });   // 풀어주기 · 데려가기 하루 수: 같은 날이면 큰 쪽
@@ -13402,13 +13402,17 @@ function gmAt(day){ let k=0; GM_ERAS.forEach((r,j)=>{ if(day>=r.E) k=j; }); cons
   const nx=GM_ERAS[k+1]; if(nx){ const c=new Date(nx.E+'T00:00:00'); c.setDate(c.getDate()-1); if(en>c) en.setTime(c.getTime()); }   // 옛 판은 다음 판 시작 전날 끝
   return {g:R.G[n%R.G.length], key:ymdLocal(st)+(R.K||''), end:en}; }
 function gmNow(){ return gmAt(ymdLocal(new Date())); }
+// 12-29 유진: 짝 맞추기(만점 100) 순위에 688. 자정을 넘겨 끝난 앞 판(장비 부수기) 점수가 새 판 key로 저장된 것 → 점수는 시작한 판(_gmN)에 저장, 만점을 넘는 점수는 0으로 봄
+const GM_MAX={match:100,split:800};
+const gmOk=(k,v)=>{ v=+v||0; try{ const m=GM_MAX[gmAt(String(k).slice(0,10)).g.id]; return m&&v>m?0:v; }catch(e){ return v; } };
+let _gmN=null;   // 지금 하는 게임을 시작한 판 {g,key,end,hard}
 // 12-09 유진: 하드 모드 (톡톡 세포). 기록 · 순위는 따로 (petSt.gmhH, 광장 hh), 보너스 뽑기는 보통 · 하드 따로 1 · 2 · 3위 3 · 2 · 1장
 const GM_HARD=()=>({pop:gmPopHard});
 let _gmMode=(()=>{ try{ return localStorage.getItem('orgGmMode')==='hard'?'hard':'n'; }catch(e){ return 'n'; } })();
 const gmHardOn=()=>_gmMode==='hard'&&!!GM_HARD()[gmNow().g.id];
-function gmBestH(){ return +((petSt.gmhH||{})[gmNow().key])||0; }
+function gmBestH(k){ return +((petSt.gmhH||{})[k||gmNow().key])||0; }
 function gmSetMode(m){ gmStop(); _gmMode=m; try{ localStorage.setItem('orgGmMode',m); }catch(e){} const el=document.querySelector('.set-sec.gm'); if(el) el.outerHTML=gmHTML(); }
-function gmBest(){ const N=gmNow(); return Math.max(petSt.gm&&petSt.gm.key===N.key?+petSt.gm.best||0:0, +((petSt.gmh||{})[N.key])||0); }
+function gmBest(k){ k=k||gmNow().key; return Math.max(petSt.gm&&petSt.gm.key===k?gmOk(k,petSt.gm.best):0, gmOk(k,(petSt.gmh||{})[k])); }
 // 12-09: 잠깐(12/9) 새 판이 먼저 열려 petSt.gm이 그 판 점수로 바뀐 사람은, 판별 기록(gmh)에서 지금 판 최고 점수를 되살려 광장에도 다시 올림
 function gmRestore(){ try{ const N=gmNow(), b=gmBest(); if(b>0&&!(petSt.gm&&petSt.gm.key===N.key&&+petSt.gm.best===b)){ petSt.gm={key:N.key,best:b}; savePets(); try{ plazaPublish(true); }catch(e){} } }catch(e){} }
 setTimeout(gmRestore,6000);
@@ -13416,33 +13420,34 @@ let _gm=null;   // 지금 하는 판 {stop()}
 function gmStop(){ if(_gm&&_gm.stop) _gm.stop(); _gm=null; }
 // 하던 판 저장 (11-28 유진: 창을 닫아도 이어서). 세포 키우기 · 오염 잡기 · Split 타이밍만, 피펫팅 리듬은 30초라 처음부터
 function gmSaveGet(){ try{ const o=JSON.parse(localStorage.getItem('orgGmSave')); const N=gmNow(); return o&&o.key===N.key&&o.id===N.g.id?o.st:null; }catch(e){ return null; } }
-function gmSaveSet(st){ const N=gmNow(); try{ localStorage.setItem('orgGmSave',JSON.stringify({key:N.key,id:N.g.id,st})); }catch(e){} }
+function gmSaveSet(st){ const N=_gmN||gmNow(); try{ localStorage.setItem('orgGmSave',JSON.stringify({key:N.key,id:N.g.id,st})); }catch(e){} }
 function gmSaveClear(){ try{ localStorage.removeItem('orgGmSave'); }catch(e){} }
 let _gmPrac=null;   // 스트레스 풀기 연습 중이면 게임 id (점수 · 순위에 안 셈)
 function gmEnd(score){ score=Math.max(0,Math.round(score));
   if(_gmPrac){ _gm=null; const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>연습 · 순위에 안 들어가요</span><button class="btn btn-pri" onclick="gmPractice('${_gmPrac}')">다시</button></div>`); return; }
   petCnt('gm');
-  if(gmHardOn()){ const N=gmNow(), best=gmBestH(), rec=score>best; _gm=null;
+  const N=_gmN||gmNow();
+  if(_gmN?_gmN.hard:gmHardOn()){ const best=gmBestH(N.key), rec=score>best; _gm=null;
     petSt.gmhH=petSt.gmhH||{}; if(rec){ petSt.gmhH[N.key]=score; const ks=Object.keys(petSt.gmhH).sort(); while(ks.length>3) delete petSt.gmhH[ks.shift()]; savePets(); try{ plazaPublish(true); }catch(e){} const sm=document.querySelector('.gm-hd small'); if(sm) sm.textContent=sm.textContent.replace(/최고 \d+/,'최고 '+score); }
     const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='시작'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); }
     const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>${rec?'하드 최고 기록!':`하드 최고 ${best}`}</span><button class="btn btn-pri" onclick="gmStart()">다시</button></div>`);
     const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); return; }
-  const N=gmNow(), best=gmBest(), rec=score>best; _gm=null; gmSaveClear();
-  petSt.gmh=petSt.gmh||{}; if(score>(+petSt.gmh[N.key]||0)){ petSt.gmh[N.key]=score; const ks=Object.keys(petSt.gmh).sort(); while(ks.length>3) delete petSt.gmh[ks.shift()]; savePets(); }
+  const best=gmBest(N.key), rec=score>best; _gm=null; gmSaveClear();
+  petSt.gmh=petSt.gmh||{}; if(score>gmOk(N.key,petSt.gmh[N.key])){ petSt.gmh[N.key]=score; const ks=Object.keys(petSt.gmh).sort(); while(ks.length>3) delete petSt.gmh[ks.shift()]; savePets(); }
   const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='시작'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); }
-  if(rec){ petSt.gm={key:N.key,best:score}; savePets(); try{ plazaPublish(true); }catch(e){} const sm=document.querySelector('.gm-hd small'); if(sm) sm.textContent=sm.textContent.replace(/최고 \d+/,'최고 '+score); }
+  if(rec){ if(N.key===gmNow().key) petSt.gm={key:N.key,best:score}; savePets(); try{ plazaPublish(true); }catch(e){} const sm=document.querySelector('.gm-hd small'); if(sm) sm.textContent=sm.textContent.replace(/최고 \d+/,'최고 '+score); }
   const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>${rec?'최고 기록!':`최고 ${best}`}</span><button class="btn btn-pri" onclick="gmStart()">다시</button></div>`);
   const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); }
 // 10일 판이 끝난 뒤 그 판 1 · 2 · 3위면 보너스 뽑기 3 · 2 · 1장 (11-28 유진, 12/14 판부터 1~5위 5 · 4 · 3 · 2 · 1장 gmAwardN). 광장 사람들의 gh(판별 최고 점수)로 비교, 같은 점수면 같이 1위
 function gmPrevKey(){ const N=gmNow(), d=new Date(N.key.slice(0,10)+'T00:00:00'); d.setDate(d.getDate()-1); const k=gmAt(ymdLocal(d)).key; return k>=GM_EPOCH&&k<N.key?k:''; }
 function gmAwardCheck(){ const pk=gmPrevKey(); if(!pk||!Array.isArray(_plaza)) return; const me=mailUser(); if(!me) return;
   // 12-09 유진: 1위 3장 · 2위 2장 · 3위 1장, 보통 · 하드 순위 따로 (하드는 gmhH · 광장 hh). 등수 = 나보다 점수 높은 사람 수 + 1 (같은 점수는 같은 등수)
-  [['gm1',petSt.gmh,p=>+((p.gh||{})[pk])||(p.gk===pk?+p.gb||0:0),''],['gmH1',petSt.gmhH,p=>+((p.hh||{})[pk])||0,'하드 ']].forEach(([pre,mh,sc,lb])=>{
-    const mine=+((mh||{})[pk])||0; if(!mine||(petSt.tkKeys||[]).some(k=>k.startsWith(pre+':'+pk+':'))) return;
+  [['gm1',petSt.gmh,p=>gmScoreOf(p,pk),''],['gmH1',petSt.gmhH,p=>+((p.hh||{})[pk])||0,'하드 ']].forEach(([pre,mh,sc,lb])=>{
+    const mine=gmOk(pk,(mh||{})[pk]); if(!mine||(petSt.tkKeys||[]).some(k=>k.startsWith(pre+':'+pk+':'))) return;
     const rank=1+_plaza.filter(p=>p.uid!==me.uid).map(sc).filter(v=>v>mine).length, n=gmAwardN(pk,rank);
     if(n){ for(let i=1;i<=n;i++) petTicketGive(`${pre}:${pk}:${i}`,'',true); toast(`지난 게임 ${lb}${rank}위! 보너스 뽑기 ${n}장`); } }); }
 // 순위: 판별 기록(gh)부터 보고, 같은 점수는 공동 순위 (12-09 유진)
-const gmScoreOf=(p,k)=>Math.max(+((p.gh||{})[k])||0, p.gk===k?+p.gb||0:0);
+const gmScoreOf=(p,k)=>Math.max(gmOk(k,(p.gh||{})[k]), p.gk===k?gmOk(k,p.gb):0);
 function gmRankHTML(){ const N=gmNow(), me=mailUser(), H=gmHardOn(), mine={uid:me&&me.uid,nick:plazaNick(),sc:H?gmBestH():gmBest(),me:true};
   const ppl=(_plaza||[]).filter(p=>!me||p.uid!==me.uid).map(p=>({nick:p.nick,sc:H?+((p.hh||{})[N.key])||0:gmScoreOf(p,N.key)})).filter(p=>p.sc>0).concat(mine.sc>0?[mine]:[]).sort((a,b)=>b.sc-a.sc||(b.me?1:0)-(a.me?1:0));
   const rk=p=>1+ppl.filter(q=>q.sc>p.sc).length, tie=p=>ppl.filter(q=>q.sc===p.sc).length>1;
@@ -13457,8 +13462,8 @@ const GM_FN=()=>({merge:gmMerge,pipette:gmPipette,contam:gmContam,split:gmSplit,
 function gmPractice(id){ gmStop(); _gmPrac=id; const box=document.getElementById('gmBox'); if(!box) return; box.innerHTML=''; box.className='gm-box on';
   document.querySelectorAll('.gm-st button').forEach(b=>b.classList.toggle('on',b.dataset.id===id)); _gm=GM_FN()[id](box,null);
   const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='오늘 게임'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); } }
-function gmStart(resume){ gmStop(); _gmPrac=null; document.querySelectorAll('.gm-st button').forEach(b=>b.classList.remove('on')); const box=document.getElementById('gmBox'); if(!box) return; const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
-  box.innerHTML=''; box.className='gm-box on'; _gm=gmHardOn()?GM_HARD()[gmNow().g.id](box):GM_FN()[gmNow().g.id](box,sv);
+function gmStart(resume){ gmStop(); _gmPrac=null; document.querySelectorAll('.gm-st button').forEach(b=>b.classList.remove('on')); const box=document.getElementById('gmBox'); if(!box) return; _gmN=Object.assign(gmNow(),{hard:gmHardOn()}); const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
+  box.innerHTML=''; box.className='gm-box on'; _gm=_gmN.hard?GM_HARD()[_gmN.g.id](box):GM_FN()[_gmN.g.id](box,sv);
   const hd=document.querySelector('.gm-hd'); if(hd){ hd.querySelectorAll('.btn-out').forEach(b=>b.remove()); const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='처음부터'; gb.className='btn btn-out'; gb.onclick=()=>{ if(confirm('지금 판을 버리고 처음부터 할까요?')) gmStart(false); }; } } }
 
 // ── 세포 키우기: 4×4, 같은 세포 둘을 밀어 합치면 다음 세포 (2048 방식). 화살표 · 밀기
