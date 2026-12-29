@@ -18162,10 +18162,14 @@ function stGuessCat(s){
   const pid=String(s.patientId||''); if(!pid) return '';
   const own=t=>new RegExp('^'+pid.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\d)','i').test(t.trim());
   if(!/^HCC\d+$/i.test(pid)) return stGuess('Catalog number (From)', own);
-  const kd=stKind(s).n, adj=kd==='PF'||kd==='PHH-org'||kd==='Chol-org'||/adj/i.test(s.type||''), end=adj?/adj\s*\(n\)\s*$/i:/tumor(\s+[A-Z])?\s*$/i;
-  const v=stGuess('Catalog number (From)', (t,r)=>own(t)&&end.test(String(r['Catalog number (From)']||''))); if(v) return v;
-  const any=stGuess('Catalog number (From)', own), m=any.match(new RegExp('^[\\s\\S]*?'+pid,'i'));
-  return m?m[0]+(adj?' ADJ(N)':' Tumor'):any;
+  // 12-29 유진: HCC39 Tumor-org A에 「Tumor B」, HCC44에 (윗줄이 잘못 적힌) 「HCC46」이 들어가던 것 → Catalog에도 같은 환자 번호가 있는 줄만 보고, A · B · C는 이름대로
+  const cat=r=>String(r['Catalog number (From)']||''), pidIn=new RegExp(pid+'(?!\\d)','i'), mine=(t,r)=>own(t)&&pidIn.test(cat(r));
+  const kd=stKind(s).n, adj=kd==='PF'||kd==='PHH-org'||kd==='Chol-org'||/adj/i.test(s.type||'');
+  const L=adj?'':((String(s.type||'')+' '+String(s.detail||'')).match(/(?:tumou?r(?:[\s_-]?(?:organoid|org|caf))?|\bT)[\s_-]([A-D])(?![A-Za-z0-9])/i)||[])[1]||'', tail=adj?' ADJ(N)':' Tumor'+(L?' '+L.toUpperCase():'');
+  const end=adj?/adj\s*\(n\)\s*$/i:L?new RegExp('tumor\\s+'+L+'\\s*$','i'):/tumor\s*$/i;
+  const v=stGuess('Catalog number (From)', (t,r)=>mine(t,r)&&end.test(cat(r))); if(v) return v;
+  const any=stGuess('Catalog number (From)', mine), m=any.match(new RegExp('^[\\s\\S]*?'+pid,'i'));
+  return m?m[0]+tail:'';
 }
 function stForm(g){
   const s=g.src, f=ST.forms[g.key]=ST.forms[g.key]||{};
