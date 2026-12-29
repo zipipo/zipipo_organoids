@@ -4589,7 +4589,7 @@ function renderStockBanner(){
   if(!pend.length){el.innerHTML='';return;}
   const items=pend.map(sc=>`<div class="sc-row">
     <span class="sc-name">${esc((()=>{ const l=lines.find(x=>x.id===sc.lineId); if(!l) return sc.lineLabel; const d=stockDetail(l.detail); return l.patientId+'_'+stockType(l.patientId,l.type)+(d?' '+d:''); })())}</span><span class="sc-sub">${sc.date.slice(5).replace('-','.')}${(()=>{ const p=stockVialP(stockLogOf(sc)); return p!=null?' · p'+p:''; })()} · ${sc.stocks} vial${stockPWarn(sc)?` <b class="sc-warn" title="${esc(stockPWarn(sc))}">P 확인</b>`:''}</span>
-    ${stockLogOf(sc)?`<input class="sc-memo" value="${esc(stockLogOf(sc).stockMemo||'')}" placeholder="스탁 메모" title="LN2 탱크 Stock 넣기 때 엑셀에도 들어가요" onchange="stockMemoSet('${stockLogOf(sc).id}',this.value)">`:''}
+    ${stockLogOf(sc)?`<input class="sc-memo" value="${esc(stockLogOf(sc).stockMemo||'')}" placeholder="스탁 메모" title="LN2 탱크에 넣을 때 엑셀에도 들어가요" onchange="stockMemoSet('${stockLogOf(sc).id}',this.value)">`:''}
     <label class="sc-chk ${sc.ln2Done?'done':''}"><input type="checkbox" ${sc.ln2Done?'checked':''} onclick="toggleSC('${sc.id}','ln2')">LN2 이동</label>
     <label class="sc-chk ${sc.dbDone?'done':''}"><input type="checkbox" ${sc.dbDone?'checked':''} onclick="toggleSC('${sc.id}','db')">DB 업데이트</label>
   </div>`).join('');
@@ -16161,7 +16161,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   }
   ::selection{ background:#dbe9ff; }
 
-  .wrap{ max-width:980px; margin:0 auto; padding:28px 20px 80px; }
+  .wrap{ max-width:1240px; margin:0 auto; padding:28px 20px 80px; }
 
   header.top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap;}
   header.top h1{ font-size:20px; font-weight:800; margin:0; letter-spacing:-0.02em;}
@@ -16188,7 +16188,8 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   #fileInput{ display:none; }
 
   /* ---------- Tabs ---------- */
-  .tabs{ display:flex; gap:6px; margin:18px 0 16px; border-bottom:1px solid #eceef1; }
+  .tabs{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; border-bottom:1px solid #eceef1; }
+  .tabs .top-r{ margin:0 0 6px auto; min-width:0; flex-wrap:nowrap; } .tabs .file-tag b{ font-size:12.5px; font-weight:500; color:var(--sub); } .tabs .file-tag{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tabs .top-r .btn{ flex:none; padding:6px 11px; font-size:12.5px; }
   .tab{
     padding:9px 14px; font-size:13.5px; font-weight:600; color:var(--sub);
     cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;
@@ -16346,13 +16347,25 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .vial-ghost b{ position:absolute; top:-8px; right:-12px; min-width:18px; line-height:18px; padding:0 3px; border-radius:9px; background:#6366f1; color:#fff; font-size:11px; text-align:center; }
   .src-kind{ font-size:11.5px; font-weight:700; color:var(--sub); margin:12px 0 5px; } .src-tip{ font-size:11px; color:var(--sub); }
   .ci-box{ margin-bottom:10px; } .ci-box>summary{ cursor:pointer; font-size:13px; padding:7px 0; } .ci-box>summary small{ color:var(--sub); }
-  .st-my{ font-size:12px; padding:6px 10px; margin:0 0 8px 6px; } .st-my.on{ color:#b45309; }
-  .st-pick select{ font:inherit; font-size:13px; padding:7px 10px; border-radius:9px; border:1px solid #e3e6ea; margin-bottom:8px; }
-  .st-boxes{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
-  .st-bx{ border:1px solid #e3e6ea; background:#fff; border-radius:9px; padding:5px 9px; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; max-width:220px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .st-bx small{ font-weight:500; color:var(--sub); } .st-bx em{ font-style:normal; font-weight:500; color:#9aa0aa; font-size:10.5px; }
-  .st-bx.on{ background:#2b2f36; color:#fff; border-color:#2b2f36; } .st-bx.on small,.st-bx.on em{ color:#cfd3da; }
-  .st-boxhd{ font-size:13px; margin-bottom:8px; } .st-boxhd small{ color:var(--sub); margin-left:6px; }
+  .st-top .mini-input{ width:64px; } .st-top .st-ic,.st-boxhd .st-ic{ width:32px; padding:5px 0; font-size:15px; flex:none; }
+  .st-layout.two{ grid-template-columns:1fr; } .st-layout.two .st-src{ display:none; }
+  .st-panes{ display:flex; gap:24px; align-items:flex-start; } .st-pane{ flex:1 1 0; min-width:0; }
+  .st-boxhd{ display:flex; align-items:center; gap:8px; margin-bottom:10px; min-height:32px; } .st-boxhd small{ color:var(--sub); font-size:12px; white-space:nowrap; } .st-sp{ flex:1; }
+  .st-title{ flex:1; min-width:0; font:inherit; font-size:15px; font-weight:700; color:var(--ink); border:1px solid transparent; background:transparent; border-radius:8px; padding:4px 7px; text-overflow:ellipsis; }
+  .st-title:hover,.st-title:focus{ border-color:#d6d9de; background:#fff; outline:none; } .st-side{ padding:5px 11px; font-size:12.5px; flex:none; }
+  /* 랙: 펼친 라인만 이름이 보이고 나머지는 서랍 그림만 */
+  .rk{ display:flex; flex-wrap:wrap; gap:16px; } .rk-tank{ flex:1 1 auto; min-width:0; } .rk-cap{ font-size:12px; font-weight:700; color:var(--sub); margin-bottom:6px; }
+  .rk-row{ display:flex; gap:6px; align-items:flex-start; } .rk-line{ --c:#5B6472; flex:0 0 30px; min-width:0; border-radius:9px; background:#EEF0F3; padding:4px; cursor:pointer; display:flex; flex-direction:column; gap:3px; }
+  .Orange .rk-line{ --c:#E8833A; background:#FCEFE4; } .rk-line.on{ flex:1 1 230px; max-width:300px; cursor:default; } .rk-line:not(.on):hover,.rk-line.hov{ box-shadow:0 0 0 2px var(--c); }
+  .rk-name{ height:24px; display:flex; align-items:center; justify-content:center; gap:4px; font-size:11px; font-weight:700; color:var(--sub); } .rk-line.on .rk-name{ justify-content:space-between; padding:0 3px 0 7px; font-size:13px; color:var(--ink); }
+  .rk-star{ border:0; background:none; font-size:15px; line-height:1; color:#9aa0aa; cursor:pointer; padding:4px; } .rk-star.on{ color:#D97706; }
+  .rk-d{ box-sizing:border-box; height:30px; width:100%; border:0; border-radius:6px; background:linear-gradient(90deg,color-mix(in srgb,var(--c) 26%,#fff) var(--f),#fff var(--f)); font:inherit; font-size:12.5px; color:var(--ink); }
+  .rk-line:not(.on) .rk-d{ display:block; background:linear-gradient(0deg,color-mix(in srgb,var(--c) 60%,#fff) var(--f),#fff var(--f)); } .rk-line:not(.on) .rk-d.add{ background:none; box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent) inset; }
+  .rk-line.on .rk-d{ display:flex; align-items:center; gap:7px; padding:0 8px; text-align:left; cursor:pointer; } .rk-d i{ font-style:normal; font-size:11px; font-weight:700; color:var(--sub); min-width:9px; }
+  .rk-d span{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .rk-d em{ font-style:normal; font-size:11px; color:var(--sub); }
+  .rk-line.on .rk-d:hover,.rk-line.on .rk-d.hov,.rk-back.hov{ box-shadow:0 0 0 2px var(--c,#6366f1); } .rk-line.on .rk-d.add{ background:none; box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent) inset; color:var(--sub); }
+  .two .rk{ flex-wrap:nowrap; gap:10px; } .two .rk-tank{ flex:0 0 auto; } .two .rk-tank:has(.on){ flex:1 1 0; } .two .rk-row{ gap:3px; } .two .rk-line{ flex-basis:19px; padding:3px; } .two .rk-line.on{ flex:1 1 0; } .two .rk-line:not(.on) .rk-name{ font-size:9.5px; letter-spacing:-.4px; }
+  .rk-line.on .rk-d.nm{ background:#fff; } .rk-in{ flex:1; min-width:0; width:100%; border:0; outline:none; background:none; font:inherit; font-size:12.5px; }
   .st-grid{ display:grid; gap:4px; overflow-x:auto; padding-bottom:4px; }
   .st-grid .sh{ font-style:normal; font-size:10.5px; font-weight:700; color:var(--sub); text-align:center; align-self:center; }
   .sc{ width:48px; height:48px; box-sizing:border-box; border-radius:50%; font-size:8.5px; line-height:1.1; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:3px; position:relative; word-break:break-all; }
@@ -16367,9 +16380,8 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .sc.sc-e.gone{ border-style:dotted; background:#F8FAFC; }
   .sc.sc-e.thawed{ border-color:#FCA5A5; border-style:dotted; background:#FEE2E2; }
   .sc.tgt{ box-shadow:0 0 0 3px #22C55E inset; } .sc.bad{ box-shadow:0 0 0 3px #EF4444 inset; } .sc.rub{ outline:2px dashed #6366f1; }
-  .st-tool{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:6px 0 10px; }
+  .st-tool{ position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 0; padding:8px 10px; font-size:12.5px; background:#fff; border:1px solid #e3e6ea; border-radius:12px; } .st-tool .btn.on{ background:#e0e7ff; } .st-info{ margin-top:10px; }
   .st-tool .btn{ padding:5px 10px; font-size:12.5px; } .st-tool .st-ic{ width:32px; padding:5px 0; font-size:15px; }
-  .st-seln{ font-size:12.5px; } .st-tip{ color:var(--sub); font-size:11.5px; }
   .st-edtxt{ flex-basis:100%; display:flex; gap:8px; align-items:flex-start; font-size:12px; } .st-edtxt textarea{ flex:1; font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid #d5d9df; border-radius:8px; }
   .st-ops{ margin:12px 0; font-size:12.5px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; }
   .st-ops summary{ cursor:pointer; font-weight:700; } .st-ops ul{ margin:6px 0 0; padding-left:18px; } .st-ops li{ margin:2px 0; }
@@ -16399,15 +16411,13 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   /* Stock 넣기: 넓은 화면은 왼쪽 목록 · 오른쪽 박스를 화면 높이에 맞춘 두 칸으로, 각자 스크롤 (끝까지 가도 다른 쪽 · 페이지는 그대로) */
   .st-grid{ --cs:48px; }
   .sc{ width:var(--cs); height:var(--cs); font-size:calc(var(--cs) * .18); }
-  .st-bx.hov{ border-color:#6366f1; background:#eef2ff; box-shadow:0 0 0 2px #c7d2fe; }
   @media (min-width:761px){
     .st-layout{ height:var(--st-h,calc(100vh - 140px)); min-height:420px; align-items:stretch; }
     .st-src{ position:static; max-height:none; height:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
     .st-main{ height:100%; min-height:0; min-width:0; display:flex; flex-direction:column; }
-    .st-pick{ flex:none; }
     .st-mscroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
   }
-  @media (max-width:760px){ .st-layout{ grid-template-columns:1fr; gap:14px; } .st-src{ position:static; max-height:none; } .ci-grid{ grid-template-columns:1fr 1fr; }
+  @media (max-width:760px){ .st-panes{ flex-direction:column; } .st-pane{ width:100%; flex:none; } .rk,.two .rk{ flex-wrap:nowrap; gap:8px; } .rk-tank{ flex:0 0 auto; } .rk-tank:has(.on),.two .rk-tank:has(.on){ flex:1 1 0; } .rk-row,.two .rk-row{ gap:2px; } .rk-line,.two .rk-line{ flex-basis:17px; padding:2px; } .rk-line.on,.two .rk-line.on{ flex:1 1 0; } .rk-line:not(.on) .rk-name{ font-size:9px; letter-spacing:-.5px; } .rk-line.on .rk-d{ padding:0 5px; gap:5px; } .st-layout{ grid-template-columns:1fr; gap:14px; } .st-src{ position:static; max-height:none; } .ci-grid{ grid-template-columns:1fr 1fr; }
     .st-grid{ grid-template-columns:16px repeat(var(--nc,9),minmax(0,1fr))!important; gap:3px; } .sc{ width:auto; height:auto; aspect-ratio:1; font-size:7px; }
     .st-top .btn.primary{ margin-left:0; width:100%; } .st-fn{ word-break:break-all; } }
   .mine-btn{ width:100%; margin-bottom:6px; padding:7px 10px; font-size:12px; }
@@ -16417,31 +16427,6 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   mark{ background:#fff1a8; color:inherit; border-radius:3px; padding:0 1px;}
 
   .empty{ text-align:center; color:var(--sub); font-size:13.5px; padding:50px 0; }
-
-  /* ---------- Box browser ---------- */
-  .line-group{ margin-bottom:26px; }
-  .line-group h3{ font-size:14px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
-  .line-dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
-  .box-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:10px; }
-  .box-card{ border-radius:12px; padding:12px 14px; cursor:pointer; }
-  .box-card .bc-code{ font-size:11.5px; font-weight:800; opacity:.75; }
-  .box-card .bc-title{ font-size:13.5px; font-weight:700; margin:2px 0 8px; line-height:1.35; min-height:36px;}
-  .box-card .bc-fill{ font-size:11.5px; color:#5a5f66; }
-  .box-detail{ margin-top:10px; padding:14px; border-radius:12px; background:#fff; box-shadow:none; }
-  .well-grid{ display:grid; gap:4px; margin-top:10px; }
-  .well-cell{
-    aspect-ratio:1; border-radius:6px; background:var(--faint); font-size:9.5px; color:var(--sub);
-    display:flex; align-items:center; justify-content:center; cursor:default; position:relative; font-weight:700;
-  }
-  .well-cell.filled{ color:#fff; }
-  .well-head{ font-size:10px; font-weight:700; color:var(--sub); display:flex; align-items:center; justify-content:center; }
-  .well-head.warn{ color:#a5474b; }
-  .well-tip{
-    display:none; position:absolute; z-index:5; bottom:110%; left:50%; transform:translateX(-50%);
-    background:#2b2f36; color:#fff; font-size:11px; font-weight:500; padding:8px 10px; border-radius:8px;
-    white-space:pre-line; width:180px; line-height:1.5; text-align:left;
-  }
-  .well-cell:hover .well-tip{ display:block; }
 
   /* ---------- Summary ---------- */
   .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,180px); gap:10px; margin-bottom:24px; }
@@ -16482,9 +16467,8 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
 
   <div id="app" style="display:none;">
     <div class="tabs">
-      <div class="tab active" data-tab="stock">Stock 넣기</div>
+      <div class="tab active" data-tab="stock">박스</div>
       <div class="tab" data-tab="search">검색</div>
-      <div class="tab" data-tab="browse">박스</div>
       <div class="tab" data-tab="summary">요약<span id="diagCount" hidden></span></div>
     </div>
 
@@ -16550,7 +16534,6 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       </div>
     </div>
 
-    <div id="panel-browse" style="display:none;"></div>
     <details id="diagWrap" class="diag-wrap" style="display:none;"><summary>엑셀 읽으며 자동 보정한 것</summary><div id="panel-diag"></div></details>
     <div id="panel-stock"></div>
   </div>
@@ -16783,7 +16766,7 @@ function parseBigLine(ws, sheetName, diagnostics){
           text:`「${sheetName}」 · <b>${boxCode}</b> (${title}) 박스: vial로 보기 어려운 값(${junk.join(', ')})은 개수에서 뺐습니다.`});
       }
       boxes.push({sheet:sheetName, line:lineKey, box_code:boxCode, title, well_count:wells.length, wells,
-                  rowLabels, rowRows, c0, ncols:c1-c0+1});
+                  rowLabels, rowRows, c0, ncols:c1-c0+1, tr:titleRow, tc:m.s.c});
     });
   });
 
@@ -17028,22 +17011,24 @@ function processBuffer(data, fileName, restored){
       boxesByLine[name]=boxes;
       allBoxes.push(...boxes);
     });
+    // 한 시트에 같은 박스 코드가 두 번 적힌 것(3-F): 아래쪽 것을 「3-F(2)」로 갈라야 다른 박스에 적히지 않음
+    { const seen={}; allBoxes.slice().sort((a,b)=>a.rowRows[0]-b.rowRows[0]).forEach(b=>{ const k=b.sheet+'|'+b.box_code; seen[k]=(seen[k]||0)+1; if(seen[k]>1) b.box_code+=`(${seen[k]})`; }); }
     let cellInfo = [];
     const ciSheetName = wb.SheetNames.find(n=>n.trim().toLowerCase()==='cell information');
     if(ciSheetName) cellInfo = parseCellInfo(wb.Sheets[ciSheetName]);
 
-    STATE = { boxesByLine, allBoxes, entries:[], diagnostics, fileName:file.name, buf:data, sheetNames:wb.SheetNames.slice(), cellInfo };
+    STATE = { boxesByLine, allBoxes, entries:[], diagnostics, fileName:file.name, buf:data, sheetNames:wb.SheetNames.slice(), cellInfo, ovw:stOverview(wb) };
+    stApplyNames();
     buildEntries(cellInfo);
 
-    const usageCount = STATE.entries.filter(e=>e.usageDate).length;
-    document.getElementById('fileTag').innerHTML = `<b>${escHtml(file.name)}</b> ${restored?'(지난번 파일)':'불러옴'} · vial ${STATE.entries.length}개 · 박스 ${allBoxes.length}개 · 사용날짜 매칭 ${usageCount}건`;
+    document.getElementById('fileTag').innerHTML = `<b title="${escHtml(file.name)} · vial ${STATE.entries.length}개">${escHtml(file.name)}</b>`;
+    document.querySelector('.tabs').appendChild(document.querySelector('.top-r')); document.querySelector('header.top').style.display='none';   // 탭과 한 줄로 (박스가 그만큼 크게)
     document.getElementById('changeFileBtn').style.display='';
     document.getElementById('uploadZone').style.display='none';
     document.getElementById('app').style.display='block';
     renderFilterSidebar();
     renderResults('');
     renderDiagnostics();
-    renderBrowse();
     renderSummary();
     if(typeof renderStockPanel==='function') renderStockPanel();
   }
@@ -17672,75 +17657,12 @@ document.querySelectorAll('.tab').forEach(tab=>{
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
     tab.classList.add('active');
     if(tab.dataset.tab==='stock') renderStockPanel();
-    ['summary','search','browse','stock'].forEach(name=>{
+    ['summary','search','stock'].forEach(name=>{
       document.getElementById('panel-'+name).style.display = (name===tab.dataset.tab)?'block':'none';
     });
     document.getElementById('diagWrap').style.display = tab.dataset.tab==='summary'?'block':'none';
   });
 });
-
-/* ============================================================
-   7. BOX BROWSER
-   ============================================================ */
-function renderBrowse(){
-  const el = document.getElementById('panel-browse');
-  const lines = [...new Set(STATE.allBoxes.map(b=>b.line))].sort();
-  el.innerHTML = lines.map(line=>{
-    const boxes = STATE.allBoxes.filter(b=>b.line===line);
-    const c = lineColor(line);
-    return `<div class="line-group">
-      <h3><span class="line-dot" style="background:${c.dot}"></span> ${lineName(line)}</h3>
-      <div class="box-grid">
-        ${boxes.map(b=>`
-          <div class="box-card" style="background:${c.bg}" data-line="${b.line}" data-code="${b.box_code}">
-            <div class="bc-code">${boxLabel(b.box_code)}</div>
-            <div class="bc-title">${b.title}</div>
-            <div class="bc-fill">vial ${b.well_count}개 사용 중</div>
-          </div>`).join('')}
-      </div>
-      <div class="box-detail-slot" data-line-slot="${line}"></div>
-    </div>`;
-  }).join('');
-
-  el.querySelectorAll('.box-card').forEach(card=>{
-    card.addEventListener('click', ()=>{
-      const line = card.dataset.line, code = card.dataset.code;
-      const b = STATE.allBoxes.find(x=>x.line===line && x.box_code===code);
-      const slot = el.querySelector(`.box-detail-slot[data-line-slot="${line}"]`);
-      slot.innerHTML = renderBoxDetail(b);
-    });
-  });
-}
-
-function renderBoxDetail(b){
-  // Grid follows the physical row order in the sheet; the row header shows
-  // the letter actually written there ("?" when none was written).
-  const ncols = b.ncols || 9;
-  const nrows = Math.max(b.rowLabels ? b.rowLabels.length : 0, ...b.wells.map(w=>w.rowIdx+1), 1);
-  const wellMap = {};
-  b.wells.forEach(w=>{ wellMap[w.rowIdx+','+w.col] = w; });
-  const c = lineColor(b.line);
-  let grid = `<div class="well-grid" style="grid-template-columns:22px repeat(${ncols},1fr); max-width:${ncols*38+26}px;">`;
-  grid += `<div></div>` + Array.from({length:ncols},(_,i)=>`<div class="well-head">${i+1}</div>`).join('');
-  for(let r=0;r<nrows;r++){
-    const lab = (b.rowLabels && b.rowLabels[r]) || '?';
-    grid += `<div class="well-head${lab==='?'?' warn':''}">${lab}</div>`;
-    for(let col=1; col<=ncols; col++){
-      const w = wellMap[r+','+col];
-      if(w){
-        grid += `<div class="well-cell filled" style="background:${c.ac}">${lab==='?'?'?':lab}${col}<div class="well-tip">${w.lines.join('\n')}</div></div>`;
-      } else {
-        grid += `<div class="well-cell"></div>`;
-      }
-    }
-  }
-  grid += `</div>`;
-  return `<div class="box-detail">
-    <div style="font-weight:700; font-size:13.5px; margin-bottom:2px;">${boxLabel(b.box_code)} · ${b.title}</div>
-    <div style="font-size:12px; color:var(--sub);">vial ${b.well_count}개${b.rowLabels&&b.rowLabels.includes('?')?' · "?" 행은 엑셀에 행 알파벳이 없는 줄':''}</div>
-    ${grid}
-  </div>`;
-}
 
 /* ============================================================
    7b. SUMMARY / OVERVIEW
@@ -17832,7 +17754,7 @@ function renderSummary(){
    9. STOCK 넣기  —  앱의 Stock 기록(바이알)을 박스 빈 칸에 드래그 → 원본 서식 그대로 엑셀 ver+1 내려받기
    엑셀은 JSZip으로 열어 바뀐 칸의 XML만 고친다 (SheetJS로 다시 쓰면 서식이 사라져서).
    ============================================================ */
-const ST = { sel:{sheet:'', code:''}, placed:[], forms:{}, custom:[], showDone:false, picks:[], ciOpen:{} };
+const ST = { panes:[{sheet:'', code:''}], nm:{}, naming:null, info:false, placed:[], forms:{}, custom:[], showDone:false, picks:[], ciOpen:{} };
 function stInitials(){ try{ return parent.cclLn2.getInitials()||''; }catch(err){ return ''; } }
 function stSources(){
   let src=[]; try{ src=parent.cclLn2.getStocks(); }catch(err){}
@@ -17874,7 +17796,93 @@ function stNewFileName(){
   n=/_[A-Za-z]{1,4}\.xlsx$/i.test(n)? n.replace(/_[A-Za-z]{1,4}(\.xlsx)$/i,'_'+ini+'$1') : n.replace(/\.xlsx$/i,'_'+ini+'.xlsx');
   return n;
 }
-function stBox(){ return STATE.allBoxes.find(b=>b.sheet===ST.sel.sheet && b.box_code===ST.sel.code); }
+/* ---- 랙 · 박스 이름 ----
+   ST.panes = 화면에 연 것 1~2개 {sheet: 펼친 랙, code: 연 박스 (''이면 랙 그림)} · ST.nm[시트|박스] = 새 이름 (''이면 빈 자리로)
+   엑셀에는 자리마다 9×9 틀이 이미 있어서 새 박스 = 빈 자리에 이름 적기. 이름은 라인 시트 제목 칸 + 맨 앞 「LN2 tank」 표 두 곳에 적음 */
+const NO_TITLE='(제목 없음)';
+function stBk(b){ return b.sheet+'|'+b.box_code; }
+function stByBk(k){ const i=String(k).lastIndexOf('|'); return stBoxBy(k.slice(0,i), k.slice(i+1)); }
+function stPaneBox(i){ const p=ST.panes[i]; return p&&p.code?stBoxBy(p.sheet,p.code):null; }
+function stTitle(b){ return b.title===NO_TITLE?'':String(b.title||'').trim(); }
+function stCount(b){ const k0=stBk(b)+'|'; let n=b.wells.length;
+  Object.entries(ST.ed).forEach(([k,e])=>{ if(k.startsWith(k0)) n+=(e.text?1:0)-(stOrigText(k)?1:0); });
+  return n+ST.placed.filter(p=>p.sheet===b.sheet&&p.code===b.box_code).length; }
+function stApplyNames(){
+  STATE.allBoxes.forEach(b=>{ if(b._t0===undefined) b._t0=b.title; const v=ST.nm[stBk(b)]; b.title=v==null?b._t0:(v||NO_TITLE); });
+  ST.placed.forEach(p=>{ const b=stBoxBy(p.sheet,p.code); if(b) p.title=b.title; });
+}
+function stRename(b,v){
+  v=String(v||'').replace(/\s+/g,' ').trim(); if(v===stTitle(b)) return true;
+  if(!v && stCount(b)){ alert('바이알이 들어 있는 박스는 이름을 비울 수 없어요.'); return false; }
+  stPush(); const t0=b._t0===NO_TITLE?'':String(b._t0||'').trim();
+  if(v===t0) delete ST.nm[stBk(b)]; else ST.nm[stBk(b)]=v;
+  stApplyNames(); return true;
+}
+// 맨 앞 「LN2 tank」 표에서 박스마다 이름이 적힌 칸
+function stOverview(wb){
+  const name=wb.SheetNames.find(n=>/^\s*LN2\s*tank\s*$/i.test(n)), at={}; if(!name) return {name:'',at};
+  const ws=wb.Sheets[name], R=getActualRange(ws); if(!R) return {name,at};
+  let tank='', cols={};
+  for(let r=R.s.r;r<=R.e.r;r++){
+    for(let c=R.s.c;c<=R.e.c;c++){ const v=String(cellVal(ws,r,c)??''); const m=v.match(/^\s*(Black|Big|Orange)\s*LN2/i), l=v.match(/^\s*LINE\s*(\d+)/i);
+      if(m){ tank=/orange/i.test(m[1])?'Orange':'Black'; cols={}; } else if(l) cols[c]=l[1]; }
+    const L=String(cellVal(ws,r,0)??'').trim().toUpperCase();
+    if(tank && /^[A-Z]$/.test(L)) Object.entries(cols).forEach(([c,n])=>at[`${tank}-LINE${n}-${L}`]={r,c:+c});
+  }
+  return {name,at};
+}
+function stLineOf(sheet){ const m=String(sheet).match(/(Big|Black|Orange)-LINE\s*(\d+)\s*(.*)$/i); return m?{tank:/orange/i.test(m[1])?'Orange':'Black', n:m[2], who:m[3].trim()}:{tank:'Black',n:'',who:sheet}; }
+function stRackHTML(i, myLine){
+  const P=ST.panes[i], sheets=[...new Set(STATE.allBoxes.map(b=>b.sheet))];
+  const rack=sh=>{ const L=stLineOf(sh), on=sh===P.sheet, bs=STATE.allBoxes.filter(b=>b.sheet===sh).sort((a,b)=>a.box_code.localeCompare(b.box_code));
+    const dr=bs.map(b=>{ const n=stCount(b), t=stTitle(b), cap=(b.ncols||9)*b.rowLabels.length||81, emp=!t&&!n, A=escHtml(String(b.box_code).split('-').pop());
+      const st=`style="--f:${Math.min(100,Math.round(n/cap*100))}%"`;
+      if(!on) return `<i class="rk-d${emp?' add':''}" ${st} title="${escHtml(t)}"></i>`;
+      if(emp && ST.naming===i+'|'+b.box_code) return `<div class="rk-d nm"><i>${A}</i><input class="rk-in" data-code="${escHtml(b.box_code)}" placeholder="새 박스 이름"></div>`;
+      return `<button type="button" class="rk-d${emp?' add':''}" ${st} data-code="${escHtml(b.box_code)}" title="${emp?'새 박스':escHtml(t)}"><i>${A}</i><span>${emp?'+':escHtml(t||'이름 없음')}</span>${emp?'':`<em>${n}</em>`}</button>`; }).join('');
+    return `<div class="rk-line${on?' on':''}" data-sheet="${escHtml(sh)}"><div class="rk-name">${on?`<b>${escHtml(L.who||'Line '+L.n)}</b><button type="button" class="rk-star${sh===myLine?' on':''}" title="${sh===myLine?'내 라인':'내 라인으로'}">${sh===myLine?'★':'☆'}</button>`:escHtml(L.who||L.n)}</div>${dr}</div>`; };
+  return `${ST.panes.length>1?'<div class="st-boxhd"><span class="st-sp"></span><button type="button" class="btn st-ic st-close" title="닫기">×</button></div>':''}<div class="rk">${['Black','Orange'].map(t=>{ const l=sheets.filter(sh=>stLineOf(sh).tank===t); return l.length?`<div class="rk-tank ${t}"><div class="rk-cap">${t}</div><div class="rk-row">${l.map(rack).join('')}</div></div>`:''; }).join('')}</div>`;
+}
+function stGridHTML(b){
+  const ncols=b.ncols||9, nrows=b.rowLabels.length, first=t=>escHtml(String(t).split('\n')[0]||'');
+  let grid=`<div class="st-grid" data-bk="${escHtml(stBk(b))}" data-nc="${ncols}" data-nr="${nrows}" style="--nc:${ncols};grid-template-columns:20px repeat(${ncols},var(--cs));"><i></i>`+Array.from({length:ncols},(_,i)=>`<i class="sh">${i+1}</i>`).join('');
+  for(let r=0;r<nrows;r++){
+    grid+=`<i class="sh">${b.rowLabels[r]||'?'}</i>`;
+    for(let c=1;c<=ncols;c++){
+      const x=stCell(b,r,c), sl=ST.sel2.has(x.k)?' sel':'', at=`data-r="${r}" data-c="${c}"`;
+      if(x.kind==='orig') grid+=`<div class="sc full${sl}" ${at} title="${escHtml(x.text)}">${first(x.text)}</div>`;
+      else if(x.kind==='edit') grid+=`<div class="sc full ed${sl}" ${at} title="${escHtml(x.text)}\n(${x.e.from===x.k?'글자 고침':'옮겨 옴: '+escHtml(stWhere(x.e.from))})">${first(x.text)}</div>`;
+      else if(x.kind==='new') grid+=`<div class="sc new${sl}" ${at} data-pid="${x.pl.id}" title="${escHtml(x.text)}" style="--vc:${stColor(x.pl.src)}">${first(x.text)}<em data-x="1">×</em></div>`;
+      else if(!stValid(b,r,c)) grid+=`<div class="sc na"></div>`;
+      else grid+=`<div class="sc sc-e${x.gone?(x.e.thaw?' thawed':' gone'):''}" ${at}${x.gone?` title="${x.e.thaw?'해동해서 뺌: '+escHtml(x.e.thaw.text):'옮겨 감'}"`:''}></div>`;
+    }
+  }
+  return grid+'</div>';
+}
+function stPaneHTML(i, myLine){
+  const b=stPaneBox(i), two=ST.panes.length>1; if(!b) return stRackHTML(i,myLine);
+  const L=stLineOf(b.sheet);
+  return `<div class="st-boxhd"><button type="button" class="btn st-ic rk-back" title="랙으로">←</button><input class="st-title" value="${escHtml(stTitle(b))}" placeholder="박스 이름" title="눌러서 이름 바꾸기"><small>${L.tank} ${L.n}-${escHtml(String(b.box_code).split('-').pop())}</small>${two?'<button type="button" class="btn st-ic st-close" title="닫기">×</button>':'<button type="button" class="btn st-side" title="박스를 하나 더 열어 바이알 옮기기">나란히</button>'}</div>${stGridHTML(b)}`;
+}
+function stPaneEvents(el, pn){
+  const i=+pn.dataset.p, P=ST.panes[i], b=stPaneBox(i), q=s=>pn.querySelector(s);
+  const go=()=>{ ST.naming=null; ST.resetMain=true; renderStockPanel(); };
+  if(q('.st-close')) q('.st-close').onclick=()=>{ ST.panes.splice(i,1); ST.sel2.clear(); go(); };
+  if(b){
+    q('.rk-back').onclick=()=>{ P.code=''; ST.sel2.clear(); go(); };
+    if(q('.st-side')) q('.st-side').onclick=()=>{ ST.panes.push({sheet:P.sheet, code:''}); go(); };
+    const ti=q('.st-title'); ti.onkeydown=e=>{ if(e.key==='Enter') ti.blur(); else if(e.key==='Escape'){ ti.value=stTitle(b); ti.blur(); } };
+    ti.onchange=()=>{ const ok=stRename(b,ti.value); if(ok&&!stTitle(b)&&!stCount(b)) P.code=''; renderStockPanel(); };
+    return;
+  }
+  pn.querySelectorAll('.rk-line:not(.on)').forEach(x=>x.onclick=()=>{ P.sheet=x.dataset.sheet; ST.naming=null; renderStockPanel(); });
+  if(q('.rk-star')) q('.rk-star').onclick=()=>{ try{ parent.cclLn2.setMyLine(parent.cclLn2.getMyLine()===P.sheet?'':P.sheet); }catch(err){} renderStockPanel(); };
+  pn.querySelectorAll('.rk-d[data-code]').forEach(x=>x.onclick=()=>{ if(x.classList.contains('add')){ ST.naming=i+'|'+x.dataset.code; renderStockPanel(); return; } P.code=x.dataset.code; go(); });
+  const inp=q('.rk-in'); if(inp){ setTimeout(()=>inp.focus(),0); let done=false;
+    const save=open=>{ if(done) return; done=true; const nb=stBoxBy(P.sheet,inp.dataset.code), v=inp.value.trim(); ST.naming=null; if(v&&nb){ stRename(nb,v); if(open) P.code=nb.box_code; } renderStockPanel(); };
+    inp.onkeydown=e=>{ if(e.isComposing) return; if(e.key==='Enter') save(true); else if(e.key==='Escape'){ done=true; ST.naming=null; renderStockPanel(); } };
+    inp.onblur=()=>setTimeout(()=>{ if(inp.isConnected) save(false); },150); }
+}
 function tankLineText(sheet){ const m=String(sheet).match(/(Big|Black|Orange)-LINE\s*(\d+)/i); return m? `${/orange/i.test(m[1])?'Orange':'Black'}-LINE${m[2]}` : sheet; }
 function vialSVG(color,label){
   return `<svg class="vial-svg" viewBox="0 0 22 40" width="22" height="40" aria-hidden="true"><rect x="4" y="1" width="14" height="8" rx="2" fill="${color}"/><rect x="3" y="8" width="16" height="3" rx="1" fill="${color}" opacity=".7"/><path d="M5 11h12v20a6 6 0 0 1-12 0z" fill="#fff" stroke="#c4c9d1"/><rect x="6.5" y="14" width="9" height="9" rx="1" fill="#eef2ff"/><path d="M6 27h10v4a5 5 0 0 1-10 0z" fill="${color}" opacity=".35"/></svg>`;
@@ -17884,9 +17892,9 @@ function stColor(s){ return '#F59E3B'; }   // cryovial은 주황색 하나로
 
 function renderStockPanel(opt){
   const el=document.getElementById('panel-stock'); if(!el || !STATE.allBoxes.length) return;
-  const mainOnly=!!(opt&&opt.mainOnly) && !!el.querySelector('.st-main');   // 끄는 중 박스를 바꿀 때: 왼쪽 목록(잡고 있는 바이알)은 그대로 두고 오른쪽만
-  if(ST.drag && !mainOnly){ ST.late=true; return; }   // 끄는 중에 동기화로 다시 그리면 손에서 떨어지므로 놓은 뒤에
-  const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, grid:(q0('.st-grid')||{}).scrollLeft||0, ms:(q0('.st-mscroll')||{}).scrollTop||0, y:window.scrollY};
+  const only=opt&&opt.pane!=null?el.querySelector(`.st-pane[data-p="${opt.pane}"]`):null;   // 끄는 중 박스를 열 때: 잡고 있는 바이알은 그대로 두고 그 칸만
+  if(ST.drag && !only){ ST.late=true; return; }   // 끄는 중에 동기화로 다시 그리면 손에서 떨어지므로 놓은 뒤에
+  const q0=s=>el.querySelector(s), keep={src:(q0('.st-src')||{}).scrollTop||0, ms:(q0('.st-mscroll')||{}).scrollTop||0, y:window.scrollY};
   const ini=stInitials();
   const src=stSorted(stSources().filter(s=>ST.showDone || !s.ln2Done || ST.placed.some(p=>p.src.logId===s.logId)));
   // 박스에 넣은 뒤 스탁 메모를 고쳐도 박스 칸 · Information이 따라감
@@ -17899,33 +17907,14 @@ function renderStockPanel(opt){
     const vials=Array.from({length:s.vials},(_,i)=>{ const k=stVialKey(s,i), pl=ST.placed.find(p=>p.key===k);
       return `<span class="vial${pl?' used':''}${ST.picks.includes(k)?' picked':''}" data-key="${k}" title="${pl?escHtml(pl.where):'끌어서 빈 칸에 놓기. 꾹 누르면 남은 것 전부'}">${vialSVG(col)}</span>`; }).join('');
     return `${hd}<div class="src-card${full?' done':''}" data-log="${escHtml(s.logId)}"><div class="src-hd"><input class="src-name" data-log="${escHtml(s.logId)}" value="${escHtml(s.name)}" title="눌러서 이름 고치기"><small>${escHtml(s.date||'')}${s.passage!==''&&s.passage!=null?' · P'+escHtml(s.passage):''} · ${s.vials} vial${s.ln2Done?' · LN2 넣음':''}${s.pWarn?` · <b style="color:#B91C1C" title="${escHtml(s.pWarn)}">P 확인</b>`:''}</small></div><input class="src-memo" data-log="${escHtml(s.logId)}" value="${escHtml(s.stockMemo||'')}" placeholder="스탁 메모 (예: 2 well 분량)" title="박스 칸과 Cell information의 Information에 같이 들어가요"><div class="vials">${vials}</div></div>`;
-  }).join('') : `<div class="empty small">Stock 기록 없음</div>`;
+  }).join('') : '';
 
   const sheets=[...new Set(STATE.allBoxes.map(b=>b.sheet))];
   let myLine=''; try{ myLine=parent.cclLn2.getMyLine(); }catch(err){}
   if(!sheets.includes(myLine)) myLine='';
-  if(!ST.sel.sheet){ const mine=sheets.find(n=>ini && new RegExp('\\b'+ini+'\\s*$').test(n)); ST.sel.sheet=myLine||mine||sheets[0]; }
-  const boxes=STATE.allBoxes.filter(b=>b.sheet===ST.sel.sheet);
-  if(!boxes.some(b=>b.box_code===ST.sel.code)) ST.sel.code=(boxes[0]||{}).box_code||'';
-  const b=stBox();
-  let grid='';
-  if(b){
-    const ncols=b.ncols||9, nrows=b.rowLabels.length;
-    grid=`<div class="st-grid" data-nc="${ncols}" data-nr="${nrows}" style="--nc:${ncols};grid-template-columns:20px repeat(${ncols},var(--cs));"><i></i>`+Array.from({length:ncols},(_,i)=>`<i class="sh">${i+1}</i>`).join('');
-    for(let r=0;r<nrows;r++){
-      const lab=b.rowLabels[r]||'?'; grid+=`<i class="sh">${lab}</i>`;
-      for(let c=1;c<=ncols;c++){
-        const x=stCell(b,r,c), sl=ST.sel2.has(x.k)?' sel':'', at=`data-r="${r}" data-c="${c}"`;
-        const first=t=>escHtml(String(t).split('\n')[0]||'');
-        if(x.kind==='orig') grid+=`<div class="sc full${sl}" ${at} title="${escHtml(x.text)}">${first(x.text)}</div>`;
-        else if(x.kind==='edit') grid+=`<div class="sc full ed${sl}" ${at} title="${escHtml(x.text)}\n(${x.e.from===x.k?'글자 고침':'옮겨 옴: '+escHtml(stWhere(x.e.from))})">${first(x.text)}</div>`;
-        else if(x.kind==='new') grid+=`<div class="sc new${sl}" ${at} data-pid="${x.pl.id}" title="${escHtml(x.text)}" style="--vc:${stColor(x.pl.src)}">${first(x.text)}<em data-x="1">×</em></div>`;
-        else if(!stValid(b,r,c)) grid+=`<div class="sc na"></div>`;
-        else grid+=`<div class="sc sc-e${x.gone?(x.e.thaw?' thawed':' gone'):''}" ${at}${x.gone?` title="${x.e.thaw?'해동해서 뺌: '+escHtml(x.e.thaw.text):'옮겨 감'}"`:''}></div>`;
-      }
-    }
-    grid+='</div>';
-  }
+  const line0=myLine||sheets.find(n=>ini && new RegExp('\\b'+ini+'\\s*$').test(n))||sheets[0];
+  ST.panes.forEach(p=>{ if(!sheets.includes(p.sheet)){ p.sheet=line0; p.code=''; } if(p.code && !stBoxBy(p.sheet,p.code)) p.code=''; });
+  if(only){ only.innerHTML=stPaneHTML(opt.pane,myLine); stPaneEvents(el,only); stFit(el); return; }
   const groups=stGroups();
   const ciCard=g=>{
     const f=stForm(g);
@@ -17934,34 +17923,28 @@ function renderStockPanel(opt){
       <div class="ci-grid">${inp('star','STAR_ID (Cell name) · 박스 칸에도 이 글자',true)}${inp('full','Full name')}${inp('date','Date (YYYY-MM-DD)')}${inp('passage','Passage')}${inp('from','from')}${inp('cat','Catalog number (From)')}${inp('info','Information',true)}${inp('loc','위치',true)}${inp('who','stock한 사람')}${inp('used','사용날짜')}${inp('note','비고')}</div></div>`;
   };
   const byBox=new Map(); groups.forEach(g=>{ const k=g.sheet+'|'+g.code; if(!byBox.has(k)) byBox.set(k,[]); byBox.get(k).push(g); });
-  const curBox=ST.sel.sheet+'|'+ST.sel.code;
-  const boxOrd=[...byBox.keys()].sort((a,b)=>(b===curBox)-(a===curBox)||a.localeCompare(b));
-  const formHTML = groups.length ? boxOrd.map(k=>{ const gs=byBox.get(k), open=ST.ciOpen[k]!=null?ST.ciOpen[k]:k===curBox;
-    return `<details class="ci-box" data-bk="${escHtml(k)}"${open?' open':''}><summary><b>${escHtml(gs[0].title||gs[0].code)}</b> <small>${escHtml(boxLabel(gs[0].code))}, ${gs.length}줄, ${gs.reduce((n,g)=>n+g.items.length,0)} vial</small></summary>${gs.map(ciCard).join('')}</details>`; }).join('') : `<div class="empty small">없음</div>`;
+  const curBox=(ST.panes.find(p=>p.code&&byBox.has(p.sheet+'|'+p.code))||{}), curKey=curBox.code?curBox.sheet+'|'+curBox.code:[...byBox.keys()].pop();
+  const boxOrd=[...byBox.keys()].sort((a,b)=>(b===curKey)-(a===curKey)||a.localeCompare(b));
+  const formHTML = groups.length ? boxOrd.map(k=>{ const gs=byBox.get(k), open=ST.ciOpen[k]!=null?ST.ciOpen[k]:k===curKey;
+    return `<details class="ci-box" data-bk="${escHtml(k)}"${open?' open':''}><summary><b>${escHtml(gs[0].title||gs[0].code)}</b> <small>${escHtml(boxLabel(gs[0].code))}, ${gs.length}줄, ${gs.reduce((n,g)=>n+g.items.length,0)} vial</small></summary>${gs.map(ciCard).join('')}</details>`; }).join('') : '';
 
-  const html=`<div class="st-top">
-      <label>내 이니셜 <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="YJ" style="width:70px;"></label>
-      <span class="st-fn">내려받을 파일: <b>${escHtml(stNewFileName())}</b></span>
-      <button class="btn primary" id="stDl" type="button" ${stChangeCount()?'':'disabled'}>엑셀 내려받기 (${stChangeCount()}칸)</button>
+  const nCh=stChangeCount(), two=ST.panes.length>1;
+  el.innerHTML=`<div class="st-top">
+      <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="이니셜" title="내 이니셜 (파일 이름 끝에 붙어요)">
+      ${ST.hist.length||ST.fut.length?`<button type="button" class="btn st-ic" id="stUndo" ${ST.hist.length?'':'disabled'} title="되돌리기 (Ctrl+Z)">↶</button><button type="button" class="btn st-ic" id="stRedo" ${ST.fut.length?'':'disabled'} title="다시 (Ctrl+Y)">↷</button>`:''}
+      ${nCh?`<button class="btn primary" id="stDl" type="button" title="${escHtml(stNewFileName())}">엑셀 내려받기 (${nCh})</button>`:''}
     </div>
-    <div class="st-layout">
+    <div class="st-layout${two?' two':''}">
       <aside class="st-src"><div class="fs-head"><h4>넣을 바이알</h4><label class="st-chk"><input type="checkbox" id="stShowDone" ${ST.showDone?'checked':''}> 넣은 것도</label></div>
-        <div class="src-tip">꾹 누르면 그 stock 전부 집힘</div>
         ${srcHTML}
-        <button class="btn" id="stAddCustom" type="button" style="width:100%;margin-top:8px;">+ 앱에 없는 바이알 직접 추가</button>
+        <button class="btn" id="stAddCustom" type="button" title="앱에 없는 바이알 직접 추가" style="width:100%;margin-top:8px;">+ 바이알</button>
       </aside>
-      <main class="st-main">
-        <div class="st-pick"><select id="stSheet">${(myLine?[myLine]:[]).concat(sheets.filter(n=>n!==myLine)).map(n=>`<option value="${escHtml(n)}" ${n===ST.sel.sheet?'selected':''}>${n===myLine?'★ ':''}${escHtml(n)}</option>`).join('')}</select>
-          <button type="button" class="btn st-my${ST.sel.sheet===myLine?' on':''}" id="stMy">${ST.sel.sheet===myLine?'★ 내 라인':'☆ 내 라인으로'}</button>
-          <div class="st-boxes">${boxes.map(x=>`<button type="button" class="st-bx${x.box_code===ST.sel.code?' on':''}" data-code="${escHtml(x.box_code)}" title="${escHtml(x.title)}">${escHtml(x.box_code)} <small>${escHtml(x.title)}</small> <em>${x.well_count}${(x.ncols||9)*x.rowLabels.length?'/'+(x.ncols||9)*x.rowLabels.length:''}</em></button>`).join('')}</div></div>
-        <div class="st-mscroll">${b?`<div class="st-boxhd"><b>${escHtml(boxLabel(b.box_code))}</b> · ${escHtml(b.title)}</div>${stToolHTML()}${grid}${stOpsHTML()}`:''}
-        <h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}</div>
+      <main class="st-main"><div class="st-mscroll">
+        <div class="st-panes">${ST.panes.map((p,i)=>`<section class="st-pane" data-p="${i}">${stPaneHTML(i,myLine)}</section>`).join('')}</div>
+        ${stToolHTML()}${stOpsHTML()}
+        ${formHTML?`<h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}`:''}</div>
       </main></div>`;
-  if(mainOnly){ const t=document.createElement('div'); t.innerHTML=html; el.querySelector('.st-main').replaceWith(t.querySelector('.st-main')); }
-  else el.innerHTML=html;
 
-  // 이벤트 (mainOnly면 오른쪽 칸 것만 다시 붙임)
-  if(!mainOnly){
   el.querySelector('#stIni').onchange=e=>{ try{ parent.cclLn2.setInitials(e.target.value); }catch(err){} ST.groupsDirty=true; Object.values(ST.forms).forEach(f=>{ if(!f._whoEdited) f.who=stInitials(); }); renderStockPanel(); };
   el.querySelectorAll('.src-name').forEach(i=>i.onchange=()=>{ ST.names[i.dataset.log]=i.value.trim(); Object.keys(ST.forms).filter(k=>k.startsWith(i.dataset.log+'@')).forEach(k=>{ delete ST.forms[k]._starEdited; }); ST.placed.forEach(p=>{ if(p.src.logId===i.dataset.log) p.src=stSources().find(x=>x.logId===p.src.logId)||p.src; }); renderStockPanel(); });
   el.querySelector('#stShowDone').onchange=e=>{ ST.showDone=e.target.checked; renderStockPanel(); };
@@ -17977,19 +17960,16 @@ function renderStockPanel(opt){
     renderStockPanel();
   };
   const dl=el.querySelector('#stDl'); if(dl) dl.onclick=stDownload;
-  }
-  el.querySelector('#stMy').onclick=()=>{ try{ parent.cclLn2.setMyLine(ST.sel.sheet===myLine?'':ST.sel.sheet); }catch(err){} renderStockPanel(); };
-  el.querySelector('#stSheet').onchange=e=>{ ST.sel.sheet=e.target.value; ST.sel.code=''; ST.resetMain=true; renderStockPanel(); };
-  el.querySelectorAll('.st-bx').forEach(x=>x.onclick=()=>{ ST.sel.code=x.dataset.code; ST.resetMain=true; renderStockPanel(); });
+  el.querySelectorAll('.st-pane').forEach(pn=>stPaneEvents(el,pn));
   el.querySelectorAll('.ci-box').forEach(d=>d.querySelector('summary').onclick=()=>{ ST.ciOpen[d.dataset.bk]=!d.open; });
-  stGridEvents(el, b);
+  stGridEvents(el);
   stToolEvents(el);
   el.querySelectorAll('.ci-grid [data-g]').forEach(i=>i.oninput=e=>{ const f=ST.forms[i.dataset.g]; f[i.dataset.k]=e.target.value; f['_'+i.dataset.k+'Edited']=true;
     if(i.dataset.k==='star'){ ST.placed.filter(p=>p.gkey===i.dataset.g).forEach(p=>p.text=e.target.value); document.querySelectorAll('.sc.new').forEach(()=>{}); } });
   el.querySelectorAll('.ci-grid textarea[data-k=star]').forEach(t=>t.onchange=()=>renderStockPanel());
   stFit(el);
   // 다시 그려도 양쪽 스크롤 위치 그대로 (박스를 바꿨을 때만 오른쪽 칸을 맨 위로)
-  if(q0('.st-src') && !mainOnly) q0('.st-src').scrollTop=keep.src; if(q0('.st-grid')) q0('.st-grid').scrollLeft=keep.grid;
+  if(q0('.st-src')) q0('.st-src').scrollTop=keep.src;
   if(q0('.st-mscroll')) q0('.st-mscroll').scrollTop=ST.resetMain?0:keep.ms; ST.resetMain=false;
   if(window.scrollY!==keep.y) window.scrollTo(0,keep.y);
 }
@@ -17999,13 +17979,14 @@ function stFit(el){
   const wide=window.innerWidth>760;
   if(wide) lay.style.setProperty('--st-h', Math.max(420, Math.floor(window.innerHeight-(lay.getBoundingClientRect().top+window.scrollY)-12))+'px');
   else lay.style.removeProperty('--st-h');
-  const g=el.querySelector('.st-grid'), ms=el.querySelector('.st-mscroll'); if(!g) return;
-  const nc=+g.dataset.nc||9, nr=+g.dataset.nr||9, gap=4;
-  const W=g.parentElement.clientWidth; if(!W) return;
-  let cs=Math.min(48, Math.floor((W-20-gap*nc-6)/nc));
-  if(wide && ms){ const off=g.getBoundingClientRect().top-ms.getBoundingClientRect().top+ms.scrollTop;
-    cs=Math.min(cs, Math.floor((ms.clientHeight-off-16-gap*nr-10)/nr)); }
-  g.style.setProperty('--cs', Math.max(26,cs)+'px');
+  const ms=el.querySelector('.st-mscroll');
+  el.querySelectorAll('.st-grid').forEach(g=>{
+    const nc=+g.dataset.nc||9, nr=+g.dataset.nr||9, gap=4, W=g.parentElement.clientWidth; if(!W) return;
+    // 12-29 유진: 처음 열면 상자가 너무 작음 (낮은 노트북 화면에서 높이에 맞추느라 26px까지 줄었음) → 폭에 맞춰 크게, 높이 때문에는 58px까지만 줄이고 나머지는 스크롤
+    let cs=Math.min(68, Math.floor((W-20-gap*nc-6)/nc));
+    if(wide && ms){ const off=g.getBoundingClientRect().top-ms.getBoundingClientRect().top+ms.scrollTop;
+      cs=Math.min(cs, Math.max(58, Math.floor((ms.clientHeight-off-64-gap*nr-10)/nr))); }   // 64 = 아래에 고른 칸 버튼 한 줄
+    g.style.setProperty('--cs', Math.max(26,cs)+'px'); });
 }
 addEventListener('resize',()=>{ clearTimeout(stFit._t); stFit._t=setTimeout(()=>stFit(document.getElementById('panel-stock')),120); });
 // (r,c)부터 오른쪽 → 아래로 빈 칸 n개
@@ -18014,8 +17995,8 @@ function stFreeFrom(b,r,c,n){
   for(let i=r*nc+c-1; i<b.rowLabels.length*nc && out.length<n; i++){ const rr=Math.floor(i/nc), cc=i%nc+1; if(stValid(b,rr,cc) && stCell(b,rr,cc).kind==='empty') out.push([rr,cc]); }
   return out;
 }
-function stPlace(keys,rowIdx,col){
-  const b=stBox(); if(!b || !stValid(b,rowIdx,col) || stCell(b,rowIdx,col).kind!=='empty') return;
+function stPlace(keys,b,rowIdx,col){
+  if(!b || !stValid(b,rowIdx,col) || stCell(b,rowIdx,col).kind!=='empty') return;
   const used=new Set(ST.placed.map(p=>p.key)), srcs=stSources();
   keys=[].concat(keys).filter(k=>k && !used.has(k) && srcs.some(s=>s.logId===k.slice(0,k.lastIndexOf('#')))); if(!keys.length) return;
   const cells=stFreeFrom(b,rowIdx,col,keys.length);
@@ -18030,37 +18011,43 @@ function stPlace(keys,rowIdx,col){
   ST.sel2.clear();
   renderStockPanel();
 }
-// 넣을 바이알 집기: 끌면 1개, 꾹 누르면(0.35초) 그 stock의 남은 것 전부, 그냥 누르면 고르기
-function stSrcEvents(el){
-  const box=el.querySelector('.st-src'); if(!box) return;
-  const G=()=>el.querySelector('.st-grid'), B=()=>stBox();   // 끄는 중에 박스가 바뀌어도 지금 박스를 봄
-  let d=null;
-  const cellAt=(x,y)=>{ const n=document.elementFromPoint(x,y), c=n&&n.closest&&n.closest('.st-grid [data-r]'), grid=G(); return c&&grid&&grid.contains(c)?c:null; };
-  const clear=()=>{ const grid=G(); if(grid) grid.querySelectorAll('.tgt,.bad').forEach(x=>x.classList.remove('tgt','bad')); };
-  // 놓일 칸 표시 (마우스를 멈춘 채 자동 스크롤될 때도 다시)
-  const upd=()=>{ clear(); const b=B(), grid=G(), c=cellAt(d.px,d.py); if(!c||!b||!grid) return;
-    if(stCell(b,+c.dataset.r,+c.dataset.c).kind!=='empty'){ c.classList.add('bad'); return; }
-    stFreeFrom(b,+c.dataset.r,+c.dataset.c,d.keys.length).forEach(([r,cc])=>{ const x=grid.querySelector(`[data-r="${r}"][data-c="${cc}"]`); if(x) x.classList.add('tgt'); }); };
-  // 바이알을 집은 채 박스 버튼 위에 0.5초 있으면 그 박스로
-  const hover=()=>{ const n=document.elementFromPoint(d.px,d.py), bx=n&&n.closest&&n.closest('.st-bx'), code=bx&&bx.dataset.code;
-    if(code && code!==ST.sel.code){ if(d.hb===code) return; clearTimeout(d.ht); el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); d.hb=code; bx.classList.add('hov');
-      d.ht=setTimeout(()=>{ if(!d||d.hb!==code) return; ST.sel.code=code; ST.resetMain=true; d.hb=null; renderStockPanel({mainOnly:true}); upd(); },500); }
-    else if(d.hb){ clearTimeout(d.ht); d.hb=null; el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); } };
-  // 칸 위아래 끝 60px에서는 마우스를 멈춰도 계속 스크롤 (휴대폰 한 줄 화면은 페이지를)
+// 끌기 공용: 손가락 아래 칸 · 표시 지우기 · 랙/서랍/← 위에 0.45초 있으면 열기 · 끝에서 자동 스크롤
+function stHit(x,y){ const n=document.elementFromPoint(x,y), c=n&&n.closest&&n.closest('.st-grid [data-r]'); if(!c) return null; const g=c.closest('.st-grid'), b=stByBk(g.dataset.bk); return b?{el:c,g,b,r:+c.dataset.r,c:+c.dataset.c}:null; }
+function stUnmark(){ document.querySelectorAll('.st-grid .tgt,.st-grid .bad,.st-grid .rub').forEach(x=>x.classList.remove('tgt','bad','rub')); }
+const stUnhov=()=>document.querySelectorAll('.st-pane .hov').forEach(x=>x.classList.remove('hov'));
+function stHoverOpen(d, upd){
+  const n=document.elementFromPoint(d.px,d.py), pn=n&&n.closest&&n.closest('.st-pane'), i=pn?+pn.dataset.p:-1, P=ST.panes[i];
+  const box=pn&&n.closest('.rk-line.on .rk-d[data-code]:not(.add)'), ln=pn&&n.closest('.rk-line:not(.on)'), bk=pn&&n.closest('.rk-back'), tg=box||ln||bk;
+  const key=tg?i+(box?'b'+box.dataset.code:ln?'l'+ln.dataset.sheet:'back'):null;
+  if(key===d.hb) return; clearTimeout(d.ht); stUnhov(); d.hb=key; if(!tg) return; tg.classList.add('hov');
+  d.ht=setTimeout(()=>{ if(d.dead||d.hb!==key) return; if(box) P.code=box.dataset.code; else if(ln) P.sheet=ln.dataset.sheet; else P.code=''; d.hb=null; renderStockPanel({pane:i}); upd(); },450);
+}
+function stAutoScroll(el,d,upd){
   const speed=dist=>Math.max(2,Math.round(18*(1-dist/60)));
-  const tick=()=>{ if(!d) return; d.raf=requestAnimationFrame(tick); if(!d.moved) return;
-    let mv=false;
-    if(window.innerWidth>760){ [box, el.querySelector('.st-mscroll')].forEach(s=>{ if(!s) return; const r=s.getBoundingClientRect();
+  const tick=()=>{ if(d.dead) return; d.raf=requestAnimationFrame(tick); let mv=false;
+    if(window.innerWidth>760){ [el.querySelector('.st-src'), el.querySelector('.st-mscroll')].forEach(s=>{ if(!s) return; const r=s.getBoundingClientRect();
         if(d.px<r.left||d.px>r.right||d.py<r.top||d.py>r.bottom) return;
         const v=d.py<r.top+60?-speed(d.py-r.top):d.py>r.bottom-60?speed(r.bottom-d.py):0;
         if(v){ const t=s.scrollTop; s.scrollTop+=v; if(s.scrollTop!==t) mv=true; } }); }
     else { const v=d.py<60?-speed(d.py):d.py>window.innerHeight-60?speed(window.innerHeight-d.py):0;
       if(v){ const t=window.scrollY; window.scrollBy(0,v); if(window.scrollY!==t) mv=true; } }
     if(mv) upd(); };
+  d.raf=requestAnimationFrame(tick);
+}
+function stDragEnd(d){ d.dead=true; clearTimeout(d.tm); clearTimeout(d.ht); cancelAnimationFrame(d.raf); if(d.g) d.g.remove(); stUnmark(); stUnhov(); ST.drag=false; }
+function stGhost(d,n,x,y){ if(!d.g){ d.g=document.createElement('div'); d.g.className='vial-ghost'; document.body.appendChild(d.g); }
+  d.g.innerHTML=vialSVG(stColor())+(n>1?`<b>${n}</b>`:''); d.g.style.left=x+'px'; d.g.style.top=y+'px'; }
+// 넣을 바이알 집기: 끌면 1개, 꾹 누르면(0.35초) 그 stock의 남은 것 전부, 그냥 누르면 고르기
+function stSrcEvents(el){
+  const box=el.querySelector('.st-src'); if(!box) return;
+  let d=null;
+  // 놓일 칸 표시 (마우스를 멈춘 채 자동 스크롤될 때도 다시)
+  const upd=()=>{ stUnmark(); if(!d) return; const h=stHit(d.px,d.py); if(!h) return;
+    if(stCell(h.b,h.r,h.c).kind!=='empty'){ h.el.classList.add('bad'); return; }
+    stFreeFrom(h.b,h.r,h.c,d.keys.length).forEach(([r,cc])=>{ const x=h.g.querySelector(`[data-r="${r}"][data-c="${cc}"]`); if(x) x.classList.add('tgt'); }); };
   const mark=()=>box.querySelectorAll('.vial').forEach(v=>v.classList.toggle('picked', d.keys.includes(v.dataset.key)));
-  const ghost=e=>{ if(!d.g){ d.g=document.createElement('div'); d.g.className='vial-ghost'; document.body.appendChild(d.g); }
-    d.g.innerHTML=vialSVG(stColor())+(d.keys.length>1?`<b>${d.keys.length}</b>`:''); d.g.style.left=e.clientX+'px'; d.g.style.top=e.clientY+'px'; };
-  const stop=()=>{ clearTimeout(d.tm); clearTimeout(d.ht); cancelAnimationFrame(d.raf); if(d.g) d.g.remove(); clear(); el.querySelectorAll('.st-bx.hov').forEach(x=>x.classList.remove('hov')); d=null; ST.drag=false; };
+  const ghost=e=>stGhost(d,d.keys.length,e.clientX,e.clientY);
+  const stop=()=>{ stDragEnd(d); d=null; };
   box.addEventListener('contextmenu',e=>{ if(e.target.closest('.vial')) e.preventDefault(); });
   box.addEventListener('pointerdown',e=>{
     if(e.button!==0 || d) return;
@@ -18077,13 +18064,13 @@ function stSrcEvents(el){
   box.addEventListener('pointermove',e=>{
     if(!d) return;
     if(!d.moved && Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<6) return;
-    if(!d.moved){ d.moved=true; clearTimeout(d.tm); mark(); d.raf=requestAnimationFrame(tick); }
+    if(!d.moved){ d.moved=true; clearTimeout(d.tm); mark(); stAutoScroll(el,d,upd); }
     d.px=e.clientX; d.py=e.clientY;
-    ghost(e); upd(); hover();
+    ghost(e); upd(); stHoverOpen(d,upd);
   });
   box.addEventListener('pointerup',e=>{
-    if(!d) return; const o=d, c=o.moved?cellAt(e.clientX,e.clientY):null; stop(); ST.late=false;
-    if(o.moved){ if(c){ const n=ST.placed.length; stPlace(o.keys, +c.dataset.r, +c.dataset.c); if(ST.placed.length===n) renderStockPanel(); else if(o.keys.length===1){ ST.picks=[]; renderStockPanel(); } } else { ST.picks=o.all||o.keys.length>1?o.keys:[]; renderStockPanel(); } return; }
+    if(!d) return; const o=d, c=o.moved?stHit(e.clientX,e.clientY):null; stop(); ST.late=false;
+    if(o.moved){ if(c){ const n=ST.placed.length; stPlace(o.keys, c.b, c.r, c.c); if(ST.placed.length===n) renderStockPanel(); else if(o.keys.length===1){ ST.picks=[]; renderStockPanel(); } } else { ST.picks=o.all||o.keys.length>1?o.keys:[]; renderStockPanel(); } return; }
     ST.picks = o.all ? o.keys : (ST.picks.length===1&&ST.picks[0]===o.key) ? [] : [o.key];
     ST.sel2.clear(); renderStockPanel();
   });
@@ -18110,8 +18097,8 @@ function stCell(b,r,c){
 }
 function stPosOf(b,r,c){ return {sheet:b.sheet, code:b.box_code, title:b.title, rowIdx:r, col:c, rowLabel:b.rowLabels[r], r:b.rowRows[r], c:b.c0+c-1, where:`${boxLabel(b.box_code)} ${b.rowLabels[r]}-${c}`}; }
 function stWhere(k){ const q=stSplit(k), b=stBoxBy(q.sheet,q.code); return b?`${boxLabel(b.box_code)} ${b.rowLabels[q.r]}-${q.c}`:k; }
-function stSnap(){ return JSON.stringify({ed:ST.ed, placed:ST.placed, sel:[...ST.sel2], ciEd:ST.ciEd||{}, ciLink:ST.ciLink||{}}); }
-function stRestore(j){ const o=JSON.parse(j); ST.ed=o.ed; ST.placed=o.placed; ST.sel2=new Set(o.sel); ST.ciEd=o.ciEd||{}; ST.ciLink=o.ciLink||{}; }
+function stSnap(){ return JSON.stringify({ed:ST.ed, placed:ST.placed, sel:[...ST.sel2], ciEd:ST.ciEd||{}, ciLink:ST.ciLink||{}, nm:ST.nm}); }
+function stRestore(j){ const o=JSON.parse(j); ST.ed=o.ed; ST.placed=o.placed; ST.sel2=new Set(o.sel); ST.ciEd=o.ciEd||{}; ST.ciLink=o.ciLink||{}; ST.nm=o.nm||{}; stApplyNames(); }
 function stPush(){ ST.hist.push(stSnap()); if(ST.hist.length>100) ST.hist.shift(); ST.fut=[]; }
 function stUndo(){ if(!ST.hist.length) return; ST.fut.push(stSnap()); stRestore(ST.hist.pop()); renderStockPanel(); }
 function stRedo(){ if(!ST.fut.length) return; ST.hist.push(stSnap()); stRestore(ST.fut.pop()); renderStockPanel(); }
@@ -18179,7 +18166,7 @@ function stOps(){
   });
   return ops.sort((a,b)=>(a.type==='thaw'?0:1)-(b.type==='thaw'?0:1));   // 해동 먼저 적어야 위치 칸이 맞게 바뀜
 }
-function stChangeCount(){ return ST.placed.length + stOps().length + Object.keys(ST.ciEd||{}).length; }
+function stChangeCount(){ return ST.placed.length + stOps().length + Object.keys(ST.ciEd||{}).length + Object.keys(ST.nm).length; }
 
 /* Cell information의 「위치」 칸에서 박스 · 칸을 읽어 그 줄을 찾는다 (Orange-LINE3-C … H-3, H-4 (2 vial)) */
 function stCiLocIndex(){
@@ -18254,6 +18241,8 @@ function stCiPatches(){
   });
   byRow.forEach(P=>{
     Object.entries(P.add).forEach(([key,toks])=>{ P.loc+=`\n${key}\n${toks.join(', ')} (${toks.length} vial)`; });
+    // 다 옮겨 간 박스는 「(0 vial)」로 남기지 않고 그 묶음을 지움
+    if(Object.keys(P.add).length && !P.thaw.length) P.loc=P.loc.replace(/(^|\n)(?:Black|Big|Orange)-LINE[^\n]*(?:\n[^\n]*)?\n\s*\(0 vials?\)[ \t]*(?=\n|$)/gi,'').replace(/^\n+/,'');
     if(P.thaw.length){
       const byDate={}; P.thaw.forEach(t=>(byDate[t.date]=byDate[t.date]||[]).push(t.tok));
       const had=(String(P.rec['위치']||'').match(/\b[A-J]\s*-\s*\d{1,2}\b/g)||[]).length, left=(P.loc.match(/\b[A-J]\s*-\s*\d{1,2}\b/g)||[]).length;
@@ -18265,27 +18254,25 @@ function stCiPatches(){
 }
 
 function stToolHTML(){
-  const cells=stSelCells(), n=cells.length, one=n===1&&cells[0].kind!=='new'?cells[0]:null;
-  return `<div class="st-tool">
-    <button type="button" class="btn st-ic" id="stUndo" ${ST.hist.length?'':'disabled'} title="되돌리기 (Ctrl+Z)">↶</button><button type="button" class="btn st-ic" id="stRedo" ${ST.fut.length?'':'disabled'} title="다시 (Ctrl+Y)">↷</button>
-    ${n?`<span class="st-seln">고른 칸 <b>${n}</b>개</span>
-      <button type="button" class="btn" id="stThaw">${cells.every(x=>x.kind==='new')?'목록으로 돌려놓기':'해동 · 빼기'}</button>
-      ${cells.every(x=>x.kind==='new')?'':'<button type="button" class="btn" id="stThawLine">해동 · 새 라인 등록</button>'}
-      <button type="button" class="btn" id="stSelClr">고르기 풀기</button>
-      <small class="st-tip">다른 박스: 그 박스 열고 빈 칸</small>`:``}
-    ${one?`<div class="st-edtxt"><span>${escHtml(stWhere(one.k))} 글자</span><textarea id="stEdTxt" rows="3">${escHtml(one.text)}</textarea></div>`:''}
-    ${n?stCiPanelHTML(cells):(ST.ciShow&&ST.ciShow.length?stCiPanelHTML(ST.ciShow.filter(k=>ST.ed[k]&&ST.ed[k].thaw).map(k=>({k, kind:'thawed', text:ST.ed[k].thaw.text, origin:ST.ed[k].thaw.origin}))):'')}
-  </div>`;
+  const cells=stSelCells(), n=cells.length, one=n===1&&cells[0].kind!=='new'?cells[0]:null, allNew=n&&cells.every(x=>x.kind==='new');
+  const thawed=(ST.ciShow||[]).filter(k=>ST.ed[k]&&ST.ed[k].thaw).map(k=>({k, kind:'thawed', text:ST.ed[k].thaw.text, origin:ST.ed[k].thaw.origin}));
+  const bar=n?`<div class="st-tool"><b>${n}개</b>
+      <button type="button" class="btn" id="stThaw">${allNew?'목록으로':'해동 · 빼기'}</button>
+      ${allNew?'':`<button type="button" class="btn" id="stThawLine" title="해동하고 앱에 새 라인 등록">새 라인으로</button><button type="button" class="btn${ST.info?' on':''}" id="stInfo" title="글자 · 사용날짜 · 위치 고치기">정보</button>`}
+      <button type="button" class="btn st-ic" id="stSelClr" title="고르기 풀기 (Esc)">×</button></div>`:'';
+  const info=n?(ST.info&&!allNew?(one?`<div class="st-edtxt"><textarea id="stEdTxt" rows="3">${escHtml(one.text)}</textarea></div>`:'')+stCiPanelHTML(cells):''):(thawed.length?stCiPanelHTML(thawed):'');
+  return bar+(info?`<div class="st-info">${info}</div>`:'');
 }
 function stOpsHTML(){
-  const ops=stOps(), nci=Object.keys(ST.ciEd||{}).length; if(!ops.length && !nci) return nci?'':'';
+  const ops=stOps(), nci=Object.keys(ST.ciEd||{}).length, nm=Object.keys(ST.nm); if(!ops.length && !nci && !nm.length) return '';
   const ci=stCiPatches(), missSet=new Set(ci.miss.map(o=>o.type+o.k));
   const row=op=>{ const first=escHtml(String(op.text).split('\n')[0]);
     const m=op.type!=='edit'&&missSet.has(op.type+op.k)?' <em class="st-miss" title="Cell information에서 이 칸을 적은 줄을 못 찾았어요. 엑셀에서 직접 고쳐 주세요.">cell information 줄 못 찾음</em>':'';
     if(op.type==='thaw') return `<li><b class="t-thaw">해동</b> ${escHtml(stWhere(op.origin))} ${first}${m} <button type="button" class="st-mini st-newline" data-k="${escHtml(op.k)}">새 라인 등록</button></li>`;
     if(op.type==='move') return `<li><b class="t-move">이동</b> ${escHtml(stWhere(op.origin))} → ${escHtml(stWhere(op.k))} ${first}${op.changed?' (글자 고침)':''}${m}</li>`;
     return `<li><b class="t-edit">글자</b> ${escHtml(stWhere(op.k))} → ${first}</li>`; };
-  return `<details class="st-ops" open><summary>바뀐 칸 ${ops.length}개${nci?` · Cell information ${nci}줄`:''} · 내려받을 때 엑셀에 적혀요</summary><ul>${ops.map(row).join('')}</ul>
+  const nmRow=k=>{ const b=stByBk(k); return b?`<li><b class="t-edit">박스</b> ${escHtml(boxLabel(b.box_code))} ${b._t0===NO_TITLE?'새 박스 ':escHtml(String(b._t0).trim())+' → '}${escHtml(stTitle(b)||'빈 자리')}</li>`:''; };
+  return `<details class="st-ops"${ST.opsOpen?' open':''}><summary>바뀐 것 ${ops.length+nci+nm.length}${ci.miss.length?` <em class="st-miss">Cell information 못 찾음 ${ci.miss.length}</em>`:''}</summary><ul>${nm.map(nmRow).join('')}${ops.map(row).join('')}</ul>
     ${nci?`<div class="st-ci">Cell information 직접 고친 줄 ${nci}개</div>`:''}${(n=>n?`<div class="st-ci">Cell information ${n}줄의 위치 · 사용날짜도 같이 고쳐요</div>`:'')(ci.rows.filter(P=>P.loc!==String(P.rec['위치']||'')||P.use!==String(P.rec['사용날짜']||'')).length)}</details>`;
 }
 function stToolEvents(el){
@@ -18293,6 +18280,8 @@ function stToolEvents(el){
   if(q('stUndo')) q('stUndo').onclick=stUndo;
   if(q('stRedo')) q('stRedo').onclick=stRedo;
   if(q('stThaw')) q('stThaw').onclick=stThawSel;
+  if(q('stInfo')) q('stInfo').onclick=()=>{ ST.info=!ST.info; renderStockPanel(); const w=el.querySelector('.st-info'); if(ST.info&&w) w.scrollIntoView({block:'nearest'}); };
+  { const op=el.querySelector('.st-ops>summary'); if(op) op.onclick=()=>{ ST.opsOpen=!op.parentElement.open; }; }
   if(q('stSelClr')) q('stSelClr').onclick=()=>{ ST.sel2.clear(); renderStockPanel(); };
   if(q('stEdTxt')) q('stEdTxt').onchange=e=>stEditSel(e.target.value);
   if(q('stThawLine')) q('stThawLine').onclick=()=>{ const cells=stSelCells(); if(!cells.length) return; const before=Object.keys(ST.ed).length; stThawSel(); if(stSelCells().length) return;
@@ -18302,45 +18291,46 @@ function stToolEvents(el){
   el.querySelectorAll('.ci-ed').forEach(t=>t.onchange=()=>{ stPush(); ST.ciEd=ST.ciEd||{}; const r=+t.dataset.r; (ST.ciEd[r]=ST.ciEd[r]||{})[t.dataset.f]=t.value; renderStockPanel(); });
 }
 // 박스 칸 끌기: 찬 칸에서 끌면 옮기기(고른 칸이면 고른 것 전부), 빈 칸에서 끌면 네모로 고르기, 그냥 누르면 고르기 켜고 끄기
-function stGridEvents(el, b){
-  const grid=el.querySelector('.st-grid'); if(!grid||!b) return;
-  const cellAt=(x,y)=>{ const t=document.elementFromPoint(x,y); const c=t&&t.closest&&t.closest('.st-grid [data-r]'); return c&&grid.contains(c)?{el:c,r:+c.dataset.r,c:+c.dataset.c}:null; };
-  let drag=null;
-  const clearMarks=()=>grid.querySelectorAll('.tgt,.bad,.rub').forEach(x=>x.classList.remove('tgt','bad','rub'));
+function stGridEvents(el){
+  const grid=el.querySelector('.st-panes'); if(!grid) return;
+  const cellAt=stHit; let drag=null;
+  const same=(a,h)=>!!h&&h.b===a.b;
+  const upd=()=>{
+    stUnmark(); const d=drag; if(!d) return; const h=cellAt(d.px,d.py); if(!h) return;
+    if(d.mode==='rub'){ if(!same(d.start,h)) return;
+      const r0=Math.min(d.start.r,h.r), r1=Math.max(d.start.r,h.r), c0=Math.min(d.start.c,h.c), c1=Math.max(d.start.c,h.c);
+      h.g.querySelectorAll('[data-r]').forEach(c=>{ const r=+c.dataset.r, cc=+c.dataset.c; if(r>=r0&&r<=r1&&cc>=c0&&cc<=c1) c.classList.add('rub'); });
+    } else {
+      const dr=h.r-d.start.r, dc=h.c-d.start.c, moving=new Set(d.cells.map(x=>x.k));
+      d.cells.forEach(x=>{ const r=x.r+dr, c=x.c+dc, t=h.g.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+        const ok=stValid(h.b,r,c) && (stCell(h.b,r,c).kind==='empty' || moving.has(stK(h.b.sheet,h.b.box_code,r,c)));
+        if(t) t.classList.add(ok?'tgt':'bad'); });
+    } };
   grid.addEventListener('pointerdown',e=>{
-    if(e.button!==0) return;
+    if(e.button!==0 || drag) return;
     const h=cellAt(e.clientX,e.clientY); if(!h) return;
     if(e.target.dataset && e.target.dataset.x){ drag={mode:'x', h}; return; }
-    const x=stCell(b,h.r,h.c);
-    drag={start:h, x, moved:false, mode: x.kind==='empty'?'rub':'move', sx:e.clientX, sy:e.clientY};
+    const x=stCell(h.b,h.r,h.c);
+    drag={start:h, px:e.clientX, py:e.clientY, x, moved:false, mode: x.kind==='empty'?'rub':'move', sx:e.clientX, sy:e.clientY};
     if(drag.mode==='move'){ drag.cells = ST.sel2.has(x.k) ? stSelCells() : [x]; }
     try{ grid.setPointerCapture(e.pointerId); }catch(err){}
   });
   grid.addEventListener('pointermove',e=>{
     if(!drag||drag.mode==='x') return;
     if(!drag.moved && Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6) return;
-    drag.moved=true; e.preventDefault();
-    const h=cellAt(e.clientX,e.clientY); clearMarks(); if(!h) return;
-    if(drag.mode==='rub'){
-      const r0=Math.min(drag.start.r,h.r), r1=Math.max(drag.start.r,h.r), c0=Math.min(drag.start.c,h.c), c1=Math.max(drag.start.c,h.c);
-      grid.querySelectorAll('[data-r]').forEach(c=>{ const r=+c.dataset.r, cc=+c.dataset.c; if(r>=r0&&r<=r1&&cc>=c0&&cc<=c1) c.classList.add('rub'); });
-    } else {
-      const dr=h.r-drag.start.r, dc=h.c-drag.start.c, moving=new Set(drag.cells.map(x=>x.k));
-      drag.cells.forEach(x=>{ const r=x.r+dr, c=x.c+dc, t=grid.querySelector(`[data-r="${r}"][data-c="${c}"]`);
-        const ok=stValid(b,r,c) && (stCell(b,r,c).kind==='empty' || moving.has(stK(b.sheet,b.box_code,r,c)));
-        if(t) t.classList.add(ok?'tgt':'bad'); });
-    }
+    e.preventDefault(); drag.px=e.clientX; drag.py=e.clientY;
+    if(!drag.moved){ drag.moved=true; ST.drag=true; if(drag.mode==='move') stAutoScroll(el,drag,upd); }
+    upd(); if(drag.mode==='move'){ stGhost(drag,drag.cells.length,e.clientX,e.clientY); stHoverOpen(drag,upd); }
   });
   const end=e=>{
-    if(!drag) return; const d=drag; drag=null; clearMarks();
-    const h=cellAt(e.clientX,e.clientY);
-    if(d.mode==='x'){ if(h&&h.r===d.h.r&&h.c===d.h.c){ const x=stCell(b,h.r,h.c); if(x.kind==='new'){ stPush(); ST.placed=ST.placed.filter(p=>p.id!==x.pl.id); ST.sel2.delete(x.k); renderStockPanel(); } } return; }
+    if(!drag) return; const d=drag; drag=null; const h=cellAt(e.clientX,e.clientY); stDragEnd(d); const late=ST.late; ST.late=false;
+    if(d.mode==='x'){ if(same(d.h,h)&&h.r===d.h.r&&h.c===d.h.c){ const x=stCell(h.b,h.r,h.c); if(x.kind==='new'){ stPush(); ST.placed=ST.placed.filter(p=>p.id!==x.pl.id); ST.sel2.delete(x.k); renderStockPanel(); } } return; }
     if(!d.moved){
       const x=d.x;
       if(x.kind==='empty'){
-        if(ST.picks.length) return stPlace(ST.picks, x.r, x.c);
+        if(ST.picks.length) return stPlace(ST.picks, x.b, x.r, x.c);
         const sel=stSelCells();
-        if(sel.length){ const msg=stMoveTo(sel, b, x.r, x.c); if(msg) alert(msg); renderStockPanel(); }
+        if(sel.length){ const msg=stMoveTo(sel, x.b, x.r, x.c); if(msg) alert(msg); renderStockPanel(); }
         return;
       }
       ST.picks=[]; if(ST.sel2.has(x.k)) ST.sel2.delete(x.k); else ST.sel2.add(x.k);
@@ -18349,19 +18339,21 @@ function stGridEvents(el, b){
     if(!h){   // 방금 넣은 바이알을 왼쪽 목록에 놓으면 목록으로 돌려놓기
       const o=document.elementFromPoint(e.clientX,e.clientY);
       if(d.mode==='move' && o && o.closest && o.closest('.st-src') && d.cells.every(x=>x.kind==='new')){ const ids=new Set(d.cells.map(x=>x.pl.id)); stPush(); ST.placed=ST.placed.filter(p=>!ids.has(p.id)); ST.sel2.clear(); renderStockPanel(); }
+      else if(late) renderStockPanel();
       return;
     }
     if(d.mode==='rub'){
-      const r0=Math.min(d.start.r,h.r), r1=Math.max(d.start.r,h.r), c0=Math.min(d.start.c,h.c), c1=Math.max(d.start.c,h.c);
+      if(!same(d.start,h)) return;
+      const r0=Math.min(d.start.r,h.r), r1=Math.max(d.start.r,h.r), c0=Math.min(d.start.c,h.c), c1=Math.max(d.start.c,h.c), b=h.b;
       for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){ const x=stCell(b,r,c); if(x.kind!=='empty') ST.sel2.add(x.k); }
       return renderStockPanel();
     }
-    const msg=stMoveTo(d.cells, b, h.r, h.c, d.x);   // 잡은 칸이 놓은 칸으로 가고 나머지는 같은 모양으로
+    const msg=stMoveTo(d.cells, h.b, h.r, h.c, d.x);   // 잡은 칸이 놓은 칸으로 가고 나머지는 같은 모양으로
     if(msg) alert(msg); else if(d.cells.length<2) ST.sel2.clear();   // 한 칸만 옮겼으면 고르기 풀기
     renderStockPanel();
   };
   grid.addEventListener('pointerup',end);
-  grid.addEventListener('pointercancel',()=>{ drag=null; clearMarks(); });
+  grid.addEventListener('pointercancel',()=>{ if(drag){ stDragEnd(drag); drag=null; ST.late=false; renderStockPanel(); } });
 }
 document.addEventListener('keydown',e=>{
   const tg=e.target, typing=tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable);
@@ -18588,12 +18580,14 @@ async function buildPatched(){
   const origXml=async sh=>{ if(orig[sh]==null){ const pth=paths[sh]; if(!pth) throw new Error('시트를 못 찾음: '+sh); orig[sh]=await zip.file(pth).async('string'); } return orig[sh]; };
   const nodeAt=(xml,r,c)=>{ const m=xml.match(CELL_RE(colName(c)+(r+1))); return m?m[0]:null; };
   const styleOf=node=>node?((node.match(/\ss="(\d+)"/)||[])[1]):null;
-  for(const sh of new Set([...Object.keys(bySheet), ...Object.keys(edBySheet)])) await origXml(sh);
+  const nmBySheet={}; Object.entries(ST.nm).forEach(([k,v])=>{ const b=stByBk(k); if(b) (nmBySheet[b.sheet]=nmBySheet[b.sheet]||[]).push([b,v]); });
+  const touched=new Set([...Object.keys(bySheet), ...Object.keys(edBySheet), ...Object.keys(nmBySheet)]);
+  for(const sh of touched) await origXml(sh);
   for(const list of Object.values(edBySheet)) for(const [q,e] of list){ if(e.from){ const f=stSplit(e.from); await origXml(f.sheet); } }
   const emptyStyle=b=>{ if(b._es!==undefined) return b._es; b._es=null; const xml=orig[b.sheet];
     for(let r=0;r<b.rowLabels.length && b._es==null;r++) for(let c=1;c<=(b.ncols||9);c++){ if(!stValid(b,r,c)||stWm(b)[r+','+c]) continue; const s=styleOf(nodeAt(xml,b.rowRows[r],b.c0+c-1)); if(s!=null){ b._es=s; break; } }
     return b._es; };
-  for(const sheet of new Set([...Object.keys(bySheet), ...Object.keys(edBySheet)])){
+  for(const sheet of touched){
     const path=paths[sheet];
     let xml=orig[sheet];
     (edBySheet[sheet]||[]).forEach(([q,e])=>{
@@ -18607,8 +18601,13 @@ async function buildPatched(){
       xml=growRow(xml, R, C, e.text);
     });
     (bySheet[sheet]||[]).forEach(p=>{ xml=growRow(setCellInXml(xml, p.r, p.c, p.text), p.r, p.c, p.text); });
+    (nmBySheet[sheet]||[]).forEach(([b,v])=>{ xml=setCellInXml(xml, b.tr, b.tc, v); });
     zip.file(path, xml);
   }
+  // 박스 이름: 맨 앞 「LN2 tank」 표에도
+  const ov=STATE.ovw||{at:{}}, ovN=Object.values(nmBySheet).flat().filter(([b])=>ov.at[stBoxLoc(b)]);
+  if(ovN.length && paths[ov.name]){ let xml=await zip.file(paths[ov.name]).async('string');
+    ovN.forEach(([b,v])=>{ const p=ov.at[stBoxLoc(b)]; xml=growRow(setCellInXml(xml, p.r, p.c, v), p.r, p.c, v); }); zip.file(paths[ov.name], xml); }
   // cell information: 마지막 줄 서식을 복사해 줄 추가
   const ciName=Object.keys(paths).find(n=>n.trim().toLowerCase()==='cell information');
   if(ciName){
@@ -18650,6 +18649,8 @@ async function buildPatched(){
 function stVerify(out){
   const wb=XLSX.read(out,{type:'array'}), bad=[], nz=v=>String(v==null?'':v).replace(/\r/g,'').trim();
   ST.placed.forEach(p=>{ const c=(wb.Sheets[p.sheet]||{})[XLSX.utils.encode_cell({r:p.r,c:p.c})]; if(!c || nz(c.v)!==nz(p.text)) bad.push('박스 칸: '+p.where); });
+  Object.entries(ST.nm).forEach(([k,v])=>{ const b=stByBk(k); if(!b) return; const at=(sh,r,c)=>nz(((wb.Sheets[sh]||{})[XLSX.utils.encode_cell({r,c})]||{}).v), p=STATE.ovw&&STATE.ovw.at[stBoxLoc(b)];
+    if(at(b.sheet,b.tr,b.tc)!==nz(v) || (p&&at(STATE.ovw.name,p.r,p.c)!==nz(v))) bad.push('박스 이름: '+boxLabel(b.box_code)); });
   const cn=wb.SheetNames.find(n=>n.trim().toLowerCase()==='cell information');
   if(cn){ const ws=wb.Sheets[cn], seen={};
     Object.keys(ws).forEach(k=>{ const m=k.match(/^A(\d+)$/); if(m && +m[1]<=1048576){ const v=nz(ws[k].v), l=nz((ws['H'+m[1]]||{}).v); seen[v+'@'+l]=1; } });
@@ -18667,7 +18668,7 @@ async function stDownload(){
     downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name);
     const used=[...new Map(ST.placed.filter(p=>!p.src.custom).map(p=>[p.src.logId,p.src])).values()];
     used.forEach(s=>{ try{ parent.cclLn2.markDone(s.lineId, s.date); }catch(err){} });
-    ST.placed=[]; ST.forms={}; ST.custom=[]; ST.picks=[]; ST.ciOpen={}; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={};
+    ST.placed=[]; ST.forms={}; ST.custom=[]; ST.picks=[]; ST.ciOpen={}; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={}; ST.nm={}; ST.ciShow=[];
     processBuffer(out, name);
     document.querySelector('.tab[data-tab="stock"]').click();
     alert(`${name} 내려받았어요.\n앱의 Stock 후처리에서 LN2 이동 · DB 업데이트도 체크했어요.`);
