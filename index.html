@@ -2811,7 +2811,18 @@ let typeColors  = JSON.parse(localStorage.getItem('orgTypeColors')) || {};    //
 let mediaDefs = JSON.parse(localStorage.getItem('orgMediaDefs')||'[]');   // 배지 종류·양 설정 (Media 페이지)
 let mediaTubes= JSON.parse(localStorage.getItem('orgMediaTubes')||'[]');  // 만들어 둔 배지 튜브
 let pelletBoxes=JSON.parse(localStorage.getItem('orgPelletBoxes')||'[]');   // Pellet 박스 (프로젝트별): [{id,name,proj,cap,memo,items:['기록 id#튜브 번호'],ts}] (2026-12-14 유진)
-let exps      = JSON.parse(localStorage.getItem('orgExps')||'[]');        // 실험 기록 (배양 말고 그날 한 실험)
+// 12-29 유진: 위클리가 몇 주 전에서 안 넘어가던 것. 백업 json으로 넣은 실험 기록의 칸(fields) · 라인(lineIds) 모양이 다르면 그 주를 그리다 멈췄음 → 읽을 때 모양을 맞춤 (글은 그대로)
+function expFix(a){ if(!Array.isArray(a)) return []; const T=v=>v==null?'':typeof v==='object'?JSON.stringify(v):String(v);
+  return a.filter(e=>e&&typeof e==='object').map(e=>{
+    const f=e.fields, okF=f==null||(Array.isArray(f)&&f.every(x=>x&&typeof x==='object'&&(x.v==null||typeof x.v!=='object'))), okL=e.lineIds==null||Array.isArray(e.lineIds), okM=e.memo==null||typeof e.memo==='string', okS=typeof e.name==='string'&&typeof e.date==='string';
+    if(okF&&okL&&okM&&okS) return e;
+    const o=Object.assign({},e);
+    if(!okF) o.fields=Array.isArray(f)?f.filter(x=>x!=null).map(x=>typeof x==='object'?Object.assign({},x,{v:T(x.v)}):{k:'내용',v:T(x)}):typeof f==='object'?Object.entries(f).map(([k,v])=>({k,v:T(v)})):[{k:'내용',v:T(f)}];
+    if(!okL) o.lineIds=typeof e.lineIds==='string'&&e.lineIds?[e.lineIds]:[];
+    if(!okM) o.memo=Array.isArray(e.memo)?e.memo.map(T).join('\n'):T(e.memo);
+    if(!okS){ o.name=T(e.name); o.date=T(e.date); }
+    return o; }); }
+let exps      = expFix(JSON.parse(localStorage.getItem('orgExps')||'[]'));        // 실험 기록 (배양 말고 그날 한 실험)
 let figures   = JSON.parse(localStorage.getItem('orgFigures')||'[]');     // PPT figure (일정 도식 · 플레이트) 그리는 정보
 let pptCuts   = JSON.parse(localStorage.getItem('orgPptCuts')) || {};       // PPT 제목 자르기 { JSON[기본, 조각…]: 1 } — 이 조각까지 제목, 뒤는 조건
 function savePptCuts(){ localStorage.setItem('orgPptCuts', JSON.stringify(pptCuts)); cloudPushDebounced(); }
@@ -3129,7 +3140,7 @@ function applySyncData(d){
   try{
     if(recCh){   // 세포 친구 · 설정만 바뀌었으면 기록 배열은 그대로 (열려 있는 창이 잡고 있는 항목이 바뀌지 않게)
     lines=d.lines; logs=d.logs; stockChecks=d.stockChecks; trash=d.trash;
-    plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=d.exps; localStorage.setItem('orgExps', JSON.stringify(exps));
+    plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=expFix(d.exps); localStorage.setItem('orgExps', JSON.stringify(exps));
     localStorage.setItem('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
     localStorage.setItem('orgMediaDefs', JSON.stringify(mediaDefs)); localStorage.setItem('orgMediaTubes', JSON.stringify(mediaTubes));
     _logSeq=logs.reduce((m,l)=>Math.max(m,l.seq||0),0);
@@ -5039,7 +5050,7 @@ async function restoreBackup(ev){
     lines=data.lines; logs=data.logs; stockChecks=Array.isArray(data.stockChecks)?data.stockChecks:[];
     if(Array.isArray(data.mediaDefs)){ mediaDefs=data.mediaDefs; mediaTubes=Array.isArray(data.mediaTubes)?data.mediaTubes:[]; saveMedia(); }
     if(Array.isArray(data.figures)){ figures=data.figures; saveFigures(); }
-    if(Array.isArray(data.exps)){ exps=data.exps; saveExps(); }
+    if(Array.isArray(data.exps)){ exps=expFix(data.exps); saveExps(); }
     if(Array.isArray(data.pelletBoxes)){ pelletBoxes=data.pelletBoxes; savePelBoxes(); }
     // 12-17부터 들어간 것. 예전 백업에는 없으니 있을 때만 바꿈
     if(Array.isArray(data.plans)){ plans=data.plans; savePlans(); }
@@ -5540,7 +5551,7 @@ function elProjPick(btn){ projPick(btn,elProjGet(),true,a=>{ document.getElement
 // 이름으로 자리를 정하고, 다른 프로젝트와 겹치면 다음 빈 색으로 (이름순으로 정해서 기기마다 같음)
 let _pjColKey='', _pjColMap={};
 // 다이어리 실험 기록 하트 색 (11-29 유진: 프로젝트에 쓰는 파스텔 색으로): 라인 프로젝트가 있으면 그 프로젝트 색, 없으면 실험 이름으로 같은 파스텔 12색 중 하나
-function dyExpColor(e){ const pj=(e.lineIds||[]).map(id=>((lineById(id)||{}).project||'').trim()).find(Boolean); const c=pj?projColor(pj):PAL[AUTO_PAL[pmHash('exp|'+String(e.name||'').trim())%AUTO_PAL.length]];
+function dyExpColor(e){ const pj=(e.lineIds||[]).map(id=>lineProjs(lineById(id))[0]).find(Boolean); const c=pj?projColor(pj):PAL[AUTO_PAL[pmHash('exp|'+String(e.name||'').trim())%AUTO_PAL.length]];
   return _mix(c.bg,c.bd,.3); }
 function projColor(p){
   if(!p) return {bg:'#E5E7EB',tx:'#4B5563',bd:'#D1D5DB',hbg:'#F3F4F6',ht:'#4B5563'};
@@ -10868,7 +10879,10 @@ function renderDiary(){
     const wd=['월','화','수','목','금','토','일'];
     // 하루 = 액션별 한 줄. 「● Split  HCC22 PHH-org · HCC30 PHH-org」, MC는 개수만 (이름은 눌러서 펼침). 메모는 숨김
     const short=l=>l?`${l.patientId} ${l.type}`:'(삭제)';
-    const dayBox=(c,i)=>{
+    // 하루를 그리다 오류가 나도 그 칸에만 알리고 주는 계속 넘어가게 (12-29)
+    const dayBox=(c,i)=>{ try{ return dayBox0(c,i); }catch(err){ console.error('위클리',ymdLocal(c),err);
+      return `<div class="dy-wd"><h4><span>${c.getMonth()+1}/${c.getDate()}</span><small>${wd[i]}</small></h4><div class="dy-empty">이 날 기록 중에 읽지 못한 것이 있어요 (${esc(err.message)})</div></div>`; } };
+    const dayBox0=(c,i)=>{
       const ds=ymdLocal(c), recs=_dyDayRecs(ds), dow=c.getDay();
       const grp={}; recs.forEach(lg=>{ const g=_twGroup(lg.action); (grp[g]=grp[g]||[]).push(lg); });
       const rows=_twOrder(grp).map(k=>{ const ls=grp[k];
@@ -10911,7 +10925,7 @@ const TW_GROUPS=[
   ['새 라인',a=>isSeed(a)],['Media Change',a=>a==='Media Change'||a==='Media Addition'],
   ['Fixation',a=>/fixation/i.test(a)],['Harvest',a=>/harvest/i.test(a)],['배양 완료',a=>isFin(a)],['Observation',a=>/observ/i.test(a)],['기타',()=>true]];
 // 정해진 묶음에 안 드는 액션은 「기타」 대신 칩에 적은 액션 이름 그대로 (예: Thaw, Coating)
-function _twGroup(a){ const g=TW_GROUPS.slice(0,-1).find(g=>g[1](a||'')); return g?g[0]:(String(a||'').trim()||'기타'); }
+function _twGroup(a){ a=typeof a==='string'?a:String(a||''); const g=TW_GROUPS.slice(0,-1).find(g=>g[1](a||'')); return g?g[0]:(String(a||'').trim()||'기타'); }
 // 묶음 순서: 정해진 묶음 먼저, 그 뒤 칩에 적은 액션들(가나다)
 function _twOrder(grp){ const fixed=TW_GROUPS.map(g=>g[0]).filter(k=>grp[k]); return fixed.concat(Object.keys(grp).filter(k=>!fixed.includes(k)).sort((a,b)=>a.localeCompare(b))); }
 function _twStats(from,to){
