@@ -3191,17 +3191,24 @@ function cloudPushDebounced(){
 // 다른 창이 이 브라우저 저장소를 바꾸면(storage 이벤트) 이 창도 그 내용으로 맞춘다. 가려진 창은 다시 볼 때 맞춘다.
 const LS_SYNC={lines:'orgLinesV2',logs:'orgLogsV2',stockChecks:'orgStockChks',trash:'orgTrash',plans:'orgPlans',shotSets:'orgShotSets',shotNotes:'orgSlRecentNotes',freeSamples:'orgFreeSamples',pelletBoxes:'orgPelletBoxes',mediaDefs:'orgMediaDefs',mediaTubes:'orgMediaTubes',figures:'orgFigures',exps:'orgExps',tlCollapsed:'orgTlCollapsed',typeColors:'orgTypeColors',pptCuts:'orgPptCuts'};
 let _lsDirty=false, _lsTimer=null;
+// 12-29 유진: Stock 후처리를 끝냈는데 다시 살아남. 가려진 창은 다른 창이 저장한 것을 아직 안 읽은 채로, 클라우드 알림을 받으면 자기 옛 내용을 저장소에 통째로 써서
+// 방금 한 체크(기록도 마찬가지)가 풀렸음 → _lsSeen(이 창이 마지막으로 본 저장소 글자)과 다르면 다른 창이 바꾼 것이므로, 항목 단위로 합친 뒤에 씀
+const _lsSeen={}; Object.values(LS_SYNC).forEach(n=>{ _lsSeen[n]=localStorage.getItem(n); });
+function lsOther(keys,mem){   // 다른 창이 바꾼 것이 있으면 합친 결과 {k:값}, 없으면 null
+  const B={}, L={}, R={}, ks=[];
+  keys.forEach(k=>{ const n=LS_SYNC[k], raw=localStorage.getItem(n), seen=_lsSeen[n]; if(raw==null||raw===seen) return;
+    try{ R[k]=JSON.parse(raw); B[k]=seen?JSON.parse(seen):undefined; L[k]=mem[k]; ks.push(k); }catch(e){} _lsSeen[n]=raw; });
+  if(!ks.length) return null;
+  const m=merge3(B,L,R,'local').data, o={}; ks.forEach(k=>o[k]=m[k]); return o;
+}
 function lsPullOtherTab(){
   _lsDirty=false;
-  try{
-    const cur=localSync(), d={};
-    Object.keys(LS_SYNC).forEach(k=>{ const v=localStorage.getItem(LS_SYNC[k]); try{ d[k]=v==null?cur[k]:JSON.parse(v); }catch(e){ d[k]=cur[k]; } });
-    d.pets=cur.pets; d.prefs=cur.prefs;
-    applySyncData(d);
-  }catch(e){ console.error('다른 창 내용 맞추기 실패', e); }
+  try{ const cur=localSync(), o=lsOther(Object.keys(LS_SYNC),cur); if(o) applySyncData(Object.assign({},cur,o)); }
+  catch(e){ console.error('다른 창 내용 맞추기 실패', e); }
 }
 window.addEventListener('storage', e=>{
   if(!e.key || !Object.values(LS_SYNC).includes(e.key)) return;
+  if(!_lsDirty && e.oldValue!=null && localStorage.getItem(e.key)!==_lsSeen[e.key]) _lsSeen[e.key]=e.oldValue;   // 이 창이 따로 저장해 둔 것(계획 등)까지 본 것으로
   _lsDirty=true;
   if(document.hidden) return;
   clearTimeout(_lsTimer); _lsTimer=setTimeout(lsPullOtherTab, 400);
@@ -3260,6 +3267,7 @@ function onCloudSnapshot(doc){
   // 이미 맞춘 것보다 옛 rev(내가 방금 올린 것보다 늦게 도착한 옛 알림, 리스너 시작 때 캐시)는 버림.
   // 예전엔 이걸 합쳐서 방금 고친 값(세포 수 세기 용도 등)이 옛 값으로 돌아가고, 다음 저장에서 「다른 기기와 합침」이 떴음 (2026-12-14 유진: 폰만 쓰는데 계속 뜸)
   if(cloudBase && rev>0 && rev<cloudBase.rev) return;
+  lsPullOtherTab();   // 다른 창이 저장한 것부터 받고 합침 (가려진 창이 옛 내용으로 덮어쓰지 않게)
   const m=merge3(cloudBase?cloudBase.data:null, localSync(), remote, 'local');
   setCloudBase(rev, remote);
   applySyncData(m.data);
@@ -3390,7 +3398,10 @@ function stockVialP(lg){ if(!lg) return null; const b=parseP(lg.passage); const 
 function stockPWarn(sc){ return logs.filter(x=>x.lineId===sc.lineId && x.date===sc.date && isPassageUp(x.action)).length>1 ? '같은 날 P가 두 번 올라간 기록이 있어요. 바이알 P를 확인해 주세요.' : ''; }
 function stockDetail(d){ return String(d||'').replace(/(^|[\s_-])for([\s_-].*)?$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim(); }
 function stockType(pid,t){ t=String(t||''); return /^HCC/i.test(pid||'') && /^PHH-org$/i.test(t) ? 'Adj(N) PHH-org' : t; }
-function stockLogOf(sc){ return logs.find(x=>x.lineId===sc.lineId && x.date===sc.date && parseInt(x.stocks)>0) || logs.find(x=>x.lineId===sc.lineId && x.date===sc.date && /stock/i.test(x.action||'')) || null; }
+// 같은 날 같은 라인에 Stock이 두 건이면 적은 순서대로 짝을 맞춤 (예전엔 둘 다 첫 기록을 봐서, LN2에 넣어도 첫 건만 체크됐음)
+function stockLogOf(sc){ const cs=logs.filter(x=>x.lineId===sc.lineId && x.date===sc.date && parseInt(x.stocks)>0).sort((p,q)=>(p.seq||0)-(q.seq||0));
+  if(cs.length>1){ const i=stockChecks.filter(x=>x.lineId===sc.lineId && x.date===sc.date).indexOf(sc); if(cs[i]) return cs[i]; }
+  return cs[0] || logs.find(x=>x.lineId===sc.lineId && x.date===sc.date && /stock/i.test(x.action||'')) || null; }
 // 그 날 그 라인에 vial 수가 있는 기록이 더 없으면, 아직 LN2에 안 넣은 Stock 후처리 항목은 지움 (기록을 지우거나 날짜를 옮긴 경우)
 function stockCleanup(lineId,date){
   if(logs.some(l=>l.lineId===lineId && l.date===date && parseInt(l.stocks)>0)) return;
@@ -3398,7 +3409,7 @@ function stockCleanup(lineId,date){
 }
 // 기록을 고쳐서 vial 수를 넣거나 바꾸면 Stock 후처리 목록도 맞춘다
 function stockSyncFromLog(lg){
-  const n=parseInt(lg.stocks)||0, sc=stockChecks.find(x=>x.lineId===lg.lineId && x.date===lg.date);
+  const n=parseInt(lg.stocks)||0, same=stockChecks.filter(x=>x.lineId===lg.lineId && x.date===lg.date), sc=same.find(x=>stockLogOf(x)===lg)||same[0];
   if(sc){ if(n>0) sc.stocks=String(n); else stockCleanup(lg.lineId, lg.date); }
   else if(n>0){ const l=lines.find(x=>x.id===lg.lineId); stockChecks.push({id:uid(),lineId:lg.lineId,lineLabel:l?lineTag(l):'',date:lg.date,stocks:String(n),ln2Done:false,dbDone:false}); }
 }
@@ -4953,9 +4964,9 @@ function updateUI(){
 }
 
 function saveData(){
-  localStorage.setItem('orgLinesV2',  JSON.stringify(lines));
-  localStorage.setItem('orgLogsV2',   JSON.stringify(logs));
-  localStorage.setItem('orgStockChks',JSON.stringify(stockChecks));
+  // 그 사이 다른 창이 저장한 라인 · 기록 · 후처리가 있으면 합친 뒤에 씀 (이 창이 고친 항목은 그대로)
+  try{ const o=lsOther(['lines','logs','stockChecks'],{lines,logs,stockChecks}); if(o){ if(o.lines) lines=o.lines; if(o.logs) logs=o.logs; if(o.stockChecks) stockChecks=o.stockChecks; } }catch(e){ console.error(e); }
+  [['orgLinesV2',lines],['orgLogsV2',logs],['orgStockChks',stockChecks]].forEach(([n,v])=>{ const x=JSON.stringify(v); localStorage.setItem(n,x); _lsSeen[n]=x; });
   maybeAutoBackup();
   cloudPushDebounced();
 }
@@ -5055,7 +5066,9 @@ async function restoreBackup(ev){
     const data=JSON.parse(await f.text());
     if(!data||!Array.isArray(data.lines)||!Array.isArray(data.logs)) throw new Error('형식이 올바르지 않습니다.');
     if(!confirm(`백업을 불러오면 지금 기록을 덮어씁니다.\n라인 ${data.lines.length} · 로그 ${data.logs.length}개를 불러올까요?`)) return;
-    lines=data.lines; logs=data.logs; stockChecks=Array.isArray(data.stockChecks)?data.stockChecks:[];
+    lines=data.lines; logs=data.logs; 
+    // 이미 끝낸 후처리는 옛 백업을 불러와도 다시 살아나지 않게. 파일에 후처리 칸이 없으면 지금 것을 둠
+    { const old=stockChecks, done=(x,f)=>old.some(o=>o[f]&&(o.id===x.id)); stockChecks=Array.isArray(data.stockChecks)?data.stockChecks.map(x=>Object.assign({},x,{ln2Done:!!x.ln2Done||done(x,'ln2Done'),dbDone:!!x.dbDone||done(x,'dbDone')})):old; }
     if(Array.isArray(data.mediaDefs)){ mediaDefs=data.mediaDefs; mediaTubes=Array.isArray(data.mediaTubes)?data.mediaTubes:[]; saveMedia(); }
     if(Array.isArray(data.figures)){ figures=data.figures; saveFigures(); }
     if(Array.isArray(data.exps)){ exps=expFix(data.exps); saveExps(); }
@@ -10741,12 +10754,14 @@ window.cclLn2={
   setInitials(v){ try{ localStorage.setItem('orgInitials', String(v||'').trim().toUpperCase().slice(0,4)); }catch(e){} if(typeof cloudPushDebounced==='function') cloudPushDebounced(); },
   // 넣을 바이알 = 오늘 작업 위에 뜨는 Stock 후처리 목록(stockChecks) 그대로. LN2 이동 체크 안 된 것이 「넣을 것」
   getStocks(){
+    const seen=new Set();
     return stockChecks.filter(sc=>parseInt(sc.stocks)>0).map(sc=>{
       const l=lines.find(x=>x.id===sc.lineId)||{};
       const lg0=stockLogOf(sc), lg=lg0||{};
       // Stock 이름: 엑셀 STAR_ID 모양(HCC39 / Tumor-org A / p1 / 26.11.03)에 맞춰 세부명은 「for …」 앞까지만, HCC 환자 PHH-org는 Adj(N) PHH-org
       const det=stockDetail(l.detail), typ=stockType(l.patientId,l.type);
-      return {logId:lg.id||('sc_'+sc.id), lineId:sc.lineId, name:l.patientId?[l.patientId,typ+(det?' '+det:'')].join('_'):(sc.lineLabel||'(삭제된 라인)'), patientId:l.patientId||'', type:typ+(det?' '+det:''), detail:det,
+      const lid=lg.id&&!seen.has(lg.id)?lg.id:'sc_'+sc.id; seen.add(lid);
+      return {logId:lid, lineId:sc.lineId, name:l.patientId?[l.patientId,typ+(det?' '+det:'')].join('_'):(sc.lineLabel||'(삭제된 라인)'), patientId:l.patientId||'', type:typ+(det?' '+det:''), detail:det,
         date:sc.date, passage:lg0?stockVialP(lg0):(l.passage!=null?l.passage:''), vials:parseInt(sc.stocks)||0, memo:lg.memo||'', stockMemo:lg.stockMemo||'', plate:lg.plate||'', wells:lg.finalWells||'',
         ln2Done:!!sc.ln2Done, dbDone:!!sc.dbDone, checkId:sc.id, pWarn:stockPWarn(sc)};
     }).sort((a,b)=>(a.ln2Done-b.ln2Done)||String(b.date).localeCompare(String(a.date)));
@@ -10776,8 +10791,8 @@ window.cclLn2={
     toast(type?'해동한 vial로 새 라인 칸을 채웠어요. 이름 · 종류를 확인하고 [라인 추가]를 눌러 주세요.':'해동한 vial로 새 라인 칸을 채웠어요. 종류를 못 찾아서 비워 뒀어요. 확인하고 [라인 추가]를 눌러 주세요.',{warn:!type});
   },
   // 엑셀에 넣고 내려받았으면 Stock 후처리의 LN2 이동 · DB 업데이트를 체크
-  markDone(lineId,date){
-    const c=stockChecks.find(x=>x.lineId===lineId && x.date===date);
+  markDone(lineId,date,checkId){
+    const c=stockChecks.find(x=>x.id===checkId)||stockChecks.find(x=>x.lineId===lineId && x.date===date);
     if(c){ c.ln2Done=true; c.dbDone=true; }
     if(typeof saveData==='function') saveData();
     try{ updateUI(); }catch(e){}
@@ -18667,7 +18682,7 @@ async function stDownload(){
     if(bad.length){ alert('엑셀에 안 들어간 것이 있어서 내려받지 않았어요. 넣은 바이알은 화면에 그대로 있어요.\n\n'+bad.slice(0,8).join('\n')); return; }
     downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), name);
     const used=[...new Map(ST.placed.filter(p=>!p.src.custom).map(p=>[p.src.logId,p.src])).values()];
-    used.forEach(s=>{ try{ parent.cclLn2.markDone(s.lineId, s.date); }catch(err){} });
+    used.forEach(s=>{ try{ parent.cclLn2.markDone(s.lineId, s.date, s.checkId); }catch(err){} });
     ST.placed=[]; ST.forms={}; ST.custom=[]; ST.picks=[]; ST.ciOpen={}; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={}; ST.nm={}; ST.ciShow=[];
     processBuffer(out, name);
     document.querySelector('.tab[data-tab="stock"]').click();
