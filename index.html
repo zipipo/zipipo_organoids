@@ -18196,11 +18196,56 @@ function stForm(g){
 function xmlEsc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function colName(c){ return XLSX.utils.encode_col(c); }
 function colIdx(ref){ return XLSX.utils.decode_cell(ref).c; }
+// 12-29 유진: 새 줄 글이 칸 안에서 이상하게 들어가던 것. 바로 윗줄(다른 사람 줄)의 서식 · 행 높이를 그대로 베껴서 줄바꿈이 꺼지고 3줄 높이에 5줄이 들어갔음
+//   → 여러 줄 글은 줄바꿈 서식으로(없으면 styles.xml에 만들어 붙임), 행 높이는 줄 수에 맞게, 맑은 고딕에 없는 ⁵ 같은 위첨자만 Calibri로(대신 나오는 글꼴이 줄 간격을 벌림)
+const LINE_PT=18, SUP_RE=/[⁰⁴-⁹⁺⁻]+/g;
+let XS=null;   // 지금 만드는 엑셀의 styles.xml {xfs, isWrap, wrap, rpr, xml}
+function xlStyles(xml){
+  const cx=xml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/), fx=xml.match(/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/);
+  const xfs=cx?cx[1].match(/<xf\b[^>]*?(?:\/>|>[\s\S]*?<\/xf>)/g)||[]:[], n0=xfs.length, made={};
+  const fonts=fx?fx[1].match(/<font\b[^>]*?(?:\/>|>[\s\S]*?<\/font>)/g)||[]:[];
+  const isWrap=s=>/wrapText="(1|true)"/.test(xfs[+s||0]||'');
+  return { isWrap,
+    wrap(s){ if(!xfs.length||isWrap(s)) return s; const k=+s||0; if(made[k]!=null) return made[k];
+      let x=xfs[k]; if(!x) return s;
+      if(/<alignment\b/.test(x)) x=x.replace(/\swrapText="[^"]*"/,'').replace(/<alignment\b/,'<alignment wrapText="1"');
+      else x=/\/>$/.test(x)&&!/<\/xf>$/.test(x)?x.replace(/\/>$/,'><alignment wrapText="1"/></xf>'):x.replace(/>/,'><alignment wrapText="1"/>');
+      x=x.replace(/^<xf\b([^>]*?)\sapplyAlignment="[^"]*"/,'<xf$1').replace(/^<xf\b/,'<xf applyAlignment="1"');
+      xfs.push(x); return made[k]=String(xfs.length-1); },
+    rpr(s,face){ const f=fonts[+((xfs[+s||0]||'').match(/fontId="(\d+)"/)||[])[1]||0]||''; let b=(f.match(/^<font\b[^>]*>([\s\S]*)<\/font>$/)||[])[1]||'';
+      b=b.replace(/<scheme\b[^>]*\/>/,'').replace(/<name\b/,'<rFont');
+      if(face) b=b.replace(/<(?:rFont|family|charset)\b[^>]*\/>/g,'')+`<rFont val="${face}"/><family val="2"/>`;
+      return b?`<rPr>${b}</rPr>`:''; },
+    changed:()=>xfs.length>n0,
+    xml:()=>xml.replace(cx[0], ()=>`<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs>`) };
+}
+function textXml(s, val){
+  const t=v=>`<t xml:space="preserve">${xmlEsc(v)}</t>`, v=String(val);
+  if(!XS||v.search(SUP_RE)<0) return t(v);
+  let out='', i=0; const run=(x,face)=>{ if(x) out+=`<r>${XS.rpr(s,face)}${t(x)}</r>`; };
+  for(const m of v.matchAll(SUP_RE)){ run(v.slice(i,m.index)); run(m[0],'Calibri'); i=m.index+m[0].length; }
+  run(v.slice(i)); return out;
+}
+// 칸 폭에 맞춰 몇 줄이 되는지 (한글 2칸, 문장부호는 좁게)
+function textLines(v, w, wrap){
+  const L=String(v==null?'':v).replace(/\s+$/,'').split('\n'); if(!wrap||!w) return L.length;
+  return L.reduce((a,l)=>a+Math.max(1,Math.ceil([...l].reduce((n,ch)=>n+(/[ᄀ-ᇿ㄰-㆏가-힣]/.test(ch)?2:/[ ,.\-()|il1:;']/.test(ch)?.6:1.05),0)/w)),0);
+}
+function colWidth(xml, c0){ for(const m of ((xml.match(/<cols>[\s\S]*?<\/cols>/)||[''])[0]).matchAll(/<col\b[^>]*>/g)){ const g=k=>+((m[0].match(new RegExp('\\s'+k+'="([^"]+)"'))||[])[1]); if(c0+1>=g('min')&&c0+1<=g('max')) return g('width')||0; } return 0; }
+const rowHt=n=>Math.min(409,n*LINE_PT);
+// 글이 행보다 길면 행 높이를 늘림 (줄이지는 않음)
+function growRow(xml, r0, c0, val){
+  if(val===''||val==null||typeof val==='object') return xml;
+  const need=rowHt(textLines(val,colWidth(xml,c0),true));
+  return xml.replace(new RegExp(`<row r="${r0+1}"[^>]*>`), t=>{ const h=+((t.match(/\sht="([^"]+)"/)||[])[1]); if((h||LINE_PT)>=need) return t;
+    return t.replace(/\s(?:ht|customHeight)="[^"]*"/g,'').replace(/^(<row r="\d+")/,`$1 ht="${need}" customHeight="1"`); });
+}
 function cellXml(ref, s, val){
+  if(XS && typeof val==='string' && val.includes('\n')) s=XS.wrap(s);
   const sa = s!=null&&s!=='' ? ` s="${s}"` : '';
   if(val && typeof val==='object' && 'num' in val) return `<c r="${ref}"${sa}><v>${val.num}</v></c>`;
   if(val===''||val==null) return `<c r="${ref}"${sa}/>`;
-  return `<c r="${ref}"${sa} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(val)}</t></is></c>`;
+  return `<c r="${ref}"${sa} t="inlineStr"><is>${textXml(s,val)}</is></c>`;
 }
 const CELL_RE = ref => new RegExp(`<c r="${ref}"(?:\\s[^>]*?)?(?:/>|>[\\s\\S]*?</c>)`);
 // opt.s: 서식 번호를 바꿔 끼움 / opt.node: 다른 칸의 XML을 그대로 옮겨 옴 (글자 서식 · 칸 색 그대로)
@@ -18245,6 +18290,7 @@ async function sheetPaths(zip){
 async function buildPatched(){
   const zip=await JSZip.loadAsync(STATE.buf);
   const paths=await sheetPaths(zip);
+  const stPath=Object.keys(zip.files).find(n=>/^xl\/styles\.xml$/i.test(n)); XS=stPath?xlStyles(await zip.file(stPath).async('string')):null;
   const bySheet={}; ST.placed.forEach(p=>(bySheet[p.sheet]=bySheet[p.sheet]||[]).push(p));
   // 원래 있던 칸을 옮기거나 뺀 것: 원본 XML에서 칸을 통째로 옮겨 와 글자 서식 · 칸 색을 그대로 살림
   const edBySheet={}; Object.entries(ST.ed).forEach(([k,e])=>{ const q=stSplit(k); (edBySheet[q.sheet]=edBySheet[q.sheet]||[]).push([q,e]); });
@@ -18268,8 +18314,9 @@ async function buildPatched(){
       const src=fb?nodeAt(orig[f.sheet], fb.rowRows[f.r], fb.c0+f.c-1):null;
       if(src && e.text===stOrigText(e.from)) xml=setCellInXml(xml, R, C, null, {node:src});
       else xml=setCellInXml(xml, R, C, e.text, src?{s:styleOf(src)}:{});
+      xml=growRow(xml, R, C, e.text);
     });
-    (bySheet[sheet]||[]).forEach(p=>{ xml=setCellInXml(xml, p.r, p.c, p.text); });
+    (bySheet[sheet]||[]).forEach(p=>{ xml=growRow(setCellInXml(xml, p.r, p.c, p.text), p.r, p.c, p.text); });
     zip.file(path, xml);
   }
   // cell information: 마지막 줄 서식을 복사해 줄 추가
@@ -18279,24 +18326,25 @@ async function buildPatched(){
     // 해동 · 이동한 바이알의 원래 줄: 위치 · 사용날짜 고치기
     const cols=(STATE.cellInfo||{}).cols||{};
     stCiPatches().rows.forEach(P=>{
-      if(cols.loc!=null && P.loc!==String(P.rec['위치']||'')) xml=setCellInXml(xml, P.rec.__r, cols.loc, P.loc);
-      if(cols.use!=null && P.use!==String(P.rec['사용날짜']||'')) xml=setCellInXml(xml, P.rec.__r, cols.use, P.use);
+      if(cols.loc!=null && P.loc!==String(P.rec['위치']||'')) xml=growRow(setCellInXml(xml, P.rec.__r, cols.loc, P.loc), P.rec.__r, cols.loc, P.loc);
+      if(cols.use!=null && P.use!==String(P.rec['사용날짜']||'')) xml=growRow(setCellInXml(xml, P.rec.__r, cols.use, P.use), P.rec.__r, cols.use, P.use);
     });
     // 직접 고친 칸 (해동 · 이동으로 자동으로 바뀐 값보다 나중에, 그 값을 덮어씀)
-    Object.entries(ST.ciEd||{}).forEach(([r,ed])=>Object.entries(ed).forEach(([f,v])=>{ if(cols[f]!=null) xml=setCellInXml(xml, +r, cols[f], v); }));
+    Object.entries(ST.ciEd||{}).forEach(([r,ed])=>Object.entries(ed).forEach(([f,v])=>{ if(cols[f]!=null) xml=growRow(setCellInXml(xml, +r, cols[f], v), +r, cols[f], v); }));
     // 서식만 남은 빈 행이 엑셀 마지막 행(1048576)에 있으면 새 줄이 시트 밖에 적혀 사라짐 → 글자가 있는 마지막 줄 다음에 적고 그 뒤 빈 행은 지움
     const all=[...xml.matchAll(/<row r="(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)], has=r=>/<v>|<is>/.test(r[3]||'');
     let li=all.length-1; while(li>=0 && !has(all[li])) li--;
     const rows=all.slice(0,li+1), last=rows[li]; let rn=last?+last[1]:1;
     if(stGroups().length) all.slice(li+1).forEach(r=>{ xml=xml.replace(r[0],''); });
-    const rowAttr=(last?last[2]:'').replace(/\s*(spans|hidden)="[^"]*"/g,'');
+    const rowAttr=(last?last[2]:'').replace(/\s*\b(spans|hidden|ht|customHeight)="[^"]*"/g,'');   // 높이는 줄 수로 따로
     const styleOf={};   // 열마다 최근 줄의 서식
     rows.slice(-40).forEach(r=>{ for(const cm of (r[3]||'').matchAll(/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>)/g)){ const s=(cm[2].match(/\ss="(\d+)"/)||[])[1]; if(s!=null) styleOf[cm[1]]=s; } });
     const order=['star','full','date','passage','from','cat','info','loc','who','used','note'];
     let add='';
     stGroups().forEach(g=>{
       const f=stForm(g); rn++;
-      add+=`<row r="${rn}"${rowAttr}>`+order.map((k,i)=>{ const cl=colName(i), ref=cl+rn;
+      const nl=Math.max(...order.map((k,i)=>k==='date'?1:textLines(f[k], colWidth(xml,i), String(f[k]||'').includes('\n')||!XS||XS.isWrap(styleOf[colName(i)]))));
+      add+=`<row r="${rn}"${rowAttr} ht="${rowHt(nl)}" customHeight="1">`+order.map((k,i)=>{ const cl=colName(i), ref=cl+rn;
         let v=f[k]||'';
         if(k==='date'){ const n=/^\d{4}-\d{2}-\d{2}$/.test(v)?excelSerial(v):null; if(n!=null) v={num:n}; }
         return cellXml(ref, styleOf[cl], v); }).join('')+`</row>`;
@@ -18305,6 +18353,7 @@ async function buildPatched(){
     xml=xml.replace(/<dimension ref="([A-Z]+\d+):([A-Z]+)(\d+)"\s*\/>/, (a,s,c,r)=>`<dimension ref="${s}:${c}${add?rn:Math.max(+r,rn)}"/>`);
     zip.file(path, xml);
   }
+  if(XS&&XS.changed()) zip.file(stPath, XS.xml());
   return await zip.generateAsync({type:'uint8array', compression:'DEFLATE', mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 // 내려받기 전에 만든 엑셀을 다시 읽어, 넣은 바이알이 박스 칸과 Cell information에 다 있는지 확인
