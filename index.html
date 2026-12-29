@@ -2992,8 +2992,23 @@ function merge3(base,local,remote,prefer){
     out[k]=o;
   });
   out.trash.sort((a,b)=>String(b.deletedAt||'').localeCompare(String(a.deletedAt||'')));
+  try{ mergeFixLines(out,local,remote); }catch(e){ console.error('라인 P/D 맞추기 실패', e); }
   return {data:out, conflicts};
 }
+// 12-29 유진: Reseeding을 적었는데 라인 날짜가 그대로. 라인과 기록을 따로 합쳐서, 다른 창 · 기기가 같은 라인을 고쳤으면 기록은 남고 라인은 옛 startDate가 됐음
+//  → 합친 결과가 어느 한쪽과 똑같지 않은 라인만 기록에서 다시 맞춤 (기록이 섞였으면 전체 재계산, 라인만 다르면 라인만). 원본(base · 양쪽)은 안 건드리게 복사해서
+function mergeFixLines(out,local,remote){
+  const grp=a=>{ const m=new Map(); a.forEach(l=>{ if(!m.has(l.lineId)) m.set(l.lineId,[]); m.get(l.lineId).push(l); }); return m; };
+  const sg=a=>(a||[]).map(stableStringify).sort().join('\n'), O=grp(out.logs), L=grp(local.logs), R=grp(remote.logs), by=a=>new Map(a.map(l=>[l.id,l])), LL=by(local.lines), RL=by(remote.lines), one=v=>v===undefined?'':stableStringify(v);
+  const fix=new Map(); out.lines.forEach(l=>{ if(l.isCompleted||!O.has(l.id)) return; const lo=sg(O.get(l.id)), li=one(l), a=lo===sg(L.get(l.id)), b=lo===sg(R.get(l.id));
+    if((a&&li===one(LL.get(l.id)))||(b&&li===one(RL.get(l.id)))) return; fix.set(l.id,!(a||b)); });
+  if(!fix.size) return;
+  out.lines=out.lines.map(l=>fix.has(l.id)?syncClone(l):l); out.logs=out.logs.map(l=>fix.has(l.lineId)?syncClone(l):l);
+  const k=[lines,logs]; try{ lines=out.lines; logs=out.logs; fix.forEach((all,id)=>all?recalcLogsForLine(id):syncLineState(lines.find(l=>l.id===id))); } finally { [lines,logs]=k; }
+}
+// 열 때: 최근 30일 안의 Split · Reseeding보다 라인 시작일이 앞서면 (예전에 어긋난 것) 기록에서 다시 계산
+function lineStale(line){ if(line.isCompleted||!line.startDate) return false; const t=new Date(); t.setDate(t.getDate()-30); const t0=ymdLocal(t), s=ymdLocal(new Date(line.startDate));
+  return logs.some(l=>l.lineId===line.id&&(isPassageUp(l.action)||isReseed(l.action))&&l.date>=t0&&l.date>s); }
 
 // 저장 공간: 계정(Firestore)에는 한 사람당 문서 1개, 문서 하나 최대 1 MiB. 지금 데이터 크기와 무엇이 차지하는지
 // Firestore 문서 크기 규칙대로 셈 (글자 = UTF-8 바이트 + 1, 숫자 8, 참/거짓 · 빈값 1, 칸 이름 = 바이트 + 1, 문서 자체 32 + 문서 이름)
@@ -3200,6 +3215,7 @@ function lsOther(keys,mem){   // 다른 창이 바꾼 것이 있으면 합친 �
   keys.forEach(k=>{ const n=LS_SYNC[k], raw=localStorage.getItem(n), seen=_lsSeen[n]; if(raw==null||raw===seen) return;
     try{ R[k]=JSON.parse(raw); B[k]=seen?JSON.parse(seen):undefined; L[k]=mem[k]; ks.push(k); }catch(e){} _lsSeen[n]=raw; });
   if(!ks.length) return null;
+  [['lines','logs'],['logs','lines']].forEach(([a,b])=>{ if(ks.includes(a)&&!ks.includes(b)&&mem[b]) try{ const v=JSON.parse(localStorage.getItem(LS_SYNC[b])||'[]'); R[b]=v; B[b]=v; L[b]=mem[b]; ks.push(b); }catch(e){} });   // 라인과 기록은 같이 봐야 날짜가 맞음
   const m=merge3(B,L,R,'local').data, o={}; ks.forEach(k=>o[k]=m[k]); return o;
 }
 function lsPullOtherTab(){
@@ -3392,6 +3408,8 @@ function badgeCls(a){
 
 const isFin = a=>!!(a&&(a.includes('Finish')||a.includes('완료')));
 const isSeed= a=>!!(a&&(a==='Seeded'||a==='Initial Seeding'));
+// Reseeding: 직접 입력으로 「reseeding」 「Reseeding (24→48)」처럼 적어도 같은 것으로
+const isReseed = a=>/^\s*re-?seed(ing)?\s*(\(.*\))?\s*$/i.test(a||'');
 const isPassageUp = a=>{ if(!a) return false; const l=a.toLowerCase(); if(l.includes('유지')) return false; return l.includes('split')||l.includes('p+1'); };
 // Stock 바이알에 적을 passage: 기록의 P는 작업 직전 P라서, Stock (p+1)·Split이면 +1 (기록에서 직접 고르면 그 값)
 function stockVialP(lg){ if(!lg) return null; const b=parseP(lg.passage); const off=lg.stockPOff!=null?+lg.stockPOff:(isPassageUp(lg.action)?1:0); return b+off; }
@@ -3426,6 +3444,7 @@ function lineTag(l){ if(!l) return ''; return l.patientId+'_'+l.type+(l.detail?'
 const uid   = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
 let _logSeq = 0;                       // 등록(기록) 순서 추적용 — 같은 날짜 안에서 차례 보존
 const nextSeq = ()=>++_logSeq;
+// 밤 12시 ~ 아침 9시에는 어제 날짜 (UTC 기준이라 그렇게 됨). 고치지 말 것: 12-30 유진 「어제 한 기록을 늦게 적는 거라 어제가 맞음」
 const today = ()=>new Date().toISOString().split('T')[0];
 const isoD  = s => { try { return new Date(s).toISOString(); } catch(e) { return new Date().toISOString(); } };
 
@@ -3637,7 +3656,7 @@ function mcRuleEdit(ev,type){ ev.stopPropagation(); document.getElementById('mcP
   m.querySelector('input').focus(); }
 function mcDays(line){
   if(line.isCompleted) return null;
-  const rel=logs.filter(l=>l.lineId===line.id&&(isMediaChange(l.action)||isPassageUp(l.action)||l.action==='Reseeding'||isSeed(l.action)))
+  const rel=logs.filter(l=>l.lineId===line.id&&(isMediaChange(l.action)||isPassageUp(l.action)||isReseed(l.action)||isSeed(l.action)))
     .sort((a,b)=>new Date(b.date)-new Date(a.date));
   if(!rel.length) return null;
   const last=new Date(rel[0].date),now=new Date();
@@ -4555,7 +4574,7 @@ function microStateAtDate(line, targetDate){
     const d=new Date(lg.date); d.setHours(0,0,0,0);
     if(d>=tgt) return;   // 촬영일 당일/이후의 Split·Reseeding 은 아직 미반영 (그날 찍은 사진은 처리 전 상태)
     if(isPassageUp(lg.action)){ P++; segs=[]; periodStart=d; }
-    else if(lg.action==='Reseeding'){
+    else if(isReseed(lg.action)){
       const diff=Math.max(0,Math.floor((d-periodStart)/86400000));
       segs=[...segs,diff]; periodStart=d;
     }
@@ -5315,7 +5334,7 @@ function renderLineRecent(){
 // ══════════════════════════════════════════
 function syncLineState(line) {
   if (line.isCompleted) return;
-  const rel = logs.filter(l => l.lineId === line.id).sort((a, b) => new Date(a.date) - new Date(b.date));
+  const rel = logs.filter(l => l.lineId === line.id).sort((a, b) => new Date(a.date) - new Date(b.date) || (a.seq||0) - (b.seq||0));   // 같은 날은 적은 순서대로 (합치면서 배열 순서가 바뀌면 Reseeding 전 상태로 읽던 것)
   if (rel.length === 0) return;
   
   const last = rel[rel.length - 1];
@@ -5333,7 +5352,7 @@ function syncLineState(line) {
       curP++;
       curSegs = [];
       curStartDt = new Date(last.date);
-  } else if (last.action === 'Reseeding') {
+  } else if (isReseed(last.action)) {
       if (dObj) curSegs = [...curSegs, dObj.diff];
       curStartDt = new Date(last.date);
   }
@@ -5419,7 +5438,7 @@ function recalcLogsForLine(lineId) {
           currentSegs = [];
           currentStartDt = new Date(lg.date);
           currentStartDt.setHours(0,0,0,0);
-      } else if (lg.action === 'Reseeding') {
+      } else if (isReseed(lg.action)) {
           currentSegs = [...currentSegs, diff];
           currentStartDt = new Date(lg.date);
           currentStartDt.setHours(0,0,0,0);
@@ -5452,7 +5471,7 @@ function pushDailyLog(line, r){
         line.baseDay = 0;
         line.isReseeded = false;
         line.startDate = isoD(date);
-    } else if (action === 'Reseeding') {
+    } else if (isReseed(action)) {
         const s = new Date(line.startDate), ld = new Date(date);
         s.setHours(0,0,0,0); ld.setHours(0,0,0,0);
         const diff = Math.max(0, Math.floor((ld - s) / 86400000));
@@ -6014,7 +6033,7 @@ function previewDay(){
     const before=`P${line.passage} / ${calcDayStr(line,date)}`;
     let after='';
     if(isPassageUp(action)) after=`P${line.passage+1} / d0`;
-    else if(action==='Reseeding'){
+    else if(isReseed(action)){
       const d=calcDayStr(line,date).replace(/^d/,'');
       after=`P${line.passage} / d${d}+0`;
     }
@@ -6117,7 +6136,7 @@ function stateAfter(line, date){
     if(d>tgt) return;
     if(lg.pinP) P=parseP(lg.passage);
     if(isPassageUp(lg.action)){ P++; segs=[]; start=d; }
-    else if(lg.action==='Reseeding'){ segs=[...segs,Math.max(0,Math.floor((d-start)/86400000))]; start=d; }
+    else if(isReseed(lg.action)){ segs=[...segs,Math.max(0,Math.floor((d-start)/86400000))]; start=d; }
   });
   return {P, segs, diff:Math.max(0,Math.floor((tgt-start)/86400000))};
 }
@@ -6892,7 +6911,7 @@ lines.forEach(line=>{
     if(fl){line.finishDate=fl.date;line.finishDayStr=fl.dayInfo||'END';}
   }
   
-  syncLineState(line);
+  syncLineState(line); if(lineStale(line)) recalcLogsForLine(line.id);
 });
 
 ensureSeedLogs(true);
@@ -10683,7 +10702,7 @@ function buildNextSplit(){
 function buildMcGap(){
   const t0=today(), from=new Date(); from.setDate(from.getDate()-60); const fromS=ymdLocal(from);
   const rows=lines.filter(l=>!l.isCompleted).map(l=>{
-    const ds=[...new Set(logs.filter(lg=>lg.lineId===l.id&&(isMediaChange(lg.action)||isPassageUp(lg.action)||lg.action==='Reseeding'||isSeed(lg.action))).map(lg=>lg.date))].sort();
+    const ds=[...new Set(logs.filter(lg=>lg.lineId===l.id&&(isMediaChange(lg.action)||isPassageUp(lg.action)||isReseed(lg.action)||isSeed(lg.action))).map(lg=>lg.date))].sort();
     const inWin=ds.filter(d=>d>=fromS); if(!inWin.length) return null;
     const pts=[...inWin,t0], gaps=[]; for(let i=1;i<pts.length;i++) gaps.push(_dayDiff(pts[i-1],pts[i]));
     const done=gaps.slice(0,-1);   // 마지막(오늘까지)은 아직 진행 중인 간격
@@ -13314,12 +13333,14 @@ function hubOpen(tab){
   pmWith(_pmBig,()=>pmSetEnts(ppl)); document.getElementById('pzN').textContent=`${ppl.length}명`;
   _pmBig.t=setInterval(()=>pmWith(_pmBig,pmTick),140);
 }
-function hubRender(){ const side=document.getElementById('pzSide'), tb=document.getElementById('pzTabs'); if(!side) return;
+function hubRender(force){ const side=document.getElementById('pzSide'), tb=document.getElementById('pzTabs'); if(!side) return;
   if(_hubTab==='dex') _hubTab='me';   // 12-16 유진: 도감은 내 세포 탭 안으로
   const T=[['me','내 세포'],['game','게임'],['plaza','광장']].concat(typeof STAMP_ON!=='undefined'&&STAMP_ON?[['stamp','도장판']]:[]);
-  if(tb) tb.innerHTML=T.map(([k,t])=>`<button class="seg${_hubTab===k?' on':''}" onclick="gmStop();_hubTab='${k}';hubRender()">${t}${k==='me'&&petTickets()?`<i class="pz-dot">${petTickets()}</i>`:''}</button>`).join('');
+  if(tb) tb.innerHTML=T.map(([k,t])=>`<button class="seg${_hubTab===k?' on':''}" onclick="gmStop();_hubTab='${k}';hubRender(true)">${t}${k==='me'&&petTickets()?`<i class="pz-dot">${petTickets()}</i>`:''}</button>`).join('');
   const bx=document.querySelector('#plazaModal .pz-box'); if(bx) bx.dataset.tab=_hubTab;   // 폰: 광장 탭에서만 풀밭
   if(_hubTab==='game'&&_gm&&document.getElementById('gmBox')) return;   // 게임하는 중엔 오른쪽 칸을 다시 그리지 않음
+  // 끝난 화면(점수 · 「다시」 · 「한 판 더」)이 떠 있으면 그대로 둠. 점수 저장 · 동기화 때마다 다시 그려서 「다시」가 사라지던 것 (12-30 유진)
+  if(!force&&_hubTab==='game'&&document.querySelector('#gmBox .gm-over')){ const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); vsRkSync(); return; }
   const keep=side.scrollTop; petPanelHTML(); const P=_pp; let h='';
   if(_hubTab==='me') h=plazaProfileHTML()+P.got+P.draw+(P.det||'')+(P.dex||'');   // 12-17 유진: 위 가로 세포 줄은 도감과 겹쳐서 뺌 (도감 칸을 누르면 같음)
   else if(_hubTab==='stamp') h=stampHTML();
@@ -13475,6 +13496,8 @@ function gmSaveGet(){ try{ const o=JSON.parse(localStorage.getItem('orgGmSave'))
 function gmSaveSet(st){ const N=_gmN||gmNow(); try{ localStorage.setItem('orgGmSave',JSON.stringify({key:N.key,id:N.g.id,st})); }catch(e){} }
 function gmSaveClear(){ try{ localStorage.removeItem('orgGmSave'); }catch(e){} }
 let _gmPrac=null;   // 스트레스 풀기 연습 중이면 게임 id (점수 · 순위에 안 셈)
+// 잠깐 뒤에 끝내기. 그 사이 나가거나 새로 시작했으면 안 함 (새 판 위에 끝난 화면이 덮이던 것)
+function gmEndSoon(v,ms){ const g=_gm; setTimeout(()=>{ if(g&&_gm===g) gmEnd(v); },ms); }
 function gmEnd(score){ score=Math.max(0,Math.round(score));
   if(_gmPrac){ _gm=null; const box=document.getElementById('gmBox'); if(box) box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${score}</b><span>연습 · 순위에 안 들어가요</span><button class="btn btn-pri" onclick="gmPractice('${_gmPrac}')">다시</button></div>`); return; }
   petCnt('gm');
@@ -13588,7 +13611,7 @@ function gmPopHard(box){ const K=gmKinds(); let score=0, done=false, tm=0, t0=pe
   const hs=[...box.querySelectorAll('.gm-hole')], sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
   const hide=i=>{ const L=live[i]; if(!L) return; clearTimeout(L.t); delete live[i]; hs[i].classList.remove('up','sh','hit','bomb','bad'); };
   const minus=(i,t)=>{ score--; sc.textContent=score; msg.textContent=t; hs[i].classList.add('bad'); setTimeout(()=>{ if(!live[i]) hs[i].classList.remove('bad'); },220); };
-  const over=i=>{ if(done) return; done=true; clearTimeout(tm); hs[i].classList.add('miss'); msg.textContent='놓쳤어요!'; Object.keys(live).forEach(j=>{ if(+j!==i) hide(j); }); setTimeout(()=>gmEnd(score),500); };
+  const over=i=>{ if(done) return; done=true; clearTimeout(tm); hs[i].classList.add('miss'); msg.textContent='놓쳤어요!'; Object.keys(live).forEach(j=>{ if(+j!==i) hide(j); }); gmEndSoon(score,500); };
   hs.forEach((h,i)=>h.onpointerdown=e=>{ e.preventDefault(); if(done) return; const L=live[i];
     if(!L) return minus(i,'빈 칸 −1');
     if(L.hit) return;
@@ -13609,7 +13632,7 @@ function gmPop2(box){ const K=gmKinds(); let score=0, done=false, tm=0, t0=perfo
   const hs=[...box.querySelectorAll('.gm-hole')], sc=box.querySelector('.gm-sc'), msg=box.querySelector('.gm-msg');
   const clr=i=>setTimeout(()=>{ if(!live[i]) hs[i].querySelector('canvas').getContext('2d').clearRect(0,0,48,48); },200);   // 내려간 뒤 지움 (머리 끝이 칸에 남지 않게)
   const hide=i=>{ const L=live[i]; if(!L) return; clearTimeout(L.t); delete live[i]; hs[i].classList.remove('up','sh','hit','bomb','bad'); clr(i); };
-  const over=(i,t)=>{ if(done) return; done=true; clearTimeout(tm); hs[i].classList.add('miss'); msg.textContent=t; Object.keys(live).forEach(j=>{ if(+j!==i) hide(+j); }); setTimeout(()=>gmEnd(score),600); };
+  const over=(i,t)=>{ if(done) return; done=true; clearTimeout(tm); hs[i].classList.add('miss'); msg.textContent=t; Object.keys(live).forEach(j=>{ if(+j!==i) hide(+j); }); gmEndSoon(score,600); };
   hs.forEach((h,i)=>h.onpointerdown=e=>{ e.preventDefault(); if(done) return; const L=live[i];
     if(!L) return over(i,'빈 칸을 눌렀어요!');
     if(L.hit) return;
@@ -13839,7 +13862,7 @@ function gmEat(box){ const H=380, W=320, g=gmCanvasH(box,'먹이는 먹고 곰�
     mold(a,b){ x.fillStyle='#5E8C57'; for(let i=0;i<7;i++){ const q=i*Math.PI*2/7+a*.01; x.beginPath(); x.arc(a+Math.cos(q)*8,b+Math.sin(q)*8,5,0,7); x.fill(); } x.fillStyle='#3F6B3B'; x.beginPath(); x.arc(a,b,8,0,7); x.fill(); x.fillStyle='#fff'; x.fillRect(a-5,b-3,3,3); x.fillRect(a+2,b-3,3,3); x.fillRect(a-3,b+3,6,1.6); },
     bleach(a,b){ x.fillStyle='#2F5FA8'; x.fillRect(a-4,b-15,8,6); x.fillStyle='#F7F7FA'; x.strokeStyle='#5B6B8C'; x.lineWidth=1.5; gmRR(x,a-10,b-9,20,23,4); x.fill(); x.stroke(); x.fillStyle='#E5484D'; x.fillRect(a-9,b-3,18,11); gmText(x,'락스',a,b+3,7.5,'#fff'); } };
   const PT={drop:1,bottle:3,star:5};
-  const over=()=>{ if(done) return; done=true; stop(); off(); setTimeout(()=>gmEnd(score),350); };
+  const over=()=>{ if(done) return; done=true; stop(); off(); gmEndSoon(score,350); };
   const stop=gmLoop(dt=>{ t+=dt; if(kd) tx=px+kd*260*Math.max(dt,.016); tx=Math.max(18,Math.min(W-18,tx)); px+=Math.max(-520*dt,Math.min(520*dt,tx-px));
     nx-=dt; if(nx<=0){ const bad=Math.random()<Math.min(.5,.18+t*.005), r=Math.random(), k=bad?(r<.6?'mold':'bleach'):life<3&&r<.03?'heart':r<.78?'drop':r<.95?'bottle':'star'; it.push({k,x:18+Math.random()*(W-36),y:-16,v:(95+Math.min(190,t*2.6))*(.85+Math.random()*.35)}); nx=Math.max(.28,.8-t*.008); }
     hurt=Math.max(0,hurt-dt); yum=Math.max(0,yum-dt); const S=size(), py=H-14-S/2;
@@ -13865,7 +13888,7 @@ function gmMine(box,sv){ const CF=s=>({n:s===1?8:s===2?9:10,m:Math.min(26,[0,8,1
   const paint=()=>{ sc.textContent=S.score; cs.forEach((c,i)=>{ const o=O.has(i), n=o?cnt(i):0; c.className='gm-mc'+(o?' o n'+n:F.has(i)?' f':''); c.textContent=o&&n?n:''; }); info(); };
   const info=()=>{ if(!wait&&!done) msg.textContent=`${S.stage}판 · 남은 곰팡이 ${M-F.size} · ${Math.floor(S.sec)}초`; };
   const load=()=>{ ({n:N,m:M}=CF(S.stage)); B=S.b?new Set(S.b):null; O=new Set(S.o); F=new Set(S.f); G.style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`; G.innerHTML=Array.from({length:N*N},(_,i)=>`<button data-i="${i}"></button>`).join(''); cs=[...G.children]; paint(); };
-  const boom=i=>{ done=true; clearInterval(tm); B.forEach(j=>cs[j].className='gm-mc b'+(j===i?' x':'')); msg.textContent='곰팡이!'; setTimeout(()=>gmEnd(S.score),1100); };
+  const boom=i=>{ done=true; clearInterval(tm); B.forEach(j=>cs[j].className='gm-mc b'+(j===i?' x':'')); msg.textContent='곰팡이!'; gmEndSoon(S.score,1100); };
   const open=i=>{ if(done||wait||F.has(i)) return;
     if(!B){ const no=new Set([i,...nb(i)]), a=[]; for(let j=0;j<N*N;j++) if(!no.has(j)) a.push(j); for(let j=a.length-1;j>0;j--){ const k=Math.floor(Math.random()*(j+1)); [a[j],a[k]]=[a[k],a[j]]; } B=new Set(a.slice(0,M)); }
     let q=[i]; if(O.has(i)){ if(cnt(i)!==nb(i).filter(j=>F.has(j)).length) return; q=nb(i).filter(j=>!O.has(j)&&!F.has(j)); }   // 연 숫자를 누르면: 깃발 수가 맞을 때 나머지 둘레를 한 번에
@@ -13895,7 +13918,7 @@ function gmBlock(box,sv,vs){ const C=10,R=18,Z=21,OX=4,OY=2,H=R*Z+4, g=gmCanvasH
   const pend=()=>Math.max(0,(peer?+peer.at||0:0)-took);
   const heights=()=>Array.from({length:C},(_,c)=>{ const r=b.findIndex(q=>q[c]!=='.'); return r<0?0:R-r; });
   const pub=o=>{ if(vs) vsPut(Object.assign({sc:score,at:sent,h:heights()},o||{}),!!o); };
-  const finish=()=>{ if(done) return; done=true; stop(); off(); if(vs){ pub({lose:1}); vsFinish('lose'); } else setTimeout(()=>gmEnd(score),500); };
+  const finish=()=>{ if(done) return; done=true; stop(); off(); if(vs){ pub({lose:1}); vsFinish('lose'); } else gmEndSoon(score,500); };
   const spawn=()=>{ need(); const k=bag.shift(), m=GMB_S[k]; cur={k,m,x:Math.floor((C-m.length)/2),y:k==='I'?-1:0}; fall=0; lock=0; if(!ok(cur.m,cur.x,cur.y)){ draw(); finish(); return; } if(!vs) gmKeep({b:b.map(r=>r.join('')),sc:score,ln,bag:[k,...bag]}); };
   const mv=(dx,dy)=>{ if(done||!cur||!ok(cur.m,cur.x+dx,cur.y+dy)) return false; cur.x+=dx; cur.y+=dy; if(dx) lock=0; if(dy) fall=0; return true; };
   const turn=()=>{ if(done||!cur||cur.k==='O') return; const m=rot(cur.m); for(const [a,c] of [[0,0],[1,0],[-1,0],[0,-1],[1,-1],[-1,-1],[2,0],[-2,0]]) if(ok(m,cur.x+a,cur.y+c)){ cur.m=m; cur.x+=a; cur.y+=c; lock=0; return; } };
@@ -13948,7 +13971,7 @@ function gmDrop(box,sv){ const H=400, L=10, RR=310, FL=392, TOP=78, g=gmCanvasH(
     const warn=bs.some(o=>o.ov>.3); x.strokeStyle=warn?'#E0566B':'rgba(224,86,107,.35)'; x.lineWidth=warn?2:1; x.setLineDash([6,5]); x.beginPath(); x.moveTo(L,TOP); x.lineTo(RR,TOP); x.stroke(); x.setLineDash([]);
     bs.forEach(o=>ball(o,o.k,o.x,o.y,o.r)); if(!done){ x.globalAlpha=cool>0?.35:1; ball(null,cur,clampX(hx),44,GMD_R[cur]); x.globalAlpha=.25; x.fillStyle='#8A7BA8'; x.fillRect(clampX(hx)-.7,44+GMD_R[cur],1.4,FL-44-GMD_R[cur]); x.globalAlpha=1; }
     gmText(x,'다음',292,10,9,'#8A8399'); gmPut(x,GM_CHAIN[nxt],292,27,22); pt.step(x,dt);
-    if(bad&&!done){ done=true; stop(); off(); setTimeout(()=>gmEnd(score),500); } });
+    if(bad&&!done){ done=true; stop(); off(); gmEndSoon(score,500); } });
   sc.textContent=score; return {stop(){ if(!done) save(); done=true; stop(); off(); }, get bs(){ return bs; }}; }
 
 // ── 폴짝 세포: 저절로 뛰는 세포를 좌우로 옮겨 위로 위로. 금 간 접시는 한 번 밟으면 깨짐, 스프링은 높이. 떨어지면 끝
@@ -13965,7 +13988,7 @@ function gmJump(box){ const H=400, W=320, g=gmCanvasH(box,'좌우로 옮겨서 �
     const c=Math.min(1,cam/9000), sky=x.createLinearGradient(0,0,0,H); sky.addColorStop(0,`rgb(${Math.round(226-90*c)},${Math.round(240-110*c)},255)`); sky.addColorStop(1,`rgb(${Math.round(250-60*c)},${Math.round(248-80*c)},255)`); x.fillStyle=sky; x.fillRect(0,0,W,H);
     P.forEach(p=>{ const Y=H-(p.y-cam); if(p.k==='s'){ x.strokeStyle='#E0566B'; x.lineWidth=2; x.beginPath(); for(let i=0;i<4;i++) x.lineTo(p.x+(i%2?6:-6),Y-1-i*3); x.stroke(); } x.fillStyle=p.k==='b'?'#EADCCB':p.k==='m'?'#CFE3FA':'#fff'; x.strokeStyle=p.k==='b'?'#B08D66':p.k==='m'?'#6E9BD1':'#8DBE93'; x.lineWidth=1.6; gmRR(x,p.x-p.w/2,Y,p.w,9,4.5); x.fill(); x.stroke(); if(p.k==='b'){ x.beginPath(); x.moveTo(p.x-6,Y); x.lineTo(p.x,Y+5); x.lineTo(p.x+4,Y+1); x.lineTo(p.x+8,Y+9); x.stroke(); } });
     gmPut(x,me,px,H-(py-cam)-17,38,face>0?'happy':'idle');
-    if(py<cam-30&&!done){ done=true; stop(); off(); setTimeout(()=>gmEnd(score),300); } });
+    if(py<cam-30&&!done){ done=true; stop(); off(); gmEndSoon(score,300); } });
   return {stop(){ done=true; stop(); off(); }}; }
 
 // ── 플레이트 쌓기: 오가는 플레이트를 눌러서 떨어뜨리기. 어긋난 만큼 잘리고, 딱 맞으면 +1점 더 (3번 이어지면 넓어짐)
@@ -14025,7 +14048,7 @@ function vsAccept(uid,v,nick){ clearInterval(_vsTick); _vs={id:v.id,to:uid,g:v.g
 function vsAsk(uid){ const p=(_plaza||[]).find(q=>q.uid===uid), u=mailUser(); if(!p||!u) return; gmStop(); _gmPrac=null; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   _vs={id,to:uid,g:_vsG,seed:Math.floor(Math.random()*2147483647)+1,st:'ask',first:true,from:p.nick||''}; vsPut({},true); vsWait(`${esc(p.nick||'세포 친구')}님을 기다리는 중`,VS_ASK); }
 function vsBox(h){ const b=document.getElementById('gmBox'); if(!b) return null; b.className='gm-box on'; b.innerHTML=`<div class="vs-wait">${h}</div>`; b.scrollIntoView({block:'nearest'}); return b; }
-function vsBtn(on){ const gb=document.getElementById('gmBtn'); if(!gb) return; document.querySelectorAll('.gm-hd .btn-out:not(#gmBtn)').forEach(b=>b.remove()); gb.textContent=on?'나가기':'시작'; gb.className=on?'btn btn-out':'btn btn-pri'; gb.onclick=on?()=>{ if(!_vs||_vs.st!=='play'||!_vs.begun||confirm('지금 나가면 진 것으로 남아요. 그만할까요?')){ gmStop(); hubRender(); } }:()=>gmStart(false); }
+function vsBtn(on){ const gb=document.getElementById('gmBtn'); if(!gb) return; document.querySelectorAll('.gm-hd .btn-out:not(#gmBtn)').forEach(b=>b.remove()); gb.textContent=on?'나가기':'시작'; gb.className=on?'btn btn-out':'btn btn-pri'; gb.onclick=on?()=>{ if(!_vs||_vs.st!=='play'||!_vs.begun||confirm('지금 나가면 진 것으로 남아요. 그만할까요?')){ gmStop(); hubRender(true); } }:()=>gmStart(false); }
 function vsWait(t,ms){ _gm={stop:vsLeave}; vsBtn(true); vsBox(`${t}<i class="vs-dots"></i>`); const id=_vs.id; _vsSeen=Date.now();
   setTimeout(()=>{ if(_vs&&_vs.id===id&&!_vs.begun){ vsLeave(); _gm=null; vsBtn(false); vsBox('답이 없어요. 상대가 사이트를 켜 두고 있어야 해요'); } },ms); }
 // 나가기 (창 닫기 · 다른 게임 시작 포함): 상대에게 알리고 잠시 뒤 지움
@@ -14051,13 +14074,18 @@ function vsListHTML(){ const u=mailUser(), a=(_plaza||[]).filter(p=>p.uid&&u&&p.
 // ── 오목: 15×15, 다섯 개를 먼저 이으면 이김 (여섯 개 이상도 이김, 금수 없음). 한 번 누르면 자리 보기, 같은 자리를 또 누르거나 「두기」면 둠
 function gmOmok(box,vs){ const N=15, D=20, O=20, g=gmCanvasH(box,'',320), {x,msg}=g, b=Array(N*N).fill(0), mine=[]; let got=0, sel=-1, last=-1, line=null, done=false;
   msg.insertAdjacentHTML('beforebegin','<div class="gm-ctl"><button disabled>두기</button></div>'); const go=box.querySelector('.gm-ctl button');
+  // 먼저 두는 사람이 검은돌. 판 무늬는 한 번만 그려 둠
+  const isB=w=>(w===1)===!!vs.first, sh=g.cv.width/320, wood=document.createElement('canvas'); wood.width=wood.height=640; { const c=wood.getContext('2d'), h=c.createLinearGradient(0,0,640,640); h.addColorStop(0,'#EBC583'); h.addColorStop(1,'#DDAF66'); c.fillStyle=h; c.fillRect(0,0,640,640); const r=gmRng(7); for(let i=0;i<46;i++){ const y=r()*640, k=r()*10-5; c.strokeStyle=`rgba(${r()<.5?'150,98,40':'255,232,186'},${(.06+r()*.13).toFixed(2)})`; c.lineWidth=1+r()*4; c.beginPath(); c.moveTo(0,y); c.bezierCurveTo(200,y+k*2,420,y-k*2,640,y+k); c.stroke(); } }
   const my=()=>!done&&(vs.first?mine.length===got:got>mine.length);
   const win=(i,w)=>{ const r=Math.floor(i/N), c=i%N; for(const [dy,dx] of [[0,1],[1,0],[1,1],[1,-1]]){ const L=[i]; for(const s of [1,-1]) for(let k=1;k<N;k++){ const y=r+dy*s*k, z=c+dx*s*k; if(y<0||z<0||y>=N||z>=N||b[y*N+z]!==w) break; L.push(y*N+z); } if(L.length>=5) return L; } return null; };
-  const draw=()=>{ x.fillStyle='#F6E7CB'; x.fillRect(0,0,320,320); x.strokeStyle='#C2A373'; x.lineWidth=1; for(let i=0;i<N;i++){ x.beginPath(); x.moveTo(O,O+i*D+.5); x.lineTo(O+(N-1)*D,O+i*D+.5); x.moveTo(O+i*D+.5,O); x.lineTo(O+i*D+.5,O+(N-1)*D); x.stroke(); } x.fillStyle='#A98657'; [3,7,11].forEach(r=>[3,7,11].forEach(c=>{ x.beginPath(); x.arc(O+c*D,O+r*D,2.4,0,7); x.fill(); }));
-    const stone=(i,w,a)=>{ const X=O+(i%N)*D, Y=O+Math.floor(i/N)*D; x.globalAlpha=a; x.fillStyle=w===1?'#F08BA5':'#6FA9E6'; x.strokeStyle=w===1?'#B9506C':'#36699F'; x.lineWidth=1.4; x.beginPath(); x.arc(X,Y,8.6,0,7); x.fill(); x.stroke(); x.fillStyle=w===1?'#B9506C':'#36699F'; if(w===1){ x.beginPath(); x.arc(X,Y,2.7,0,7); x.fill(); } else x.fillRect(X-2.5,Y-2.5,5,5); x.globalAlpha=1; };
-    b.forEach((w,i)=>{ if(w) stone(i,w,1); }); if(sel>=0) stone(sel,1,.5); if(last>=0&&!line){ x.strokeStyle='#2E2838'; x.lineWidth=1.6; x.beginPath(); x.arc(O+(last%N)*D,O+Math.floor(last/N)*D,10.4,0,7); x.stroke(); }
-    if(line) line.forEach(i=>{ x.strokeStyle='#F2B200'; x.lineWidth=3; x.beginPath(); x.arc(O+(i%N)*D,O+Math.floor(i/N)*D,10,0,7); x.stroke(); });
-    go.disabled=!(my()&&sel>=0); if(!done) msg.textContent=my()?'내 차례 (분홍)':`${vs.nick}님 차례`; };
+  const draw=()=>{ x.drawImage(wood,0,0,320,320); x.strokeStyle='rgba(92,62,28,.62)'; x.lineWidth=1; for(let i=0;i<N;i++){ x.beginPath(); x.moveTo(O,O+i*D+.5); x.lineTo(O+(N-1)*D,O+i*D+.5); x.moveTo(O+i*D+.5,O); x.lineTo(O+i*D+.5,O+(N-1)*D); x.stroke(); } x.fillStyle='#5C3E1C'; [3,7,11].forEach(r=>[3,7,11].forEach(c=>{ x.beginPath(); x.arc(O+c*D,O+r*D,2.4,0,7); x.fill(); }));
+    const stone=(i,w,a)=>{ const X=O+(i%N)*D, Y=O+Math.floor(i/N)*D, B=isB(w), R=9.2; x.save(); x.globalAlpha=a; x.beginPath(); x.arc(X,Y,R,0,7); if(a===1){ x.shadowColor='rgba(50,28,8,.5)'; x.shadowBlur=3*sh; x.shadowOffsetX=.8*sh; x.shadowOffsetY=1.6*sh; }
+      const g=x.createRadialGradient(X-3.2,Y-3.8,.6,X,Y,R*1.08); (B?[[0,'#8E8E96'],[.22,'#4A4A52'],[.6,'#212126'],[1,'#0C0C0F']]:[[0,'#FFFFFF'],[.5,'#FAF8F3'],[.82,'#E8E3D8'],[1,'#C9C1B1']]).forEach(([p,c])=>g.addColorStop(p,c)); x.fillStyle=g; x.fill(); x.shadowColor='transparent';
+      if(!B){ x.strokeStyle='rgba(120,104,80,.55)'; x.lineWidth=.6; x.stroke(); } x.restore(); };
+    b.forEach((w,i)=>{ if(w) stone(i,w,1); }); if(sel>=0) stone(sel,1,.5); if(last>=0&&!line){ x.fillStyle='#E5484D'; x.beginPath(); x.arc(O+(last%N)*D,O+Math.floor(last/N)*D,2.6,0,7); x.fill(); }   // 방금 둔 돌: 빨간 점
+   
+    if(line) line.forEach(i=>{ x.strokeStyle='#E5484D'; x.lineWidth=2.4; x.beginPath(); x.arc(O+(i%N)*D,O+Math.floor(i/N)*D,9.6,0,7); x.stroke(); });
+    go.disabled=!(my()&&sel>=0); if(!done) msg.textContent=my()?`내 차례 (${vs.first?'검은돌':'흰돌'})`:`${vs.nick}님 차례`; };
   const end=w=>{ done=true; vsRec(w); draw(); msg.textContent=''; setTimeout(()=>vsFinish(w),900); };
   const place=(i,w)=>{ b[i]=w; last=i; line=win(i,w); if(line) return end(w===1?'win':'lose'); if(b.every(Boolean)) return end('draw'); draw(); };
   const put=()=>{ if(!my()||sel<0||b[sel]) return; const i=sel; sel=-1; mine.push(i); vsPut({mv:mine.slice()},true); place(i,1); };
@@ -14165,7 +14193,7 @@ function mdVol(def,type,plate,kind){
 function mdKind(a){
   if(!a) return null;
   if(a==='Media Addition') return 'ma';
-  if(a==='Media Change'||a==='Reseeding'||isSeed(a)) return 'mc';
+  if(a==='Media Change'||isReseed(a)||isSeed(a)) return 'mc';
   if(/split/i.test(a)) return 'mc';
   return null;
 }
@@ -14994,7 +15022,7 @@ function figItemPD(t,it){
   if(lg){ const p=parseP(lg.passage);
     const before=[`P${p}`,lg.dayInfo||''].filter(Boolean).join(' · ');
     if(isPassageUp(lg.action)) return `${before} → P${p+1} · d0`;   // 하기 전 → 한 뒤
-    if(lg.action==='Reseeding'&&lg.dayInfo) return `${before} → ${lg.dayInfo}+0`;
+    if(isReseed(lg.action)&&lg.dayInfo) return `${before} → ${lg.dayInfo}+0`;
     return [`P${p}`,lg.dayInfo||''].filter(Boolean).join(' · '); }
   const ln=lineById(t.lineId); if(!ln) return '';
   const at=figLineAt(ln,it.date); return [`P${at.p}`,at.d].filter(Boolean).join(' · ');
