@@ -1914,6 +1914,7 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .gm-mine{display:grid;gap:2px;width:min(320px,100%);padding:5px;border-radius:12px;background:var(--psoft);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;} .gm-mine button{aspect-ratio:1;min-width:0;padding:0;border:1px solid #C6BBDD;border-radius:6px;background:#fff;font:inherit;font-weight:800;font-size:.86rem;line-height:1;cursor:pointer;position:relative;color:#3B3346;} .gm-mine .o{background:#F1EDF8;border-color:transparent;} .gm-mine .n1{color:#2F6FC4;} .gm-mine .n2{color:#2E8B4A;} .gm-mine .n3{color:#D0455A;} .gm-mine .n4{color:#6B3FA8;} .gm-mine .n5,.gm-mine .n6,.gm-mine .n7,.gm-mine .n8{color:#9A4A12;}
 .gm-mine .f::before{content:'';position:absolute;left:40%;top:20%;width:2px;height:60%;background:#6B5E80;} .gm-mine .f::after{content:'';position:absolute;left:46%;top:20%;border-left:9px solid #E0566B;border-top:5px solid transparent;border-bottom:5px solid transparent;} .gm-mine .b{background:#E4F0DF;} .gm-mine .b::before{content:'';position:absolute;inset:22%;border-radius:50%;background:#5E8C57;box-shadow:0 0 0 3px #A9CBA2;} .gm-mine .x{background:#F9C9D0;}
 .vs{display:grid;gap:8px;padding-top:10px;border-top:1px dashed var(--bd);} .vs-hd{display:flex;align-items:center;gap:8px;} .vs-hd .gm-mode{margin-left:auto;} .vs-ls{display:grid;gap:4px;} .vs-p{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .vs-p i{width:8px;height:8px;border-radius:50%;background:#4CAF6A;} .vs-p span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.vs-rh{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:.84rem;} .vs-rh small,#vsRk .gm-rk small{color:var(--mut);font-size:.74rem;font-weight:400;} #vsRk .gm-rk b{min-width:40px;text-align:right;} .gm-over small{color:var(--sub);font-weight:700;}
 .vs-tt{font-size:.86rem;color:var(--sub);} .vs-tt b{color:var(--ink);} .vs-wait{padding:34px 12px;font-weight:700;color:var(--sub);text-align:center;} .vs-dots::after{content:'…';animation:vsDot 1.2s steps(3) infinite;display:inline-block;overflow:hidden;width:1em;vertical-align:bottom;font-style:normal;} @keyframes vsDot{from{width:.3em;}to{width:1em;}}
 .vs-ask{position:fixed;right:16px;bottom:16px;z-index:9999;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:10px 12px;border-radius:16px;background:var(--sur);border:1px solid var(--bd);box-shadow:0 10px 30px rgba(0,0,0,.18);} .vs-ask canvas{width:40px;height:40px;image-rendering:pixelated;} .vs-ask div{display:grid;min-width:0;} .vs-ask b{font-size:.9rem;} .vs-ask span{font-size:.8rem;color:var(--sub);} @media (max-width:900px){ .vs-ask{left:16px;bottom:76px;} .vs-ask div{flex:1;} }
 .gm-rank{display:grid;gap:4px;} .gm-rk{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--sur2,#F6F7F9);font-size:.84rem;} .gm-rk i{font-style:normal;font-weight:800;width:20px;color:var(--mut);} .gm-rk span{flex:1;} .gm-rk.me{background:var(--psoft);font-weight:700;}
@@ -11855,14 +11856,16 @@ function petOwnedMerge(loc, inc){
   return o;
 }
 // 다른 창(탭)이 저장한 걸 받을 때도 통째로 바꾸지 않고 뽑기권 · 쓰다듬은 수는 합침 (옛 창이 새 뽑기권을 지우던 것)
+// 1:1 전적 {게임:{w,l,d}}: 기기 · 창마다 큰 쪽
+function vsrMerge(a,b){ const o={}; [a,b].forEach(x=>{ if(x&&typeof x==='object') Object.entries(x).forEach(([g,v])=>{ if(!v) return; const t=o[g]||(o[g]={w:0,l:0,d:0}); ['w','l','d'].forEach(k=>t[k]=Math.max(t[k],+v[k]||0)); }); }); return o; }
 function petStMergeTab(o){
   const keys=new Set([...(o.tkKeys||[]), ...(petSt.tkKeys||[])]);
   const owned={}; Object.keys(o.owned||{}).forEach(id=>{ owned[id]=petOwnedMerge(petSt.owned[id], o.owned[id]); });
-  const lost=(petSt.tkKeys||[]).some(k=>!(o.tkKeys||[]).includes(k)) || Object.keys(owned).some(id=>(owned[id].pats||0)>((o.owned[id]||{}).pats||0));
-  const m=Object.assign({}, o, {owned, tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop(), cnt:(()=>{ const c=Object.assign({},o.cnt||{}); Object.entries(petSt.cnt||{}).forEach(([k,v])=>{ if(+v>(+c[k]||0)) c[k]=+v; }); return c; })()});
+  const lost=(petSt.tkKeys||[]).some(k=>!(o.tkKeys||[]).includes(k)) || Object.keys(owned).some(id=>(owned[id].pats||0)>((o.owned[id]||{}).pats||0)) || JSON.stringify(vsrMerge(o.vsr,petSt.vsr))!==JSON.stringify(vsrMerge(o.vsr));
+  const m=Object.assign({}, o, {owned, vsr:vsrMerge(o.vsr,petSt.vsr), tkKeys:[...keys], tkUsed:Math.max(+o.tkUsed||0, +petSt.tkUsed||0), patsAll:Math.max(+o.patsAll||0, +petSt.patsAll||0), lvTk:[o.lvTk||'', petSt.lvTk||''].sort().pop(), cnt:(()=>{ const c=Object.assign({},o.cnt||{}); Object.entries(petSt.cnt||{}).forEach(([k,v])=>{ if(+v>(+c[k]||0)) c[k]=+v; }); return c; })()});
   return {m, lost};
 }
-window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', drawN:petSt.drawN||null, s2dry:petSt.s2dry||0, hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, gmhH:petSt.gmhH||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||'', cnt:petSt.cnt||{}};
+window._petsOut=()=>{ const o={sem1:petSt.sem1||null, relDay:petSt.relDay||null, adoptDay:petSt.adoptDay||null, active:petSt.active.slice(), lastDraw:petSt.lastDraw||'', drawN:petSt.drawN||null, s2dry:petSt.s2dry||0, hidden:!!petSt.hidden, giftStart:petSt.giftStart||'', gm:petSt.gm||null, gmh:petSt.gmh||{}, gmhH:petSt.gmhH||{}, vsr:petSt.vsr||{}, stampStart:petSt.stampStart||'', labDone:petSt.labDone||'', labWins:(petSt.labWins||[]).slice(-120), wkc:petSt.wkc||{}, tkKeys:(petSt.tkKeys||[]).slice(), tkUsed:petSt.tkUsed||0, cleaned:petSt.cleaned||0, flowersAll:petSt.flowersAll||0, patsAll:petSt.patsAll||0, fedAll:petSt.fedAll||0, visitOpens:petSt.visitOpens||0, visitDays:petSt.visitDays||0, visitLast:petSt.visitLast||'', lvTk:petSt.lvTk||'', cnt:petSt.cnt||{}};
   Object.entries(petSt.owned).forEach(([id,v])=>{ const x={}; PET_SYNC_F.forEach(f=>{ if(v[f]!=null) x[f]=v[f]; }); o['o:'+id]=x; });
   return o; };
 window._petsIn=p=>{
@@ -11878,6 +11881,7 @@ window._petsIn=p=>{
   if(p.labDone) petSt.labDone=p.labDone;
   if(p.sem1&&p.sem1.d&&(!petSt.sem1||p.sem1.d<petSt.sem1.d)) petSt.sem1=p.sem1;   // 1학기 배지: 먼저 찍은 기기 값
   if(p.gmh&&typeof p.gmh==='object'){ petSt.gmh=petSt.gmh||{}; Object.entries(p.gmh).forEach(([k,v])=>{ v=gmOk(k,v); if(v>gmOk(k,petSt.gmh[k])) petSt.gmh[k]=v; }); }
+  if(p.vsr) petSt.vsr=vsrMerge(petSt.vsr,p.vsr);
   if(p.gmhH&&typeof p.gmhH==='object'){ petSt.gmhH=petSt.gmhH||{}; Object.entries(p.gmhH).forEach(([k,v])=>{ if(+v>(+petSt.gmhH[k]||0)) petSt.gmhH[k]=+v; }); }
   if(p.gm&&p.gm.key&&(!petSt.gm||p.gm.key>petSt.gm.key||(p.gm.key===petSt.gm.key&&gmOk(p.gm.key,p.gm.best)>gmOk(p.gm.key,petSt.gm.best)))) petSt.gm={key:p.gm.key,best:gmOk(p.gm.key,p.gm.best)};   // 미니게임 최고 점수: 같은 판이면 큰 쪽
   if(p.stampStart&&(!petSt.stampStart||p.stampStart<petSt.stampStart)) petSt.stampStart=p.stampStart;   // 도장판 시작일: 먼저 시작한 기기 날짜
@@ -12997,7 +13001,7 @@ function plazaMe(){
     deco:plazaMyTot(), dex:petDexCount(), gifts, s1:petS1Ids(), sem:petSemCount(), b1:petSt.sem1?+petSt.sem1.dex||0:0, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
     cells:Object.keys(petSt.owned).filter(id=>petKind(id)).length, n:ls.length, stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), seed:ls.filter(l=>isSeed(l.action)).length, days:new Set(ls.map(l=>l.date)).size,
     shot:(()=>{ const t0=new Date(wk+'T00:00:00').getTime(); return shotSets.filter(x=>(x.createdTs||x.updatedTs||0)>=t0).reduce((a,x)=>a+((x.items||[]).length),0)+shotLog.filter(x=>(x.ts||0)>=t0).length; })(),
-    gk:(petSt.gm&&petSt.gm.key)||'', gb:(petSt.gm&&+petSt.gm.best)||0, gh:petSt.gmh||{}, hh:petSt.gmhH||{},
+    gk:(petSt.gm&&petSt.gm.key)||'', gb:(petSt.gm&&+petSt.gm.best)||0, gh:petSt.gmh||{}, hh:petSt.gmhH||{}, vr:petSt.vsr||{},
     poop:wc.poop||0, pat:wc.pat||0, feed:wc.feed||0, gift:wc.gift||0, visit:wc.visit||0, labWins:(petSt.labWins||[]).slice(-80), ts:Date.now() };
 }
 let _plazaPubT=0;
@@ -13326,7 +13330,7 @@ function hubRender(){ const side=document.getElementById('pzSide'), tb=document.
   side.querySelectorAll('.adp canvas[data-k]').forEach(c=>{ if(petKind(c.dataset.k)) drawPet(c,c.dataset.k,{frame:0,mode:'happy',lv:0,cv:+c.dataset.cv||0}); });
   petPanelDraw(); side.querySelectorAll('.pz-strip canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'})); side.querySelectorAll('.plz-reps canvas[data-k]').forEach(c=>drawPet(c,c.dataset.k,{frame:0,mode:'idle'}));
   if(_hubTab==='plaza'){ plazaLoad(); if(mailUser()&&fbDb&&!side.dataset.adp){ side.dataset.adp=1; adoptFetch().then(()=>{ delete side.dataset.adp; const sg=_adopt.map(a=>a.id).join()+'|'+_adoptMine.map(a=>a.id).join(); if(_hubTab==='plaza'&&side.dataset.adpSig!==sg){ side.dataset.adpSig=sg; hubRender(); } plazaMiniSync(); }); } }
-  if(_hubTab==='game'&&mailUser()&&fbDb) plazaFetch().then(()=>{ const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); const v=document.getElementById('vsLs'); if(v) v.innerHTML=vsListHTML(); }).catch(()=>{}); }
+  if(_hubTab==='game'&&mailUser()&&fbDb) plazaFetch().then(()=>{ const r=document.getElementById('gmRank'); if(r) r.innerHTML=gmRankHTML(); const v=document.getElementById('vsLs'); if(v) v.innerHTML=vsListHTML(); vsRkSync(); }).catch(()=>{}); }
 // 내 세포 줄: 산책 중 먼저, 누르면 아래 상세가 그 세포로
 function hubStripHTML(){ const ids=Object.keys(petSt.owned).filter(id=>petKind(id)).sort((a,b)=>(petSt.active.includes(b)-petSt.active.includes(a))||petLv(b)-petLv(a));
   if(!ids.length) return ''; const rep=mailUser()&&plazaOn()?plazaRep():'';
@@ -13983,10 +13987,14 @@ function gmStack(box){ const H=380, W=320, TH=22, g=gmCanvasH(box,'눌러서 쌓
 // ══════════════════════════════════════════
 //  1:1 대결 (12-29 유진): 오목 · 블록 대결. 서버 규칙을 바꾸지 않고, 각자 자기 광장 문서(players/{uid})의 vs 칸에만 쓰고 상대 것을 실시간으로 읽음
 //  vs={id,to,nick,g,seed,st,ts, mv | sc,at,h,lose}. st: ask 신청 → play 하는 중 → end 끝 / no 거절 / bye 나감. 점수 · 보너스에는 안 들어감
+//  전적 (12-29 유진: 승률 올리기): petSt.vsr={게임:{w,l,d}}, 광장 문서 vr. 한 판에 한 번만(_vs.rec). 하다가 나가거나 창을 닫으면 짐, 연결이 끊긴 판(cut)은 안 셈
 // ══════════════════════════════════════════
 const VS_G={omok:'오목',block:'블록 대결'}, VS_ON=7*60000, VS_ASK=60000, VS_CUT=35000;
 let _vs=null, _vsG='omok', _vsOff=null, _vsT=null, _vsLast=0, _vsSeen=0, _vsTick=null, _vsNo=new Set();
-const vsDoc=()=>{ const o=Object.assign({},_vs); delete o.peer; delete o.from; delete o.begun; o.nick=plazaNick().slice(0,12); o.ts=Date.now(); return o; };
+const vsDoc=()=>{ const o=Object.assign({},_vs); delete o.peer; delete o.from; delete o.begun; delete o.rec; o.nick=plazaNick().slice(0,12); o.ts=Date.now(); return o; };
+function vsRec(r){ if(!_vs||!_vs.begun||_vs.rec) return; _vs.rec=1; const k={win:'w',lose:'l',draw:'d'}[r]; if(!k) return; petSt.vsr=vsrMerge(petSt.vsr,{[_vs.g]:{}}); petSt.vsr[_vs.g][k]++; savePets(); try{ plazaPublish(true); }catch(e){} vsRkSync(); setTimeout(()=>{ if(document.getElementById('vsRk')) plazaFetch().then(vsRkSync).catch(()=>{}); },2500); }
+const vsPct=v=>v.w+v.l?Math.round(v.w/(v.w+v.l)*100):0, vsTx=v=>`${v.w}승 ${v.l}패${v.d?` ${v.d}무`:''}`, vsOf=(vr,g)=>vsrMerge(vr,{[g]:{}})[g];
+window.addEventListener('pagehide',()=>{ if(_vs&&_vs.begun&&_vs.st==='play') vsLeave(); });
 function vsWrite(v){ const u=mailUser(); if(!u||!fbDb) return; _vsLast=Date.now();
   fbDb.collection('players').doc(u.uid).set({uid:u.uid,vs:v},{mergeFields:['uid','vs']}).catch(e=>{ console.error('1:1',e); if(v) toast('대결 연결이 안 돼요. 인터넷을 확인해 주세요',{warn:true}); }); }
 // 1초에 한 번까지만 씀 (now면 바로)
@@ -14001,7 +14009,7 @@ function vsGot(ds){ const me=mailUser(); if(!me) return; ds=ds.filter(p=>p&&p.ui
       if(v.st==='no'&&_vs.st==='ask'){ const n=_vs.from||'상대'; vsClear(); _gm=null; vsBox(`${esc(n)}님이 지금은 어렵대요`); return; }
       if(v.st==='play'&&_vs.st==='ask'){ vsPut({st:'play'},true); vsBegin(v); return; }
       if(v.st==='play'&&_vs.st==='play'&&!_vs.begun){ vsBegin(v); return; }
-      if(_vs.begun&&_vs.st==='play'){ if(_gm&&_gm.peer) _gm.peer(v); if(v.st==='bye'&&_vs&&_vs.st==='play'&&!(_gm&&_gm.over&&_gm.over())) vsFinish('win','상대가 나갔어요'); }
+      if(_vs.begun&&_vs.st==='play'){ if(_gm&&_gm.peer) _gm.peer(v); if(v.st==='bye'&&_vs&&_vs.st==='play'&&!(_gm&&_gm.over&&_gm.over())){ if(v.cut) vsFinish('cut'); else vsFinish('win','상대가 나갔어요'); } }
       return; }
     if(v.st!=='ask'||Date.now()-(+v.ts||0)>VS_ASK+30000||_vsNo.has(v.id)) return;
     if(_vs&&_vs.st!=='end'&&_vs.st!=='bye'){ if(_vs.st==='ask'&&_vs.to===p.uid&&v.id<_vs.id) vsAccept(p.uid,v,p.nick); return; }   // 둘이 동시에 신청하면 한쪽 것으로
@@ -14017,21 +14025,26 @@ function vsAccept(uid,v,nick){ clearInterval(_vsTick); _vs={id:v.id,to:uid,g:v.g
 function vsAsk(uid){ const p=(_plaza||[]).find(q=>q.uid===uid), u=mailUser(); if(!p||!u) return; gmStop(); _gmPrac=null; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   _vs={id,to:uid,g:_vsG,seed:Math.floor(Math.random()*2147483647)+1,st:'ask',first:true,from:p.nick||''}; vsPut({},true); vsWait(`${esc(p.nick||'세포 친구')}님을 기다리는 중`,VS_ASK); }
 function vsBox(h){ const b=document.getElementById('gmBox'); if(!b) return null; b.className='gm-box on'; b.innerHTML=`<div class="vs-wait">${h}</div>`; b.scrollIntoView({block:'nearest'}); return b; }
-function vsBtn(on){ const gb=document.getElementById('gmBtn'); if(!gb) return; document.querySelectorAll('.gm-hd .btn-out:not(#gmBtn)').forEach(b=>b.remove()); gb.textContent=on?'나가기':'시작'; gb.className=on?'btn btn-out':'btn btn-pri'; gb.onclick=on?()=>{ if(!_vs||_vs.st!=='play'||confirm('지금 대결을 그만할까요?')){ gmStop(); hubRender(); } }:()=>gmStart(false); }
+function vsBtn(on){ const gb=document.getElementById('gmBtn'); if(!gb) return; document.querySelectorAll('.gm-hd .btn-out:not(#gmBtn)').forEach(b=>b.remove()); gb.textContent=on?'나가기':'시작'; gb.className=on?'btn btn-out':'btn btn-pri'; gb.onclick=on?()=>{ if(!_vs||_vs.st!=='play'||!_vs.begun||confirm('지금 나가면 진 것으로 남아요. 그만할까요?')){ gmStop(); hubRender(); } }:()=>gmStart(false); }
 function vsWait(t,ms){ _gm={stop:vsLeave}; vsBtn(true); vsBox(`${t}<i class="vs-dots"></i>`); const id=_vs.id; _vsSeen=Date.now();
   setTimeout(()=>{ if(_vs&&_vs.id===id&&!_vs.begun){ vsLeave(); _gm=null; vsBtn(false); vsBox('답이 없어요. 상대가 사이트를 켜 두고 있어야 해요'); } },ms); }
 // 나가기 (창 닫기 · 다른 게임 시작 포함): 상대에게 알리고 잠시 뒤 지움
-function vsLeave(){ if(!_vs) return; clearInterval(_vsTick); _vsTick=null; const v=_vs.st==='ask'||_vs.st==='play'?Object.assign(vsDoc(),{st:'bye'}):null; clearTimeout(_vsT); _vsT=null; _vs=null; if(v){ vsWrite(v); setTimeout(()=>{ if(!_vs) vsWrite(null); },8000); } }
+function vsLeave(){ if(!_vs) return; if(_vs.st==='play') vsRec('lose'); clearInterval(_vsTick); _vsTick=null; const v=_vs.st==='ask'||_vs.st==='play'?Object.assign(vsDoc(),{st:'bye'}):null; clearTimeout(_vsT); _vsT=null; _vs=null; if(v){ vsWrite(v); setTimeout(()=>{ if(!_vs) vsWrite(null); },8000); } }
 function vsBegin(v){ const box=document.getElementById('gmBox'); if(!_vs||_vs.begun) return; if(!box){ vsLeave(); _gm=null; return; }
   _vs.begun=true; _vsSeen=Date.now(); _gmPrac=null; box.innerHTML=''; box.className='gm-box on'; const vs={seed:_vs.seed,first:_vs.first===(_vs.seed%2===1),nick:_vs.from||'상대'};
   const G=_vs.g==='omok'?gmOmok(box,vs):gmBlock(box,null,vs); _gm={stop(){ G.stop(); vsLeave(); },peer:G.peer,halt:G.stop,over:G.over}; vsBtn(true); box.insertAdjacentHTML('afterbegin',`<div class="vs-tt">${VS_G[_vs.g]} · <b>${esc(vs.nick)}</b>님과</div>`); if(_vs.g==='omok') box.querySelector('.gm-sc').remove(); box.scrollIntoView({block:'nearest'}); G.peer(v);
   // 살아 있다는 신호 10초마다. 블록 대결에서 창을 가려 두면 신호를 안 보내서 끊긴 것으로 봄 (멈춰 놓고 버티기 막기)
   clearInterval(_vsTick); let n=0; _vsTick=setInterval(()=>{ if(!_vs||_vs.st!=='play') return; if(++n%4===0&&!(_vs.g==='block'&&document.hidden)) vsPut({},true); if(Date.now()-_vsSeen>VS_CUT) vsFinish('cut'); },2500); }
-function vsFinish(r,t){ if(!_vs||_vs.st!=='play') return; const to=_vs.to, id=_vs.id, G=_gm; clearInterval(_vsTick); _vsTick=null; vsPut({st:r==='cut'?'bye':'end'},true); _gm=null; if(G&&G.halt) G.halt();
+function vsFinish(r,t){ if(!_vs||_vs.st!=='play') return; const to=_vs.to, id=_vs.id, G=_gm; vsRec(r); const me=vsOf(petSt.vsr,_vs.g); clearInterval(_vsTick); _vsTick=null; vsPut(r==='cut'?{st:'bye',cut:1}:{st:'end'},true); _gm=null; if(G&&G.halt) G.halt();
   setTimeout(()=>{ if(_vs&&_vs.id===id) vsClear(); },10000); vsBtn(false); const box=document.getElementById('gmBox'); if(!box) return;
-  box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${{win:'이겼어요!',lose:'졌어요',draw:'비겼어요',cut:'끊겼어요'}[r]}</b><span>${t||(r==='cut'?'상대와 연결이 끊겼어요':'')}</span><button class="btn btn-pri">한 판 더</button></div>`); const g=_vs.g; box.querySelector('.gm-over button').onclick=()=>{ _vsG=g; if(_vs) vsClear(); vsAsk(to); }; }
+  box.insertAdjacentHTML('beforeend',`<div class="gm-over"><b>${{win:'이겼어요!',lose:'졌어요',draw:'비겼어요',cut:'끊겼어요'}[r]}</b><span>${t||(r==='cut'?'상대와 연결이 끊겼어요':'')}</span>${r==='cut'?'':`<small>${vsTx(me)} · 승률 ${vsPct(me)}%</small>`}<button class="btn btn-pri">한 판 더</button></div>`); const g=_vs.g; box.querySelector('.gm-over button').onclick=()=>{ _vsG=g; if(_vs) vsClear(); vsAsk(to); }; }
 // 게임 탭 아래: 지금 접속 중인 사람 (광장 문서를 5분마다 올리므로 7분 안)
-function vsHTML(){ if(!mailUser()||!fbDb||!plazaOn()) return ''; return `<div class="vs"><div class="vs-hd"><b>1:1 대결</b><span class="gm-mode">${Object.entries(VS_G).map(([k,n])=>`<button data-g="${k}" class="${_vsG===k?'on':''}" onclick="_vsG='${k}';document.querySelectorAll('.vs .gm-mode button').forEach(b=>b.classList.toggle('on',b.dataset.g===_vsG))">${n}</button>`).join('')}</span></div><div class="vs-ls" id="vsLs">${vsListHTML()}</div></div>`; }
+function vsHTML(){ if(!mailUser()||!fbDb||!plazaOn()) return ''; return `<div class="vs"><div class="vs-hd"><b>1:1 대결</b><span class="gm-mode">${Object.entries(VS_G).map(([k,n])=>`<button data-g="${k}" class="${_vsG===k?'on':''}" onclick="_vsG='${k}';document.querySelectorAll('.vs .gm-mode button').forEach(b=>b.classList.toggle('on',b.dataset.g===_vsG));vsRkSync()">${n}</button>`).join('')}</span></div><div class="vs-ls" id="vsLs">${vsListHTML()}</div><div class="gm-rank" id="vsRk">${vsRankHTML()}</div></div>`; }
+function vsRkSync(){ const r=document.getElementById('vsRk'); if(r) r.innerHTML=vsRankHTML(); }
+// 승률 순위 (고른 게임): 3판부터 등수, 같은 승률이면 많이 이긴 사람이 위. 비긴 판은 승률에 안 넣음
+function vsRankHTML(){ const u=mailUser(), g=_vsG, n=v=>v.w+v.l+v.d, a=(_plaza||[]).filter(p=>p.uid&&(!u||p.uid!==u.uid)).map(p=>({nick:p.nick,v:vsOf(p.vr,g)})).concat([{nick:plazaNick(),v:vsOf(petSt.vsr,g),me:true}]).filter(p=>n(p.v)).map(p=>Object.assign(p,{pc:vsPct(p.v),ok:n(p.v)>=3}));
+  a.sort((p,q)=>q.ok-p.ok||q.pc-p.pc||q.v.w-p.v.w||p.v.l-q.v.l); const rk=p=>1+a.filter(q=>q.ok&&(q.pc>p.pc||(q.pc===p.pc&&q.v.w>p.v.w))).length;
+  return a.length?`<div class="vs-rh"><b>승률</b><small>3판부터 순위</small></div>`+a.filter((p,i)=>i<10||p.me).map(p=>`<div class="gm-rk${p.me?' me':''}"><i>${p.ok?rk(p):'–'}</i><span>${esc(p.nick||'세포 친구')}</span><small>${vsTx(p.v)}</small><b>${p.pc}%</b></div>`).join(''):''; }
 function vsListHTML(){ const u=mailUser(), a=(_plaza||[]).filter(p=>p.uid&&u&&p.uid!==u.uid&&Date.now()-(+p.ts||0)<VS_ON).sort((p,q)=>(+q.ts||0)-(+p.ts||0));
   return a.length?a.map(p=>`<div class="vs-p"><i></i><span>${esc(p.nick||'세포 친구')}</span><button class="btn btn-out" onclick="vsAsk('${jsEsc(p.uid)}')">신청</button></div>`).join(''):'<p class="set-p">지금 접속 중인 사람이 없어요</p>'; }
 
@@ -14045,7 +14058,7 @@ function gmOmok(box,vs){ const N=15, D=20, O=20, g=gmCanvasH(box,'',320), {x,msg
     b.forEach((w,i)=>{ if(w) stone(i,w,1); }); if(sel>=0) stone(sel,1,.5); if(last>=0&&!line){ x.strokeStyle='#2E2838'; x.lineWidth=1.6; x.beginPath(); x.arc(O+(last%N)*D,O+Math.floor(last/N)*D,10.4,0,7); x.stroke(); }
     if(line) line.forEach(i=>{ x.strokeStyle='#F2B200'; x.lineWidth=3; x.beginPath(); x.arc(O+(i%N)*D,O+Math.floor(i/N)*D,10,0,7); x.stroke(); });
     go.disabled=!(my()&&sel>=0); if(!done) msg.textContent=my()?'내 차례 (분홍)':`${vs.nick}님 차례`; };
-  const end=w=>{ done=true; draw(); msg.textContent=''; setTimeout(()=>vsFinish(w),900); };
+  const end=w=>{ done=true; vsRec(w); draw(); msg.textContent=''; setTimeout(()=>vsFinish(w),900); };
   const place=(i,w)=>{ b[i]=w; last=i; line=win(i,w); if(line) return end(w===1?'win':'lose'); if(b.every(Boolean)) return end('draw'); draw(); };
   const put=()=>{ if(!my()||sel<0||b[sel]) return; const i=sel; sel=-1; mine.push(i); vsPut({mv:mine.slice()},true); place(i,1); };
   g.cv.onpointerdown=e=>{ e.preventDefault(); if(!my()) return; const p=g.pos(e), c=Math.round((p.x-O)/D), r=Math.round((p.y-O)/D); if(c<0||r<0||c>=N||r>=N||b[r*N+c]) return; const i=r*N+c; if(sel===i) return put(); sel=i; draw(); }; go.onclick=put;
