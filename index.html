@@ -1963,7 +1963,7 @@ body:is([data-tab="ln2"],[data-tab="pel"],[data-tab="cnt"],[data-tab="media"]) #
 .side-incu .incu-l b{font-size:.62rem;}
 .side-incu .incu-feet{padding:0 20px;}
 /* LN2 탱크: Explorer를 iframe으로 (CSS · 스크립트가 앱과 안 섞이게) */
-#ln2Frame{display:block;width:100%;height:calc(100vh - 120px);min-height:560px;border:1px solid var(--bd);border-radius:12px;background:#fff;}
+#ln2Frame{display:block;width:100%;height:calc(100vh - 100px);min-height:560px;border:1px solid var(--bd);border-radius:12px;background:#fff;}
 /* 이번 주 실험 정리: 요일마다 액션별 블럭이 아래에서 위로 쌓임 */
 .tw-nav{display:flex;align-items:center;gap:6px;}
 .tw-nav b{font-size:.8rem;font-weight:650;min-width:120px;text-align:center;}
@@ -2923,7 +2923,7 @@ function dataSig(d){
 }
 function pickSync(d){
   d=d||{}; const o={};
-  SYNC_ARR.forEach(k=>o[k]=Array.isArray(d[k])?d[k]:[]);
+  SYNC_ARR.forEach(k=>o[k]=Array.isArray(d[k])?d[k]:[]); o.logs=o.logs.map(logSlim);
   SYNC_OBJ.forEach(k=>o[k]=(d[k]&&typeof d[k]==='object')?d[k]:{});
   return o;
 }
@@ -2936,8 +2936,12 @@ function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials
   [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
 const syncHas = d => d.lines.length>0 || d.logs.length>0 || d.freeSamples.length>0;
 
+// 12-30: 기록의 빈 칸은 계정에 안 올림 (1 MB를 아낌). 이 기기 기록 모양은 그대로: 올릴 때 · 비교할 때 빼고(logSlim), 받을 때 다시 채움(logFill)
+const LOG_BLANK={details:'',finalWells:'',stocks:'',memo:'',printedToNotebook:false};
+function logSlim(g){ if(!g||typeof g!=='object') return g; let o=g; for(const k in LOG_BLANK) if(k in g&&(g[k]===LOG_BLANK[k]||g[k]==null)){ if(o===g) o=Object.assign({},g); delete o[k]; } return o; }
+function logFill(a){ return a.map(g=>Object.assign({},LOG_BLANK,g)); }
 function loadCloudBase(uid){
-  try{ const b=JSON.parse(localStorage.getItem('orgCloudBase')); if(b && b.uid===uid && b.data) return b; }catch(e){}
+  try{ const b=JSON.parse(localStorage.getItem('orgCloudBase')); if(b && b.uid===uid && b.data){ b.data=pickSync(b.data); b.sig=dataSig(b.data); return b; } }catch(e){}
   return null;
 }
 function setCloudBase(rev,data){
@@ -3049,10 +3053,10 @@ function openStorageInfo(){
   m.innerHTML=`<div class="mbox" style="width:460px;"><h2>저장 공간</h2><div class="mscroll">
     <div class="st-big"><b>${kb(total)}</b> / 1,024 KB <span class="${pct>80?'st-bad':pct>50?'st-warn':'st-ok'}">${pct.toFixed(1)}%</span></div>
     <div class="st-bar"><i style="width:${Math.min(100,pct).toFixed(1)}%"></i></div>
-    <div class="st-note">계정(Google 로그인)에는 한 사람 데이터가 <b>문서 1개</b>로 저장되고, 문서 하나는 최대 <b>1 MB</b>예요. 지금 속도로 기록을 대략 <b>${left.toLocaleString()}건</b> 더 넣을 수 있어요 (기록 1건 ≈ ${Math.round(perLog)} B).</div>
+    <div class="st-note">기록을 약 <b>${left.toLocaleString()}건</b> 더 넣을 수 있어요</div>
     <table class="st-tbl">${parts.filter(x=>x.b>4).map(x=>`<tr><td>${lab[x.k]||x.k}</td><td>${x.n!=null?x.n.toLocaleString()+'개':''}</td><td>${kb(x.b)}</td></tr>`).join('')}</table>
-    <div class="st-note">이 브라우저 저장소(localStorage)는 약 ${kb(ls)} 사용 중이에요${lsTop.length?' · 큰 것: '+lsTop.map(([k,b])=>`${esc(k)} ${kb(b)}`).join(', '):''} (보통 한도 5 MB 안팎, 브라우저마다 달라요). ${cloudUid?'':'지금은 로그인 전이라 계정에는 저장되지 않아요.'}</div>
-    </div><div class="mfoot"><button class="btn btn-pri" style="width:100%;" onclick="this.closest('.modal').remove()">닫기</button></div></div>`;
+    <div class="st-note">이 브라우저에는 ${kb(ls)}${cloudUid?'':' · 로그인 전이라 계정에는 저장 안 됨'}</div>
+    </div><div class="mfoot" style="display:flex;gap:7px;"><button class="btn btn-out" onclick="this.closest('.modal').remove();openArchive()">오래된 기록 정리</button>${trash.length?`<button class="btn btn-out" onclick="this.closest('.modal').remove();openTrashModal()">휴지통 ${kb(sz(d.trash))}</button>`:''}<span style="flex:1;"></span><button class="btn btn-pri" onclick="this.closest('.modal').remove()">닫기</button></div></div>`;
   document.body.appendChild(m);
 }
 // ══════════════════════════════════════════
@@ -3182,7 +3186,7 @@ function applySyncData(d){
   cloudApplying=true;
   try{
     if(recCh){   // 세포 친구 · 설정만 바뀌었으면 기록 배열은 그대로 (열려 있는 창이 잡고 있는 항목이 바뀌지 않게)
-    lines=d.lines; logs=d.logs; stockChecks=d.stockChecks; trash=d.trash;
+    lines=d.lines; logs=logFill(d.logs); stockChecks=d.stockChecks; trash=d.trash;
     plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=expFix(d.exps); lsPut('orgExps', JSON.stringify(exps));
     lsPut('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
     lsPut('orgMediaDefs', JSON.stringify(mediaDefs)); lsPut('orgMediaTubes', JSON.stringify(mediaTubes));
@@ -3236,7 +3240,7 @@ function lsOther(keys,mem){   // 다른 창이 바꾼 것이 있으면 합친 �
     try{ R[k]=JSON.parse(raw); B[k]=seen?JSON.parse(seen):undefined; L[k]=mem[k]; ks.push(k); }catch(e){} _lsSeen[n]=raw; });
   if(!ks.length) return null;
   [['lines','logs'],['logs','lines']].forEach(([a,b])=>{ if(ks.includes(a)&&!ks.includes(b)&&mem[b]) try{ const v=JSON.parse(localStorage.getItem(LS_SYNC[b])||'[]'); R[b]=v; B[b]=v; L[b]=mem[b]; ks.push(b); }catch(e){} });   // 라인과 기록은 같이 봐야 날짜가 맞음
-  const m=merge3(B,L,R,'local').data, o={}; ks.forEach(k=>o[k]=m[k]); return o;
+  const m=merge3(B,L,R,'local').data, o={}; ks.forEach(k=>o[k]=k==='logs'?logFill(m[k]):m[k]); return o;
 }
 function lsPullOtherTab(){
   _lsDirty=false;
@@ -4674,7 +4678,7 @@ function toggleSC(id,field){
 //  RENDER TIMELINES
 // ══════════════════════════════════════════
 let lineFilter='';
-function lineMatch(l){ if(!lineFilter) return true; return (l.patientId+' '+l.type+' '+(l.detail||'')+' p'+l.passage).toLowerCase().includes(lineFilter); }
+function lineMatch(l){ if(!lineFilter) return true; return (l.patientId+' '+l.type+' '+(l.detail||'')+' p'+l.passage+' '+finWhy(l)).toLowerCase().includes(lineFilter); }
 function applyLineFilter(v){
   lineFilter=v.trim().toLowerCase();
   renderTimelines('activeTL',false); renderTimelines('doneTL',true);
@@ -4907,7 +4911,7 @@ function archCardHtml(line){
         <span class="pb ${pCls(line.passage)}">P${line.passage}</span>
         <span style="font-size:.74rem;color:var(--sub);">/ ${calcDayStr(line)}</span>${line.isCompleted?'':'<span class="arch-live">진행 중</span>'}
       </div>
-      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건</div>
+      <div class="arch-card-range">${esc(lineDateRange(line))} · ${logCount}건${(w=>w?` · <b>${w}</b>`:'')(finWhy(line))}</div>
     </div>`;
 }
 
@@ -5543,13 +5547,7 @@ function saveDailyLog(){
   // 배양 완료: 고른 라인마다 완료 처리 (날짜가 여럿이면 마지막 날), 타임라인 「배양 완료」와 같은 기록
   if(isFin(action)){
     const ls=lineIds.map(lineById).filter(l=>l&&!l.isCompleted); if(!ls.length) return toast('이미 완료된 라인이에요.',{warn:true});
-    if(!confirm(`${ls.length}개 라인을 배양 완료로 처리할까요?\n${ls.map(lineTag).join(', ')}`)) return;
-    const snap=takeSnap(), t=dates.slice().sort().pop();
-    ls.forEach(line=>{ const ds=calcDayStr(line,t); line.isCompleted=true; line.finishDate=t; line.finishDayStr=ds;
-      logs.push({id:uid(),seq:nextSeq(),lineId:line.id,date:t,action:'Finish (완료)',passage:line.passage,dayInfo:ds,details:'',finalWells:'',stocks:'',memo:memo.trim()||'실험 종료',printedToNotebook:false}); });
-    bulkDates=[];renderBulkTags(); bulkLines=[]; document.getElementById('logMemo').value='';
-    setAction('Media Change'); updateUI(); previewDay();
-    return toast(`${ls.length}개 라인 배양 완료 처리했어요`,{undo:snap});
+    return completeLine(ls.map(l=>l.id),{date:dates.slice().sort().pop(),memo:memo.trim(),done:()=>{ bulkDates=[];renderBulkTags(); bulkLines=[]; document.getElementById('logMemo').value=''; setAction('Media Change'); setTimeout(previewDay,0); }});
   }
   const snap=takeSnap(), seq0=_logSeq;
 
@@ -5565,6 +5563,7 @@ function saveDailyLog(){
   //     전체 히스토리를 처음부터 다시 훑어서 P/D를 바로잡는다 (재계산 버튼과 동일한 엔진).
   [...new Set(lineIds)].forEach(lineId=>recalcLogsForLine(lineId));
   if(/pellet/i.test(action)) logs.filter(l=>(l.seq||0)>seq0).forEach(pelAutoCells);   // 셀 카운터의 Pellet 튜브당 세포 수 → Cell 수
+  const nCnt=logs.filter(l=>(l.seq||0)>seq0).filter(cntToLog).length;
 
   let planMsg='';
   if(_planForLog){ plans=plans.filter(x=>x.id!==_planForLog); _planForLog=null; savePlans(); planMsg=' · 실험 계획 완료'; }
@@ -5578,7 +5577,7 @@ function saveDailyLog(){
   updateUI();previewDay();
   const n=lineIds.length*dates.length;
   let mdMsg=''; try{ mdMsg=mdUseNote(logs.filter(l=>(l.seq||0)>seq0)); }catch(e){}
-  toast(`${action} ${n}건 기록했어요${planMsg}${mdMsg}`,{undo:snap}); try{ stampCheck(true); }catch(e){}
+  toast(`${action} ${n}건 기록했어요${nCnt?' · 세포 수도 넣었어요':''}${planMsg}${mdMsg}`,{undo:snap}); try{ stampCheck(true); }catch(e){}
   // 이 라인에 Plate map이 있었고 Split · Seeding 같은 기록이면: 지난 맵을 이어서 새 맵 만들기
   try{ const nl=logs.filter(l=>(l.seq||0)>seq0&&lmapSeedLike(l.action)&&lmapsOfLine(l.lineId).length&&!lmapFor(l.id))[0];
     if(nl){ const ln=lineById(nl.lineId), p=parseP(nl.passage); setTimeout(()=>toast(`${ln?lineTag(ln):''} Plate map도 이어서 만들까요? (P${p} → P${isPassageUp(nl.action)?p+1:p})`,{act:['Plate map',()=>lmapOpen(nl.id)]}),400); } }catch(e){}
@@ -5836,30 +5835,33 @@ function editLine(id){
 }
 
 // 배양 완료: prompt 대신 날짜·메모를 받는 작은 창 (완료 날짜를 오늘이 아닌 날로도 지정 가능)
-function completeLine(id){
-  const line=lines.find(l=>l.id===id); if(!line) return;
-  document.getElementById('fnId').value=id;
-  document.getElementById('fnLine').textContent=lineTag(line)+`  ·  P${line.passage} / ${calcDayStr(line)}`;
-  document.getElementById('fnDate').value=today();
-  document.getElementById('fnMemo').value='';
+// 완료 이유 (12-30): 따로 저장하지 않고 완료 기록의 메모 앞에 적음 → 메모를 고치면 이유도 따라감
+const FIN_WHY=['오염','안 자람','실험에 사용','Stock 완료'];
+let _fnWhy='', _fnDone=null;
+function finWhy(line){ if(!line||!line.isCompleted) return ''; const g=logs.filter(x=>x.lineId===line.id&&isFin(x.action)).pop(), m=String(g&&g.memo||'').trim(); return FIN_WHY.find(w=>m.startsWith(w))||''; }
+function fnWhy(w){ _fnWhy=_fnWhy===w?'':w; document.getElementById('fnWhy').innerHTML=FIN_WHY.map(x=>`<button type="button" class="chip sm${_fnWhy===x?' on':''}" onclick="fnWhy('${x}')">${x}</button>`).join(''); }
+function completeLine(id,o){
+  o=o||{}; const ls=[].concat(id).map(lineById).filter(l=>l&&!l.isCompleted); if(!ls.length) return;
+  document.getElementById('fnId').value=ls.map(l=>l.id).join(',');
+  document.getElementById('fnLine').textContent=ls.length>1?`${ls.length}개 라인 · ${ls.map(lineTag).join(', ')}`:lineTag(ls[0])+`  ·  P${ls[0].passage} / ${calcDayStr(ls[0])}`;
+  document.getElementById('fnDate').value=o.date||today();
+  document.getElementById('fnMemo').value=o.memo||''; _fnDone=o.done||null; _fnWhy=''; fnWhy('');
   document.getElementById('finishModal').classList.add('open');
-  setTimeout(()=>document.getElementById('fnMemo').focus(),50);
 }
 function closeFinishModal(){ document.getElementById('finishModal').classList.remove('open'); }
 function confirmFinish(){
-  const id=document.getElementById('fnId').value;
-  const line=lines.find(l=>l.id===id); if(!line) return;
+  const ls=document.getElementById('fnId').value.split(',').map(lineById).filter(l=>l&&!l.isCompleted); if(!ls.length) return closeFinishModal();
   const t=document.getElementById('fnDate').value||today();
-  const m=document.getElementById('fnMemo').value.trim();
+  const m=[_fnWhy,document.getElementById('fnMemo').value.trim()].filter(Boolean).join(' · ')||'실험 종료';
   const snap=takeSnap();
-  const ds=calcDayStr(line,t);
-  line.isCompleted=true;line.finishDate=t;line.finishDayStr=ds;
-  logs.push({id:uid(),seq:nextSeq(),lineId:id,date:t,action:'Finish (완료)',passage:line.passage,
-    dayInfo:ds,details:'',finalWells:'',stocks:'',memo:m||'실험 종료',printedToNotebook:false});
-  bulkLines=bulkLines.filter(x=>x!==id);
-  closeFinishModal(); closeLineModal();
+  ls.forEach(line=>{ const ds=calcDayStr(line,t);
+    line.isCompleted=true;line.finishDate=t;line.finishDayStr=ds;
+    logs.push({id:uid(),seq:nextSeq(),lineId:line.id,date:t,action:'Finish (완료)',passage:line.passage,
+      dayInfo:ds,details:'',finalWells:'',stocks:'',memo:m,printedToNotebook:false}); });
+  bulkLines=bulkLines.filter(x=>!ls.some(l=>l.id===x));
+  const done=_fnDone; closeFinishModal(); closeLineModal(); if(done) done();
   updateUI();
-  toast(`${lineTag(line)} 배양 완료 처리했어요`,{undo:snap});
+  toast(`${ls.length>1?ls.length+'개 라인':lineTag(ls[0])} 배양 완료 처리했어요`,{undo:snap});
 }
 
 function deleteLine(id){
@@ -10704,6 +10706,18 @@ function _splitGaps(){
   return {byLine,byType};
 }
 const _avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+// 12-30: 세포 수로 본 Split 시기. well당 세포 = 그 Split에서 센 세포 ÷ 직전 well 수, 1:n이면 새 well에는 1/n만큼 들어간 것으로 봄.
+// 2배 시간 = 날짜 ÷ log2(다음에 센 well당 ÷ 심은 well당). 다음 Split = 2배 시간 × log2(n × 평소 well당 ÷ 지난번 well당). Plate가 바뀌었거나 사이에 Reseeding이 있거나 비율이 없으면 안 씀 → 원래처럼 평균 주기
+function splitByCells(l){
+  const L=logs.filter(g=>g.lineId===l.id).sort((a,b)=>a.date.localeCompare(b.date)||(a.seq||0)-(b.seq||0));
+  const ratio=g=>{ const m=String(g.details||'').match(/1\s*[:：]\s*(\d+(?:\.\d+)?)/); return m?+m[1]:NaN; };
+  let w=parseInt(l.initialWells)||0, pl=l.plateType||l.plate||'', rs=false; const S=[];
+  L.forEach(g=>{ if(isReseed(g.action)) rs=true; const np=g.plate||pl;
+    if(isPassageUp(g.action)){ S.push({d:w>0?cntOfLog(g)/w:NaN,r:ratio(g),days:_dTotal(g.dayInfo),same:!pl||np===pl,rs}); rs=false; }
+    pl=np; if(parseInt(g.finalWells)>0) w=parseInt(g.finalWells); });
+  const T=[]; for(let i=1;i<S.length;i++){ const a=S[i-1], b=S[i]; if(b.rs||!a.same||!(a.d>0)||!(b.d>0)||!(a.r>0)||!(b.days>0)) continue; const n=Math.log2(b.d*a.r/a.d), t=b.days/n; if(n>.3&&t>.4&&t<20) T.push(t); }
+  const z=S[S.length-1]; if(!T.length||rs||!(z.r>0)||!z.same) return null;
+  const ds=S.map(x=>x.d).filter(x=>x>0), dt=_avg(T), days=dt*Math.log2(z.r*(z.d>0?_avg(ds)/z.d:1)); return days>=1&&days<=30?{days,dt}:null; }
 
 // 1) 다음 Split 예상: 이 라인의 평균 계대 간격(없으면 같은 종류 평균)과 현재 d를 비교
 function buildNextSplit(){
@@ -10711,8 +10725,9 @@ function buildNextSplit(){
   const t0=today();
   const rows=lines.filter(l=>!l.isCompleted).map(l=>{
     const own=byLine[l.id], typ=byType[l.type];
-    const avg=own&&own.length?_avg(own):(typ&&typ.length?_avg(typ):null);
-    const src=own&&own.length?`본인 ${own.length}회`:(typ&&typ.length?`종류 평균`:'');
+    const sc=splitByCells(l);
+    const avg=sc?sc.days:own&&own.length?_avg(own):(typ&&typ.length?_avg(typ):null);
+    const src=sc?`세포 수 · 2배 ${sc.dt.toFixed(1)}일`:own&&own.length?`본인 ${own.length}회`:(typ&&typ.length?`종류 평균`:'');
     const cur=_dTotal(calcDayStr(l))||0;
     const remain=avg!=null?Math.round(avg-cur):null;
     let due=''; if(remain!=null){ const d=new Date(t0); d.setDate(d.getDate()+remain); due=ymdLocal(d); }
@@ -14380,10 +14395,24 @@ let cntPurps=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntPurps'))
 let _cntOpen=null;   // 세포 수를 고르는 중인 용도 id
 // 저장 목록 (11-28 유진: 촬영 순서처럼 목록이 남게). 이 페이지에만 보이고 계정에 동기화 (prefs.cnth), 최근 60개
 let cntHist=(()=>{ try{ const a=JSON.parse(localStorage.getItem('orgCntHist')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
+// 12-30: 센 세포 수를 같은 날 같은 라인 기록 메모에 「세포 3.2×10⁶ (92%)」로. 세고 나서 기록하든 기록하고 나서 세든 들어감. 이미 「세포 …」가 있으면 안 건드림
+const CNT_RE=/세포\s*([\d.,]+)(?:\s*[×x]\s*10([⁰¹²³⁴⁵⁶⁷⁸⁹]+))?(\/mL)?/;
+const cntActs=a=>isPassageUp(a)||isReseed(a)||/stock|pellet|harvest/i.test(a||'');
+const cntOn=(ts,date)=>!!ts&&(ymdLocal(new Date(ts))===date||new Date(ts).toISOString().slice(0,10)===date);   // 자정~아침 9시에 센 것은 어제 기록에도
+function cntMemoTxt(h){ const r=cntCompute(h,[]); if(!r.ok||r.err) return ''; const v=isFinite(r.via)?` (${r.via.toFixed(0)}%)`:''; return r.hasTot&&r.total>0?`세포 ${cntSci(r.total)}${v}`:r.conc>0?`세포 ${cntSci(r.conc)}/mL${v}`:''; }
+function cntMemoPut(lg,h){ const t=cntMemoTxt(h), m=String(lg.memo||'').trim(); if(!t||CNT_RE.test(m)) return false; lg.memo=m?m+' · '+t:t; return true; }
+// 방금 넣은 기록에: 그날 센 것 중 마지막 것
+function cntToLog(lg){ const l=lineById(lg.lineId); if(!l||!cntActs(lg.action)) return false; const k=pelNameKey(lineTag(l));
+  const h=[cntSt,...cntHist].filter(x=>x&&x.name&&cntOn(x.ts,lg.date)&&pelNameKey(x.name)===k&&cntMemoTxt(x)).sort((a,b)=>b.ts-a.ts)[0]; return h?cntMemoPut(lg,h):false; }
+// 방금 센 것을: 그날 마지막 Split · Stock · Pellet 기록에
+function cntToDay(h){ const k=pelNameKey(h.name); if(!k) return null;
+  const c=logs.filter(g=>cntActs(g.action)&&cntOn(h.ts,g.date)&&(l=>l&&pelNameKey(lineTag(l))===k)(lineById(g.lineId))).sort((a,b)=>b.date.localeCompare(a.date)||(b.seq||0)-(a.seq||0))[0]; return c&&cntMemoPut(c,h)?c:null; }
+function cntOfLog(lg){ const m=String(lg&&lg.memo||'').match(CNT_RE); if(!m||m[3]) return NaN; const e=m[2]?+m[2].split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join(''):0; return parseFloat(m[1].replace(/,/g,''))*Math.pow(10,e); }
 function cntHistSave(){ cntHist=cntHist.sort((a,b)=>b.ts-a.ts).slice(0,60); try{ localStorage.setItem('orgCntHist',JSON.stringify(cntHist)); }catch(e){} cloudPushDebounced(); autoBackupSoon(); }
 function cntHistAdd(){ const r=cntCompute(cntSt,cntPurps); if(!r.ok) return toast(cntSt.src==='n'?'세포 수를 넣어 주세요.':'Live 합계를 넣어 주세요.',{warn:true});
   cntHist.unshift({id:uid(),ts:Date.now(),name:(cntSt.name||'').trim(),src:cntSt.src,cells:cntSt.cells,ce:cntSt.ce,sq:cntSt.sq,mode:cntSt.mode,live:cntSt.live,dead:cntSt.dead,total:cntSt.total,vol:cntSt.vol,vu:cntSt.vu,purps:cntPurps.filter(p=>+p.n>0).map(p=>({id:p.id,name:p.name,unit:p.unit,m:p.m,e:p.e,n:p.n,eq:!!p.eq}))});
-  cntHistSave(); cntHistRender(); toast('목록에 저장했어요'); if(pelAutoFill(ymdLocal(new Date()))) saveData(); }
+  const snap=takeSnap(), g=cntToDay(cntHist[0]); cntHistSave(); cntHistRender(); const pf=pelAutoFill(ymdLocal(new Date())); if(g||pf) updateUI();
+  toast(g?`저장했어요. ${g.date.slice(5).replace('-','.')} ${g.action} 기록에도 세포 수를 넣었어요`:'목록에 저장했어요',g?{undo:snap}:{}); }
 function cntHistLoad(id){ const h=cntHist.find(x=>x.id===id); if(!h) return; Object.assign(cntSt,{src:h.src||'c',cells:h.cells||'',ce:h.ce||6,sq:h.sq,mode:h.mode,live:h.live||'',dead:h.dead||'',total:h.total||'',vol:h.vol||'',vu:h.vu||'mL',name:h.name||'',nameFree:false});
   (h.purps||[]).length&&cntPurps.forEach(p=>{ const q=h.purps.find(x=>x.id===p.id||x.name===p.name); p.n=q?q.n:0; if(q){ p.m=q.m; p.e=q.e; p.unit=q.unit; p.eq=!!q.eq; } });
   (h.purps||[]).forEach(q=>{ if(!cntPurps.some(p=>p.id===q.id||p.name===q.name)) cntPurps.push(Object.assign({},q,{id:q.id||uid()})); });
@@ -14671,7 +14700,7 @@ function pelBoxDel(){ const b=_pelEd&&pelletBoxes.find(x=>x.id===_pelEd.id); if(
 // 저장 목록(계정 동기화) + 지금 셀 카운터 화면 값(1시간)을 봄. 이미 적힌 Cell 수는 안 건드림. Pellet 수를 안 적었으면 카운터의 튜브 수로.
 function pelNameKey(t){ return String(t||'').toLowerCase().replace(/[\s_\-·]+/g,''); }
 function pelCntCands(date){ const out=[];
-  try{ const add=(h,purps)=>{ if(!h||!h.ts||ymdLocal(new Date(h.ts))!==date||!String(h.name||'').trim()) return; const r=cntCompute(h,purps||[]); if(!r.ok||!r.rows) return;
+  try{ const add=(h,purps)=>{ if(!h||!cntOn(h.ts,date)||!String(h.name||'').trim()) return; const r=cntCompute(h,purps||[]); if(!r.ok||!r.rows) return;
       const per=[]; r.rows.forEach(x=>{ if((x.id==='pellet'||/pellet/i.test(x.name||''))&&x.per>0) for(let i=0;i<x.n;i++) per.push(x.per); });
       if(per.length) out.push({ts:h.ts,key:pelNameKey(h.name),per}); };
     cntHist.forEach(h=>add(h,h.purps)); add(cntSt,cntPurps); }catch(e){}
@@ -16218,7 +16247,8 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       <input type="hidden" id="fnId">
       <div id="fnLine" style="font-size:.85rem;font-weight:700;margin-bottom:10px;"></div>
       <label>완료 날짜</label><input type="date" id="fnDate" style="margin-bottom:8px;">
-      <label>메모</label><input type="text" id="fnMemo" placeholder="실험 종료">
+      <label>이유</label><div id="fnWhy" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;"></div>
+      <label>메모</label><input type="text" id="fnMemo">
 
     </div>
     <div class="mfoot" style="display:flex;gap:7px;">
@@ -16303,7 +16333,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   }
   ::selection{ background:#dbe9ff; }
 
-  .wrap{ max-width:1240px; margin:0 auto; padding:28px 20px 80px; }
+  .wrap{ max-width:1240px; margin:0 auto; padding:18px 20px 20px; }
 
   header.top{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap;}
   header.top h1{ font-size:20px; font-weight:800; margin:0; letter-spacing:-0.02em;}
@@ -16470,7 +16500,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .st-fn b{ color:var(--ink); }
   .st-top .btn.primary{ margin-left:auto; }
   .btn[disabled]{ opacity:.4; cursor:not-allowed; }
-  .st-layout{ display:grid; grid-template-columns:250px 1fr; gap:20px; align-items:start; }
+  .st-layout{ display:grid; grid-template-columns:230px 1fr; gap:20px; align-items:start; }
   .st-src{ position:sticky; top:10px; max-height:calc(100vh - 40px); overflow-y:auto; }
   .st-chk{ font-size:11px; color:var(--sub); display:flex; gap:4px; align-items:center; }
   .src-card{ background:var(--faint); border-radius:12px; padding:9px 10px; margin-bottom:8px; }
@@ -16493,6 +16523,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .src-kind{ font-size:11.5px; font-weight:700; color:var(--sub); margin:12px 0 5px; } .src-tip{ font-size:11px; color:var(--sub); }
   .ci-box{ margin-bottom:10px; } .ci-box>summary{ cursor:pointer; font-size:13px; padding:7px 0; } .ci-box>summary small{ color:var(--sub); }
   .st-top .mini-input{ width:64px; } .st-top .st-ic,.st-boxhd .st-ic{ width:32px; padding:5px 0; font-size:15px; flex:none; }
+  .st-src .st-top{ position:sticky; top:0; z-index:4; background:#fff; margin:0 0 10px; gap:6px; } .st-src .st-top .btn.primary{ margin:0; flex:1 1 100%; }
   .st-layout.two{ grid-template-columns:1fr; } .st-layout.two .st-src{ display:none; }
   .st-panes{ display:flex; gap:24px; align-items:flex-start; } .st-pane{ flex:1 1 0; min-width:0; }
   .st-boxhd{ display:flex; align-items:center; gap:8px; margin-bottom:10px; min-height:32px; } .st-boxhd small{ color:var(--sub); font-size:12px; white-space:nowrap; } .st-sp{ flex:1; }
@@ -16513,7 +16544,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .rk-line.on .rk-d.nm{ background:#fff; } .rk-in{ flex:1; min-width:0; width:100%; border:0; outline:none; background:none; font:inherit; font-size:12.5px; }
   .st-grid{ display:grid; gap:4px; overflow-x:auto; padding-bottom:4px; }
   .st-grid .sh{ font-style:normal; font-size:10.5px; font-weight:700; color:var(--sub); text-align:center; align-self:center; }
-  .sc{ width:48px; height:48px; box-sizing:border-box; border-radius:50%; font-size:8.5px; line-height:1.1; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:3px; position:relative; word-break:break-all; }
+  .sc{ width:48px; height:48px; box-sizing:border-box; border-radius:50%; font-size:8.5px; line-height:1.1; display:flex; align-items:center; justify-content:center; text-align:center; overflow:hidden; padding:1px; position:relative; overflow-wrap:anywhere; } .sc>span{ pointer-events:none; overflow:hidden; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }
   .sc.full{ background:#e3e6ea; color:#6b7280; }
   .sc.sc-e{ background:#fff; border:2px dashed #d5d9df; cursor:pointer; }
   .sc.sc-e:hover,.sc.sc-e.over{ border-color:#6366f1; background:#eef2ff; }
@@ -16525,8 +16556,12 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .sc.sc-e.gone{ border-style:dotted; background:#F8FAFC; }
   .sc.sc-e.thawed{ border-color:#FCA5A5; border-style:dotted; background:#FEE2E2; }
   .sc.tgt{ box-shadow:0 0 0 3px #22C55E inset; } .sc.bad{ box-shadow:0 0 0 3px #EF4444 inset; } .sc.rub{ outline:2px dashed #6366f1; }
-  .st-tool{ position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 0; padding:8px 10px; font-size:12.5px; background:#fff; border:1px solid #e3e6ea; border-radius:12px; } .st-tool .btn.on{ background:#e0e7ff; } .st-info{ margin-top:10px; }
-  .st-tool .btn{ padding:5px 10px; font-size:12.5px; } .st-tool .st-ic{ width:32px; padding:5px 0; font-size:15px; }
+  .st-tool{ position:sticky; bottom:0; z-index:5; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0 0; padding:8px 10px; font-size:12.5px; background:#fff; border:1px solid #e3e6ea; border-radius:12px; } .st-info{ margin-top:10px; }
+  .st-tool .btn{ display:inline-flex; align-items:center; gap:7px; padding:8px 11px; font-size:12.5px; white-space:nowrap; } .st-tool .btn.on{ background:#e0e7ff; } .st-tool svg{ width:16px; height:16px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .st-tool .tl-x{ background:none; color:var(--sub); font-weight:500; } .st-tool .tl-x:hover{ background:var(--faint); }
+  .tl-hd{ display:grid; gap:1px; min-width:0; flex:1 1 100%; } .tl-hd b{ font-size:13px; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; } .tl-hd small{ font-size:11.5px; color:var(--sub); }
+  @media (min-width:761px){ .st-tool{ flex-wrap:nowrap; padding:6px 10px; } .tl-hd{ flex:1 1 0; } .tl-hd b{ -webkit-line-clamp:1; } .st-tool .btn{ flex:none; } }
+  @media (min-width:900px){ .st-layout:not(.two) .tl-hd b{ -webkit-line-clamp:2; } .st-layout:not(.two) .st-work.box{ position:relative; padding-right:184px; } .st-layout:not(.two) .st-tool{ position:absolute; right:0; top:42px; bottom:auto; width:170px; box-sizing:border-box; flex-direction:column; align-items:stretch; flex-wrap:nowrap; margin:0; padding:12px; } .st-layout:not(.two) .tl-hd{ flex:none; margin-bottom:4px; } .st-layout:not(.two) .st-tool .btn{ padding:9px 9px; } }
   .st-edtxt{ flex-basis:100%; display:flex; gap:8px; align-items:flex-start; font-size:12px; } .st-edtxt textarea{ flex:1; font:inherit; font-size:12.5px; padding:6px 8px; border:1px solid #d5d9df; border-radius:8px; }
   .st-ops{ margin:12px 0; font-size:12.5px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:8px 12px; }
   .st-ops summary{ cursor:pointer; font-weight:700; } .st-ops ul{ margin:6px 0 0; padding-left:18px; } .st-ops li{ margin:2px 0; }
@@ -16555,7 +16590,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .st-layout>*{ min-width:0; }
   /* Stock 넣기: 넓은 화면은 왼쪽 목록 · 오른쪽 박스를 화면 높이에 맞춘 두 칸으로, 각자 스크롤 (끝까지 가도 다른 쪽 · 페이지는 그대로) */
   .st-grid{ --cs:48px; }
-  .sc{ width:var(--cs); height:var(--cs); font-size:calc(var(--cs) * .18); }
+  .sc{ width:var(--cs); height:var(--cs); font-size:calc(var(--cs) * var(--fk,.18)); }
   @media (min-width:761px){
     .st-layout{ height:var(--st-h,calc(100vh - 140px)); min-height:420px; align-items:stretch; }
     .st-src{ position:static; max-height:none; height:100%; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
@@ -16563,7 +16598,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
     .st-mscroll{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; padding-right:4px; }
   }
   @media (max-width:760px){ .st-panes{ flex-direction:column; } .st-pane{ width:100%; flex:none; } .rk,.two .rk{ flex-wrap:nowrap; gap:8px; } .rk-tank{ flex:0 0 auto; } .rk-tank:has(.on),.two .rk-tank:has(.on){ flex:1 1 0; } .rk-row,.two .rk-row{ gap:2px; } .rk-line,.two .rk-line{ flex-basis:17px; padding:2px; } .rk-line.on,.two .rk-line.on{ flex:1 1 0; } .rk-line:not(.on) .rk-name{ font-size:9px; letter-spacing:-.5px; } .rk-line.on .rk-d{ padding:0 5px; gap:5px; } .st-layout{ grid-template-columns:1fr; gap:14px; } .st-src{ position:static; max-height:none; } .ci-grid{ grid-template-columns:1fr 1fr; }
-    .st-grid{ grid-template-columns:16px repeat(var(--nc,9),minmax(0,1fr))!important; gap:3px; } .sc{ width:auto; height:auto; aspect-ratio:1; font-size:7px; }
+    .st-grid{ grid-template-columns:16px repeat(var(--nc,9),minmax(0,1fr))!important; gap:3px; } .sc{ width:auto; height:auto; aspect-ratio:1; font-size:calc(100vw * .084 * var(--fk,.18)); }
     .st-top .btn.primary{ margin-left:0; width:100%; } .st-fn{ word-break:break-all; } }
   .mine-btn{ width:100%; margin-bottom:6px; padding:7px 10px; font-size:12px; }
   .card .name{ font-size:14.5px; font-weight:700; margin-bottom:3px; }
@@ -16592,7 +16627,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .diag-item b{ font-weight:700; }
   .diag-item .tag{ display:inline-block; font-size:10.5px; font-weight:700; color:#a5474b; background:#ffe9ea; padding:2px 8px; border-radius:999px; margin-right:6px;}
   .diag-item .tag.info{ color:#38588a; background:#e6f1ff; }
-  footer{ text-align:center; font-size:11.5px; color:#b3b8c0; margin-top:40px; }
+  footer{ text-align:center; font-size:11.5px; color:#b3b8c0; margin-top:40px; }  body:has(.st-layout) footer{ display:none; }
 </style>
 </head>
 <body>
@@ -17990,15 +18025,16 @@ function stRackHTML(i, myLine){
   return `${ST.panes.length>1?'<div class="st-boxhd"><span class="st-sp"></span><button type="button" class="btn st-ic st-close" title="닫기">×</button></div>':''}<div class="rk">${['Black','Orange'].map(t=>{ const l=sheets.filter(sh=>stLineOf(sh).tank===t); return l.length?`<div class="rk-tank ${t}"><div class="rk-cap">${t}</div><div class="rk-row">${l.map(rack).join('')}</div></div>`:''; }).join('')}</div>`;
 }
 function stGridHTML(b){
-  const ncols=b.ncols||9, nrows=b.rowLabels.length, first=t=>escHtml(String(t).split('\n')[0]||'');
+  const ncols=b.ncols||9, nrows=b.rowLabels.length, first=t=>{ const v=String(t).split('\n')[0]||''; return `<span>${escHtml(v).replace(/([(\/])/g,'<wbr>$1').replace(/([-_])/g,'$1<wbr>')}</span>`; },
+    fk=t=>{ const v=String(t).split('\n')[0]||'', w=Math.max(0,...v.split(/[\s\-_]|(?=[(\/])/).map(x=>x.length)); return Math.max(.13,Math.min(.18,1.45/Math.max(w,1),v.length>24?.15:1)).toFixed(3); };
   let grid=`<div class="st-grid" data-bk="${escHtml(stBk(b))}" data-nc="${ncols}" data-nr="${nrows}" style="--nc:${ncols};grid-template-columns:20px repeat(${ncols},var(--cs));"><i></i>`+Array.from({length:ncols},(_,i)=>`<i class="sh">${i+1}</i>`).join('');
   for(let r=0;r<nrows;r++){
     grid+=`<i class="sh">${b.rowLabels[r]||'?'}</i>`;
     for(let c=1;c<=ncols;c++){
       const x=stCell(b,r,c), sl=ST.sel2.has(x.k)?' sel':'', at=`data-r="${r}" data-c="${c}"`;
-      if(x.kind==='orig') grid+=`<div class="sc full${sl}" ${at} title="${escHtml(x.text)}">${first(x.text)}</div>`;
-      else if(x.kind==='edit') grid+=`<div class="sc full ed${sl}" ${at} title="${escHtml(x.text)}\n(${x.e.from===x.k?'글자 고침':'옮겨 옴: '+escHtml(stWhere(x.e.from))})">${first(x.text)}</div>`;
-      else if(x.kind==='new') grid+=`<div class="sc new${sl}" ${at} data-pid="${x.pl.id}" title="${escHtml(x.text)}" style="--vc:${stColor(x.pl.src)}">${first(x.text)}<em data-x="1">×</em></div>`;
+      if(x.kind==='orig') grid+=`<div class="sc full${sl}" style="--fk:${fk(x.text)}" ${at} title="${escHtml(x.text)}">${first(x.text)}</div>`;
+      else if(x.kind==='edit') grid+=`<div class="sc full ed${sl}" style="--fk:${fk(x.text)}" ${at} title="${escHtml(x.text)}\n(${x.e.from===x.k?'글자 고침':'옮겨 옴: '+escHtml(stWhere(x.e.from))})">${first(x.text)}</div>`;
+      else if(x.kind==='new') grid+=`<div class="sc new${sl}" ${at} data-pid="${x.pl.id}" title="${escHtml(x.text)}" style="--fk:${fk(x.text)};--vc:${stColor(x.pl.src)}">${first(x.text)}<em data-x="1">×</em></div>`;
       else if(!stValid(b,r,c)) grid+=`<div class="sc na"></div>`;
       else grid+=`<div class="sc sc-e${x.gone?(x.e.thaw?' thawed':' gone'):''}" ${at}${x.gone?` title="${x.e.thaw?'해동해서 뺌: '+escHtml(x.e.thaw.text):'옮겨 감'}"`:''}></div>`;
     }
@@ -18075,19 +18111,20 @@ function renderStockPanel(opt){
     return `<details class="ci-box" data-bk="${escHtml(k)}"${open?' open':''}><summary><b>${escHtml(gs[0].title||gs[0].code)}</b> <small>${escHtml(boxLabel(gs[0].code))}, ${gs.length}줄, ${gs.reduce((n,g)=>n+g.items.length,0)} vial</small></summary>${gs.map(ciCard).join('')}</details>`; }).join('') : '';
 
   const nCh=stChangeCount(), two=ST.panes.length>1;
-  el.innerHTML=`<div class="st-top">
+  const top=`<div class="st-top">
       <input id="stIni" class="mini-input" value="${escHtml(ini)}" placeholder="이니셜" title="내 이니셜 (파일 이름 끝에 붙어요)">
       ${ST.hist.length||ST.fut.length?`<button type="button" class="btn st-ic" id="stUndo" ${ST.hist.length?'':'disabled'} title="되돌리기 (Ctrl+Z)">↶</button><button type="button" class="btn st-ic" id="stRedo" ${ST.fut.length?'':'disabled'} title="다시 (Ctrl+Y)">↷</button>`:''}
       ${nCh?`<button class="btn primary" id="stDl" type="button" title="${escHtml(stNewFileName())}">엑셀 내려받기 (${nCh})</button>`:''}
-    </div>
-    <div class="st-layout${two?' two':''}">
-      <aside class="st-src"><div class="fs-head"><h4>넣을 바이알</h4><label class="st-chk"><input type="checkbox" id="stShowDone" ${ST.showDone?'checked':''}> 넣은 것도</label></div>
+    </div>`;
+  const T=stToolHTML();
+  el.innerHTML=`${two?top:''}<div class="st-layout${two?' two':''}">
+      <aside class="st-src">${two?'':top}<div class="fs-head"><h4>넣을 바이알</h4><label class="st-chk"><input type="checkbox" id="stShowDone" ${ST.showDone?'checked':''}> 넣은 것도</label></div>
         ${srcHTML}
         <button class="btn" id="stAddCustom" type="button" title="앱에 없는 바이알 직접 추가" style="width:100%;margin-top:8px;">+ 바이알</button>
       </aside>
       <main class="st-main"><div class="st-mscroll">
-        <div class="st-panes">${ST.panes.map((p,i)=>`<section class="st-pane" data-p="${i}">${stPaneHTML(i,myLine)}</section>`).join('')}</div>
-        ${stToolHTML()}${stOpsHTML()}
+        <div class="st-work${ST.panes.some(p=>p.code)?' box':''}"><div class="st-panes">${ST.panes.map((p,i)=>`<section class="st-pane" data-p="${i}">${stPaneHTML(i,myLine)}</section>`).join('')}</div>${T.bar}</div>
+        ${T.info}${stOpsHTML()}
         ${formHTML?`<h4 class="ci-title">Cell information에 추가될 줄</h4>${formHTML}`:''}</div>
       </main></div>`;
 
@@ -18123,15 +18160,16 @@ function renderStockPanel(opt){
 function stFit(el){
   const lay=el&&el.querySelector('.st-layout'); if(!lay || !lay.offsetParent) return;
   const wide=window.innerWidth>760;
-  if(wide) lay.style.setProperty('--st-h', Math.max(420, Math.floor(window.innerHeight-(lay.getBoundingClientRect().top+window.scrollY)-12))+'px');
+  if(wide) lay.style.setProperty('--st-h', Math.max(420, Math.floor(window.innerHeight-(lay.getBoundingClientRect().top+window.scrollY)-21))+'px');
   else lay.style.removeProperty('--st-h');
   const ms=el.querySelector('.st-mscroll');
   el.querySelectorAll('.st-grid').forEach(g=>{
     const nc=+g.dataset.nc||9, nr=+g.dataset.nr||9, gap=4, W=g.parentElement.clientWidth; if(!W) return;
-    // 12-29 유진: 처음 열면 상자가 너무 작음 (낮은 노트북 화면에서 높이에 맞추느라 26px까지 줄었음) → 폭에 맞춰 크게, 높이 때문에는 58px까지만 줄이고 나머지는 스크롤
-    let cs=Math.min(68, Math.floor((W-20-gap*nc-6)/nc));
+    // 12-29 너무 작음 → 12-30 너무 큼 (유진): 9줄이 한 화면에 스크롤 없이 들어오는 크기로. 위 줄 · 버튼 줄을 옆으로 옮겨서 자리를 벌었음. 아주 낮은 화면만 40px에서 멈추고 스크롤
+    const side=window.innerWidth>=900 && el.querySelectorAll('.st-pane').length===1;
+    let cs=Math.min(58, Math.floor((W-20-gap*nc-6)/nc));
     if(wide && ms){ const off=g.getBoundingClientRect().top-ms.getBoundingClientRect().top+ms.scrollTop;
-      cs=Math.min(cs, Math.max(58, Math.floor((ms.clientHeight-off-64-gap*nr-10)/nr))); }   // 64 = 아래에 고른 칸 버튼 한 줄
+      cs=Math.min(cs, Math.max(side?40:34, Math.floor((ms.clientHeight-off-(side?0:64)-gap*nr-26)/nr))); }   // 버튼이 아래에 있는 화면은 그 한 줄(64)만큼 비움
     g.style.setProperty('--cs', Math.max(26,cs)+'px'); });
 }
 addEventListener('resize',()=>{ clearTimeout(stFit._t); stFit._t=setTimeout(()=>stFit(document.getElementById('panel-stock')),120); });
@@ -18402,12 +18440,14 @@ function stCiPatches(){
 function stToolHTML(){
   const cells=stSelCells(), n=cells.length, one=n===1&&cells[0].kind!=='new'?cells[0]:null, allNew=n&&cells.every(x=>x.kind==='new');
   const thawed=(ST.ciShow||[]).filter(k=>ST.ed[k]&&ST.ed[k].thaw).map(k=>({k, kind:'thawed', text:ST.ed[k].thaw.text, origin:ST.ed[k].thaw.origin}));
-  const bar=n?`<div class="st-tool"><b>${n}개</b>
-      <button type="button" class="btn" id="stThaw">${allNew?'목록으로':'해동 · 빼기'}</button>
-      ${allNew?'':`<button type="button" class="btn" id="stThawLine" title="해동하고 앱에 새 라인 등록">새 라인으로</button><button type="button" class="btn${ST.info?' on':''}" id="stInfo" title="글자 · 사용날짜 · 위치 고치기">정보</button>`}
-      <button type="button" class="btn st-ic" id="stSelClr" title="고르기 풀기 (Esc)">×</button></div>`:'';
+  // 12-30 유진: 버튼을 보면 뭘 하는지 바로 알게 (그림 + 하는 일). 넓은 화면은 박스 오른쪽에 세로로, 좁으면 아래 한 줄
+  const I=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, c0=cells[0];
+  const bar=n?`<div class="st-tool"><div class="tl-hd"><b>${n===1?escHtml(String(c0.text||'').split('\n')[0]||'바이알'):`바이알 ${n}개`}</b>${n===1?`<small>${escHtml(stWhere(c0.k))}</small>`:''}</div>
+      <button type="button" class="btn" id="stThaw">${allNew?I('<path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10"/>')+'목록으로 되돌리기':I('<path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/>')+'꺼내기'}</button>
+      ${allNew?'':`<button type="button" class="btn" id="stThawLine">${I('<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 5 3 7 8 7ZM12 14c0-4 3-6 8-6 0 4-3 6-8 6Z"/>')}꺼내서 새 라인</button><button type="button" class="btn${ST.info?' on':''}" id="stInfo">${I('<path d="M4 20l1-5L16 4l4 4L9 19l-5 1Z"/>')}정보 고치기</button>`}
+      <button type="button" class="btn tl-x" id="stSelClr" title="Esc">${I('<path d="M6 6l12 12M18 6 6 18"/>')}선택 취소</button></div>`:'';
   const info=n?(ST.info&&!allNew?(one?`<div class="st-edtxt"><textarea id="stEdTxt" rows="3">${escHtml(one.text)}</textarea></div>`:'')+stCiPanelHTML(cells):''):(thawed.length?stCiPanelHTML(thawed):'');
-  return bar+(info?`<div class="st-info">${info}</div>`:'');
+  return {bar, info:info?`<div class="st-info">${info}</div>`:''};
 }
 function stOpsHTML(){
   const ops=stOps(), nci=Object.keys(ST.ciEd||{}).length, nm=Object.keys(ST.nm); if(!ops.length && !nci && !nm.length) return '';
