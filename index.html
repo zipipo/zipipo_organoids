@@ -1078,35 +1078,30 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .cnt-per{border:1px solid var(--bd);background:var(--psoft,var(--sur2));border-radius:999px;padding:5px 12px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;color:var(--ink);} .cnt-per small{font-weight:500;color:var(--mut);margin-left:4px;font-size:.74rem;}
 .cnt-step{display:inline-flex;align-items:center;gap:4px;} .cnt-step button{width:28px;height:28px;border-radius:50%;border:1px solid var(--bd);background:var(--sur);font-size:1rem;cursor:pointer;color:var(--ink);} .cnt-step b{min-width:22px;text-align:center;} .cnt-step .cnt-n{width:52px;height:30px;text-align:center;border:1px solid var(--bd);border-radius:8px;background:var(--sur);color:var(--ink);font:inherit;font-weight:700;-moz-appearance:textfield;} .cnt-step .cnt-n::-webkit-inner-spin-button,.cnt-step .cnt-n::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;} .cnt-step i{font-style:normal;font-size:.74rem;color:var(--mut);}
 .cnt-max{font-size:.74rem;display:inline-flex;align-items:center;gap:6px;} .cnt-mode{gap:0;border:1px solid var(--bd);border-radius:999px;padding:2px;background:var(--sur);} .cnt-mode button{border:none;background:none;border-radius:999px;padding:3px 10px;font:inherit;font-size:.74rem;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap;} .cnt-mode button.on{background:var(--psoft);color:var(--ink);} .cnt-no{flex:none;width:18px;height:18px;border-radius:50%;background:var(--sur2,var(--bg));color:var(--sub);font-size:.68rem;display:inline-flex;align-items:center;justify-content:center;} .cnt-eqb{border:1px solid var(--bd);background:var(--sur);border-radius:999px;padding:4px 10px;font:inherit;font-size:.74rem;font-weight:650;color:var(--sub);cursor:pointer;} .cnt-eqb.on{background:var(--pri);border-color:var(--pri);color:var(--sur);} .cnt-per.eq{border-style:dashed;} .cnt-res{margin-left:auto;display:grid;justify-items:end;text-align:right;} .cnt-res b{font-size:1.02rem;} .cnt-res small{font-size:.7rem;color:var(--mut);} .cnt-res.short b,.cnt-res.short small{color:#B42318;} .cnt-res.nil{color:var(--mut);}
-.pel-projs{display:flex;flex-wrap:wrap;gap:4px;padding:10px 14px 0;}
-.pel-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;padding:12px 14px 16px;align-items:start;}
-.pel-pool{border:1px dashed var(--bd);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto;position:sticky;top:10px;}
+.pel-projs{display:flex;flex-wrap:wrap;gap:2px 18px;padding:10px 18px 0;} .pel-projs button{border:0;background:none;font:inherit;font-size:.82rem;color:var(--sub);padding:4px 0 6px;cursor:pointer;border-bottom:2px solid transparent;} .pel-projs button:hover{color:var(--ink);} .pel-projs button.on{color:var(--ink);font-weight:700;border-color:var(--pri);}
+.pel-wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;padding:16px 18px 22px;align-items:start;}
+.pel-pool{border-radius:10px;display:flex;flex-direction:column;max-height:76vh;overflow:auto;scrollbar-width:thin;position:sticky;top:10px;}
 .pel-pool.over,.pel-box.over{outline:2px solid var(--pri);outline-offset:2px;}
-.pel-sh{display:flex;align-items:center;gap:6px;font-size:.8rem;padding:0 2px 4px;} .pel-sh em{font-style:normal;color:var(--mut);margin-left:auto;}
-.pel-it{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:1px solid var(--bd2);border-radius:999px;background:var(--sur);padding:6px 12px 6px 9px;font:inherit;font-size:.78rem;color:inherit;cursor:grab;}
-.pel-it b{font-weight:650;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-it small{margin-left:auto;color:var(--mut);white-space:nowrap;}
-.pel-q{width:150px;height:32px;} .pel-tc{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto;padding-top:4px;} .pel-tc i{font-style:normal;font-size:.68rem;font-weight:650;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid var(--tl,var(--bd));color:var(--tt,var(--ink));max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-x{position:absolute;top:7px;right:9px;font-size:.78rem;font-weight:800;color:var(--tt,var(--ink));}
+.pel-sh{display:flex;align-items:baseline;gap:7px;font-size:.88rem;padding:0 8px 8px;} .pel-sh em{font-style:normal;color:var(--mut);font-size:.8rem;}
+.pel-it{display:flex;align-items:center;gap:8px;width:100%;flex:none;text-align:left;border:0;border-radius:8px;background:none;padding:7px 8px;font:inherit;font-size:.82rem;color:inherit;cursor:grab;} .pel-it:hover{background:var(--hov);} .pel-it .tdot,.pel-s .tdot{flex:none;} .pel-old{align-self:flex-start;margin:6px 8px;font-size:.78rem;}
+.pel-it b{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-it b i{font-style:normal;font-weight:400;color:var(--mut);} .pel-it small{margin-left:auto;color:var(--mut);white-space:nowrap;font-size:.74rem;}
+.pel-q{width:150px;height:32px;}
 .pel-ih{font-weight:500;font-size:.78rem;color:var(--sub);margin-left:4px;} .pel-il{display:grid;gap:7px;} .pel-ir{display:flex;align-items:center;gap:7px;} .pel-ir label{display:flex;align-items:center;gap:5px;min-width:46px;font-size:.8rem;font-weight:700;color:var(--tt,var(--ink));} .pel-ir input:not([type=checkbox]){min-width:0;flex:1;} .pel-ir .u{flex:1.6;} .mbox .mfoot.pel-if{display:flex;gap:8px;align-items:center;} .pel-if .btn{flex:none;height:36px;} .pel-if .pel-sel{margin:0;height:36px;flex:1;width:auto;max-width:none;min-width:0;} .pel-ra{display:flex;align-items:center;gap:4px;justify-content:flex-end;} .pel-ra small{color:var(--mut);white-space:nowrap;} details.pel-lb>summary{cursor:pointer;}
 .pel-none{font-size:.78rem;color:var(--mut);padding:6px;}
-.pel-grp{margin-bottom:14px;} .pel-gh{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .pel-gh em{font-style:normal;font-size:.74rem;color:var(--sub);}
-.pel-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:10px;}
-.pel-box{border:1px solid var(--bd);border-radius:14px;background:var(--sur);padding:10px;min-width:0;}
+.pel-grp{margin-bottom:22px;} .pel-gh{font-size:.88rem;font-weight:700;margin:0 0 9px 2px;}
+.pel-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:14px;align-items:start;}
+.pel-box{border:1px solid var(--bd);border-radius:14px;background:var(--sur);padding:14px 16px 10px;min-width:0;}
 .pel-boxes,.pel-grp,.pel-pool,.pel-s{min-width:0;}
-.pel-bh{display:flex;align-items:center;gap:8px;font-size:.84rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pel-bh{display:flex;align-items:center;gap:8px;font-size:.92rem;} .pel-bh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .pel-bh .tbl-btn{border-color:transparent;background:none;color:var(--mut);}
 .pel-n{margin-left:auto;font-size:.78rem;font-weight:700;color:var(--sub);white-space:nowrap;} .pel-n.full{color:var(--ok,#15803D);}
-.pel-bar{height:5px;border-radius:3px;background:var(--sur2);margin:7px 0 8px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);border-radius:3px;}
-.pel-grid{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));}
-.pel-s{position:relative;min-height:74px;border:1px solid var(--bd);border-radius:16px;display:flex;flex-direction:row;align-items:stretch;gap:7px;font-size:.72rem;line-height:1.25;padding:8px 10px 8px 7px;overflow:hidden;}
-.pel-sx{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;}
-.pel-tube{flex:none;width:27px;height:41px;align-self:center;transition:transform .15s;overflow:visible;} .pel-s.on:hover .pel-tube,.pel-s.sel .pel-tube{transform:translateY(-2px) rotate(-6deg);}
-.pel-tube.sm{width:15px;height:23px;align-self:center;} .pel-it:hover .pel-tube.sm{transform:rotate(-6deg);}
-.pel-s.on{border-style:solid;border-color:var(--tl,var(--bd));background:var(--tf,var(--sur2));cursor:grab;box-shadow:none;}
-.pel-s b{font-size:.86rem;font-weight:750;color:var(--tt,var(--ink));padding-right:22px;} .pel-s small{color:var(--sub);font-size:.68rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pel-st{font-size:.74rem;font-weight:650;color:var(--tt,var(--ink));max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85;}
+.pel-bar{height:3px;border-radius:3px;background:var(--sur2);margin:9px 0 6px;overflow:hidden;} .pel-bar i{display:block;height:100%;background:var(--pri);opacity:.55;border-radius:3px;}
+.pel-pt{display:grid;grid-template-columns:68px minmax(0,1fr);padding:5px 0;} .pel-pt+.pel-pt{border-top:1px solid var(--bd2);} .pel-pt>b{font-size:.88rem;font-weight:700;padding-top:6px;min-width:0;overflow-wrap:anywhere;padding-right:6px;}
+.pel-s{display:grid;grid-template-columns:8px minmax(104px,max-content) 76px minmax(0,1fr);align-items:center;gap:9px;padding:6px 8px;border-radius:8px;font-size:.84rem;line-height:1.35;cursor:grab;} .pel-s:hover{background:var(--hov);}
+.pel-st{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis;} .pel-st i{font-style:normal;color:var(--mut);} .pel-st em{font-style:normal;font-weight:700;margin-left:5px;}
+.pel-s small{color:var(--mut);font-size:.76rem;white-space:nowrap;} .pel-u{color:var(--sub);font-size:.8rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pel-form{display:grid;gap:10px;} .pel-form label{display:grid;gap:4px;font-size:.78rem;color:var(--sub);} .pel-caps{display:flex;gap:5px;align-items:center;flex-wrap:wrap;} .pel-caps input{width:80px;}
 .pel-sel{margin-left:auto;font-size:.76rem;height:28px;max-width:220px;}
 .pel-bm{font-size:.72rem;color:var(--sub);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.pel-s b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pel-list{padding:12px 14px 16px;display:grid;gap:14px;}
 .pel-lb{border:1px solid var(--bd);border-radius:8px;background:var(--sur);overflow:hidden;}
 .pel-lh{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--bd);font-size:.84rem;flex-wrap:wrap;} .pel-lh .pel-n{margin-left:0;} .pel-lh em{font-style:normal;font-size:.74rem;color:var(--sub);} .pel-lh .tbl-btn{margin-left:auto;}
@@ -1119,11 +1114,10 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .pel-r input{height:28px;font-size:.78rem;padding:2px 8px;min-width:0;width:100%;}
 .pel-r .pel-sel{margin-left:0;max-width:160px;}
 .pel-r.gone{color:var(--mut);}
-@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .panel.sec.pel > .panel-hd{flex-wrap:wrap;height:auto;min-height:0;padding-top:8px;padding-bottom:8px;gap:8px;} .pel .panel-act{display:contents;} .pel .panel-act .seg-group{margin-left:auto;} .pel .pel-q{order:9;width:100%;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .pel-s{padding:8px 8px 8px 6px;gap:6px;} .pel-tube{width:23px;height:35px;} .pel-bm{white-space:normal;word-break:break-all;} .pel-gh{flex-wrap:wrap;} .pel-s .pel-st{white-space:normal;word-break:break-all;}
+@media (max-width:760px){ .pel-wrap{grid-template-columns:minmax(0,1fr);} .pel-pool{position:static;max-height:40vh;} .panel.sec.pel > .panel-hd{flex-wrap:wrap;height:auto;min-height:0;padding-top:8px;padding-bottom:8px;gap:8px;} .pel .panel-act{display:contents;} .pel .panel-act .seg-group{margin-left:auto;} .pel .pel-q{order:9;width:100%;} .pel-cards{grid-template-columns:minmax(0,1fr);} .pel-wrap{padding:12px 12px 18px;gap:18px;} .pel-projs{padding:8px 14px 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;} .pel-projs button{flex:none;} .pel-box{padding:12px 12px 8px;} .pel-pt{grid-template-columns:58px minmax(0,1fr);} .pel-s{grid-template-columns:8px minmax(0,1fr) auto;gap:2px 8px;padding:7px 4px;} .pel-u{grid-column:2 / -1;white-space:normal;}
   .pel-list{padding:10px 8px 14px;} .pel-r{grid-template-columns:22px 58px minmax(0,1fr) auto;row-gap:5px;column-gap:6px;padding:7px 8px;} .pel-rh{display:none;}
   .pel-ri{grid-row:1;grid-column:1;} .pel-rd{grid-row:1;grid-column:2;} .pel-rn{grid-row:1;grid-column:3;} .pel-r>.pel-sel,.pel-r>.tbl-btn,.pel-r>.pel-ra{grid-row:1;grid-column:4;max-width:120px;}
   .pel-rp{grid-row:2;grid-column:1 / 3;text-align:right;} .pel-rc{grid-row:2;grid-column:3 / 5;} .pel-ru{grid-row:3;grid-column:1 / -1;} }
-@media (max-width:340px){ .pel-grid{grid-template-columns:minmax(0,1fr);} }
 .cnt-pick{border-top:1px dashed var(--bd);padding:10px;display:grid;gap:8px;} .cnt-pick>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;} .cnt-pick small{width:52px;font-size:.72rem;color:var(--mut);}
 .cnt-chip{min-width:40px;height:36px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--sur);font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;color:var(--ink);} .cnt-chip.on{background:var(--psoft);border-color:var(--pri);color:var(--pri);}
 .cnt-man{width:90px;height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:9px;background:var(--sur);color:var(--ink);font:inherit;font-size:1rem;font-weight:600;}
@@ -2801,6 +2795,14 @@ const INCU_ONLY = new URLSearchParams(location.search).has('incubator');
 // ══════════════════════════════════════════
 //  DATA
 // ══════════════════════════════════════════
+// 12-30: 예전 버전이나 손으로 고친 백업에 꼭 있어야 할 칸이 비어 있으면 화면 전체가 안 뜸 → 들어오는 데이터(열 때 · 동기화 · 백업 불러오기)를 여기서 한 번 정리. 멀쩡한 항목은 안 건드림
+const DATA_NEED={lines:{s:['patientId','type'],t:['detail','project','startDate'],a:['daySegs']},logs:{s:['date','action'],t:['memo','details','plate','stockMemo','dayInfo']},stockChecks:{s:['date','lineLabel']},plans:{s:['date','action'],t:['note','text'],a:['lineIds']},
+  mediaDefs:{s:['name'],a:['types','rows']},mediaTubes:{s:['made']},pelletBoxes:{s:['name'],t:['proj','memo'],a:['items'],n:{cap:12}},freeSamples:{s:['name']},shotSets:{s:['name'],a:['items']}};
+function dataFix(k,a){ const c=DATA_NEED[k]; if(!Array.isArray(a)) return []; if(!c) return a; a=a.filter(x=>x&&typeof x==='object');
+  a.forEach(x=>{ (c.s||[]).forEach(f=>{ if(typeof x[f]!=='string') x[f]=x[f]==null?'':String(x[f]); }); (c.t||[]).forEach(f=>{ if(x[f]===null) delete x[f]; else if(typeof x[f]==='number') x[f]=String(x[f]); });
+    (c.a||[]).forEach(f=>{ if(!Array.isArray(x[f])&&(x[f]!=null||k!=='lines')) x[f]=[]; else if(x[f]===null) delete x[f]; }); Object.keys(c.n||{}).forEach(f=>{ if(!(+x[f]>0)) x[f]=c.n[f]; else if(typeof x[f]!=='number') x[f]=+x[f]; }); });
+  return a; }
+function lsPut(k,v){ try{ localStorage.setItem(k,v); return true; }catch(e){ console.error(e); return false; } }
 let lines       = JSON.parse(localStorage.getItem('orgLinesV2'))   || [];
 let logs        = JSON.parse(localStorage.getItem('orgLogsV2'))    || [];
 let stockChecks = JSON.parse(localStorage.getItem('orgStockChks')) || [];
@@ -2829,6 +2831,7 @@ function expFix(a){ if(!Array.isArray(a)) return []; const T=v=>v==null?'':typeo
     if(!okM) o.memo=Array.isArray(e.memo)?e.memo.map(T).join('\n'):T(e.memo);
     if(!okS){ o.name=T(e.name); o.date=T(e.date); }
     return o; }); }
+[['lines',lines],['logs',logs],['stockChecks',stockChecks],['plans',plans],['mediaDefs',mediaDefs],['mediaTubes',mediaTubes],['pelletBoxes',pelletBoxes],['freeSamples',freeSamples],['shotSets',shotSets]].forEach(([k,a])=>{ const f=dataFix(k,a); if(f.length!==a.length) a.splice(0,a.length,...f); });
 let exps      = expFix(JSON.parse(localStorage.getItem('orgExps')||'[]'));        // 실험 기록 (배양 말고 그날 한 실험)
 let figures   = JSON.parse(localStorage.getItem('orgFigures')||'[]');     // PPT figure (일정 도식 · 플레이트) 그리는 정보
 let pptCuts   = JSON.parse(localStorage.getItem('orgPptCuts')) || {};       // PPT 제목 자르기 { JSON[기본, 조각…]: 1 } — 이 조각까지 제목, 뒤는 조건
@@ -2947,6 +2950,19 @@ function setCloudBase(rev,data){
 //  한쪽만 바뀐 항목 → 바뀐 쪽 / 양쪽이 같게 바뀜 → 그대로 / 양쪽이 다르게 바뀜 → prefer 쪽
 //  한쪽은 지우고 한쪽은 고쳤으면 → 고친 쪽을 남긴다 (지운 건 휴지통에 남아 있고, 날아가는 것보다 낫다)
 // base가 없으면(이 기기에서 처음 맞추는 경우) 양쪽을 합집합으로 합친다.
+// 12-30: 같은 항목을 두 기기에서 같이 고쳤을 때 한쪽 것이 통째로 사라지던 것 → 칸마다 합침 (폰에서 메모 · PC에서 Cell 수 → 둘 다 남음). 같은 칸을 다르게 고친 것만 prefer 쪽
+//  글자만 든 목록(Pellet 박스 items)은 넣은 것은 다 넣고 어느 쪽이든 뺀 것은 뺌. Figure · 촬영 순서처럼 칸끼리 이어진 것은 예전처럼 통째로
+const MERGE_FIELDS=new Set(['lines','logs','stockChecks','plans','freeSamples','mediaDefs','mediaTubes','exps','pelletBoxes']);
+function mergeObj(b,l,r,prefer,c){
+  const s=v=>v===undefined?undefined:stableStringify(v), isO=v=>v&&typeof v==='object'&&!Array.isArray(v), prim=a=>Array.isArray(a)&&a.every(x=>typeof x==='string'), o={};
+  new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{ const B=b[k], L=l[k], R=r[k], sb=s(B), sl=s(L), sr=s(R); let v;
+    if(sl===sr||sr===sb) v=L; else if(sl===sb) v=R;
+    else if(isO(L)&&isO(R)) v=mergeObj(isO(B)?B:{},L,R,prefer,c);
+    else if(prim(L)&&prim(R)&&(B===undefined||prim(B))){ const x=B||[], a=prefer==='remote'?[R,L]:[L,R]; v=[...new Set(a[0].concat(a[1]))].filter(t=>!x.includes(t)||(L.includes(t)&&R.includes(t))); }
+    else if(k==='ts'&&typeof L==='number'&&typeof R==='number') v=Math.max(L,R);
+    else { if(L===undefined) v=R; else if(R===undefined) v=L; else { c.n++; v=prefer==='remote'?R:L; } }
+    if(v!==undefined) o[k]=v; });
+  return o; }
 function merge3(base,local,remote,prefer){
   base=pickSync(base); local=pickSync(local); remote=pickSync(remote);
   const out={}; let conflicts=0;
@@ -2974,7 +2990,9 @@ function merge3(base,local,remote,prefer){
     order.forEach(key=>{
       if(seen.has(key)) return; seen.add(key);
       const b=B.get(key), l=L.get(key), r=R.get(key);
-      const w=pickOne(s(b),s(l),s(r));
+      const sb=s(b), sl=s(l), sr=s(r);
+      if(MERGE_FIELDS.has(k)&&b&&l&&r&&sl!==sr&&sl!==sb&&sr!==sb){ const c={n:0}; res.push(mergeObj(b,l,r,prefer,c)); conflicts+=c.n; return; }
+      const w=pickOne(sb,sl,sr);
       const v=w==='l'?l:r;
       if(v!==undefined) res.push(v);
     });
@@ -2990,6 +3008,9 @@ function merge3(base,local,remote,prefer){
     });
     out[k]=o;
   });
+  // 양쪽에서 다른 박스로 옮긴 Pellet은 나중에 고친 박스에만
+  { const at=new Map(); out.pelletBoxes.slice().sort((a,b)=>(b.ts||0)-(a.ts||0)||String(a.id).localeCompare(String(b.id))).forEach(b=>(b.items||[]).forEach(k=>{ if(!at.has(k)) at.set(k,b.id); }));
+    out.pelletBoxes=out.pelletBoxes.map(b=>(b.items||[]).some(k=>at.get(k)!==b.id)?Object.assign({},b,{items:b.items.filter(k=>at.get(k)===b.id)}):b); }
   out.trash.sort((a,b)=>String(b.deletedAt||'').localeCompare(String(a.deletedAt||'')));
   try{ mergeFixLines(out,local,remote); }catch(e){ console.error('라인 P/D 맞추기 실패', e); }
   return {data:out, conflicts};
@@ -3154,7 +3175,7 @@ function syncRecChanged(a,b){
     return JSON.stringify(a[k])!==JSON.stringify(b[k]); });
 }
 function applySyncData(d){
-  d=pickSync(d);
+  d=pickSync(d); Object.keys(DATA_NEED).forEach(k=>{ d[k]=dataFix(k,d[k]); });
   const cur0=localSync();
   if(dataSig(d)===dataSig(cur0)) return;
   const recCh=syncRecChanged(cur0,d);   // 세포 친구 · 설정만 바뀌었으면 화면 전체를 다시 그리지 않음 (세포 수 세기 · 사진 찍는 중에 화면이 바뀌던 것)
@@ -3162,19 +3183,19 @@ function applySyncData(d){
   try{
     if(recCh){   // 세포 친구 · 설정만 바뀌었으면 기록 배열은 그대로 (열려 있는 창이 잡고 있는 항목이 바뀌지 않게)
     lines=d.lines; logs=d.logs; stockChecks=d.stockChecks; trash=d.trash;
-    plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=expFix(d.exps); localStorage.setItem('orgExps', JSON.stringify(exps));
-    localStorage.setItem('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
-    localStorage.setItem('orgMediaDefs', JSON.stringify(mediaDefs)); localStorage.setItem('orgMediaTubes', JSON.stringify(mediaTubes));
+    plans=d.plans; shotSets=d.shotSets; tlCollapsed=d.tlCollapsed; typeColors=d.typeColors; pptCuts=d.pptCuts; _slRecentNotes=d.shotNotes; freeSamples=d.freeSamples; mediaDefs=d.mediaDefs; mediaTubes=d.mediaTubes; figures=d.figures; exps=expFix(d.exps); lsPut('orgExps', JSON.stringify(exps));
+    lsPut('orgFigures', JSON.stringify(figures)); if(typeof _figThumbs!=='undefined') _figThumbs={};
+    lsPut('orgMediaDefs', JSON.stringify(mediaDefs)); lsPut('orgMediaTubes', JSON.stringify(mediaTubes));
     _logSeq=logs.reduce((m,l)=>Math.max(m,l.seq||0),0);
-    localStorage.setItem('orgTrash', JSON.stringify(trash));
-    localStorage.setItem('orgTlCollapsed', JSON.stringify(tlCollapsed));
-    localStorage.setItem('orgPlans', JSON.stringify(plans));
-    localStorage.setItem('orgShotSets', JSON.stringify(shotSets));
-    localStorage.setItem('orgTypeColors', JSON.stringify(typeColors));
-    localStorage.setItem('orgPptCuts', JSON.stringify(pptCuts));
-    localStorage.setItem('orgFreeSamples', JSON.stringify(freeSamples));
-    pelletBoxes=d.pelletBoxes; localStorage.setItem('orgPelletBoxes', JSON.stringify(pelletBoxes)); if(curTab==='pel'&&window._lateReady) renderPel();
-    localStorage.setItem('orgSlRecentNotes', JSON.stringify(_slRecentNotes)); slRenderRecentNotes();
+    lsPut('orgTrash', JSON.stringify(trash));
+    lsPut('orgTlCollapsed', JSON.stringify(tlCollapsed));
+    lsPut('orgPlans', JSON.stringify(plans));
+    lsPut('orgShotSets', JSON.stringify(shotSets));
+    lsPut('orgTypeColors', JSON.stringify(typeColors));
+    lsPut('orgPptCuts', JSON.stringify(pptCuts));
+    lsPut('orgFreeSamples', JSON.stringify(freeSamples));
+    pelletBoxes=d.pelletBoxes; lsPut('orgPelletBoxes', JSON.stringify(pelletBoxes)); if(curTab==='pel'&&window._lateReady) renderPel();
+    lsPut('orgSlRecentNotes', JSON.stringify(_slRecentNotes)); slRenderRecentNotes();
     }
     if(window._petsIn) window._petsIn(d.pets);
     if(d.prefs&&d.prefs.ini) try{ localStorage.setItem('orgInitials',d.prefs.ini); }catch(e){}
@@ -3231,6 +3252,12 @@ window.addEventListener('storage', e=>{
 });
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && _lsDirty){ clearTimeout(_lsTimer); _lsTimer=setTimeout(lsPullOtherTab, 100); } });
 
+// 12-30: 저장이 실패하면 저절로 다시 올리고(20초부터 5분까지 늘려 가며), 다시 해도 안 될 이유거나 3번 넘게 실패하면 알림. 인터넷이 끊긴 것은 online 때 올라감
+let _cloudFails=0, _cloudRetry=null, _cloudWarn='';
+function cloudFail(e){ _cloudFails++; const code=String(e&&e.code||'').replace(/^.*\//,''), big=code==='invalid-argument'||/exceeds the maximum|too large/i.test(String(e&&e.message||''));
+  const why=big?'계정 저장 공간이 꽉 찼어요':code==='permission-denied'||code==='unauthenticated'?'계정에 저장이 안 돼요. 다시 로그인해 주세요':_cloudFails>=3&&navigator.onLine!==false?'계정에 아직 저장이 안 됐어요. 이 기기에는 남아 있어요':'';
+  if(why&&why!==_cloudWarn){ _cloudWarn=why; toast(why,Object.assign({warn:true},big?{act:['저장 공간',openStorageInfo]}:{})); setTimeout(()=>{ _cloudWarn=''; },6e5); }
+  clearTimeout(_cloudRetry); _cloudRetry=setTimeout(()=>{ if(cloudUid&&cloudReady) cloudPush(); },Math.min(3e5,2e4*Math.pow(2,_cloudFails-1))); }
 async function cloudPush(opt){
   opt=opt||{};
   if(!cloudUid || !fbDb) return;
@@ -3256,7 +3283,7 @@ async function cloudPush(opt){
       return {next, rev:curRev+1, merged, conflicts, loud};
     });
     if(uid!==cloudUid) return;
-    setCloudBase(res.rev, res.next);
+    setCloudBase(res.rev, res.next); _cloudFails=0;
     // 올리는 동안 이 기기에서 또 고친 내용이 있으면 그것까지 살려서 반영
     const now=localSync();
     if(res.merged || dataSig(now)!==sentSig){
@@ -3266,6 +3293,7 @@ async function cloudPush(opt){
     if(dataSig(localSync())!==cloudBase.sig) cloudPushAgain=true;
   }catch(e){
     console.error('클라우드 저장 실패', e);   // 오프라인 등: 이 기기에 남아 있고, 다시 연결되면 올린다
+    cloudFail(e);
   } finally {
     cloudPushing=false;
     if(cloudPushAgain){ cloudPushAgain=false; cloudPushDebounced(); }
@@ -4789,15 +4817,15 @@ function renderTimelines(containerId,showDone){
   if(byProj) ents.sort((a,b)=>((a.k?0:1)-(b.k?0:1))||a.k.localeCompare(b.k,undefined,{numeric:true})||typeCmp(a.l,b.l));
   if(byNum) ents.sort((a,b)=>ptCmp(a.k,b.k)||typeCmp(a.l,b.l)||lineFirstDate(a.l).localeCompare(lineFirstDate(b.l)));
   const typeN={}, typeW={}; ents.forEach(({l,k})=>{ typeN[k]=(typeN[k]||0)+1; typeW[k]=(typeW[k]||0)+(parseInt(latestWell(l))||0);});
-  let curType=null; const seenTL=new Set();
+  let curType=null; const seenTL=new Set(), html=[];   // 한 번에 그림 (줄마다 innerHTML에 더하면 라인이 많을 때 몇 초씩 걸림)
   ents.forEach(({l:line,k:gkey})=>{
     const c=getC(line.type,line.isCompleted);
     // 묶음이 바뀌는 지점마다 머리 줄 (오늘 작업의 배양 현황과 같은 모양)
     if(gkey!==curType){
       curType=gkey;
-      el.innerHTML+=byNum?ptHeadHtml(curType,ents.filter(x=>x.k===curType).map(x=>x.l)):byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
+      html.push(byNum?ptHeadHtml(curType,ents.filter(x=>x.k===curType).map(x=>x.l)):byProj?`<div class="type-hd" style="${toneVars(projColor(curType))}"><span class="type-chip">${esc(curType||'프로젝트 없음')}</span><em>라인 ${typeN[curType]}개 · 총 ${typeW[curType]} well</em></div>`
         :`<div class="type-hd" style="${toneVars(c)}"><span class="type-chip">${esc(line.type||'(종류 없음)')}</span><em>라인 ${typeN[line.type]}개 · 총 ${typeW[line.type]} well</em>
-        <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`;
+        <button class="bd-color" onclick="mcRuleEdit(event,'${jsEsc(line.type)}')" title="MC 주기 · 색">${ic('sliders')}</button></div>`);
     }
     const curPlate=latestPlate(line);
     const table=buildLogTable(line);   // 12-07 유진: 펼치면 기록 전부 (「최근 6개만」 · 「더 보기」 없이)
@@ -4807,7 +4835,7 @@ function renderTimelines(containerId,showDone){
     const maxH=collapsed?'0px':'9999px';
 
     const nLogs=logs.filter(l=>l.lineId===line.id).length;
-    el.innerHTML+=`<div class="tl-wrap" style="${toneVars(c)}">
+    html.push(`<div class="tl-wrap" style="${toneVars(c)}">
       <div class="tl-hdr ${collapsed?'':'tl-open'}" onclick="toggleTL('${bid}','${line.id}')">
         <div class="tl-meta">
           <span class="tl-arr">${ic('right')}</span>
@@ -4828,8 +4856,9 @@ function renderTimelines(containerId,showDone){
         </div>
       </div>
       <div id="${bid}" class="tl-body ${collapsed?'col':''}" style="max-height:${maxH};">${table}</div>
-    </div>`;
+    </div>`);
   });
+  el.innerHTML+=html.join('');
   tlAlign(el);
 }
 // 12-16 유진: 라인 줄의 P · d · well · plate · 프로젝트 열을 줄마다 같은 자리에 (이름 칸 = 그 목록에서 가장 긴 이름 폭)
@@ -4985,7 +5014,9 @@ function updateUI(){
 function saveData(){
   // 그 사이 다른 창이 저장한 라인 · 기록 · 후처리가 있으면 합친 뒤에 씀 (이 창이 고친 항목은 그대로)
   try{ const o=lsOther(['lines','logs','stockChecks'],{lines,logs,stockChecks}); if(o){ if(o.lines) lines=o.lines; if(o.logs) logs=o.logs; if(o.stockChecks) stockChecks=o.stockChecks; } }catch(e){ console.error(e); }
-  [['orgLinesV2',lines],['orgLogsV2',logs],['orgStockChks',stockChecks]].forEach(([n,v])=>{ const x=JSON.stringify(v); localStorage.setItem(n,x); _lsSeen[n]=x; });
+  // 브라우저 저장소가 꽉 차도 멈추지 않고 계정에는 올림
+  let full=false; [['orgLinesV2',lines],['orgLogsV2',logs],['orgStockChks',stockChecks]].forEach(([n,v])=>{ const x=JSON.stringify(v); try{ localStorage.setItem(n,x); _lsSeen[n]=x; }catch(e){ full=true; console.error(e); } });
+  if(full&&!saveData.warned){ saveData.warned=true; toast(cloudUid?'브라우저 저장소가 꽉 찼어요. 계정에는 계속 저장돼요':'브라우저 저장소가 꽉 차서 저장이 안 돼요. 백업을 내려받아 주세요',{warn:true}); }
   maybeAutoBackup();
   cloudPushDebounced();
 }
@@ -5085,7 +5116,8 @@ async function restoreBackup(ev){
     const data=JSON.parse(await f.text());
     if(!data||!Array.isArray(data.lines)||!Array.isArray(data.logs)) throw new Error('형식이 올바르지 않습니다.');
     if(!confirm(`백업을 불러오면 지금 기록을 덮어씁니다.\n라인 ${data.lines.length} · 로그 ${data.logs.length}개를 불러올까요?`)) return;
-    lines=data.lines; logs=data.logs; 
+    Object.keys(DATA_NEED).forEach(k=>{ if(Array.isArray(data[k])) data[k]=dataFix(k,data[k]); });
+    lines=data.lines; logs=data.logs;
     // 이미 끝낸 후처리는 옛 백업을 불러와도 다시 살아나지 않게. 파일에 후처리 칸이 없으면 지금 것을 둠
     { const old=stockChecks, done=(x,f)=>old.some(o=>o[f]&&(o.id===x.id)); stockChecks=Array.isArray(data.stockChecks)?data.stockChecks.map(x=>Object.assign({},x,{ln2Done:!!x.ln2Done||done(x,'ln2Done'),dbDone:!!x.dbDone||done(x,'dbDone')})):old; }
     if(Array.isArray(data.mediaDefs)){ mediaDefs=data.mediaDefs; mediaTubes=Array.isArray(data.mediaTubes)?data.mediaTubes:[]; saveMedia(); }
@@ -14540,8 +14572,6 @@ let _pelView='box'; try{ _pelView=localStorage.getItem('orgPelView')||'box'; }ca
 function savePelBoxes(){ try{ localStorage.setItem('orgPelletBoxes',JSON.stringify(pelletBoxes)); }catch(e){} cloudPushDebounced(); }
 // 함수 선언으로 (updateUI가 페이지를 읽는 중에 먼저 불러도 되게)
 // 칸 하나 = Pellet 튜브 하나. 키는 「기록 id#번호」(기록의 Pellet 수만큼, 없으면 1개). 튜브마다 Cell 수 · 용도는 기록의 pelT[번호]에 (12-14 유진)
-// EP 튜브 그림 (12-19 유진: LN2 탱크 cryovial처럼 귀엽게, 동그란 느낌). 뚜껑 = 라인 종류 색, 끝에 pellet 한 알
-function pelTube(cls){ return `<svg class="pel-tube${cls?' '+cls:''}" viewBox="0 0 30 46" aria-hidden="true"><rect x="21.5" y="3.4" width="7.4" height="5.2" rx="2.6" style="fill:var(--tl,#C4C9D1)"/><rect x="2.4" y="1.4" width="21.2" height="9.2" rx="4.6" style="fill:var(--tl,#C4C9D1)"/><rect x="6" y="3.5" width="8.5" height="2.3" rx="1.15" fill="#fff" opacity=".6"/><rect x="3.8" y="9.4" width="18.4" height="3.7" rx="1.85" style="fill:var(--td,#D4D4D8)"/><path d="M5 12.8h16v9.5c0 4-1.4 6.6-3 9.8l-2.6 6.6a2.6 2.6 0 0 1-4.8 0l-2.6-6.6C6.4 28.9 5 26.3 5 22.3z" fill="#fff" style="stroke:var(--tl,#C4C9D1)" stroke-width="1.3"/><path d="M7.3 27h11.4c-.5 1.6-1.2 3-2 4.6l-2.3 5.8a1.7 1.7 0 0 1-3.1 0l-2.3-5.8c-.8-1.6-1.4-3-1.7-4.6z" style="fill:var(--td,#E4E4E7)"/><path d="M8.2 15.6v7" stroke="#EDF0F5" stroke-width="2" stroke-linecap="round"/><ellipse cx="13" cy="37.4" rx="2.3" ry="1.6" style="fill:var(--tt,#8A8F99)" opacity=".6"/></svg>`; }
 function pelIsLog(lg){ return /pellet/i.test(lg.action||''); }
 function pelLogs(){ return logs.filter(pelIsLog).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.seq||0)-(a.seq||0)); }
 function pelN(lg){ return Math.max(1,Math.min(200,parseInt(lg.pellets)||1)); }
@@ -14659,11 +14689,19 @@ function pelAutoFill(date){ const from=ymdLocal(new Date(Date.now()-3*864e5)); l
 // 찾기: 한글을 치는 중에는 안 그림 (글자가 깨지지 않게)
 function pelFind(i){ _pelQ=i.value; clearTimeout(pelFind.t); pelFind.t=setTimeout(function go(){ const x=document.querySelector('.pel-q'); if(!x) return; if(x.dataset.ime){ pelFind.t=setTimeout(go,200); return; } const at=x.selectionStart, on=document.activeElement===x; renderPel(); const y=document.querySelector('.pel-q'); if(on&&y){ y.focus(); try{ y.setSelectionRange(at,at); }catch(e){} } },220); }
 document.addEventListener('compositionstart',e=>{ if(e.target.classList&&e.target.classList.contains('pel-q')) e.target.dataset.ime=1; }); document.addEventListener('compositionend',e=>{ if(e.target.classList&&e.target.classList.contains('pel-q')) delete e.target.dataset.ime; });
+let _pelOld=false;   // 「넣을 Pellet」 한 달 지난 것 펼침
+// 세부명이나 환자번호 뒤의 「for …」
+function pelFor(q){ const m=[q.pt,q.l&&q.l.detail].map(x=>String(x||'').replace(/_/g,' ').match(/(?:^|[\s-])(for\s.+)$/i)).find(Boolean); return m?m[1].trim():''; }
+// 묶음의 용도: 박스 이름에 이미 있는 말(「장지원 선생님」)과 같은 것은 빼고 한 번씩만
+function pelUses(b,ks){ const ws=String(b.name||'').split(/[\s()[\],·/]+/).filter(w=>w.length>1);
+  return [...new Set(ks.map(k=>String(pelMeta(k).u||'').split(/(\s+|[()])/).filter(w=>!ws.includes(w)).join('').replace(/\(\s*\)/g,'').replace(/\s+/g,' ').trim().replace(/^\(([^()]*)\)$/,'$1').trim()).filter(Boolean))].join(' · '); }
 function renderPel(){
   const el=document.getElementById('pelContent'); if(!el) return;
   const qs=_pelQ.split(/\s+/).map(pelNameKey).filter(Boolean), qk=qs.length, hit=key=>{ if(!qk) return true; const lg=pelLogOf(key); if(!lg) return false; const q=pelInfo(lg), m=pelMeta(key); const t=pelNameKey([q.name,q.ymd,q.p,m.u].join(' ')); return qs.every(w=>t.includes(w)); };
   if(pelAutoFill()) saveData();
-  const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))];
+  // 박스나 아직 안 넣은 Pellet이 있는 프로젝트만
+  const free0=pelLogs().filter(lg=>pelFree(lg).length).map(lg=>pelInfo(lg).projs), has=new Set(pelletBoxes.map(b=>b.proj||'-').concat(free0.flatMap(p=>p.length?p:['-'])));
+  const ps=[...new Set(projectsAll().concat(pelletBoxes.map(b=>b.proj).filter(Boolean)))].filter(p=>has.has(p)||p===_pelProj);
   if(_pelProj&&_pelProj!=='-'&&!ps.includes(_pelProj)) _pelProj='';
   const okP=pj=>!_pelProj||(_pelProj==='-'?!pj.length:pj.includes(_pelProj));
   const pool=pelLogs().filter(lg=>pelFree(lg).some(hit)&&okP(pelInfo(lg).projs));
@@ -14672,18 +14710,21 @@ function renderPel(){
   const groups={}; boxes.forEach(b=>{ (groups[b.proj||'']=groups[b.proj||'']||[]).push(b); });
   const gkeys=Object.keys(groups).sort((a,b)=>(!a)-(!b)||a.localeCompare(b,undefined,{numeric:true}));
   const dj=d=>esc(JSON.stringify(d));
-  const chip=lg=>{ const q=pelInfo(lg), d={log:lg.id}, f=pelFree(lg).length;
-    return `<button type="button" class="pel-it" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelOpen('${jsEsc(lg.id)}','')" title="${esc(q.name+' '+q.md)}">${pelTube('sm')}<b>${esc(q.name)}</b><small>${q.md}${q.p?' · '+q.p:''}${f>1?' · ×'+f:''}</small></button>`; };
-  // 카드 하나 = 같은 Pellet 기록의 튜브 묶음, 아래 작은 칩이 튜브 하나씩 (용도, 없으면 번호)
-  const slot=(b,ks)=>{ const lg=pelLogOf(ks[0]), d={log:lg.id,from:b.id}, q=pelInfo(lg), n=pelN(lg);
-    return `<div class="pel-s on" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj(d)})" onclick="pelOpen('${jsEsc(lg.id)}','${b.id}')" title="${esc([q.name,q.ymd,q.p,q.d].filter(Boolean).join(' · '))}">${pelTube()}<span class="pel-sx"><b>${esc(q.pt)}</b><span class="pel-st">${esc([q.type,q.l&&q.l.detail].filter(Boolean).join('_'))}</span><small>${q.md}${q.p?' · '+q.p:''}</small><span class="pel-tc">${ks.map(k=>{ const m=pelMeta(k); return m.u||n>1?`<i title="${esc(['#'+pelSplit(k).k,m.c,m.u].filter(Boolean).join(' · '))}">${esc(m.u||'#'+pelSplit(k).k)}</i>`:''; }).join('')}</span></span>${ks.length>1?`<span class="pel-x">×${ks.length}</span>`:''}</div>`; };
-  const card=b=>{ const it=pelItems(b), n=it.length, pc=Math.round(n/b.cap*100), g=new Map(); it.filter(k=>!bad(k)&&hit(k)).forEach(k=>{ const id=pelSplit(k).id; if(!g.has(id)) g.set(id,[]); g.get(id).push(k); });   // 12-18 유진: 빈 칸은 안 그리고 들어 있는 Pellet만, 칸을 크게
-    const gone=it.filter(bad);
+  // 12-30 유진: 색 카드 · 튜브 그림 · 같은 글자 반복이 조잡함 → 환자마다 한 덩어리, 기록 하나가 한 줄 (종류 ×개수 · 날짜 P · 용도)
+  const nm=(q,ctx)=>{ const f=pelFor(q), hide=f&&ctx&&pelNameKey(ctx).includes(pelNameKey(f.replace(/^for\s+/i,''))); return {pt:stockDetail(q.pt)||q.pt, t:[q.type,stockDetail(q.l&&q.l.detail)].filter(Boolean).join(' '), f:hide?'':f}; };
+  const chip=lg=>{ const q=pelInfo(lg), f=pelFree(lg).length, w=nm(q);
+    return `<button type="button" class="pel-it" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj({log:lg.id})})" onclick="pelOpen('${jsEsc(lg.id)}','')" title="${esc(q.name+' '+q.ymd)}"><i class="tdot"></i><b>${esc(w.pt+' '+w.t)}${f>1?' ×'+f:''}${w.f?` <i>${esc(w.f)}</i>`:''}</b><small>${q.md}${q.p?' '+q.p:''}</small></button>`; };
+  const slot=(b,ks)=>{ const lg=pelLogOf(ks[0]), q=pelInfo(lg), w=nm(q,b.proj+' '+b.name), u=pelUses(b,ks);
+    return `<div class="pel-s" style="${toneVars(getC(q.type,false))}" draggable="true" ondragstart="pelDrag(event,${dj({log:lg.id,from:b.id})})" onclick="pelOpen('${jsEsc(lg.id)}','${b.id}')" title="${esc([q.name,q.ymd,q.p,q.d,...new Set(ks.map(k=>pelMeta(k).u).filter(Boolean))].filter(Boolean).join(' · '))}"><i class="tdot"></i><span class="pel-st">${esc(w.t||q.name)}${ks.length>1?`<em>×${ks.length}</em>`:''}${w.f?` <i>${esc(w.f)}</i>`:''}</span><small>${q.md}${q.p?' '+q.p:''}</small>${u?`<span class="pel-u">${esc(u)}</span>`:''}</div>`; };
+  const card=b=>{ const it=pelItems(b), n=it.length, pc=Math.round(n/b.cap*100), g=new Map(), pts=new Map(), gone=it.filter(bad);
+    it.filter(k=>!bad(k)&&hit(k)).forEach(k=>{ const id=pelSplit(k).id; if(!g.has(id)) g.set(id,[]); g.get(id).push(k); });
+    [...g.values()].forEach(ks=>{ const q=pelInfo(pelLogOf(ks[0])), p=nm(q).pt; if(!pts.has(p)) pts.set(p,[]); pts.get(p).push({q,ks}); });
     return `<div class="pel-box" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'${b.id}')">
       <div class="pel-bh"><b>${esc(b.name)}</b><span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span><button class="tbl-btn" onclick="pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
-      ${b.memo?`<div class="pel-bm">${esc(b.memo)}</div>`:''}
+      ${b.memo?`<div class="pel-bm" title="${esc(b.memo)}">${esc(b.memo)}</div>`:''}
       <div class="pel-bar"><i style="width:${pc}%"></i></div>
-      ${n?`<div class="pel-grid">${[...g.values()].map(ks=>slot(b,ks)).join('')}</div>`:'<div class="pel-none">비어 있음</div>'}${gone.length?`<button class="link-btn" onclick="pelOutKeys(${dj(gone)});pelRefresh()">지운 기록 ${gone.length}개 빼기</button>`:''}</div>`; };
+      ${n?[...pts.keys()].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).map(p=>`<div class="pel-pt"><b>${esc(p)}</b><div>${pts.get(p).sort((x,y)=>String(x.q.type).localeCompare(String(y.q.type))||x.q.ymd.localeCompare(y.q.ymd)).map(o=>slot(b,o.ks)).join('')}</div></div>`).join(''):'<div class="pel-none">비어 있음</div>'}${gone.length?`<button class="link-btn" onclick="pelOutKeys(${dj(gone)});pelRefresh()">지운 기록 ${gone.length}개 빼기</button>`:''}</div>`; };
+  const cut=ymdLocal(new Date(Date.now()-31*864e5)), near=qk?pool:pool.filter(lg=>(lg.date||'')>=cut), old=qk?[]:pool.filter(lg=>(lg.date||'')<cut), cnt=a=>a.reduce((n,lg)=>n+pelFree(lg).filter(hit).length,0);
   // 목록: 박스마다 칸 번호 · 만든 날 · 라인 · P · d · Cell 수 · 용도 (Cell 수 · 용도는 바로 고침)
   const row=(key,i,b)=>{ const lg=pelLogOf(key); if(!lg) return `<div class="pel-r gone"><span class="pel-ri">${i}</span><span>지운 기록</span>${b?`<button class="tbl-btn" onclick="pelOut('${b.id}','${jsEsc(key)}')" title="빼기">${ic('x','ic-sm')}</button>`:''}</div>`;
     const q=pelInfo(lg), m=pelMeta(key), n=pelN(lg), k=pelSplit(key).k, kq=jsEsc(key);
@@ -14698,16 +14739,16 @@ function renderPel(){
       return `<div class="pel-lb"><div class="pel-lh"><b>${esc(b.name)}</b>${pj?`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj)}</span>`:''}<span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span>${b.memo?`<em>${esc(b.memo)}</em>`:''}<button class="tbl-btn" onclick="pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
         ${n?listHd+it.map((key,i)=>hit(key)?row(key,i+1,b):'').join(''):'<div class="pel-none">비어 있음</div>'}</div>`; }).join('')).join(''):''}
       <div class="pel-lb"><div class="pel-lh"><b>박스에 안 넣음</b><span class="pel-n">${poolKeys.length}</span></div>${poolKeys.length?listHd+poolKeys.map(key=>row(key,0,null)).join(''):'<div class="pel-none">없음</div>'}</div>${used.length?`<details class="pel-lb"${qk?' open':''}><summary class="pel-lh"><b>쓴 Pellet</b><span class="pel-n">${used.length}</span></summary>${listHd+used.map(key=>row(key,0,null)).join('')}</details>`:''}</div>`; };
-  const seg=(v,t)=>`<button class="seg${_pelProj===v?' on':''}" onclick="pelSetProj('${jsEsc(v)}')">${esc(t)}</button>`;
+  const seg=(v,t)=>`<button class="${_pelProj===v?'on':''}" onclick="pelSetProj('${jsEsc(v)}')">${esc(t)}</button>`;
   const vseg=(v,t)=>`<button class="seg${_pelView===v?' on':''}" onclick="pelSetView('${v}')">${t}</button>`;
   el.innerHTML=`<section class="panel sec pel">
     <div class="panel-hd"><span><i class="sec-ic">${ic('pellet')}</i>Pellet 박스</span><span class="panel-act"><input class="pel-q" type="search" placeholder="찾기" value="${esc(_pelQ)}" oninput="pelFind(this)"><span class="seg-group">${vseg('box','박스')}${vseg('list','목록')}</span><button class="btn btn-pri" onclick="pelBoxOpen()">${ic('plus','ic-sm')}박스</button></span></div>
-    <div class="pel-projs seg-group">${seg('','전체')}${ps.map(p=>seg(p,p)).join('')}${seg('-','프로젝트 없음')}</div>
+    ${ps.length?`<div class="pel-projs">${seg('','전체')}${ps.map(p=>seg(p,p)).join('')}${has.has('-')||_pelProj==='-'?seg('-','프로젝트 없음'):''}</div>`:''}
     ${_pelView==='list'?list():`<div class="pel-wrap">
-      <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${pool.reduce((a,lg)=>a+pelFree(lg).filter(hit).length,0)}</em></div>
-        ${pool.length?pool.map(chip).join(''):'<div class="pel-none">없음</div>'}</div>
-      <div class="pel-boxes">${boxes.length?gkeys.map(pj=>{ const c=projColor(pj);
-        return `<div class="pel-grp"><div class="pel-gh"><span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj||'프로젝트 없음')}</span><em>박스 ${groups[pj].length} · Pellet ${groups[pj].reduce((a,b)=>a+pelItems(b).length,0)} / ${groups[pj].reduce((a,b)=>a+b.cap,0)}</em></div><div class="pel-cards">${groups[pj].map(card).join('')}</div></div>`; }).join(''):`<div class="pel-none">${qk?'맞는 Pellet이 든 박스가 없어요':'박스 없음'}</div>`}</div>
+      <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${cnt(pool)}</em></div>
+        ${near.map(chip).join('')||(old.length?'':'<div class="pel-none">없음</div>')}${old.length?`<button class="link-btn pel-old" onclick="_pelOld=!_pelOld;renderPel()">한 달 지난 것 ${cnt(old)}개 ${_pelOld?'접기':'보기'}</button>${_pelOld?old.map(chip).join(''):''}`:''}</div>
+      <div class="pel-boxes">${boxes.length?gkeys.map(pj=>{
+        return `<div class="pel-grp">${_pelProj?'':`<div class="pel-gh">${esc(pj||'프로젝트 없음')}</div>`}<div class="pel-cards">${groups[pj].map(card).join('')}</div></div>`; }).join(''):`<div class="pel-none">${qk?'맞는 Pellet이 든 박스가 없어요':'박스 없음'}</div>`}</div>
     </div>`}</section>`;
 }
 function cntResetPurps(){ if(!confirm('용도를 기본(Stock · Pellet · Seeding)으로 되돌릴까요? 직접 넣은 용도는 빠져요.')) return; cntPurps=JSON.parse(JSON.stringify(CNT_DEF)); cntSavePurps(); renderCnt(); }
