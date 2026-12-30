@@ -10809,6 +10809,12 @@ window.cclLn2={
     document.getElementById('elMemo').value=`LN2 해동 · ${v.where||''}\nvial: ${ls.join(' / ')}`;
     toast(type?'해동한 vial로 새 라인 칸을 채웠어요. 이름 · 종류를 확인하고 [라인 추가]를 눌러 주세요.':'해동한 vial로 새 라인 칸을 채웠어요. 종류를 못 찾아서 비워 뒀어요. 확인하고 [라인 추가]를 눌러 주세요.',{warn:!type});
   },
+  // 연 엑셀에 이미 들어 있는 것 체크 (12-30 유진). list=[{id,ln2,db}]
+  markFound(list){
+    const old=[]; list.forEach(x=>{ const c=stockChecks.find(s=>s.id===x.id); if(!c) return; old.push([c.id,!!c.ln2Done,!!c.dbDone]); if(x.ln2) c.ln2Done=true; if(x.db) c.dbDone=true; });
+    if(!old.length) return; saveData(); try{ updateUI(); }catch(e){}
+    toast(`Stock 후처리 ${old.length}건 체크했어요`,{undo:()=>{ old.forEach(([id,a,b])=>{ const c=stockChecks.find(s=>s.id===id); if(c){ c.ln2Done=a; c.dbDone=b; } }); saveData(); updateUI(); }});
+  },
   // 엑셀에 넣고 내려받았으면 Stock 후처리의 LN2 이동 · DB 업데이트를 체크
   markDone(lineId,date,checkId){
     const c=stockChecks.find(x=>x.id===checkId)||stockChecks.find(x=>x.lineId===lineId && x.date===date);
@@ -16438,6 +16444,9 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   .vial.picked{ outline:2px solid #6366f1; outline-offset:1px; transform:translateY(-3px); }
   .vial{ touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
   .vial.used{ opacity:.25; cursor:default; transform:none; }
+.fd-bg{position:fixed;inset:0;z-index:90;background:rgba(30,25,20,.34);display:flex;align-items:center;justify-content:center;padding:14px;}
+.fd-box{background:#fff;border-radius:14px;padding:18px;width:440px;max-width:100%;max-height:86vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 50px rgba(0,0,0,.2);} .fd-box h3{margin:0;font-size:16px;}
+.fd-list{overflow:auto;display:grid;gap:2px;} .fd-list label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;} .fd-list label:hover{background:rgba(0,0,0,.035);} .fd-list input{width:17px;height:17px;margin:2px 0 0;flex:none;} .fd-list span{display:grid;gap:1px;min-width:0;} .fd-list b{font-size:14px;} .fd-list small{font-size:12px;color:#777;} .fd-list em{font-style:normal;font-weight:700;color:#B45309;} .fd-ft{display:flex;gap:8px;justify-content:flex-end;}
   .vial-ghost{ position:fixed; z-index:99; pointer-events:none; transform:translate(-50%,-70%) rotate(-6deg); line-height:0; filter:drop-shadow(0 3px 5px rgba(0,0,0,.25)); }
   .vial-ghost b{ position:absolute; top:-8px; right:-12px; min-width:18px; line-height:18px; padding:0 3px; border-radius:9px; background:#6366f1; color:#fff; font-size:11px; text-align:center; }
   .src-kind{ font-size:11.5px; font-weight:700; color:var(--sub); margin:12px 0 5px; } .src-tip{ font-size:11px; color:var(--sub); }
@@ -17077,7 +17086,7 @@ uploadZone.addEventListener('drop', e=>{
   if(e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
 });
 fileInput.addEventListener('change', e=>{
-  if(e.target.files.length) handleFile(e.target.files[0]);
+  const f=e.target.files[0]; if(f) handleFile(f); e.target.value='';   // 비워야 같은 이름 파일을 다시 골라도 읽음
 });
 
 /* 마지막으로 올린 엑셀을 이 브라우저(IndexedDB)에 기억해서, 다음에 열 때 바로 불러온다 */
@@ -17126,6 +17135,7 @@ function processBuffer(data, fileName, restored){
     renderDiagnostics();
     renderSummary();
     if(typeof renderStockPanel==='function') renderStockPanel();
+    if(restored!=='dl') stFoundOpen();
   }
 }
 // 새로고침하면 파일을 다시 올려야 함 (환자 정보가 든 엑셀을 브라우저에 남기지 않음). 예전에 남겨 둔 파일도 지움
@@ -18752,6 +18762,43 @@ function stVerify(out){
     stGroups().forEach(g=>{ const f=stForm(g); if(!seen[nz(f.star)+'@'+nz(f.loc)]) bad.push('Cell information: '+String(f.star).split('\n').join(' ')); }); }
   return bad;
 }
+/* ---- 연 엑셀에 이미 들어 있는 Stock 후처리 찾기 (12-30 유진: 체크를 내가 안 해도 되게) ----
+   이름 낱말 · 세부명 · P · 날짜 · 개수가 다 맞고 남의 바이알이 아닌 것만 체크해 두고 물어봄. 하나라도 다르면 이유만 보이고 체크는 비움 */
+// 이름을 낱말 묶음으로: 「HCC39 T-A CAF」 = 「HCC39 / Tumor-CAF A」, 「HCC46 ADJ(N) / PHH org」 = 「HCC46 / Adj(N) PHH-org」
+function fdName(t){
+  const w=new Set(String(t||'').toLowerCase().replace(/adj\s*[-_]?\s*\(?\s*n\s*\)?(?![a-z])/g,' adjn ').replace(/portal[\s-]*fibroblasts?/g,' pf ').replace(/organoids?|orgs?(?![a-z])/g,' org ')
+    .replace(/\bt-([a-z0-9]{1,2})(?![a-z0-9])/g,' tumor $1 ').replace(/\bh(chol|cdh)/g,'$1').replace(/\b(hcc|lv|crc|smc)[\s-]+(\d)/g,'$1$2').split(/[^a-z0-9가-힣]+/).filter(Boolean));
+  ['human','cell','cells','line'].forEach(x=>w.delete(x)); if(w.has('caf')) w.delete('tumor'); if(w.has('phh')||w.has('pf')) w.delete('adjn');
+  return [...w].sort().join(' ');
+}
+// 바이알 글자에서 passage · 날짜 앞까지가 이름
+function fdHead(raw){ const out=[]; for(const l of String(raw||'').split('\n')){ const m=l.search(/(^|[\s_])p\.?\s?\d{1,3}(?!\d)|(20)?\d{2}\s*[.\-\/]\s*\d{1,2}\s*[.\-\/]\s*\d{1,2}/i); if(m>=0){ out.push(l.slice(0,m)); break; } out.push(l); } return fdName(out.join(' ')); }
+function fdP(v){ const m=String(v==null?'':v).match(/\d+/); return m?+m[0]:null; }
+function stFound(){
+  const ini=stInitials(), left=stSources().filter(s=>!s.custom&&s.checkId&&!(s.ln2Done&&s.dbDone)); if(!left.length) return [];
+  const mine=e=>!ini||!e.owners||!e.owners.size||e.owners.has(ini), used=new Set(), usedC=new Set(), by=(a,b)=>String(a.date).localeCompare(String(b.date));
+  const cells=STATE.entries.filter(mine).map(e=>({e,n:fdHead(e.raw),d:e.date,p:e.pNum}));
+  const cis=(STATE.cellInfo||[]).filter(r=>{ const w=String(r['stock한 사람']||'').split(/[^A-Za-z]+/).filter(t=>/^[A-Z]{2}$/.test(t)); return !ini||!w.length||w.includes(ini); })
+    .map(r=>{ const t=String(r['STAR_ID (Cell name)']||''); return {r,n:fdHead(t),d:parseVialDate(t)||parseVialDate(String(r.Date||'')),p:fdP(extractPassage(t)||r.Passage)}; });
+  return left.sort(by).map(s=>{
+    const n=fdName([s.patientId||s.name,s.patientId?s.type:''].join(' ')), p=fdP(s.passage), hit=cells.filter(c=>c.n===n&&c.d===s.date&&!used.has(c.e)), same=hit.filter(c=>p==null||c.p==null||c.p===p);
+    const got=(same.length?same:hit), take=got.slice(0,s.vials); if(same.length) take.forEach(c=>used.add(c.e));
+    const ci=cis.find(c=>c.n===n&&c.d===s.date&&(p==null||c.p==null||c.p===p)&&!usedC.has(c.r)); if(ci) usedC.add(ci.r);
+    const why=!take.length?'':!same.length?`엑셀은 p${hit[0].p}`:take.length<s.vials?`${take.length}개만 있음`:'';
+    const ln2=!!take.length&&!why, db=!!ci&&(ln2||s.ln2Done);
+    if(!take.length&&!db) return null; if((s.ln2Done||!ln2)&&(s.dbDone||!db)&&!(why&&!s.ln2Done)) return null;
+    const at=take.length?`${boxLabel(take[0].e.box_code)} ${take.map(c=>c.e.well).join(', ')}`:'';
+    return {id:s.checkId,name:s.name.replace(/_/g,' '),sub:[stYmd(s.date).slice(3),p!=null?'p'+p:'',s.vials+' vial'].filter(Boolean).join(' · '),at,why,ln2,db,noCi:ln2&&!ci&&!s.dbDone};
+  }).filter(Boolean);
+}
+function stFoundOpen(){
+  document.querySelectorAll('.fd-bg').forEach(x=>x.remove()); let f=[]; try{ f=stFound(); }catch(err){ console.error(err); } if(!f.length) return;
+  const d=document.createElement('div'); d.className='fd-bg';
+  d.innerHTML=`<div class="fd-box"><h3>이미 넣은 Stock</h3><div class="fd-list">${f.map((x,i)=>`<label><input type="checkbox" data-i="${i}" ${x.why?'disabled':'checked'}><span><b>${escHtml(x.name)}</b><small>${escHtml(x.sub)}</small><small>${escHtml(x.at)}${x.why?` <em>${escHtml(x.why)}</em>`:x.noCi?' <em>Cell information 줄 없음</em>':''}</small></span></label>`).join('')}</div>
+    <div class="fd-ft"><button class="btn" type="button" data-x>닫기</button>${f.some(x=>!x.why)?'<button class="btn primary" type="button" data-ok>후처리 체크</button>':''}</div></div>`;
+  document.body.appendChild(d); d.querySelector('[data-x]').onclick=()=>d.remove();
+  const ok=d.querySelector('[data-ok]'); if(ok) ok.onclick=()=>{ const l=[...d.querySelectorAll('input:checked')].map(i=>f[+i.dataset.i]).map(x=>({id:x.id,ln2:x.ln2,db:x.db})); d.remove(); if(l.length) try{ parent.cclLn2.markFound(l); }catch(err){} renderStockPanel(); };
+}
 async function stDownload(){
   if(!stInitials()){ const v=(prompt('내 이니셜 (파일 이름 끝에 붙어요, 예: YJ)','')||'').trim(); if(!v) return; try{ parent.cclLn2.setInitials(v); }catch(err){} }
   if(typeof JSZip==='undefined'){ alert('엑셀 저장 도구(JSZip)를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
@@ -18764,7 +18811,7 @@ async function stDownload(){
     const used=[...new Map(ST.placed.filter(p=>!p.src.custom).map(p=>[p.src.logId,p.src])).values()];
     used.forEach(s=>{ try{ parent.cclLn2.markDone(s.lineId, s.date, s.checkId); }catch(err){} });
     ST.placed=[]; ST.forms={}; ST.custom=[]; ST.picks=[]; ST.ciOpen={}; ST.ed={}; ST.sel2=new Set(); ST.hist=[]; ST.fut=[]; ST.ciEd={}; ST.ciLink={}; ST.nm={}; ST.ciShow=[];
-    processBuffer(out, name);
+    processBuffer(out, name, 'dl');
     document.querySelector('.tab[data-tab="stock"]').click();
     alert(`${name} 내려받았어요.\n앱의 Stock 후처리에서 LN2 이동 · DB 업데이트도 체크했어요.`);
   }catch(err){ console.error(err); alert('엑셀 만들기 실패: '+err.message); }
