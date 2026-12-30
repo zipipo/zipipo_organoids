@@ -2301,19 +2301,17 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 .br-sum{font-size:.76rem;color:var(--sub);margin-top:4px;}
 .br-sum b.warn{color:#DC2626;}
 @media(max-width:560px){.br-row,.br-head{grid-template-columns:1fr 60px 28px;}.br-row .br-memo,.br-head .br-memo{grid-column:1/3;}}
-/* Tree: 자라는 나무 (12-30 유진) */
-.tv-row{display:flex;gap:14px;align-items:stretch;} .tv-wrap{flex:1 1 0;min-width:0;max-height:54vh;overflow:auto;border-radius:12px;background:var(--sur2);} .tv-side{flex:0 0 268px;max-height:54vh;overflow:auto;}
-.tv{position:relative;margin:0 auto;--wd:#B58D6B;--gr:#BFDCA8;--st:#E0565B;--pe:#C98A3C;--cap:#8A5A2B;} .tv svg{display:block;}
-.tv-wd{fill:var(--wd);} .tv-tw{fill:none;stroke:var(--wd);stroke-width:2;stroke-linecap:round;} .tv-tw.th{stroke-width:1.2;} .tv-gr{fill:var(--gr);} .tv-gr2{fill:var(--gr);opacity:.45;} .tv-gs{fill:none;stroke:#8DB872;stroke-width:1.6;stroke-linecap:round;}
-.tv-lf{fill:var(--td);} .tv-cr .a{fill:var(--tl);opacity:.8;} .tv-cr .b{fill:var(--tf);} .tv-cr .c{fill:var(--ts);opacity:.85;} .tv-st{fill:var(--st);} .tv-hl{fill:#fff;opacity:.75;} .tv-pe{fill:var(--pe);} .tv-cap{fill:var(--cap);}
-.tv-nd{cursor:pointer;} .tv-nd .bb{fill:var(--sur);stroke:var(--td);stroke-width:2.5;} .tv-nd text{font-size:11.5px;font-weight:700;text-anchor:middle;fill:var(--tx);} .tv-nd.sel .bb{stroke-width:4;} .tv-nd.done .bb{stroke:var(--mut);} .tv-nd.done text{fill:var(--sub);}
-.tv-lb{position:absolute;transform:translateY(-50%);width:142px;font-size:.72rem;line-height:1.4;color:var(--tx);cursor:pointer;} .tv-lb b,.tv-lb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .tv-lb .m{color:var(--sub);} .tv-lb.done{color:var(--sub);}
-.tv-lb i,.tv-sec i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:#E0565B;} .tv-lb i.p,.tv-sec i.p{background:#C98A3C;border-radius:3px 3px 50% 50%;}
+/* Tree: 얇은 선 + 점 (12-30 유진: 깔끔하게) */
+.tv-wrap{max-height:46vh;overflow:auto;padding:6px 0 4px;} .tv-side{display:flex;gap:10px 28px;padding-top:12px;border-top:1px solid var(--bd2);} .tv-side .tv-sec{flex:1 1 0;min-width:0;max-width:290px;}
+.tv{position:relative;} .tv svg{display:block;} .tv-ln{fill:none;stroke:var(--tl);stroke-width:2;} .tv-ln.sel{stroke-width:3;} .tv-ln.done{stroke:var(--bd);}
+.tv-pt{fill:var(--tl);stroke:var(--sur);stroke-width:2;cursor:pointer;} .tv-pt.last{fill:var(--sur);stroke:var(--tl);stroke-width:3;} .tv-pt.done{fill:var(--mut);} .tv-pt.last.done{fill:var(--sur);stroke:var(--mut);stroke-width:2;}
+.tv-lb{position:absolute;width:104px;margin-left:-52px;text-align:center;font-size:.7rem;line-height:1.4;color:var(--sub);cursor:pointer;} .tv-lb b{display:block;height:36px;font-size:.78rem;font-weight:600;line-height:1.2;} .tv-lb span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .tv-lb.sel b{color:var(--tx);font-weight:700;}
+.tv-nm{position:absolute;transform:translateY(-50%);max-width:126px;font-size:.76rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;} .tv-nm.sel{color:var(--tx);font-weight:700;} .tv-nm.done{color:var(--mut);}
+.tv-lb i,.tv-sec i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;background:#E0565B;} .tv-lb i.p,.tv-sec i.p{background:#C98A3C;} .tv-lb i+i,.tv-lb i.s+i.p{margin-left:6px;}
 .tv-sec{padding:2px 2px 12px;} .tv-sec h4{margin:0 0 6px;font-size:.78rem;font-weight:700;} .tv-sec ul{list-style:none;margin:0;padding:0;} .tv-sec li{display:flex;align-items:baseline;gap:3px;font-size:.76rem;padding:4px 0;border-top:1px solid var(--bd2);color:var(--sub);} .tv-sec li b{color:var(--tx);font-weight:600;} .tv-sec li small{display:block;font-size:.7rem;}
 .tv-ch{display:block;width:100%;max-width:300px;} .tv-ch .ax{stroke:var(--bd);} .tv-ch .ln{fill:none;stroke:#5E9A57;stroke-width:2;stroke-linejoin:round;} .tv-ch .pt{fill:#5E9A57;stroke:var(--sur);stroke-width:2;} .tv-ch text{font-size:10px;fill:var(--sub);} .tv-ch .v{font-size:11px;font-weight:700;fill:var(--tx);}
-@keyframes tvIn{from{opacity:0;}to{opacity:1;}} .tv-nd.gr,.tv-lb.gr{animation:tvIn .35s ease both;} @media (prefers-reduced-motion:reduce){.tv-nd.gr,.tv-lb.gr{animation:none;}}
-body[data-theme="dark"] .tv{--wd:#8F6E54;--gr:#46593B;} body[data-theme="dark"] .tv-cr .a{fill:var(--kc);} body[data-theme="dark"] .tv-cr .b{fill:var(--kl);opacity:.45;} body[data-theme="dark"] .tv-cr .c{fill:var(--kt);opacity:.25;} body[data-theme="dark"] .tv-lf{fill:var(--kt);}
-@media (max-width:760px){.tv-row{flex-direction:column;} .tv-side{flex:none;max-height:none;} .tv-wrap{flex:none;}}
+body[data-theme="dark"] .tv-ln:not(.done),body[data-theme="dark"] .tv-pt.last:not(.done){stroke:var(--kt);} body[data-theme="dark"] .tv-pt:not(.last):not(.done){fill:var(--kt);}
+@media (max-width:760px){.tv-side{flex-direction:column;} .tv-side .tv-sec{max-width:none;}}
 .lt-wrap{overflow-x:auto;padding:6px 2px 10px;}
 .lt-ch{display:flex;flex-direction:column;position:relative;padding-left:15px;}
 .lt-ch::before{content:"";position:absolute;left:0;top:50%;width:15px;border-top:1.5px solid var(--bd);}
@@ -6385,48 +6383,26 @@ function lineageNode(l, isRoot){
   };
   return seg(0);
 }
-// 12-30 유진: 「이쁜 트리 느낌」. 아래에서 위로 자라는 나무 — 마디 = passage, 가지 = 나눈 라인, 빨간 열매 = Stock vial, 도토리 = Pellet, 잎 색 = 종류 색. 완료한 라인은 잎이 짐
+// Tree (12-30 유진: 나무 그림은 별로, 깔끔하게): 왼쪽 → 오른쪽 얇은 선 + 점. 점 = passage, 아래로 갈라진 줄 = 나눈 라인, 완료한 라인은 회색
 // (연구노트 인쇄는 예전 칸 모양 lineageNode 그대로)
 const tvN=(ls,k)=>ls.reduce((a,g)=>a+(k==='p'?(pelIsLog(g)?pelN(g):0):(parseInt(g.stocks)||0)),0);
-function tvBuild(l,seen){
-  seen=seen||new Set(); seen.add(l.id); const segs=lineSegs(l), nodes=segs.map((g,i)=>({l,i,g,last:i===segs.length-1,cont:null,oth:[]}));
-  nodes.forEach((n,i)=>{ n.cont=nodes[i+1]||null; });
-  lineKids(l.id).filter(k=>!seen.has(k.id)).forEach((k,q)=>{ let i=segs.length-1; while(i>0&&String(segs[i].from)>=String(k.branchDate||'')) i--; const c=tvBuild(k,seen); c.side=q%2; nodes[i].oth.push(c); });   // 가지는 오른쪽 · 왼쪽 번갈아
-  return nodes[0];
-}
-function treeSVG(root,grow){
-  const W=214, all=[]; let slot=0, deep=0;
-  const place=(n,d)=>{ n.d=d; deep=Math.max(deep,d); all.push(n); const L=n.oth.filter(c=>c.side), R=n.oth.filter(c=>!c.side), ch=[...L,...(n.cont?[n.cont]:[]),...R]; n.ch=ch;
-    if(!ch.length){ n.sx=slot++; n.h=0; return; }
-    ch.forEach(c=>place(c,d+1)); n.sx=n.cont?n.cont.sx:(ch[0].sx+ch[ch.length-1].sx)/2; n.h=1+Math.max(...ch.map(c=>c.h)); };
-  place(tvBuild(root),0);
-  const H=deep>9?88:102, w=slot*W+16, h=deep*H+186, f=x=>+x.toFixed(1), th=n=>Math.min(21,7+n.h*2.2); all.forEach(n=>{ n.x=n.sx*W+76; n.y=h-76-n.d*H; });
-  const md=d=>d?String(d).slice(5).replace('-','.'):'', leaf=(x,y,a,k)=>`<path class="tv-lf" transform="translate(${f(x)} ${f(y)}) rotate(${a}) scale(${k})" d="M0 0C5 -7 13 -7 18 0C13 7 5 7 0 0Z"/>`;
-  let wood='', lv='', crown='', nd='', lb=''; const an=d=>grow?` style="animation-delay:${Math.min(d*70,900)}ms"`:'';
-  all.forEach(n=>{ const cv=toneVars(getC(n.l.type,false)), done=n.l.isCompleted;
-    n.ch.forEach(c=>{ const a=th(n)/2, b=th(c)/2, m=H*.55, dead=c.l.isCompleted, cc=toneVars(getC(c.l.type,false));
-      wood+=`<path class="tv-wd" d="M${f(n.x-a)} ${n.y}C${f(n.x-a)} ${f(n.y-m)} ${f(c.x-b)} ${f(c.y+m)} ${f(c.x-b)} ${c.y}L${f(c.x+b)} ${c.y}C${f(c.x+b)} ${f(c.y+m)} ${f(n.x+a)} ${f(n.y-m)} ${f(n.x+a)} ${n.y}Z"/>`;
-      if(!dead) lv+=`<g style="${cc}">`+[[.42,1],[.62,-1]].map(([t,sd])=>{ const u=1-t, x=n.x+(c.x-n.x)*(3*t*t*u+t*t*t), y=n.y-H*(3*t*u*u*.55+3*t*t*u*.45+t*t*t); return leaf(x+sd*(a*u+b*t-1),y,sd>0?-32:212,.72); }).join('')+'</g>'; });
-    if(n.last&&!done){ const C=(k,dx,dy,r)=>`<circle class="${k}" cx="${f(n.x+dx)}" cy="${n.y+dy}" r="${r}"/>`;
-      crown+=`<g class="tv-cr" style="${cv}">${C('a',-30,-16,23)+C('a',27,-30,24)+C('a',-14,-52,22)+C('a',12,-56,20)+C('b',-20,-32,24)+C('b',14,-38,25)+C('b',-6,-14,22)+C('c',-24,-40,11)+C('c',8,-50,12)+C('c',18,-30,8)}${leaf(n.x-46,n.y-30,205,.75)}${leaf(n.x+44,n.y-40,-25,.75)}${leaf(n.x+18,n.y-73,-60,.7)}${leaf(n.x-22,n.y-70,235,.7)}${leaf(n.x-4,n.y-46,-35,.6)}${leaf(n.x-34,n.y-12,160,.6)}</g>`; }
-    if(n.last&&done) crown+=`<path class="tv-tw" d="M${f(n.x)} ${n.y-14}V${n.y-38}M${f(n.x)} ${n.y-24}l-11 -11M${f(n.x)} ${n.y-28}l10 -10"/>`;
-    const st=tvN(n.g.ls,'s'), pe=tvN(n.g.ls,'p'), ce=n.g.ls.map(cntOfLog).filter(x=>x>0).pop();
-    // 열매 · 도토리: 마디 왼쪽 잔가지에 매달림 (5개까지만 그리고 수는 글자로)
-    let fr=''; const hang=(k,y,cls)=>{ if(!k) return; const m=Math.min(k,5), x0=n.x-22; fr+=`<path class="tv-tw" d="M${f(n.x-15)} ${y-3}Q${f(x0-8)} ${y-9} ${f(x0-4-m*7)} ${y-6}"/>`; for(let q=0;q<m;q++){ const x=x0-5-q*8, yy=y+3+(q%2)*4; fr+=cls==='s'?`<path class="tv-tw th" d="M${f(x)} ${y-7}V${yy-3}"/><circle class="tv-st" cx="${f(x)}" cy="${yy}" r="4"/><circle class="tv-hl" cx="${f(x-1.3)}" cy="${yy-1.4}" r="1.1"/>`
-        :`<path class="tv-tw th" d="M${f(x)} ${y-7}V${yy-3}"/><path class="tv-pe" d="M${f(x-3.4)} ${yy-1}h6.8c0 4 -1.8 6 -3.4 7c-1.6 -1 -3.4 -3 -3.4 -7z"/><path class="tv-cap" d="M${f(x-4.2)} ${yy-.6}c0 -4.6 8.4 -4.6 8.4 0z"/>`; } };
-    hang(st,n.y-(pe?9:2),'s'); hang(pe,n.y+(st?14:0),'p');
-    const sel=n.l.id===_lgSel;
-    nd+=`<g class="tv-nd${sel?' sel':''}${done?' done':''}${grow?' gr':''}"${an(n.d)} onclick="_lgSel='${jsEsc(n.l.id)}';renderLineage();"><g style="${cv}">${fr}<circle class="bb" cx="${f(n.x)}" cy="${n.y}" r="16"/><text x="${f(n.x)}" y="${n.y+4}">P${n.g.P}</text></g></g>`;
-    const v=n.g.via, how=n.i?`${v.action.replace(/\s*\(.*\)$/,'')}${detRatio(v.details)?' '+detRatio(v.details):''}`:n.l.parentId?(lineById(n.l.parentId)?'나눔':'원래 라인 삭제됨'):'seeding';
-    const vp=[...new Set(n.g.ls.filter(g=>parseInt(g.stocks)>0).map(stockVialP))].filter(p=>p!==n.g.P);
-    lb+=`<div class="tv-lb${sel?' sel':''}${done?' done':''}${grow?' gr':''}" style="left:${f(n.x+(n.last&&!done?28:24))}px;top:${n.y+(n.side?-7:3)}px;${grow?`animation-delay:${Math.min(n.d*70+60,960)}ms;`:''}" onclick="_lgSel='${jsEsc(n.l.id)}';renderLineage();">
-      ${n.i===0&&n!==all[0]?`<b>${esc(n.l.detail||lineTag(n.l))}</b>`:''}<span>${md(n.i?v.date:(n.l.branchDate||n.g.from))} ${esc(how)}${n.last&&done?' · 완료':''}</span>
-      ${n.g.wells||ce?`<span class="m">${[n.g.wells?esc(n.g.wells)+' well':'',ce?cntSci(ce)+' cells':''].filter(Boolean).join(' · ')}</span>`:''}
-      ${st||pe?`<span class="m">${st?`<i class="s"></i>${st} vial${vp.length===1?' P'+vp[0]:''} `:''}${pe?`<i class="p"></i>${pe} pellet`:''}</span>`:''}</div>`; });
-  const r=all[0], gx=f(r.x), gy=h-42, a=th(r)/2;
-  wood+=`<path class="tv-wd" d="M${f(r.x-a)} ${r.y}C${f(r.x-a)} ${r.y+20} ${f(r.x-a-3)} ${gy-6} ${f(r.x-a-13)} ${gy+3}H${f(r.x+a+13)}C${f(r.x+a+3)} ${gy-6} ${f(r.x+a)} ${r.y+20} ${f(r.x+a)} ${r.y}Z"/>`;
-  const gr=`<ellipse class="tv-gr2" cx="${gx}" cy="${gy+10}" rx="${Math.min(110,r.x-6)}" ry="13"/><ellipse class="tv-gr" cx="${gx}" cy="${gy+7}" rx="58" ry="9"/>${[-44,-36,33,42,50].map(x=>`<path class="tv-gs" d="M${f(r.x+x)} ${gy+6}q-1 -7 -4 -9M${f(r.x+x)} ${gy+6}q1 -8 4 -10"/>`).join('')}`;
-  return {w,h,html:`<div class="tv" style="width:${w}px;height:${h}px;"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${gr}<g>${wood}</g>${crown}${lv}${nd}</svg>${lb}</div>`,all};
+function treeSVG(root){
+  const W=108, H=98, X0=44, Y0=30, R=9, rows=[], seen=new Set();
+  // 나중에 나뉜 라인일수록 가까운 줄에 → 선끼리 안 겹침
+  const add=(l,d,from)=>{ seen.add(l.id); const g=lineSegs(l), row={l,d,g,from,y:Y0+rows.length*H}; rows.push(row);
+    lineKids(l.id).map(k=>{ let i=g.length-1; while(i>0&&String(g[i].from)>=String(k.branchDate||'')) i--; return {k,i}; }).sort((a,b)=>b.i-a.i).forEach(({k,i})=>{ if(!seen.has(k.id)) add(k,d+i+1,{x:X0+(d+i)*W,y:row.y}); }); };
+  add(root,0,null);
+  const many=rows.length>1, w=X0+Math.max(...rows.map(r=>r.d+r.g.length-1))*W+(many?150:64), h=Y0+(rows.length-1)*H+64, md=d=>d?String(d).slice(5).replace('-','.'):'';
+  let br='', ln='', pt='', lb='', tip=null;
+  rows.forEach(r=>{ const l=r.l, sel=l.id===_lgSel, done=l.isCompleted, x=i=>X0+(r.d+i)*W, k=r.g.length-1, cls=(sel?' sel':'')+(done?' done':''), cv=toneVars(getC(l.type,false)), go=`onclick="_lgSel='${jsEsc(l.id)}';renderLineage();"`;
+    if(r.from){ const mx=r.from.x+W/2; br+=`<path class="tv-ln${cls}" style="${cv}" d="M${r.from.x} ${r.from.y}H${mx-R}Q${mx} ${r.from.y} ${mx} ${r.from.y+R}V${r.y-R}Q${mx} ${r.y} ${mx+R} ${r.y}H${x(0)}"/>`; }
+    if(k) ln+=`<path class="tv-ln${cls}" style="${cv}" d="M${x(0)} ${r.y}H${x(k)}"/>`;
+    r.g.forEach((g,i)=>{ const v=g.via, act=v?v.action.replace(/\s*\(.*\)$/,''):'', how=i?[act==='Split'?'':act,detRatio(v.details)].filter(Boolean).join(' ')||act:l.parentId?(lineById(l.parentId)?'나눔':'원래 라인 삭제됨'):'seeding', st=tvN(g.ls,'s'), pe=tvN(g.ls,'p'), last=i===k;
+      pt+=`<circle class="tv-pt${cls}${last?' last':''}" style="${cv}" cx="${x(i)}" cy="${r.y}" r="${last?6.5:4.5}" ${go}/>`;
+      lb+=`<div class="tv-lb${cls}" style="left:${x(i)}px;top:${r.y-26}px;" ${go}><b>P${g.P}</b><span>${md(i?v.date:(l.branchDate||g.from))} ${esc(how)}</span>${g.wells?`<span>${esc(g.wells)} well</span>`:''}${st||pe?`<span>${st?`<i class="s"></i>${st} vial `:''}${pe?`<i class="p"></i>${pe}${st?'':' pellet'}`:''}</span>`:''}</div>`; });
+    if(many) lb+=`<div class="tv-nm${cls}" style="left:${x(k)+16}px;top:${r.y}px;" ${go}>${esc(l.detail||(r.from?lineTag(l):'원래 라인'))}</div>`;
+    if(sel) tip={x:x(k),y:r.y}; });
+  return {tip,html:`<div class="tv" style="width:${w}px;height:${h}px;"><svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${br}${ln}${pt}</svg>${lb}</div>`};
 }
 // 센 세포 수: 이 라인 기록에 적힌 것만 (두 번 이상 셌을 때)
 function tvCells(l){ return logs.filter(g=>g.lineId===l.id).map(g=>({d:g.date,q:g.seq||0,p:g.passage,n:cntOfLog(g)})).filter(x=>x.n>0).sort((a,b)=>a.d.localeCompare(b.d)||a.q-b.q); }
@@ -6444,10 +6420,10 @@ function tvStore(l){
 }
 function renderLineage(grow){
   const sel=lineById(_lgSel); if(!sel) return closeLineage();
-  const root=lineRoot(sel), wrap=document.getElementById('lgTree'), T=treeSVG(root,grow===true), side=tvChart(sel)+tvStore(sel);
+  const root=lineRoot(sel), wrap=document.getElementById('lgTree'), T=treeSVG(root), side=tvChart(sel)+tvStore(sel);
   document.getElementById('lgTitle').textContent=root.patientId+'_'+root.type+(root.detail&&!lineHasKin(root)?'_'+root.detail:'');
   const keep=[wrap.scrollLeft,wrap.scrollTop]; wrap.innerHTML=T.html; const sd=document.getElementById('lgSide'); sd.innerHTML=side; sd.style.display=side?'':'none';
-  if(grow===true){ const tip=T.all.filter(n=>n.l.id===_lgSel).pop(); setTimeout(()=>{ wrap.scrollLeft=tip.x+40-wrap.clientWidth/2; wrap.scrollTop=tip.y-120; }); } else { wrap.scrollLeft=keep[0]; wrap.scrollTop=keep[1]; }
+  if(grow===true){ setTimeout(()=>{ if(T.tip){ wrap.scrollLeft=T.tip.x+110-wrap.clientWidth; wrap.scrollTop=T.tip.y-wrap.clientHeight/2; } }); } else { wrap.scrollLeft=keep[0]; wrap.scrollTop=keep[1]; }
   const p=sel.parentId&&lineById(sel.parentId);
   document.getElementById('lgDetail').innerHTML=`<div class="lt-detail-hd"><span>${esc(lineTag(sel))}
       <em style="font-weight:400;color:var(--sub);font-size:.76rem;">${p?` · ${esc(lineTag(p))}에서 ${esc(sel.branchDate||'')}에 나눔`:''} · ${esc(lineDateRange(sel))}</em></span>
@@ -16428,7 +16404,7 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
   <div class="mbox" style="width:960px;">
     <h2 id="lgTitle">Tree</h2>
     <div class="mscroll">
-      <div class="tv-row"><div class="tv-wrap" id="lgTree"></div><div class="tv-side" id="lgSide"></div></div>
+      <div class="tv-wrap" id="lgTree"></div><div class="tv-side" id="lgSide"></div>
       <div class="lt-detail" id="lgDetail"></div>
     </div>
     <div class="mfoot" style="display:flex;gap:7px;">
