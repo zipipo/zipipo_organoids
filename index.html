@@ -1414,6 +1414,8 @@ body[data-tab="fig"] .pane[data-pane="fig"]{display:block;animation:paneIn .28s 
 .incu-p{width:58px;border-radius:2px 2px 1px 1px;border:1px solid;position:relative;cursor:default;transition:transform .15s;}
 .incu-p::before{content:'';position:absolute;left:-2px;right:-2px;top:-1px;height:2px;border-radius:2px;background:inherit;filter:brightness(.97);border:inherit;border-width:0 0 1px;}
 .incu-p:hover{transform:translateX(3px);}
+.incu-mix{position:absolute;inset:2px 2px 1px;display:flex;gap:1px;} .incu-mix b{min-width:0;border-radius:1px;opacity:.75;}   /* 한 장에 여러 라인: 라인마다 한 칸 */
+.pl-mate{display:block;font-size:.66rem;font-weight:500;color:var(--mut);line-height:1.15;} .tl-plate .pl-mate{display:inline;margin-left:5px;}
 .incu-p.k-dish{width:52px;border-radius:2px;}
 .incu-p.k-flask{width:40px;border-radius:3px 6px 6px 3px;}
 .incu-p.k-flask::after{content:'';position:absolute;right:-7px;top:2px;width:6px;height:5px;border-radius:2px;background:var(--bd);}
@@ -3756,6 +3758,24 @@ function plateKind(str){
   if(!t) return {key:'na',label:'Plate 미기록',cap:1,k:'well',ord:900,h:11};
   return {key:'o_'+t,label:String(str).trim(),cap:1,k:'well',ord:800,h:11};
 }
+// 같은 plate 한 장에 여러 라인 (12-31 유진: 6-well 1장에 CAF 4라인). line.plG={k:묶음, d:묶은 날}. 묶은 날 뒤에 Split · Reseeding 하거나 plate 종류가 달라지면 저절로 풀림
+function plateGrp(l){ const g=l&&l.plG; if(!g||l.isCompleted) return '';
+  if(logs.some(x=>x.lineId===l.id&&x.date>g.d&&!isSeed(x.action)&&lmapSeedLike(x.action)&&!/^branch/i.test(x.action||''))) return '';
+  return g.k+'|'+plateKind(latestPlate(l)).key; }
+function plateMates(l){ const k=plateGrp(l); return k?lines.filter(x=>plateGrp(x)===k):[]; }
+function plateMateTag(l){ const m=plateMates(l); return m.length>1?`<small class="pl-mate" title="${esc('같은 plate 1장: '+m.map(x=>lineTag(x)+(parseInt(latestWell(x))?' '+parseInt(latestWell(x))+' well':'')).join(', '))}">${m.length}라인 같은 plate</small>`:''; }
+function setPlateBulk(){
+  const L=bulkLines.map(lineById).filter(l=>l&&!l.isCompleted); if(!L.length) return;
+  const k=plateGrp(L[0]), same=k&&L.every(l=>plateGrp(l)===k), snap=takeSnap();
+  if(same){ L.forEach(l=>delete l.plG); updateUI(); return toast(`${L.length}개 라인을 따로 plate로 풀었어요`,{undo:snap}); }
+  if(L.length<2) return toast('같은 plate에 있는 라인을 2개 이상 골라요',{warn:true});
+  const pk=plateKind(latestPlate(L[0]));
+  if(pk.k!=='well'||pk.cap<2||L.some(l=>plateKind(latestPlate(l)).key!==pk.key)) return toast('Plate 종류가 같은 well plate 라인끼리만 묶을 수 있어요',{warn:true});
+  const w=L.reduce((a,l)=>a+Math.max(1,parseInt(latestWell(l))||0),0);
+  if(w>pk.cap) return toast(`${pk.label} 1장은 ${pk.cap} well인데 고른 라인은 합쳐서 ${w} well이에요`,{warn:true});
+  const g={k:uid(),d:ymdLocal(new Date())}; L.forEach(l=>l.plG={...g}); updateUI();
+  toast(`${L.length}개 라인을 ${pk.label} 1장으로 묶었어요`,{undo:snap});
+}
 function _incuNick(){ try{ return localStorage.getItem('orgNick')||''; }catch(e){ return ''; } }
 function setIncuNick(){
   const v=prompt("인큐베이터 이름 앞에 붙일 닉네임 (예: YJ → YJ's Incubator, 비우면 Incubator)", _incuNick());
@@ -3774,7 +3794,9 @@ function _renderIncu(el){
     const pk=plateKind(latestPlate(l)); const w=parseInt(latestWell(l))||0;
     const n=pk.k==='well'&&pk.cap>1 ? Math.max(1,Math.ceil(w/pk.cap)) : Math.max(1,w||1);
     const s=st[pk.key]=st[pk.key]||{pk,items:[],n:0,w:0};
-    s.items.push({l,n,w}); s.n+=n; s.w+=w;
+    const g=plateGrp(l), has=g&&s.items.find(x=>x.g===g);   // 같은 plate로 묶은 라인은 한 장으로
+    if(has){ has.ls.push({l,w}); const n2=Math.max(1,Math.ceil(has.ls.reduce((a,x)=>a+Math.max(1,x.w),0)/pk.cap)); s.n+=n2-has.n; has.n=n2; s.w+=w; return; }
+    s.items.push({l,n,w,g,ls:[{l,w}]}); s.n+=n; s.w+=w;
   });
   const stacks=Object.values(st).sort((a,b)=>a.pk.ord-b.pk.ord);
   const total=stacks.reduce((a,s)=>a+s.n,0);
@@ -3783,7 +3805,7 @@ function _renderIncu(el){
     const plates=[]; s.items.sort((a,b)=>typeCmp(a.l,b.l)).forEach(it=>{ for(let i=0;i<it.n;i++) plates.push(it); });
     const cols=[]; for(let i=0;i<plates.length;i+=MAX) cols.push(plates.slice(i,i+MAX));
     return `<div class="incu-st"><div class="incu-cols">${cols.map(c=>`<div class="incu-col">${c.map(it=>{ const c2=getC(it.l.type,false);
-      return `<div class="incu-p k-${s.pk.k}" style="--h:${s.pk.h}px;height:var(--h);background:${c2.bg};border-color:${c2.bd};" title="${esc(lineTag(it.l))} · P${esc(it.l.passage)}${it.w?` · ${it.w} well`:''}"></div>`; }).join('')}</div>`).join('')}</div>
+      return `<div class="incu-p k-${s.pk.k}" style="--h:${s.pk.h}px;height:var(--h);background:${c2.bg};border-color:${c2.bd};" title="${it.ls.map(x=>`${esc(lineTag(x.l))} · P${esc(x.l.passage)}${x.w?` · ${x.w} well`:''}`).join('&#10;')}">${it.ls.length>1?`<i class="incu-mix">${it.ls.map(x=>`<b style="flex:${Math.max(1,x.w)};background:${getC(x.l.type,false).bd};"></b>`).join('')}<b style="flex:${Math.max(0,s.pk.cap-it.ls.reduce((a,x)=>a+Math.max(1,x.w),0))};"></b></i>`:''}</div>`; }).join('')}</div>`).join('')}</div>
       <div class="incu-l"><b>${esc(s.pk.label)}</b><br>${s.n}장${s.pk.k==='well'&&s.w?` · ${s.w}w`:''}</div></div>`;
   }).join('') : `<div class="incu-empty">배양 중인 라인이 없어요. 텅 빈 인큐베이터…</div>`;
   const fill='<span class="incu-fill"></span>';
@@ -3856,7 +3878,7 @@ function renderDash(){
     if(!groups[gk]) groups[gk]={count:0,wells:0,lines:[]};
     groups[gk].count++;
     groups[gk].wells+=w;
-    groups[gk].lines.push({id:l.id,label:l.patientId,detail:byProj?[l.type,l.detail].filter(Boolean).join(' · '):l.detail,well:w,p:l.passage,day:calcDayStr(l),plate:latestPlate(l),mc,rs,dome:latestDomes(l)});
+    groups[gk].lines.push({id:l.id,label:l.patientId,detail:byProj?[l.type,l.detail].filter(Boolean).join(' · '):l.detail,well:w,p:l.passage,day:calcDayStr(l),plate:latestPlate(l),mc,rs,dome:latestDomes(l),mate:plateMateTag(l)});
     });
   });
 
@@ -3892,7 +3914,7 @@ function renderDash(){
         <span class="cbx">${ic('check')}</span>
         <span class="bd-name">${esc(ll.label)}${ll.detail?`<small>${esc(ll.detail)}</small>`:''}${rsTag(ll.rs,1)}${planToday[ll.id]?`<span class="plan-tag" title="오늘 계획">${ic('pin','ic-sm')}${esc(planToday[ll.id])}</span>`:''}${(sp=>sp&&sp.left<=3&&!planToday[ll.id]&&!plans.some(p=>!p.done&&p.action==='Split'&&p.lineIds.includes(ll.id))?`<span class="sp-tag${sp.left<0?' due':''}" title="지난 Split ${sp.n}번 평균 ${sp.avg}일. 누르면 예정 작업에 넣기" onclick="event.stopPropagation();splitPlanFor('${ll.id}','${sp.date}')">Split ${sp.left<0?`예상 +${-sp.left}일`:sp.left===0?'예상 오늘':'~'+sp.date.slice(5).replace('-','.')}</span>`:'')(splitPred(ll.id))}</span>
         <span class="bd-pd"><b>P${ll.p}</b> ${ll.day}${ll.well?`<span class="pd-w">${ll.well} well</span>`:''}</span>
-        <span class="bd-plate">${esc(ll.plate||'')}</span>
+        <span class="bd-plate">${esc(ll.plate||'')}${ll.mate}</span>
         <span class="bd-well">${ll.well?ll.well+' well'+(ll.dome?`<small class="bd-dome">${esc(ll.dome)} dome</small>`:''):'<span class="nil">-</span>'}</span>
         ${mcTag}
         <button class="bd-exp" onclick="event.stopPropagation();toggleBdRow('${ll.id}')" title="최근 기록 보기">${ic('down')}</button>
@@ -3905,7 +3927,7 @@ function renderDash(){
       <span class="panel-act">
         <span class="seg-group"><button class="seg${byProj?'':' on'}" onclick="setBoardBy('type')">종류</button><button class="seg${byProj?' on':''}" onclick="setBoardBy('project')">프로젝트</button></span>
         ${(()=>{ const act=lines.filter(l=>!l.isCompleted), all=act.length&&act.every(l=>bulkLines.includes(l.id)); return act.length&&!all?`<button class="btn btn-ghost" onclick="selectAllActive()">${ic('check')}전체 선택</button>`:''; })()}
-        ${bulkLines.length?`<button class="btn btn-ghost" onclick="setProjectBulk(this)">${ic('folder')}프로젝트 지정</button><button class="btn btn-ghost" onclick="clearBulkLines()">${bulkLines.length}개 선택 해제</button>`:''}
+        ${bulkLines.length?`<button class="btn btn-ghost" onclick="setProjectBulk(this)">${ic('folder')}프로젝트 지정</button><button class="btn btn-ghost" onclick="setPlateBulk()" title="고른 라인이 plate 1장에 같이 있으면 묶기 (다시 누르면 풀기)">같은 plate</button><button class="btn btn-ghost" onclick="clearBulkLines()">${bulkLines.length}개 선택 해제</button>`:''}
         <button class="btn btn-icon pal-btn" onclick="openColorModal()" title="종류별 색상 바꾸기">${ic('palette')}</button>
       </span></div>
     ${active.length?`<div class="bd-head"><span></span><span>라인</span><span>P / D</span><span>Plate</span><span>Well</span><span>MC</span><span></span></div><div class="bd-blocks">${body}</div>`
@@ -4881,7 +4903,7 @@ function renderTimelines(containerId,showDone){
           <i class="tdot"></i>
           <span class="tl-nm"><span class="tl-name">${esc(lineTag(line))}</span>${lineFromChip(line)}</span>
           <span class="tl-pd"><b>P${line.passage}</b><span class="tl-d">${calcDayStr(line)}</span>${(w=>`<span class="pd-w">${w?w+' well':''}</span>`)(parseInt(latestWell(line))||0)}</span>
-          <span class="tl-plate">${esc(curPlate||'')}</span>
+          <span class="tl-plate">${esc(curPlate||'')}${plateMateTag(line)}</span>
           ${rsTag(reseedDays(line))}
           <button class="tl-proj${lineProjs(line).length?' on':''}" onclick="event.stopPropagation();setLineProject('${line.id}',this)" title="이 라인 프로젝트 정하기">${ic('folder','ic-sm')}${esc(lineProjLabel(line)||'프로젝트')}</button>
         </div>
