@@ -8143,7 +8143,7 @@ function pptFigPts(id){ const f=figById(id); if(!f) return [];
   return (f.kind==='plate'?(f.lines||[]).map(x=>(lineById(x.id)||{}).patientId):[(lineById(f.lineId)||{}).patientId]).filter(Boolean); }
 // 슬라이드 목록에서 figure를 붙일 장 고르기: 직접 고른 장(제목) → 없으면 같은 환자 첫 장
 function pptPlaceOverlays(pages){
-  const photo=pages.filter(p=>!p.fig), tKey=p=>pptPlain(p.exp||p.title);
+  const photo=pages.filter(p=>!p.fig&&!p.count), tKey=p=>pptPlain(p.exp||p.title);
   pptFigEntries('slide').forEach(e=>{
     const want=pptFigTarget[e.figId], pts=pptFigPts(e.figId);
     let pg=want?photo.find(p=>tKey(p)===want):null;
@@ -9565,9 +9565,88 @@ function pptExpBar(p,pages){
   if(ps.some(x=>x.hasExtra)){ const cell=pptCuts['extra:'+G]==='cell'||(isF&&pptCuts['extra:'+G]!=='page'); out.push(pptSeg('추가 사진',[['따로 장',!cell,`pptSetExtra('${q}','page')`,'같은 날 같은 칸 두 번째 사진은 실험 뒤에 따로 장으로'],['같은 칸',cell,`pptSetExtra('${q}','cell')`,'첫 사진 바로 옆이나 아래에']])); }
   return `<div class="pl-exp"><b>${esc(pptUndash(G))}</b><span class="pl-mut">${ps.length}장</span>${out.join('')}</div>`;
 }
+// ── 세포 수 장 (2026-12-31 유진: counting한 날의 사진이 있으면 사진 · well 수 · counting 기록을 한 장에) ──
+// 사진 이름의 날짜 + 라인으로 그날 기록을 찾음. 세포 수는 셀 카운터 저장 목록과 기록 메모(「live 1.38×10⁶ (99.3%)」 꼴)에서 읽고, 메모는 적힌 그대로 같이 보임 (못 읽은 값은 만들지 않음)
+let pptCntN=0;
+const pptCntOn=()=>pptCuts['cnt:*']!==0;
+function pptSetCnt(on){ if(on) delete pptCuts['cnt:*']; else pptCuts['cnt:*']=0; savePptCuts(); pptLayRender(); }
+function pptCntRead(t){
+  const o={total:NaN,conc:NaN,via:NaN,per:false}, S='⁰¹²³⁴⁵⁶⁷⁸⁹', any=[]; t=String(t||'');
+  for(const m of t.matchAll(/(\d+(?:\.\d+)?)\s*[×x*]\s*10\s*(?:\^\s*(\d+)|([⁰¹²³⁴⁵⁶⁷⁸⁹]+))/gi)){
+    const v=+m[1]*Math.pow(10,m[2]?+m[2]:+[...m[3]].map(c=>S.indexOf(c)).join('')), a=t.slice(Math.max(0,m.index-24),m.index), b=t.slice(m.index+m[0].length);
+    const pc=(b.match(/^\s*(?:cells?)?\s*(?:\/\s*mL)?\s*[(,]\s*(\d+(?:\.\d+)?)\s*%/i)||[])[1];
+    if(/^\s*(?:cells?)?\s*\/\s*mL/i.test(b)){ if(isNaN(o.conc)){ o.conc=v; if(pc&&isNaN(o.via)) o.via=+pc; } continue; }
+    if(/^\s*(?:cells?)?\s*(?:\/|per\b|씩)/i.test(b)&&!/^\s*(?:cells?)?\s*\/\s*(?:RF10|배지|FM|MM|EM|TM)/i.test(b)||/(?:당|각|마다)\s*(?:약\s*)?$/.test(a)){ o.per=true; continue; }   // well당 · vial당은 총 세포 수가 아님
+    if(/(?:live(?:\s*cells?)?|세포(?:\s*수)?|총|total|count|counting\s*시)\s*:?\s*(?:약\s*)?$/i.test(a)){ if(isNaN(o.total)){ o.total=v; if(pc) o.via=+pc; } }
+    else if(/^\s*cells\b/i.test(b)) any.push(v);
+  }
+  const w=t.match(/(?:viability|생존율)\s*:?\s*(\d+(?:\.\d+)?)\s*%/i); if(w) o.via=+w[1];
+  if(isNaN(o.total)&&any.length&&(w||/count|카운트|카운팅|헤모/i.test(t))&&!/thaw/i.test(t)) o.total=any[0];
+  o.ok=o.total>0||o.conc>0||!isNaN(o.via); return o;
+}
+// 사진 이름 → 라인. 날짜 뒤 조각을 앞에서부터 이어 라인 이름과 똑같아지는 가장 긴 것 (「for IFNg」가 「for-IFNg-2nd」에 잘못 붙지 않게)
+function pptCntLines(name,by){ const T=pptStem(name).split('_').slice(1); for(let k=T.length;k>=2;k--){ const a=by[pelNameKey(T.slice(0,k).join('_'))]; if(a) return a; } return null; }
+function pptCntRec(ls,date){
+  const ids=new Set(ls.map(l=>l.id)), sq=(a,b)=>a.date.localeCompare(b.date)||(a.seq||0)-(b.seq||0), all=logs.filter(g=>ids.has(g.lineId)).sort(sq);
+  const day=all.filter(g=>g.date===date), R=day.map(g=>({g,c:pptCntRead((g.details||'')+' \n '+(g.memo||''))}));
+  const keys=new Set(ls.map(l=>pelNameKey(lineTag(l)))), H=cntHist.filter(h=>h.name&&keys.has(pelNameKey(h.name))&&cntOn(h.ts,date)).sort((a,b)=>b.ts-a.ts).map(h=>({h,r:cntCompute(h,[])})).filter(x=>x.r.ok&&!x.r.err&&(x.r.total>0||x.r.conc>0));
+  const cs=R.filter(x=>x.c.ok||x.c.per&&cntActs(x.g.action)); if(!cs.length&&!H.length) return null;
+  const c0=cs.find(x=>x.c.total>0)||cs.find(x=>x.c.ok)||cs[0], near=(a,b)=>!(a>0&&b>0)||Math.abs(a-b)<=0.05*Math.max(a,b);
+  // 셀 카운터 값과 메모 값이 다르면 메모 값을 쓰고, 셀 카운터 값은 따로 한 줄로
+  const hit=H.find(x=>!c0||near(x.r.total,c0.c.total)&&near(x.r.conc,c0.c.conc)), off=!hit&&H[0]||null, hv=hit&&hit.r, cv=c0?c0.c:{};
+  const pick=(a,b)=>a>=0?a:b>=0?b:NaN, l=ls.find(x=>x.id===(c0||day[0]&&{g:day[0]}||{g:{}}).g.lineId)||ls[0];
+  const mine=all.filter(g=>g.lineId===l.id), has=g=>g.finalWells!==''&&g.finalWells!=null, before=mine.filter(g=>g.date<date&&has(g)).pop(), aft=mine.filter(g=>g.date===date&&has(g)).pop();
+  const born=mine.some(g=>g.date===date&&/^seeded/i.test(g.action||'')), w0=born?'':before?before.finalWells:mine.some(g=>g.date<date)?(l.initialWells||''):'', w1=aft?aft.finalWells:'';
+  const pl0=(mine.filter(g=>g.date<date&&g.plate).pop()||{}).plate||l.plateType||'', pl1=(mine.filter(g=>g.date===date&&g.plate).pop()||{}).plate||pl0;
+  return {total:pick(cv.total,hv&&hv.total),conc:pick(cv.conc,hv&&hv.conc),via:pick(cv.via,hv&&hv.via),h:hit?hit.h:null,off,w0:String(w0),w1:String(w1),pl0,pl1,
+    logs:day.filter(g=>!/^(media change|finish)/i.test(g.action||'')||pptCntRead(g.memo).ok)};
+}
+function pptCntPages(files){
+  pptCntN=0; if(typeof lines==='undefined') return [];
+  const by={}; lines.forEach(l=>{ const k=pelNameKey(lineTag(l)); (by[k]=by[k]||[]).push(l); });
+  const G={}; files.forEach(f=>{ const m=pptParse(f.name), ls=m.date&&pptCntLines(f.name,by); if(!ls) return; const k=m.date+'|'+lineTag(ls[0]); (G[k]=G[k]||{date:m.date,ls,a:[]}).a.push({f,m}); });
+  const out=[];
+  Object.keys(G).sort(pptNatCmp).forEach(k=>{ const x=G[k], d=x.date, rec=pptCntRec(x.ls,`20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}`); if(!rec) return;
+    const l=x.ls[0], tag=pelNameKey(lineTag(l)), capOf=(f,m)=>{ const T=pptStem(f.name).split('_').slice(1); let n=2; for(let i=2;i<=T.length;i++) if(pelNameKey(T.slice(0,i).join('_'))===tag) n=i; return T.slice(n).filter(t=>!/^p\d+$/i.test(t)&&!/^\d+x(\s*\(\d+\))?$/i.test(t)&&t.toLowerCase()!==m.day).join(' ').replace(/-/g,' '); };
+    x.a.sort((a,b)=>pptNatCmp(capOf(a.f,a.m),capOf(b.f,b.m))||a.m.magVal-b.m.magVal||pptNatCmp(a.f.name,b.f.name));
+    const m0=x.a[0].m, ti=[l.patientId,l.type,l.detail].filter(Boolean).join(' ')+'  세포 수', pg=pptChunks(x.a.length,12).map(([a,b])=>({kind:'flow',count:rec,pt:l.patientId,pd:[m0.passage.toUpperCase(),m0.day].filter(Boolean).join(' '),cells:x.a.slice(a,b).map(y=>({f:y.f,cap:capOf(y.f,y.m)}))}));
+    out.push(...pptNumber(pg,ti)); });
+  pptCntN=out.length; return pptCntOn()?out:[];
+}
+function pptDrawCount(D,p,th){
+  pptTitle(D,p.title,'',th,p);
+  const R=p.count, top=pptGridTop(p), H=PPTG.slideH-top-PPTG.bottomMargin, PW=10.6, px=PPTG.slideW-PPTG.gridX-PW, W=px-0.7-PPTG.gridX, n=p.cells.length;
+  // 사진: 왼쪽 칸에 가장 크게 들어가는 열 수로
+  const gap=PPTG.colGap, capH=p.cells.some(c=>c.cap)?PPTG.capH:0, asp=Math.max(...p.cells.map(c=>c.f.aspect)); let best={w:0,nc:1};
+  for(let nc=1;nc<=n;nc++){ const nr=Math.ceil(n/nc), w=Math.min((W-(nc-1)*gap)/nc,((H-(nr-1)*PPTG.rowGap)/nr-capH)/asp); if(w>best.w+1e-6) best={w,nc}; }
+  p.cells.forEach((c,i)=>{ const x=PPTG.gridX+(i%best.nc)*(best.w+gap), y=top+Math.floor(i/best.nc)*(best.w*asp+capH+PPTG.rowGap), ih=best.w*c.f.aspect;
+    D.image(c.f,x,y,best.w,ih); const mg=pptMagOf(c.f); if(mg) pptBadge(D,mg,x,y,best.w);
+    if(capH) D.text(c.cap||'',x,y+best.w*asp+0.04,best.w,capH,{fontSize:10,color:th.txt,align:'center',valign:'top'});
+    if(D.zone){ D.zone('fcell',{i},x,y,best.w,ih); if(capH) D.zone('cap',{i},x,y+best.w*asp+0.04,best.w,capH,c.cap||''); } });
+  // 기록: 오른쪽 칸
+  const wt=(w,pl)=>w===''?'':w+(/pi|dish|flask/i.test(pl)?'장':' well'), rows=[], h=R.h;
+  if(p.pd) rows.push(['Passage',p.pd]);
+  if(R.w0!==''||R.w1!=='') rows.push(['Well 수',(R.w0!==''&&R.w1!==''?wt(R.w0,R.pl0)+' → '+wt(R.w1,R.pl1):wt(R.w0,R.pl0)||wt(R.w1,R.pl1))+(R.pl0||R.pl1?`  (${[...new Set([R.w0!==''?R.pl0:'',R.w1!==''&&R.w1!=='0'?R.pl1:''].filter(Boolean))].join(' → ')})`:'')]);
+  if(R.total>0) rows.push(['Live 세포 수',cntSci(R.total)]);
+  if(R.via>=0) rows.push(['Viability',(+R.via.toFixed(1))+'%']);
+  if(R.conc>0) rows.push(['농도',cntSci(R.conc)+'/mL']);
+  if(h&&h.src!=='n'&&h.live!==''){ rows.push(['Count',`Live ${h.live}${h.mode==='lt'?(h.total!==''?` / 전체 ${h.total}`:''):h.dead!==''?` · Dead ${h.dead}`:''} (${h.sq}칸)`]); if(h.vol!=='') rows.push(['부피',`${h.vol} ${h.vu||'mL'}`]); }
+  if(R.off) rows.push(['셀 카운터 값',cntMemoTxt(R.off.h).replace(/^세포\s*/,'')]);
+  let y=top; const rh=0.82, lw=3.1;
+  rows.forEach(([a,b])=>{ const big=a==='Live 세포 수'; D.text(a,px,y,lw,rh,{fontSize:11,color:th.sub,valign:'middle'}); D.text(b,px+lw,y,PW-lw,rh,{fontSize:big?16:12,bold:big||a==='Well 수',color:th.txt,valign:'middle'}); y+=rh; });
+  if(!R.logs.length) return;
+  y+=0.15; D.text('',px,y,PW,0.03,{fill:{color:th.sub}}); y+=0.25;
+  const runs=fs=>R.logs.flatMap((g,i)=>{ const st=[parseInt(g.stocks)>0?`Stock ${parseInt(g.stocks)} vial`:'',parseInt(g.pellets)>0?`Pellet ${parseInt(g.pellets)} tube`:''].filter(Boolean).join(' · '), tx=[st,g.details,g.memo].map(t=>String(t||'').trim()).filter(Boolean).join('\n');
+    return [{text:(i?'\n\n':'')+g.action+(tx?'\n':''),options:{bold:true,fontSize:fs+1,color:th.txt}}].concat(tx?[{text:tx,options:{fontSize:fs,color:th.txt}}]:[]); });
+  // 글자 크기: 칸에 다 들어갈 때까지 줄임 (한글은 글자 크기만큼, 영문은 0.55배로 셈)
+  const need=fs=>{ const cm=fs*0.03528, tw=t=>[...t].reduce((s,c)=>s+(/[\u1100-\uffdc]/.test(c)?1:0.55),0)*cm; return runs(fs).map(r=>r.text).join('').split('\n').reduce((s,t)=>s+Math.max(1,Math.ceil(tw(t)/(PW*0.95))),0)*cm*1.3; };
+  let fs=11; while(fs>6&&need(fs)>PPTG.slideH-PPTG.bottomMargin-y) fs-=0.5;
+  D.text(runs(fs),px,y,PW,PPTG.slideH-PPTG.bottomMargin-y,{fontSize:fs,valign:'top',align:'left'});
+}
 function pptSumHtml(){
-  if(!pptSumPts.length) return '';
-  return `<div class="pl-opts"><span class="pl-mut">Summary 장</span>${pptSumPts.map(pt=>`<label class="pl-ck"><input type="checkbox"${pptSumOn(pt)?' checked':''} onchange="pptSetSum('${esc(pt)}',this.checked)">${esc(pt)}</label>`).join('')}</div>`;
+  const cnt=pptCntN?`<div class="pl-opts"><label class="pl-ck"><input type="checkbox"${pptCntOn()?' checked':''} onchange="pptSetCnt(this.checked)">세포 수 장 (${pptCntN})</label></div>`:'';
+  if(!pptSumPts.length) return cnt;
+  return cnt+`<div class="pl-opts"><span class="pl-mut">Summary 장</span>${pptSumPts.map(pt=>`<label class="pl-ck"><input type="checkbox"${pptSumOn(pt)?' checked':''} onchange="pptSetSum('${esc(pt)}',this.checked)">${esc(pt)}</label>`).join('')}</div>`;
 }
 function pptPlanAll(){
   const model=pptLayEnsure();
@@ -9577,6 +9656,9 @@ function pptPlanAll(){
   // 환자 요약은 그 환자 슬라이드들 맨 앞에 (2026-12-14 유진). 미리보기에서 앞 환자 묶음에 붙어 보이던 건 Summary 머리 줄을 따로 달아서 해결
   const sums=pptPatientSummary(pptFiles.filter(f=>pptParse(f.name).named),dark?PPT_TH.dark:PPT_TH.light);
   Object.keys(sums).forEach(pt=>{ const i=named.findIndex(p=>!p.summary&&(p.exp||p.title||'').startsWith(pt+' ')); named.splice(i<0?named.length:i,0,...sums[pt]); });
+  // 세포 수 장은 그 사진이 든 실험 장들 바로 뒤에
+  pptCntPages(pptFiles.filter(f=>pptParse(f.name).named)).reverse().forEach(c=>{ const F=new Set(c.cells.map(x=>x.f)); let i=-1; named.forEach((p,j)=>{ if(!p.summary&&!p.count&&pptPageFiles(p).some(f=>F.has(f))) i=j; });
+    const g=i<0?null:named[i].baseG||named[i].grp; while(g&&i+1<named.length&&!named[i+1].count&&(named[i+1].baseG||named[i+1].grp)===g) i++; named.splice(i<0?named.length:i+1,0,c); });
   const figPages=pptFigEntries('page').map(e=>({kind:'flow',fig:true,title:e.name,nc:1,nr:1,colMajor:false,cells:[{f:e,cap:''}]}));
   let pages=figPages.concat(named,model.recs.length?pptPlanAux(model,pptLay):[],picked);
   const live=new Set(pptAllFiles()), md=d=>d.slice(2,4)+'.'+d.slice(4,6);
@@ -9586,6 +9668,7 @@ function pptPlanAll(){
     // 제목 앞 날짜: 10.20 – 10.28 (발표 자료 형식)
     p.dr=ds.length?(ds.length===1?md(ds[0]):md(ds[0])+' – '+md(ds[ds.length-1])):'';
     if(p.fig){ p.dr=''; p.ms=[]; p.noTitle=false; }
+    if(p.count) p.noTitle=false;   // 제목이 라인 이름이라 늘 넣음
     p.key=pptPageKey(p); });
   // 슬라이드에서 직접 고친 것(pptEdits)을 덮어씀. 고치는 중인 장 말고는 빈 행 · 빈 열을 접음
   pages=pages.map(p=>{ const e=pptEdits[p.key]; if(!e) return p;
@@ -9615,7 +9698,7 @@ function pptPageFiles(p){
 }
 function pptPt(p){ return p.pt||(p.exp||'').split(' ')[0]||''; }
 const pptPlain=t=>Array.isArray(t)?t.map(x=>x.text).join(''):String(t==null?'':t);
-function pptPageKey(p){ return [p.kind,p.summary?'S':'',p.pick||'',p.exp||p.title,pptPageFiles(p).map(f=>f.id).sort().join(',')].join('|'); }
+function pptPageKey(p){ return [p.kind,p.count?'N':p.summary?'S':'',p.pick||'',p.exp||p.title,pptPageFiles(p).map(f=>f.id).sort().join(',')].join('|'); }
 
 // ── 슬라이드에서 직접 고치기 ──
 // 미리보기에서 한 장을 열어 사진 · 열 · 날짜 묶음 · 행을 끌어 옮기고 글자를 고침. 고친 내용은 그 장(자동 배치 때의 사진 묶음)에 붙어
@@ -9852,7 +9935,8 @@ function pptRenderPage(D,p,th){
     D.image(f,PPTG.slideW-PPTG.gridX-w,top,w,h); }
   if(ms){ const w=(PPTG.slideW-2*PPTG.marginX)*0.4;
     D.text(ms.join('  →  '),PPTG.slideW-PPTG.marginX-w,PPTG.titleTop,w,PPTG.titleH,{fontSize:11,color:th.sub,align:'right',valign:'top'}); }
-  if(p.kind==='matrix'){ if(p.classic&&!p.ovPlate&&!p.ovTl) pptDrawClassic(D,p,th); else pptDrawMatrix(D,p,th); }
+  if(p.count) pptDrawCount(D,p,th);
+  else if(p.kind==='matrix'){ if(p.classic&&!p.ovPlate&&!p.ovTl) pptDrawClassic(D,p,th); else pptDrawMatrix(D,p,th); }
   else pptDrawFlow(D,p,th);
 }
 let pptTitleW=0;   // 마일스톤이 있으면 제목 칸을 왼쪽 60%로 줄임 (pptRenderPage가 정함)
