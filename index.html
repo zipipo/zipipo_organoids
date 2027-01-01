@@ -832,7 +832,12 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 .pb{background:none!important;border:none!important;padding:0;font-weight:650;color:var(--tx)!important;font-size:.8rem;}
 
 /* 기록 입력 패널 */
-.composer{position:sticky;top:76px;background:var(--sur);border:1px solid var(--bd);border-radius:8px;display:flex;flex-direction:column;max-height:calc(100vh - 92px);overflow:hidden;}
+.comp-wrap{position:sticky;top:76px;min-width:0;} #artPic{display:none;}
+/* 01-01 유진: 오늘 실험에서는 배경 그림을 기록 입력 카드 위에 (전에는 오른쪽 아래라 카드에 가렸음). artPlace()가 자리를 잡음 */
+body.art-top #artPic{display:block;height:140px;background-repeat:no-repeat;background-position:center bottom;pointer-events:none;}
+@media (min-width:1101px){ body.art-top .comp-wrap{top:0;margin-top:-62px;z-index:151;} body.art-top .composer{max-height:calc(100vh - 156px);} }
+@media (max-width:1100px){ .comp-wrap{position:static;} body.art-top #artPic{position:fixed;top:0;right:14px;width:110px;height:42px;background-size:contain!important;z-index:151;} }
+.composer{background:var(--sur);border:1px solid var(--bd);border-radius:8px;display:flex;flex-direction:column;max-height:calc(100vh - 92px);overflow:hidden;}
 .cp-hd{display:flex;align-items:center;justify-content:space-between;height:42px;padding:0 14px;border-bottom:1px solid var(--bd2);font-size:.84rem;font-weight:650;flex:none;}
 .cp-exp{margin-left:auto;margin-right:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 10px;border:1px solid var(--bd);border-radius:999px;background:var(--sur);font:inherit;font-size:.74rem;font-weight:600;color:#7C6FB0;cursor:pointer;} .cp-exp .ic{width:12px;height:12px;} .cp-exp:hover{border-color:#7C6FB0;}
 body[data-theme="mono"] .cp-exp{color:var(--ch);}
@@ -2218,7 +2223,7 @@ html:is([data-font="nanumgothic"],[data-font="nanumbarun"],[data-font="gowun"]) 
 
 @media (max-width: 1100px){
   .today{grid-template-columns:1fr;}
-  .composer{position:static;max-height:none;}
+  .composer{max-height:none;}
 }
 @media (max-width: 800px){
   body{padding:0;font-size:calc(14px * var(--fscale,1) * var(--usize,1));}
@@ -2508,6 +2513,7 @@ body[data-theme="dark"] .tv-ln:not(.done),body[data-theme="dark"] .tv-pt.last:no
         </section>
       </div>
 
+      <div class="comp-wrap"><div id="artPic" aria-hidden="true"></div>
       <aside class="composer" id="logCard">
         <div class="cp-hd"><span>기록 입력</span><button class="cp-exp" onclick="expFromToday()"><svg class="ic"><use href="#i-plus"/></svg>실험 기록</button><kbd>Ctrl ↵</kbd></div>
         <div id="planLinkBar" class="plan-link" style="display:none;"></div>
@@ -2557,7 +2563,7 @@ body[data-theme="dark"] .tv-ln:not(.done),body[data-theme="dark"] .tv-pt.last:no
         </div>
         <div class="prev-bar" id="prevArea"></div>
         <div class="cp-foot"><button class="btn btn-pri btn-save" id="saveBtn" onclick="saveDailyLog()">기록 저장</button></div>
-      </aside>
+      </aside></div>
     </div>
   </div>
 
@@ -6856,6 +6862,18 @@ function themeBtn(){ const B=document.body, st=B.style, ks=['--pri-bg','--pri-bg
   const c=[hsl(cs.getPropertyValue('--psoft')),hsl(cs.getPropertyValue('--bg'))].filter(Boolean).sort((a,b)=>b.s-a.s)[0]; if(!c) return;
   const h=Math.round(c.h), S=c.s<.12?8:Math.round(Math.min(62,Math.max(38,c.s*100)));
   st.setProperty('--pri-bg',`hsl(${h} ${S}% 83%)`); st.setProperty('--pri-bgh',`hsl(${h} ${S}% 77%)`); st.setProperty('--pri-fg',`hsl(${h} ${Math.min(S,50)}% 23%)`); }   // 켜 둔 채 날이 바뀌어도 그림 바뀜
+// 오른쪽 아래에 두는 그림만 카드 위로 옮김. 전체를 채우는 배경 · 무드 · 밤하늘은 그대로
+function artPlace(){
+  const b=document.body, el=document.getElementById('artPic'); if(!el) return;
+  b.style.backgroundImage=''; b.classList.remove('art-top');
+  if(!b.dataset.art||(b.dataset.tab||'today')!=='today') return;
+  const cs=getComputedStyle(b), im=cs.backgroundImage.match(/url\("[^"]*"\)/g)||[];
+  if(!im.length||!/^calc\(100% - [\d.]+px\) (100%|calc\(100% - [\d.]+px\))/.test(cs.backgroundPosition)||!cs.backgroundRepeat.startsWith('no-repeat')) return;
+  const n=k=>+(im[0].match(new RegExp(k+'=%22(\\d+)'))||[])[1]||0, w=n('width'), h=n('height');
+  el.style.backgroundImage=im[0]; el.style.backgroundSize=w&&h?`auto ${Math.round(h*Math.min(1,140/h,360/w))}px`:'contain';
+  b.style.backgroundImage=['none',...im.slice(1)].join(','); b.classList.add('art-top');
+}
+new MutationObserver(artPlace).observe(document.body,{attributes:true,attributeFilter:['data-art','data-theme','data-tab']}); artPlace();
 const THEME_BASE={};   // 배경만 바뀌는 테마 (화면 색은 파스텔 그대로)
 let _themeKey='pastel';
 function setTheme(t){
