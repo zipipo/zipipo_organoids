@@ -14392,50 +14392,71 @@ if(INCU_ONLY){ document.body.classList.add('incu-only'); document.title='Incubat
 // ══════════════════════════════════════════
 //  튜토리얼 (2027-01-01 유진): 설정 › 튜토리얼. 라인이 하나도 없으면 배양 현황 빈칸에도 링크
 //  예시 데이터(?demo&tour)에서 돌아서 눌러도 내 기록에는 안 남음. 단계를 고치려면 TOUR_STEPS만
-//  el: 짚을 곳(보이는 것 중 첫 번째) · pre: 시작 전 준비 · side: 자리가 있으면 왼쪽에 · done: 참이 되면 다음으로 (없으면 「다음」으로만)
+//  ph: [안내 한 줄, 짚을 곳] 목록 · at: 지금 몇 번째 ph인지 (없으면 0) · pre: 시작 전 준비 · done: 참이 되면 다음으로 (없으면 「다음」으로만) · cnt: done에 넘길 처음 개수(기본 기록 수) · enter: ph가 바뀔 때 할 일 · side: 자리가 있으면 왼쪽에
 // ══════════════════════════════════════════
 function tourOpen(){ location.href=location.pathname+'?demo&tour'; }
 function tourEnd(){ location.replace(location.pathname); }
+let _tour=null, _tourTyped=0;
+const tourFilled=(...ids)=>ids.every(id=>{ const e=document.getElementById(id); return e&&e.value.trim(); })&&Date.now()-_tourTyped>1200;   // 다 적고 잠깐 멈추면
+const tourLine=()=>lines.filter(l=>!l.isCompleted).pop()||{};   // 방금 만든 라인 (건너뛰었으면 마지막 예시 라인)
+const tourRow=x=>()=>`.bd-row[data-line="${tourLine().id}"] ${x}`;
+const tourOpenM=id=>document.getElementById(id).classList.contains('open');
+const tourVal=id=>document.getElementById(id).value;
+// 예시 현미경 사진 (그려서 만듦): 사진 이름 · PPT 단계에서 4x · 10x · 20x 석 장
+async function tourPhotos(names){
+  const L=[[.22,.3,.05],[.45,.22,.035],[.7,.34,.055],[.34,.62,.045],[.58,.58,.06],[.82,.7,.04],[.16,.8,.035],[.5,.84,.03]];
+  return Promise.all(names.map((n,i)=>new Promise(ok=>{ const c=document.createElement('canvas'); c.width=1280; c.height=960; const g=c.getContext('2d'), z=[1,1.8,3.2][i%3];
+    g.fillStyle='#CFCFD2'; g.fillRect(0,0,1280,960);
+    L.forEach(([x,y,r])=>{ const X=(x-.54)*z*1280+640, Y=(y-.5)*z*960+480, R=r*1280*z*.8; const k=g.createRadialGradient(X,Y,R*.1,X,Y,R); k.addColorStop(0,'#A9A9AE'); k.addColorStop(.8,'#85858C'); k.addColorStop(1,'#55555C'); g.fillStyle=k; g.beginPath(); g.arc(X,Y,R,0,7); g.fill(); });
+    c.toBlob(b=>ok(new File([b],n,{type:'image/png'})),'image/png'); })));
+}
+const tourSlide=n=>`#picSub .nav-i:nth-child(${n})`, tourPic=()=>{ picToggle(true); openSide(); };
+// 저장할 때까지 이어지는 일은 한 단계 안에서 ph로 나눔. ph의 셋째 값 1 = 읽기만 (「다음」으로 넘어감)
 const TOUR_STEPS=[
-  {t:'Media Change', p:'<b>MC</b>를 눌러 보세요. 오늘 날짜로 바로 기록돼요.', el:'.bd-row .mc:is(.mc-warn,.mc-due)', pre:()=>setTab('today',true), done:n=>logs.length>n},
-  {t:'라인 고르기', p:'다른 기록은 라인부터 골라요. 라인을 눌러 보세요.', el:'.bd-row:not(:has(.sp-tag)) .bd-name', pre:()=>clearBulkLines(), done:()=>bulkLines.length>0},
-  {t:'액션 고르기', p:'<b>Split</b>을 눌러 보세요. Stock, Harvest, 배양 완료도 여기 있어요.', el:'#actChips .act:nth-child(3)',
-    pre:()=>{ if(!bulkLines.length){ bulkLines=[lines[0].id]; onLinesChanged(); } setAction('Media Change'); }, done:()=>/^Split/.test(document.getElementById('logAction').value)},
-  {t:'저장', p:'Ratio와 Well은 예시로 채웠어요. <b>기록 저장</b>을 눌러 보세요.', el:'#saveBtn', side:1,
-    pre:()=>{ setAction('Split'); document.getElementById('logDet').value='1:3'; document.getElementById('logWells').value='24'; previewDay(); }, done:n=>logs.length>n},
-  {t:'실험 기록', p:'RNA 추출처럼 라인에 안 묶이는 실험은 여기에 적어요.', el:'.cp-exp'},
-  {t:'실험 계획', p:'<b>+</b>에 할 일을 적고 Enter를 눌러 보세요. 끝난 일은 체크하면 실험 기록으로 넘어가요.', el:'.pc-day.now', done:n=>plans.length>n, cnt:()=>plans.length},
-  {t:'배양 라인', p:'눌러 보세요. 라인별 지난 기록이 모여 있어요.', el:'.tab[data-tab="tl"]', done:()=>curTab==='tl'},
-  {t:'새 라인', p:'내 라인은 여기서 만들어요. 번호, 종류, seeding 날짜만 적으면 돼요.', el:'.tl-tools .btn-pri', pre:()=>setTab('tl',true)},
-  {t:'사진', p:'현미경 사진에 이름과 스케일바를 넣고 PPT로 만들어요.', el:'#picSub', pre:()=>{ picToggle(true); openSide(); }},
-  {t:'로그인', p:'Google로 로그인하면 폰과 PC에서 같은 기록이 보여요. 튜토리얼은 Settings에서 다시 볼 수 있어요.', el:'#cloudBtn', pre:()=>openSide()},
+  {t:'라인 만들기', ph:[['<strong>배양 라인</strong>을 눌러 보세요.','.tab[data-tab="tl"]'],['<strong>새 라인</strong>을 눌러 보세요.','.tl-tools .btn-pri'],['번호와 종류를 적어 보세요.','.ln-form>div:first-of-type'],['<strong>라인 추가</strong>를 눌러 보세요.','#elSaveBtn']],
+    at:()=>curTab!=='tl'?0:document.getElementById('lineFormPanel').style.display==='none'?1:tourFilled('elPid','elType')?3:2, pre:()=>setTab('today',true), cnt:()=>lines.length, done:n=>lines.length>n},
+  {t:'Media Change', ph:[['<strong>MC</strong>를 누르면 오늘 날짜로 기록돼요.',tourRow('.mc')]], pre:()=>setTab('today',true), done:n=>logs.length>n},
+  {t:'Split 기록', side:1, ph:[['기록할 라인을 눌러 보세요.',tourRow('.bd-name')],['<strong>Split</strong>을 눌러 보세요.','#actChips .act:nth-child(3)'],['Ratio를 골라 보세요.','.ef-f[data-f="det"]'],['<strong>기록 저장</strong>을 눌러 보세요.','#saveBtn']],
+    at:()=>!bulkLines.length?0:!/^Split/.test(tourVal('logAction'))?1:tourFilled('logDet')?3:2, pre:()=>{ setTab('today',true); clearBulkLines(); }, done:n=>logs.length>n},
+  {t:'촬영 순서', ph:[['<strong>촬영 순서</strong>를 눌러 보세요.',tourSlide(1)],['찍을 라인을 골라 보세요.','#slLine'],['<strong>세트 추가</strong>를 눌러 보세요.','#slAddBox .btn-pri']],
+    at:()=>!tourOpenM('shotLogModal')?0:tourVal('slLine')?2:1, pre:tourPic, cnt:()=>shotLog.length, done:n=>shotLog.length>n},
+  {t:'사진 이름', ph:[['<strong>이름·스케일바</strong>를 눌러 보세요.',tourSlide(2)],['예시 사진이에요. 찍은 순서를 골라 보세요.','#sbList select.sb-dset'],['이름이 붙었어요. 저장하면 스케일바도 들어가요.','#sbList .sb-row',1]],
+    at:()=>!tourOpenM('sbarModal')?0:sbFiles.length&&sbFiles.every(f=>f.lineId)?2:1,
+    pre:()=>{ tourPic(); if(!shotLog.length){ shotLog.push(...ALL_MAGS.map(mag=>({lineId:tourLine().id,mag,note:'',ts:Date.now()}))); saveShotLog(); } }, enter:k=>{ if(k===1&&!sbFiles.length) tourPhotos(['Image_01.png','Image_02.png','Image_03.png']).then(handleSbarFiles); }},
+  {t:'PPT 만들기', ph:[['<strong>PPT 만들기</strong>를 눌러 보세요.',tourSlide(3)],['<strong>미리보기</strong>를 눌러 보세요.','#pptLayBar .btn'],['이 모양 그대로 PPT로 저장돼요.','#pptLayModal .pl-th',1]],
+    at:()=>tourOpenM('pptLayModal')?2:tourOpenM('pptModal')?1:0, pre:tourPic,
+    enter:k=>{ const l=tourLine(); if(k===1&&!pptFiles.length) tourPhotos(['4x','10x','20x'].map(mag=>sbFullName(l,today(),{mag})+'.png')).then(handlePptFiles); }},
+  {t:'실험 계획', ph:[['<strong>+</strong>에 할 일을 적고 Enter를 눌러 보세요.','.pc-day.now'],['끝난 일은 체크해 보세요.','.pc-day.now .pc-it:last-of-type .pc-ck']],
+    at:()=>plans.length>_tour.p0?1:0, pre:()=>setTab('today',true), cnt:()=>exps.length, done:n=>exps.length>n},
+  {t:'실험 기록', ph:[['RNA 추출 같은 실험은 여기에 적어요.','.cp-exp'],['실험 이름을 적어 보세요.','#expModal .ex-row'],['<strong>저장</strong>을 눌러 보세요.','#expModal .ex-foot .btn-pri']],
+    at:()=>!document.getElementById('expModal')?0:tourFilled('exName')?2:1, cnt:()=>exps.length, done:n=>exps.length>n},
+  {t:'로그인', ph:[['로그인하면 폰과 PC에서 같이 보여요.','#cloudBtn',1]], pre:()=>openSide()},
 ];
-let _tour=null;
 function tourGo(i){
   const s=TOUR_STEPS[i]; if(!s) return tourEnd();
-  // 방금 누른 기록의 알림만 남기고 지움 (알림이 쌓여 짚는 곳을 가림)
-  const ts=[...document.querySelectorAll('#toastWrap .toast')]; if(_tour&&!_tour.s.cnt&&logs.length>_tour.n) ts.pop(); ts.forEach(x=>x.remove());
-  closeSide(); if(s.pre) s.pre();
-  const cnt=s.cnt||(()=>logs.length), last=i===TOUR_STEPS.length-1;
-  _tour={s,i,n:cnt(),key:'',wait:0};
-  const c=document.getElementById('tourCard');
-  c.innerHTML=`<small>${i+1} / ${TOUR_STEPS.length}</small><b>${s.t}</b><p>${s.p.replace(/<b>/g,'<strong>').replace(/<\/b>/g,'</strong>')}</p>
-    <div class="tour-ft">${last?'<span></span>':'<button class="link-btn" onclick="tourEnd()">그만하기</button>'}<button class="btn ${s.done?'btn-out':'btn-pri'}" onclick="tourGo(${i+1})">${last?'시작하기':'다음'}</button></div>`;
-  document.getElementById('tourRing').classList.toggle('tap',!!s.done);
-  const e=tourEl(); if(e) e.scrollIntoView({block:'center',behavior:'smooth'});
+  const toasts=()=>[...document.querySelectorAll('#toastWrap .toast')];
+  if(_tour) _tour.old.forEach(x=>x.remove());   // 알림은 한 단계만 보이고 지움 (쌓여서 짚는 곳을 가림)
+  closeSide(); closeModalsAll(); if(document.getElementById('expModal')) expClose(); if(s.pre) s.pre();
+  const last=i===TOUR_STEPS.length-1;
+  _tour={s,i,n:(s.cnt||(()=>logs.length))(),p0:plans.length,k:-1,key:'',wait:0,old:toasts()};
+  document.getElementById('tourCard').innerHTML=`<small>${i+1} / ${TOUR_STEPS.length}</small><b>${s.t}</b><p></p>
+    <div class="tour-ft">${last?'<span></span>':'<button class="link-btn" onclick="tourEnd()">그만하기</button>'}<button class="btn" id="tourNext" onclick="tourGo(${i+1})">${last?'시작하기':'다음'}</button></div>`;
 }
-const tourEl=()=>{ const a=[...document.querySelectorAll(_tour.s.el)].filter(x=>x.getClientRects().length); return a.find(x=>x.getBoundingClientRect().right>0)||a[0]; };   // 폰에서는 닫힌 사이드바가 화면 왼쪽 밖에 있음 → 아래 탭 줄을 짚음
+const tourEl=()=>{ const a=[...document.querySelectorAll(_tour.el)].filter(x=>x.getClientRects().length); return a.find(x=>x.getBoundingClientRect().right>0)||a[0]; };   // 폰에서는 닫힌 사이드바가 화면 왼쪽 밖에 있음 → 아래 탭 줄을 짚음
 // 화면이 다시 그려지거나 스크롤돼도 따라가게 매 프레임 자리를 봄 (바뀐 때만 고침)
 function tourTick(){
   requestAnimationFrame(tourTick); if(!_tour||_tour.wait) return;
   if(_tour.s.done&&_tour.s.done(_tour.n)&&!_tour.wait){ const i=_tour.i; _tour.wait=setTimeout(()=>{ if(_tour.i===i) tourGo(i+1); },450); }   // 눌러서 바뀐 것이 잠깐 보이게
+  const k=_tour.s.at?_tour.s.at():0;
+  if(k!==_tour.k){ _tour.k=k; const [p,el,info]=_tour.s.ph[k]; _tour.info=!!info; _tour.key='';
+    document.getElementById('tourRing').classList.toggle('tap',!info); document.getElementById('tourNext').className='btn '+(info?'btn-pri':'btn-out'); if(_tour.s.enter) _tour.s.enter(k); _tour.el=typeof el==='function'?el():el; document.querySelector('#tourCard p').innerHTML=p; const e=tourEl(); if(e) e.scrollIntoView({block:'center',behavior:'smooth'}); }
   const dim=document.getElementById('tourDim'), ring=document.getElementById('tourRing'), card=document.getElementById('tourCard'), e=tourEl();
   const W=innerWidth, H=innerHeight, r=e?e.getBoundingClientRect():{left:W/2,top:H/2,width:0,height:0}, g=6;
   const x=Math.round(r.left-g), y=Math.round(r.top-g), w=Math.round(r.width+g*2), h=Math.round(r.height+g*2), cw=card.offsetWidth, ch=card.offsetHeight;
   const key=[x,y,w,h,W,H,cw,ch].join(); if(key===_tour.key) return; _tour.key=key;
   // 뚫린 곳만 눌림. 설명만 하는 단계는 안 뚫고(어둡지는 않게) 막아 둠
   dim.style.clipPath=`path(evenodd,"M0 0H${W}V${H}H0Z M${x} ${y}h${w}v${h}h${-w}Z")`;
-  Object.assign(ring.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',pointerEvents:_tour.s.done?'none':'auto'});
+  Object.assign(ring.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',pointerEvents:_tour.info?'auto':'none'});
   const m=12, lim=(v,a,b)=>Math.max(a,Math.min(v,b)); let cx=lim(x+w/2-cw/2,m,W-cw-m), cy;
   if(_tour.s.side&&x-m-cw>=m){ cx=x-m-cw; cy=lim(y+h/2-ch/2,m,H-ch-m); }   // 위 칸을 가리지 않게 옆에 (PC)
   else if(y+h+m+ch<=H-m) cy=y+h+m; else if(y-m-ch>=m) cy=y-m-ch;
@@ -14444,6 +14465,7 @@ function tourTick(){
 }
 if(TOUR) setTimeout(()=>{ document.body.classList.add('touring');
   document.body.insertAdjacentHTML('beforeend','<div id="tourDim" class="tour-dim"></div><div id="tourRing" class="tour-ring"></div><div id="tourCard" class="tour-card" role="dialog" aria-live="polite"></div>');
+  document.addEventListener('input',()=>{ _tourTyped=Date.now(); },true);
   tourGo(0); tourTick(); },300);
 
 function openIncuWindow(){ window.open(location.pathname+'?incubator','ccl_incubator','width=320,height=300'); }
