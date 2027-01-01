@@ -814,6 +814,10 @@ label{font-size:.74rem;font-weight:550;color:var(--sub);}
 @media (max-width: 800px){ .pc{grid-template-columns:1fr;} .pc-day{display:grid;grid-template-columns:52px 1fr;border-left:none;border-top:1px solid var(--bd2);} .pc-day:first-child{border-top:none;} .pc-h{flex-direction:column;align-items:center;justify-content:center;gap:0;border-bottom:none;border-right:1px solid var(--bd2);} .pc-ls{min-height:0;} .pc-in{height:24px;}
   .pc-day.pc-empty .pc-h{flex-direction:row;gap:4px;padding:3px 4px;font-size:.66rem;} .pc-day.pc-empty .pc-h b{font-size:.74rem;} .pc-day.pc-empty .pc-ls{padding:2px 6px;} .pc-day.pc-empty .pc-in{height:22px;} }
 
+.pd-date{display:flex;gap:6px;margin-bottom:10px;} .pd-date input{flex:1;min-width:0;margin:0;} .pd-date .btn{flex:none;height:auto;} .pd-date .btn:disabled{opacity:.4;cursor:default;}
+.pw-name{font-size:.86rem;font-weight:600;color:var(--ink);margin-bottom:12px;white-space:pre-line;overflow-wrap:anywhere;}
+.pw-days{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;} .pw-days .btn{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:.88rem;font-weight:650;} .pw-days small{font-size:.7rem;font-weight:500;color:var(--mut);}
+
 /* 오늘 기록 */
 .tlog-nav{display:flex;align-items:center;gap:4px;} .tlog-nav b{font-size:.78rem;font-weight:600;color:var(--mut);min-width:58px;text-align:center;} .tlog-nav button{width:30px;height:28px;border:1px solid var(--bd);border-radius:7px;background:var(--sur);color:var(--tx);font-size:1.05rem;line-height:1;cursor:pointer;} .tlog-nav button:hover{background:var(--sur2);} .tlog-nav button:disabled{opacity:.3;cursor:default;}
 .cnt-ln{grid-column:1/-1;display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:7px;background:var(--acc-bg);font-size:.78rem;line-height:1.45;} .cnt-ln:empty{display:none;} .cnt-ln span{flex:1;min-width:0;} .cnt-ln button{border:0;background:none;color:var(--sub);cursor:pointer;padding:1px;line-height:0;}
@@ -4516,7 +4520,7 @@ function buildPlanStrip(){
   const wd=['일','월','화','수','목','금','토'];
   const nameOf=p=>(p.lineIds||[]).map(id=>{const l=lines.find(x=>x.id===id);return l?lineTag(l):'?';}).join(', ');
   const item=p=>{ const late=p.date<t0, free=!p.action;
-    return `<div class="pc-it${late?' late':''}${free?' free':''}" onclick="openPlanDetail('${p.id}')">
+    return `<div class="pc-it${late?' late':''}${free?' free':''}" draggable="true" ondragstart="planItDrag(event,'${p.id}')" ondragend="_planDragId=null" onclick="openPlanDetail('${p.id}')">
       <button class="pc-ck" title="${free?'했어요':'기록'}" onclick="event.stopPropagation();planDone('${p.id}')">${ic('check','ic-sm')}</button>
       <span class="pc-tx">${late?`<em class="pc-late">${p.date.slice(5).replace('-','.')}</em>`:''}${free?esc(p.text):`<span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span> ${esc(nameOf(p))}${p.note?` <small>${esc(p.note)}</small>`:''}`}</span>
     </div>`; };
@@ -4539,21 +4543,46 @@ function planAddText(ds,inp,refocus){
   savePlans(); renderDash();
   if(refocus){ const n=document.querySelector(`.pc-day[data-d="${ds}"] .pc-in`); if(n) n.focus(); }
 }
-// 체크: 글로 적은 예정 → 실험 기록(체크한 날 = 오늘. 12-17 유진: 미룬 일을 오늘 하면 원래 날 말고 오늘로)에 바로. 라인 작업 예정 → 기록 입력 칸 채우기(예전처럼)
-function planDone(id){
+// 체크: 글로 적은 예정 → 실험 기록에 바로. 라인 작업 예정 → 기록 입력 칸 채우기(예전처럼)
+// 01-01 유진: 지난 날짜 계획을 체크하면 계획한 날 · 오늘 · 다른 날 중 언제로 적을지 물어봄 (12-17에는 늘 오늘로 적었음)
+function planDone(id,date){
   const p=plans.find(x=>x.id===id); if(!p) return;
-  if(p.action){ startLogFromPlan(id); return; }
   const t0=ymdLocal(new Date()), now=Date.now();
-  const e={id:uid(), date:t0, name:p.text, lineIds:(p.lineIds||[]).slice(), fields:[], memo:'', created:now, updated:now};
-  exps.push(e); plans=plans.filter(x=>x.id!==id); saveExps(); savePlans(); closePlanDetail(); updateUI();
+  if(!date&&p.date<t0){ planAskDate(p,t0); return; }
+  date=date||t0;
+  if(p.action){ startLogFromPlan(id,date); return; }
+  const e={id:uid(), date, name:p.text, lineIds:(p.lineIds||[]).slice(), fields:[], memo:'', created:now, updated:now};
+  exps.push(e); plans=plans.filter(x=>x.id!==id); saveExps(); savePlans(); closePlanDetail(true); updateUI();
   if(typeof stampCheck==='function') stampCheck(true);
-  toast('실험 기록에 넣었어요',{undo:()=>{ exps=exps.filter(x=>x.id!==e.id); if(!plans.some(x=>x.id===p.id)) plans.push(p); saveExps(); savePlans(); updateUI(); }, act:['고치기',()=>expOpen(e.id)]});
+  toast(`${planMd(date)} 실험 기록에 넣었어요`,{undo:()=>{ exps=exps.filter(x=>x.id!==e.id); if(!plans.some(x=>x.id===p.id)) plans.push(p); saveExps(); savePlans(); updateUI(); }, act:['고치기',()=>expOpen(e.id)]});
 }
+const planMd=ds=>`${+ds.slice(5,7)}/${+ds.slice(8,10)}`;
+const planDateOk=v=>/^20\d\d-\d\d-\d\d$/.test(v||'');   // 연도를 치는 중간 값(0002년 등)은 받지 않음
+function planAskDate(p,t0){
+  document.getElementById('pwName').textContent=planLabel(p);
+  const go=d=>{ document.getElementById('planWhenModal').classList.remove('open'); planDone(p.id,d); };
+  const set=(el,tag,d)=>{ el=document.getElementById(el); el.innerHTML=`<small>${tag}</small>${dateKo(d)}`; el.onclick=()=>go(d); };
+  set('pwPlan','계획한 날',p.date); set('pwToday','오늘',t0);
+  const i=document.getElementById('pwDate'); i.value=''; i.max=t0;
+  document.getElementById('pwGo').onclick=()=>{ if(!planDateOk(i.value)||i.value>t0) return toast('오늘까지의 날짜를 골라 주세요.',{warn:true}); go(i.value); };
+  document.getElementById('planWhenModal').classList.add('open');
+}
+// 계획을 다른 날로: PC는 끌어서 날짜 칸에, 폰 · PC 모두 계획을 눌러 나오는 창에서
+function planMove(id,date){
+  const p=plans.find(x=>x.id===id); if(!p||!planDateOk(date)||p.date===date) return;
+  const from=p.date; p.date=date; savePlans(); renderDash(); planMoveToast(id,from,date);
+}
+function planMoveToast(id,from,to){
+  toast(`${planMd(to)}로 옮겼어요`,{undo:()=>{ const q=plans.find(x=>x.id===id); if(q){ q.date=from; savePlans(); renderDash(); } }});
+}
+let _planDragId=null;
+function planItDrag(e,id){ _planDragId=id; _planDragLineId=null; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain',''); }
 
 let _planDragLineId=null;
-function planDragStart(e,lineId){ _planDragLineId=lineId; e.dataTransfer.effectAllowed='move'; }
+function planDragStart(e,lineId){ _planDragLineId=lineId; _planDragId=null; e.dataTransfer.effectAllowed='move'; }
 function planDrop(e,date){
   e.preventDefault(); e.currentTarget.classList.remove('over');
+  if(_planDragId){ const id=_planDragId; _planDragId=null; planMove(id,date); return; }
   if(!_planDragLineId) return;
   openPlanModal(date,[_planDragLineId]);
   _planDragLineId=null;
@@ -4581,12 +4610,15 @@ function savePlanModal(){
 }
 function openPlanDetail(id){
   const p=plans.find(x=>x.id===id); if(!p) return;
+  _planOpen={id,date:p.date};
+  const day=n=>{ const d=new Date(); d.setDate(d.getDate()+n); return ymdLocal(d); };
+  const dateRow=`<div class="pd-date"><input type="date" aria-label="날짜" value="${p.date}" onchange="planEdit('${id}','date',this.value)">${[['오늘',day(0)],['내일',day(1)]].map(([t,d])=>`<button class="btn btn-out" ${d===p.date?'disabled':''} onclick="planEdit('${id}','date','${d}');closePlanDetail()">${t}</button>`).join('')}</div>`;
   if(!p.action){
-    document.getElementById('planDetailBody').innerHTML=`<input type="date" value="${p.date}" style="margin-bottom:8px;" onchange="planEdit('${id}','date',this.value)"><textarea rows="3" onchange="planEdit('${id}','text',this.value)">${esc(p.text||'')}</textarea>`;
+    document.getElementById('planDetailBody').innerHTML=`${dateRow}<textarea rows="3" onchange="planEdit('${id}','text',this.value)">${esc(p.text||'')}</textarea>`;
   } else {
   const names=p.lineIds.map(id=>{const l=lines.find(x=>x.id===id);return l?`<span class="dtag">${esc(lineTag(l))}</span>`:'';}).join('');
-  document.getElementById('planDetailBody').innerHTML=`
-    <div style="font-size:.9rem;font-weight:700;margin-bottom:8px;">${esc(p.date)} · <span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span></div>
+  document.getElementById('planDetailBody').innerHTML=`${dateRow}
+    <div style="font-size:.9rem;font-weight:700;margin-bottom:8px;"><span class="badge ${badgeCls(p.action)}">${esc(p.action)}</span></div>
     <div class="tag-box" style="margin-bottom:8px;">${names||'<span style="color:#94A3B8;font-size:.78rem;">(라인 없음)</span>'}</div>
     ${p.note?`<div style="font-size:.8rem;color:#475569;white-space:pre-line;">메모: ${esc(p.note)}</div>`:''}
 `;
@@ -4594,25 +4626,31 @@ function openPlanDetail(id){
   document.getElementById('pdLog').textContent=p.action?'바로 기록하기':'했어요';
   document.getElementById('pdDelete').onclick=()=>{
     const snap=takeSnap();
-    plans=plans.filter(x=>x.id!==id); savePlans(); closePlanDetail(); renderDash();
+    plans=plans.filter(x=>x.id!==id); savePlans(); closePlanDetail(true); renderDash();
     toast('실험 계획을 지웠어요',{undo:snap});
   };
-  document.getElementById('pdLog').onclick=()=>{ const a=document.activeElement; if(a&&a.blur) a.blur(); closePlanDetail(); planDone(id); };
+  document.getElementById('pdLog').onclick=()=>{ const a=document.activeElement; if(a&&a.blur) a.blur(); closePlanDetail(true); planDone(id); };
   document.getElementById('planDetailModal').classList.add('open');
 }
-function planEdit(id,k,v){ const p=plans.find(x=>x.id===id); if(!p) return; v=String(v||'').trim(); if(!v) return; p[k]=v; savePlans(); renderDash(); }
-function closePlanDetail(){ document.getElementById('planDetailModal').classList.remove('open'); }
+function planEdit(id,k,v){ const p=plans.find(x=>x.id===id); if(!p) return; v=String(v||'').trim(); if(!v||(k==='date'&&!planDateOk(v))) return; p[k]=v; savePlans(); renderDash(); }
+let _planOpen=null;   // 창을 열 때의 날짜: 닫을 때 바뀌었으면 알림 · 되돌리기
+function closePlanDetail(quiet){
+  document.getElementById('planDetailModal').classList.remove('open');
+  const o=_planOpen; _planOpen=null; if(!o||quiet) return;
+  const p=plans.find(x=>x.id===o.id); if(p&&p.date!==o.date) planMoveToast(p.id,o.date,p.date);
+}
 
 // 예전 예정 작업(Freeze/Check)은 지금 액션 이름으로 바꿔서 채운다
 const PLAN_ACTION_MAP={'Freeze':'Stock (p+1)','Check':'Observation','Stock':'Stock (p+1)'};
 let _planForLog=null;
-function startLogFromPlan(id){
+function startLogFromPlan(id,date){
   const p=plans.find(x=>x.id===id); if(!p) return;
   setTab('today');
   _planForLog=id;
   bulkLines=p.lineIds.filter(lid=>lines.some(l=>l.id===lid&&!l.isCompleted));
   bulkDates=[]; renderBulkTags();
   setLogDate(0);
+  if(date){ document.getElementById('logDate').value=date; previewDay(); }
   setAction(PLAN_ACTION_MAP[p.action]||p.action);
   // 메모가 "1:3 예정"처럼 비율로 시작하면 Ratio 칸에, 아니면 메모 칸에 채운다
   const rm=p.note&&p.note.match(/^\s*(\d+\s*:\s*\d+)/);
@@ -7008,7 +7046,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(document.querySelector('.dd.open')){ closeDd(); return; }
     const open=[...document.querySelectorAll('.modal.open:not(#syncModal):not(#figModal):not(#plazaModal)')];   // 동기화 선택 창은 골라야만, PPT figure 편집 창은 「닫기」로만 닫힌다
-    if(open.length){ open[open.length-1].classList.remove('open'); return; }
+    if(open.length){ const m=open[open.length-1]; if(m.id==='planDetailModal') closePlanDetail(); else m.classList.remove('open'); return; }
     if(document.body.classList.contains('side-open')){ closeSide(); return; }
     const lf=document.getElementById('lineFormPanel');
     if(lf&&lf.style.display!=='none'&&curTab==='tl'){ closeLineModal(); return; }
@@ -16367,6 +16405,18 @@ if(curTab==='ana'||curTab==='diary'||curTab==='media'||curTab==='fig'||curTab===
       <button class="btn btn-out" style="flex:1;" onclick="closePlanModal()">취소</button>
       <button class="btn btn-pri" style="flex:2;" onclick="savePlanModal()">저장</button>
     </div>
+  </div>
+</div>
+<div id="planWhenModal" class="modal">
+  <div class="mbox" style="width:360px;">
+    <h2>언제 한 걸로 적을까요?</h2>
+    <div class="mscroll">
+      <div id="pwName" class="pw-name"></div>
+      <div class="pw-days"><button class="btn btn-out" id="pwPlan"></button><button class="btn btn-out" id="pwToday"></button></div>
+      <label for="pwDate">다른 날</label>
+      <div class="pd-date"><input type="date" id="pwDate"><button class="btn btn-out" id="pwGo">이 날로</button></div>
+    </div>
+    <div class="mfoot" style="display:flex;"><span style="flex:1;"></span><button class="btn btn-out" onclick="document.getElementById('planWhenModal').classList.remove('open')">취소</button></div>
   </div>
 </div>
 <div id="planDetailModal" class="modal">
