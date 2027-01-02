@@ -6960,8 +6960,8 @@ function weeklyArt(d){
 }
 setInterval(()=>{ try{ if(document.body.dataset.theme==='pastel'){ const a=weeklyArt(); if(document.body.dataset.art!==a){ document.body.dataset.art=a; themeBtn(); } } }catch(e){} },600000);   // 켜 둔 채 날이 바뀌어도 그림 바뀜
 // 2027-01-02 유진: 「매일 비슷한 느낌」 → 배경이 전부 아주 옅은 색이라 색상만 달라도 비슷해 보였음. 그래서 밝기도 날마다 크게 바꿈
-// 글자 = P 옅은 날 · V 선명한 날 · D 짙은 날, 숫자 = 색상(OKLCH h). 순서(ART_MIX)를 바꾸면 이웃한 날 밝기 · 색상이 떨어지게 같이 고칠 것 (D는 이틀 이상 띄움, P 연속 X)
-const ART_TONE={'s-cotton':'V345','s-melon':'D141','s-lilac':'V305','s-butter':'V93','s-bluemilk':'D265','s-apricot':'V59','s-lagoon':'V189','s-pearl':'P319','bubble':'D234','rainbow':'V2','clover':'V136','space':'D262','peach':'V48','cloud':'V241','lemon':'V95','s-milkpink':'D0','mushroom':'V86','ocean':'V225','s-holo':'D205','flower':'V126','s-sherbet':'P49','s-sky':'D252','sunflower':'V88','strawberry':'V6','s-matcha':'D129','s-dots':'V79','penguin':'V248','icecream':'V56','jelly':'V215','s-aurora':'V186','s-candy':'V352','s-lemon':'V96','balloon':'P238','forest':'D134','sakura':'V355','acorn':'V83','dreamy':'V308','s-peach':'P47','s-blueprint':'D254','sheep':'V127','s-sunset':'V18','chick':'P89','tree':'D160','s-lavender':'V300','dumpling':'P60','rain':'D258','snail':'P124','s-kraft':'V84','cat':'V3','freesia':'V91','winter':'V255','autumn':'V70','night':'D274','plant':'V143','bunny':'V333','s-mint':'D167','s-white':'P286','earth':'V252','pencil':'V89','s-dusk':'D225','s-retro':'P81','cactus':'V113','macaron':'D12','s-grid':'V253'};
+// 글자 = P 옅은 날 · V 선명한 날 · D 짙은 날, 숫자 = 색상(OKLCH h). 분홍은 밝은 파스텔 (유진: 랩실 사람들이 좋아함). 순서(ART_MIX)를 바꾸면 이웃한 날 밝기 · 색상이 떨어지게 같이 고칠 것 (D는 이틀 이상 띄움, P 연속 X)
+const ART_TONE={'s-cotton':'V345','s-melon':'D141','s-lilac':'V305','s-butter':'V93','s-bluemilk':'D265','s-apricot':'V59','s-lagoon':'V189','s-pearl':'P319','bubble':'D234','rainbow':'V2','clover':'V136','space':'D262','peach':'V48','cloud':'V241','lemon':'V95','s-milkpink':'V0','mushroom':'V86','ocean':'V225','s-holo':'D205','flower':'V126','s-sherbet':'P49','s-sky':'D252','sunflower':'V88','strawberry':'V6','s-matcha':'D129','s-dots':'V79','penguin':'V248','icecream':'V56','jelly':'V240','s-aurora':'V186','s-candy':'V352','s-lemon':'V96','balloon':'V238','forest':'D134','sakura':'V355','acorn':'V83','dreamy':'V308','s-peach':'P47','s-blueprint':'D254','sheep':'V127','s-sunset':'V18','chick':'V89','tree':'D160','s-lavender':'V300','dumpling':'V60','rain':'D258','snail':'V124','s-kraft':'V84','cat':'V3','freesia':'V91','winter':'V255','autumn':'V70','night':'D274','plant':'V143','bunny':'V333','s-mint':'D167','s-white':'P286','earth':'V252','pencil':'V89','s-dusk':'D225','s-retro':'P81','cactus':'V113','macaron':'V355','s-grid':'V253'};
 // 가끔(64일 중 21일) 탭 · 카드 · 버튼 모양도 바뀜. 배치와 칸 크기는 그대로
 const ART_SKIN={'s-butter':'pixel','s-apricot':'sticker','bubble':'pixel','space':'pixel','cloud':'win','mushroom':'doodle','flower':'tape','s-sky':'win','strawberry':'sticker','penguin':'pixel',
   's-aurora':'win','forest':'doodle','dreamy':'sticker','s-sunset':'tape','s-lavender':'pixel','s-kraft':'doodle','winter':'sticker','plant':'tape','pencil':'doodle','s-retro':'retro','s-grid':'pixel'};
@@ -6975,7 +6975,7 @@ function themeTone(){ const B=document.body, st=B.style, t=B.dataset.theme==='pa
   B.dataset.lv=lv; if(ART_SKIN[B.dataset.art]) B.dataset.skin=ART_SKIN[B.dataset.art];
   set('--pri',.44,.1*w); set('--pri-h',.38,.1*w); set('--acc',.44,.1*w); set('--acc-bg',.96,.025*w); set('--acc-bd',.86,.06*w); set('--psoft',.95,.035*w); set('--ln',.33,.06*w); set('--hd',.85,.085*w);
   if(lv==='P') return;
-  const y=h>=75&&h<=112, [L,C]=lv==='D'?[.4,.085]:y?[.89,.125]:h>112&&h<175?[.82,.11]:h>=175&&h<255?[.8,.085]:h>=255&&h<=330?[.76,.095]:[.8,.1];
+  const y=h>=75&&h<=112, [L,C]=lv==='D'?[.4,.085]:h>330||h<12?[.895,.055]:y?[.89,.125]:h>112&&h<175?[.82,.11]:h>=175&&h<255?[.8,.085]:h>=255&&h<=330?[.76,.095]:[.8,.1];
   set('--bg',L,C); st.setProperty('--topbar',okHex(L,C,h)+'e0'); set('--hov',.965,.015);
   if(lv==='D'){ set('--side',.33,.075); set('--onbg',.91,.035); } else { set('--side',L+.05,C*.72); set('--onbg',.36,.06); }
   const sc=SCENES[B.dataset.art]; if(sc){ st.setProperty('--bg',sc.sky); st.setProperty('--side',sc.side); st.setProperty('--topbar','transparent'); set('--psoft',.95,.025); set('--hd',.87,.055); set('--ln',.66,.055); } }
@@ -7032,10 +7032,10 @@ function artDraw(bg){   // 계산된 background-image 글자 → 그날 그림�
 // ═══ 손그림 배경 (2027-01-02 유진: 날마다 섞기) ═══ far 먼 풍경에 작은 친구 · big 주인공 하나만 크게(선 없음) · pat 편지지 무늬. 그림 파일 없이 코드로 그림
 // m 그림 · sky 바탕 · side 사이드바 · h 먼 땅부터 앞 땅 · a 몸 · b 둘째 색 · c 포인트 · l 선 · i 얼굴 선 · r ///
 const SCENES={
-  jelly:{k:'far',m:'jelly',sky:'#AFC4C9',side:'#C6D5D7',h:['#A3BABE','#E6DFCF'],a:'#F7F1E6',b:'#EAB9AE',c:'#E6ADA2',l:'#8E8F8D'},
+  jelly:{k:'far',m:'jelly',sky:'#B9D9F2',side:'#D9EAF8',h:['#A5CBEA','#F8EBD2'],a:'#F7F1E6',b:'#EAB9AE',c:'#E6ADA2',l:'#8E8F8D'},
   balloon:{k:'pat',m:'balloon',sky:'#EEF0E6',side:'#C3D6E0',a:'#FFFDF6',b:'#BDD3DE',c:'#E9A79B',l:'#8CA3AE'},
   forest:{k:'far',m:'fir',sky:'#4E6B62',side:'#33493F',h:['#5B796E','#48655A','#3C574C'],a:'#DDE3CC',b:'#F0C58A',c:'#B99A78',dk:1},
-  sakura:{k:'big',m:'blossom',sky:'#F0C9CE',side:'#F8E1E1',a:'#FFF6F2',b:'#F3B5BD',c:'#F3B5BD'},
+  sakura:{k:'big',m:'blossom',sky:'#F9D1DA',side:'#FDE8EC',a:'#FFF6F2',b:'#F3B5BD',c:'#F3B5BD'},
   acorn:{k:'pat',m:'acorn',sky:'#EEDDB4',side:'#F6EBCF',a:'#FBF3E0',b:'#E2A579',c:'#C99468',l:'#A98560'},
   dreamy:{k:'big',m:'cloud',sky:'#CFC3E6',side:'#E0D7F0',a:'#FFFAF6',b:'#F3E0EC',c:'#F7E2A6'},
   sheep:{k:'far',m:'sheep',sky:'#DCE6DA',side:'#C4DC9C',h:['#C3D9A0','#A9C97F'],a:'#FFFDF6',b:'#EBD3BE',c:'#8E8570',l:'#8C9A78'},
@@ -7044,7 +7044,7 @@ const SCENES={
   dumpling:{k:'pat',m:'dumpling',sky:'#F5D9C4',side:'#FCEBDB',a:'#FFFBF3',b:'#F3C0A4',c:'#E99B7C',l:'#BE927A'},
   rain:{k:'far',m:'umbrella',sky:'#566A85',side:'#415470',h:['#4B5F79','#647A94'],a:'#F2C6B4',b:'#E3AE9B',c:'#DCE3EC',dk:1},
   snail:{k:'pat',m:'snail',sky:'#EAF1E0',side:'#F3F8EC',a:'#FFFDF4',b:'#C7DAB1',c:'#EDB092',l:'#93A882'},
-  cat:{k:'big',m:'cat',sky:'#EFB5AF',side:'#F7CBC2',a:'#FFF3E4',b:'#E8B98C',c:'#E8B98C'},
+  cat:{k:'big',m:'cat',sky:'#F8CFD0',side:'#FCE4E3',a:'#FFF3E4',b:'#E8B98C',c:'#E8B98C'},
   freesia:{k:'pat',m:'tulip',sky:'#F8E5AC',side:'#FBEBB8',a:'#FFFCEF',b:'#F0BE5C',c:'#A9BC85',l:'#B39B5C'},
   winter:{k:'far',m:'snowman',sky:'#A9BDD3',side:'#C3D1E0',h:['#C6D4E2','#F4F7F9'],a:'#FFFFFF',b:'#E7A59B',c:'#E7A59B',l:'#8798AC'},
   autumn:{k:'pat',m:'leaf',sky:'#EFB087',side:'#F6C699',a:'#FBE3B8',b:'#D97F55',c:'#B9693F',l:'#B9693F'},
@@ -7054,7 +7054,7 @@ const SCENES={
   earth:{k:'far',m:'whale',sky:'#C2DDEA',side:'#BCDCEF',h:['#7FB2CE','#6BA2C2'],a:'#F9FAF6',b:'#D5E3E8',c:'#FFFFFF',l:'#6F93A8'},
   pencil:{k:'pat',m:'pencil',sky:'#F6DC98',side:'#FCE2A2',a:'#FFFDF3',b:'#EFA184',c:'#93AFC4',l:'#A98B4E'},
   cactus:{k:'far',m:'cactus',sky:'#E3E5BC',side:'#E3E7B8',h:['#E3CDA0','#D6B887'],a:'#A3BF8E',b:'#EE9E98',c:'#EE9E98',l:'#6F8660'},
-  macaron:{k:'big',m:'macaron',sky:'#A4545F',side:'#833F4A',a:'#F3C3CD',b:'#FFF4E6',c:'#F6DDA4',dk:1}
+  macaron:{k:'big',m:'macaron',sky:'#FAD5DF',side:'#FDE9EE',a:'#F2A9BC',b:'#FFFAF2',c:'#F6DDA4'}
 };
 function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 입력 카드 위 360×140
   const S=SCENES[key]; let sd=[...key].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7), o='';
