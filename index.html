@@ -15110,14 +15110,14 @@ function cellNoticeShow(force){
 //  광장 완성 wrap up (2027-01-02 유진): 첫 페이지에 계정마다 한 번
 //  축하 받으러 가기 → 날마다 채워지는 광장 → 며칠차에 무엇 → 다 같이 한 일 → 내 몫 → 기여왕 → 다 같이 춤
 //  숫자는 PLZ_START – PLZ_END 기록만 (players 문서의 wr). 날짜별 값은 각자 새 버전을 열 때 올라가서, 모두 올라온 뒤에 뜸.
-//  WRAP_WAIT까지 안 올라온 사람이 있으면 며칠차는 빼고 보여 줌 (추정하지 않음). 다시 보기는 광장 탭 「광장 꾸미기」
+//  WRAP_WAIT까지 안 올라온 사람이 있으면 날짜가 확실한 물품만 며칠차를 보여 줌 (추정하지 않음). 다시 보기는 광장 탭 「광장 꾸미기」
 // ══════════════════════════════════════════
 const WRAP_WAIT='2027-01-06', WRAP_UNTIL='2027-02-01';   // UNTIL부터는 저절로 안 뜸
 const wrapDone=()=>{ if(!_plaza||!mailUser()) return false; const t=plazaLabTot(); return PLZ_ITEMS.every(it=>it.week||plazaItemOn(it,t)); };   // 깃발은 주마다 꺼져서 빼고 봄
 const wrapSeen=()=>{ try{ return localStorage.getItem('orgPlazaWrap')===mailUser().uid; }catch(e){ return true; } };
 let _wrT=null, _wr=null;
 function wrapMaybe(){ clearTimeout(_wrT); const td=ymdLocal(new Date());
-  if(DEMO||INCU_ONLY||_wr||td>=WRAP_UNTIL||!wrapDone()||wrapSeen()||(td<WRAP_WAIT&&!wrapDays(wrapPeople()))) return;
+  if(DEMO||INCU_ONLY||_wr||td>=WRAP_UNTIL||!wrapDone()||wrapSeen()||(td<WRAP_WAIT&&!wrapPeople().every(wrapHasDays))) return;
   // 처음 동기화가 끝나고(다른 기기에서 본 표시), 첫 페이지에서 다른 창이나 입력이 없을 때만
   if(!cloudReady||curTab!=='today'||document.hidden||document.querySelector('.modal.open,.pet-gacha')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ _wrT=setTimeout(wrapMaybe,3000); return; }
   wrapOpen(true); }
@@ -15128,14 +15128,19 @@ function wrapPeople(){
   return _plaza.filter(p=>p.uid!==me.uid).concat([Object.assign({uid:me.uid,me:true},plazaMe())])
     .map(p=>({p,o:[p.wr,p.deco].find(x=>x&&x.from===PLZ_START)})).filter(x=>x.o&&WRAP_K.some(k=>+x.o[k]>0));
 }
-// 날짜별 랩 누적과 물품마다 채워진 날. 한 사람이라도 날짜별 값이 없으면 null
+// 날짜별 랩 누적과 물품마다 채워진 날. 광장에서 뺀 계정(_plzHid)이 보탠 것도 셈에는 넣음 (이름 · 순위에는 안 나옴)
+// 날짜별 값이 없는 사람(뺀 계정 · 1/6까지 새로고침 안 한 사람)은 합계만 앎 → 그 합계가 맨 처음에 다 들어왔어도, 맨 끝에 들어왔어도 같은 날이면 그 날짜가 맞음.
+// 다르면 추정하지 않고 at에 안 넣음 (unk, 「날짜 모름」). 날짜를 아는 물품이 하나도 없으면 null
+const wrapHasDays=x=>!!x.o.d&&WRAP_K.every(k=>Array.isArray(x.o.d[k]));
 function wrapDays(L){
-  const n=plzDayN(PLZ_END)+1; if(!L.length||L.some(x=>!x.o.d||WRAP_K.some(k=>!Array.isArray(x.o.d[k])))) return null;
-  const cum={}, at={}; WRAP_K.forEach(k=>{ let a=0; cum[k]=Array.from({length:n},(_,i)=>a+=L.reduce((s,x)=>s+(+x.o.d[k][i]||0),0)); });
-  for(const it of PLZ_ITEMS) if(cum[it.k]){ const i=cum[it.k].findIndex(v=>v>=it.need); if(i<0) return null; at[it.id]=i; }
+  const n=plzDayN(PLZ_END)+1, cum={}, at={}, unk=[], late=[]; if(!L.length) return null;
+  const A=L.concat(_plzHid.map(p=>({p,o:[p.wr,p.deco].find(x=>x&&x.from===PLZ_START)})).filter(x=>x.o)), K=A.filter(wrapHasDays), U=A.filter(x=>!wrapHasDays(x));
+  WRAP_K.forEach(k=>{ let a=0; cum[k]=Array.from({length:n},(_,i)=>a+=K.reduce((s,x)=>s+(+x.o.d[k][i]||0),0)); const u=U.reduce((s,x)=>s+(+x.o[k]||0),0);
+    PLZ_ITEMS.filter(it=>it.k===k).forEach(it=>{ const hi=cum[k].findIndex(v=>v>=it.need), lo=cum[k].findIndex(v=>v+u>=it.need); if(hi>=0&&hi===lo) at[it.id]=hi; else { unk.push(it.id); late.push(hi<0?n:hi); } }); });
+  if(!Object.keys(at).length) return null;
   // 랩 미션은 깬 주만 남아 있음 → 마지막 종이 그 주 안에 늦게 채워졌을 수 있으면 완성 날은 PLZ_END로
-  const need=Math.max(...PLZ_ITEMS.filter(it=>it.k==='lab').map(it=>it.need)), wins=(petSt.labWins||[]).map(x=>plzDayN(x.slice(0,10))+6).sort((a,b)=>a-b), last=Math.max(...Object.values(at)), sure=wins[need-1]<=last;
-  return {cum,at,wins,sure,end:sure?last:n-1,last:sure?PLZ_ITEMS.filter(it=>at[it.id]===last).map(it=>it.name).join(', '):''};
+  const need=Math.max(...PLZ_ITEMS.filter(it=>it.k==='lab').map(it=>it.need)), wins=(petSt.labWins||[]).map(x=>plzDayN(x.slice(0,10))+6).sort((a,b)=>a-b), last=Math.max(...Object.values(at)), sure=wins[need-1]<=last&&late.every(i=>i<=last);
+  return {cum,at,unk,wins,sure,end:sure?last:n-1,last:sure?PLZ_ITEMS.filter(it=>at[it.id]===last).map(it=>it.name).join(', '):''};
 }
 // 시상식 픽셀 그림 (1점 = 화면 4px). 글자 하나 = 점 하나: k 테두리 · m 바탕 · l 밝은 곳 · d 어두운 곳 · r 빨강
 const WR_MD=[,{k:'#A8741A',m:'#F6C643',l:'#FFF0B0',d:'#E0A62E',r:'#E2566F'},{k:'#7C889B',m:'#CBD3DE',l:'#FFFFFF',d:'#AEB9C8',r:'#E2566F'},{k:'#8A5228',m:'#DD9C69',l:'#F8D3B2',d:'#C27F4C',r:'#E2566F'}];
@@ -15162,7 +15167,8 @@ function wrapOpen(first){
   const end=D?D.end:plzDayN(PLZ_END), md=i=>{ const d=new Date(PLZ_START+'T00:00:00'); d.setDate(d.getDate()+i); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
   const sum=k=>L.reduce((a,x)=>a+(+x.o[k]||0),0);
   const nums=f=>`<div class="wr-ns">${[['mc','Media Change'],['split','Split'],['stock','Stock vial']].map(([k,t])=>`<span><i data-n="${f(k)}">0</i>${t}</span>`).join('')}</div>`;
-  const logRows=()=>[...new Set(Object.values(D.at))].sort((a,b)=>a-b).map((i,j)=>`<div class="wr-r" style="--i:${Math.min(j,9)}"><span class="wr-d"><b>${i+1}일차</b>${md(i)}</span><div>${PLZ_ITEMS.filter(it=>D.at[it.id]===i).map(it=>`<span class="wr-i"><canvas data-it="${it.id}" width="36" height="36"></canvas>${esc(it.name)}</span>`).join('')}</div></div>`).join('');
+  const chip=it=>`<span class="wr-i"><canvas data-it="${it.id}" width="36" height="36"></canvas>${esc(it.name)}</span>`;
+  const logRows=()=>[...new Set(Object.values(D.at))].sort((a,b)=>a-b).map((i,j)=>`<div class="wr-r" style="--i:${Math.min(j,9)}"><span class="wr-d"><b>${i+1}일차</b>${md(i)}</span><div>${PLZ_ITEMS.filter(it=>D.at[it.id]===i).map(chip).join('')}</div></div>`).join('')+(D.unk.length?`<div class="wr-r" style="--i:9"><span class="wr-d"><b>날짜 모름</b></span><div>${PLZ_ITEMS.filter(it=>D.unk.includes(it.id)).map(chip).join('')}</div></div>`:'');
   // 종류마다 1위는 크게, 2 · 3위와 내 순위는 아래 한 줄 (같은 값은 같은 등수)
   const KING=[['MC왕',x=>+x.o.mc||0,v=>v+' MC'],['Split왕',x=>+x.o.split||0,v=>v+' Split'],['Stock왕',x=>+x.o.stock||0,v=>v+' vial'],['출근왕',x=>+x.o.days||0,v=>v+'일'],['방문왕',x=>+(x.p.deco||{}).visit||0,v=>v+'일']];
   const kingOf=([t,f,u])=>{ const R=L.filter(x=>f(x)>0).map(x=>({x,r:L.filter(y=>f(y)>f(x)).length+1,v:u(f(x))})).sort((a,b)=>a.r-b.r); return {R,K:R.filter(q=>q.r===1),me:R.find(q=>q.x.p.me)}; }, nm=q=>esc(q.x.p.nick||'?');
@@ -15222,6 +15228,7 @@ function wrapOpen(first){
       c.textContent=`${d.length} / ${N}`;
       if(g===1&&!done){ done=true; if(!petReduce){ cannon(); later(rocket,300); later(rocket,800); card.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:380}); } }
       if(g===1){ h.textContent=`${md(end)}, 완성!`; if(D&&D.last) c.textContent=`${end+1}일차, 마지막은 ${D.last}`; }
+      else if(!D&&g>0) h.textContent='하나씩 채우는 중';
       else if(D&&g>0){ h.textContent=`${day+1}일차`; const b=Object.keys(D.at).filter(k=>D.at[k]<=day).sort((x,y)=>D.at[y]-D.at[x])[0]; if(b) c.textContent=`${PLZ_ITEMS.find(x=>x.id===b).name} · ${d.length} / ${N}`; } }
     if(id==='end'&&!petReduce&&(!_pmDance||Date.now()>_pmDance.start+PM_DG+PM_DD)) _pmDance={start:Date.now()-(_pmDance?PM_DG:0),until:Date.now()+PM_DG+PM_DD+PM_DB,move:PM_MOVES[Math.floor(Math.random()*PM_MOVES.length)][0]};
     pmWith(pm,pmTick); ctx.setTransform(2,0,0,2,0,0); ctx.imageSmoothingEnabled=false;
