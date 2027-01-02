@@ -7133,10 +7133,10 @@ function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 �
     [[[520,80,640],[1060,520,640],[300,840,600],[820,360,380]],[[980,60,640],[480,480,620],[1100,860,620],[700,300,380]],[[460,300,620],[1020,180,600],[820,860,660],[760,420,340]]][v].forEach((q,i)=>{ o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="url(#m${i})"/>`; }); } }
   else if(S.k==='hrt'){ base();   // 말랑 하트(가운데가 뽁 들어감) · 잔잔한 하트 무늬
     if(S.v===2){ if(g) at(DENT,560,500,780,-10,'#FFE9EF'); else { at(DENT,236,76,118,-5,'#FBAFC4'); o+=`<g transform="translate(236 76) rotate(-5) scale(1.18)">${face(0,6,.64,'^',{i:'#8A4A5E',r:'#E8698A'})}</g>`; } }
-    else { const sx=g?84:46, sy=g?62:40; for(let r=0;r*sy<(g?900:110);r++) for(let c=0;c<(g?18:5);c++){ const x=c*sx+(r%2?sx/2:0)+(g?20:132), y=r*sy+(g?30:28); if(!g||y>(x>880?330:150)) at(PLAIN,x,y,22,0,(r+c)%3?'#FFCFDB':'#F9A8BE'); } } }
+    else if(g) for(let r=0;r*62<900;r++) for(let c=0;c<18;c++){ const x=c*84+(r%2?42:0)+20, y=r*62+30; if(y>150||x>800) at(PLAIN,x,y,22,0,(r+c)%3?'#FFCFDB':'#F9A8BE'); } }   // 무늬 하나만 깔고 오른쪽 위 그림은 안 얹음 (유진: 겹치면 안 됨)
   else if(kind==='page'){
     o+=`<rect width="1440" height="900" fill="${S.sky}"/>`;
-    if(S.k==='pat'){ let n=0; for(let r=0;r<6;r++) for(let c=0;c<9;c++){ n++; const x=70+c*165+(r%2?82:0)+R(22,-22), y=50+r*155+R(20,-20), t=R(30,-30), z=R(46,36); if(y<(x>880?330:175)) continue;   // 제목 줄과 친구들 자리는 비움
+    if(S.k==='pat'){ let n=0; for(let r=0;r<6;r++) for(let c=0;c<9;c++){ n++; const x=70+c*165+(r%2?82:0)+R(22,-22), y=50+r*155+R(20,-20), t=R(30,-30), z=R(46,36); if(y<(x>850?470:175)) continue;   // 제목 줄과 친구들 자리는 비움
       if(n%4===3){ spot(x,y,3.4,S.b,.8); spot(x+11,y-9,2,S.b,.8); } else pic(x,y,z,t,'',n%5===1?alt:{}); } }
     else if(S.k==='big'){ const t=S.dk?'#FFFFFF':S.a, u=mix(S.sky,t,S.dk?.07:.28), v=mix(S.sky,t,S.dk?.11:.42); pic(540,470,760,-12,'',{a:u,b:v,c:v,lw:0}); }
     else { const P=(d,c)=>{ o+=`<path d="${d}" fill="${c}"/>`; }, h=S.h, lit=mix(S.sky,'#FFFFFF',.35);
