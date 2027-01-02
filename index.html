@@ -13121,6 +13121,14 @@ function labMissionHTML(){
   return `<div class="set-sec plz-goal"><h4>이번 주 미션 <span class="mail-n">${nDone}/3</span></h4>${rows}${next?`<small class="lm-foot">「${esc(next.k.name)}」 ${won} / ${next.R.need}</small>`:''}</div>`;
 }
 let _plaza=null, _plazaErr='', _plazaOff=false;
+// 광장에서 뺀 계정 (2027-01-02 유진: 로그인 잘못해서 들어온 사람). 순위 · 풀밭 · 인원 · 집계 · wrap up에 모두 안 나옴. 그 사람 계정과 기록은 그대로
+// uid를 몰라서 그날 광장 문서 값이 모두 맞고 그 뒤로 안 바뀐 문서만 고름. 한 번 찾으면 uid를 이 기기에 기억(orgPlzHide). uid를 알게 되면 PLZ_HIDE에 적기
+const PLZ_HIDE=[], PLZ_HIDE_IF=p=>p.rep==='yeast'&&p.nick==='세포 친구'&&+p.cells===10&&+p.sem===3&&(p.gifts||[]).length===5&&(Array.isArray(p.s1)?p.s1.length:+p.b1||0)===2&&+p.ts<Date.UTC(2027,0,2,7);
+let _plzHid=[];
+function plazaHide(list){ let ids=PLZ_HIDE; try{ ids=ids.concat(JSON.parse(localStorage.getItem('orgPlzHide')||'[]')); }catch(e){}
+  const hid=list.filter(p=>p&&(ids.includes(p.uid)||PLZ_HIDE_IF(p))); if(!hid.length){ _plzHid=[]; return list; }
+  try{ localStorage.setItem('orgPlzHide',JSON.stringify([...new Set(ids.concat(hid.map(p=>p.uid)))])); }catch(e){}
+  _plzHid=hid; return list.filter(p=>!hid.includes(p)); }
 // ── 세포 풀어주기 · 데려가기 (11-28 유진: 하루 1번 보내기 대신). Firestore adopt {from, nick, cellId, cv, ts, takenBy:null}
 //    겹친(2마리 이상) 세포만 풀 수 있음, 누구나 먼저 누르는 사람이 데려감 (하루 ADOPT_DAY마리까지, 내가 푼 건 다시 데려오기). 규칙은 docs/HANDOVER.md 「세포 풀어주기 규칙」
 let _adopt=[], _adoptErr=false; const ADOPT_DAY=4, RELEASE_DAY=5, ADOPT_KEEP=3*864e5, ADOPT_MERGE=3;   // 데려가기 하루 4, 풀어주기 하루 5 (11-29 유진). 3일 안 데려가면 풀어준 사람에게 돌아감 · 이미 있는 세포는 친화도 +3단계로 합침 (12-02 유진)
@@ -13251,7 +13259,7 @@ let _plzTotSrc=null, _plzTot=null;
 function plazaLabTot(){
   if(_plaza && _plzTotSrc===_plaza) return _plzTot;
   const t={mc:0,split:0,stock:0,days:0,visit:0,wk:0}, wk=plazaWeek();
-  (_plaza||[]).forEach(p=>{ const o=(p.deco&&p.deco.from===PLZ_START)?p.deco:{}; ['mc','split','stock','days','visit'].forEach(k=>t[k]+=+o[k]||0); if(p.wk===wk) t.wk+=+p.mc||0; });
+  (_plaza||[]).concat(_plaza?_plzHid:[]).forEach(p=>{ const o=(p.deco&&p.deco.from===PLZ_START)?p.deco:{}; ['mc','split','stock','days','visit'].forEach(k=>t[k]+=+o[k]||0); if(p.wk===wk) t.wk+=+p.mc||0; });   // 뺀 계정이 보탠 것도 ver 1 누적에는 남김 (완성된 물품이 다시 없어지지 않게)
   try{ t.lab=labWinN(); const w=plazaWeek(); t.wkWon=(petSt.labWins||[]).filter(x=>x.startsWith(w+':')).length; }catch(e){ t.lab=0; t.wkWon=0; }
   _plzTotSrc=_plaza; _plzTot=t; return t;
 }
@@ -13481,8 +13489,8 @@ function _plazaFormSync(){ [['plzMsgIn','orgPlazaMsg'],['plzNickIn','orgNickPlaz
   if(reps&&!reps.querySelector(`.plz-rep.on[onclick*="'${r}'"]`)&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#pzSide input'))) try{ plazaPanelRefresh(); }catch(e){} }
 function plazaSetNick(v){ try{ localStorage.setItem('orgNickPlaza',String(v||'').trim().slice(0,12)); }catch(e){} cloudPushDebounced(); plazaPublish(true); plazaMiniSync(); const l=document.getElementById('plazaList'); if(l&&_plaza) plazaRender(); }   // 바꾸면 풀밭 이름표 · 내 카드에 바로
 async function plazaFetch(){
-  try{ const q=await fbDb.collection('players').limit(200).get(); _plaza=q.docs.map(d=>d.data()); _plazaErr=''; try{ gmAwardCheck(); }catch(e){}
-    try{ localStorage.setItem('orgPlazaCache',JSON.stringify({uid:mailUser().uid,list:_plaza})); }catch(e){} try{ labCheckWins(); }catch(e){} }   // 새로고침하면 이걸로 먼저 그림
+  try{ const q=await fbDb.collection('players').limit(200).get(); const all=q.docs.map(d=>d.data()); _plaza=plazaHide(all); _plazaErr=''; try{ gmAwardCheck(); }catch(e){}
+    try{ localStorage.setItem('orgPlazaCache',JSON.stringify({uid:mailUser().uid,list:all})); }catch(e){} try{ labCheckWins(); }catch(e){} }   // 새로고침하면 이걸로 먼저 그림
   catch(e){ _plaza=null; _plazaErr=/permission/i.test(e.code||e.message||'')?'아직 광장이 열리지 않았어요 (관리자 설정 필요).':'불러오지 못했어요.'; }
   plazaMiniSync();
 }
@@ -13897,7 +13905,7 @@ const _pmMini={ents:[],t:null,frame:0,W:0,H:136,deco:null,pairT:0,sp:PET_N*PET_P
 let _pm=_pmMini, _pmBig=null;
 function pmWith(S,fn){ const o=_pm; _pm=S; try{ return fn(); } finally{ _pm=o; } }
 // 로그인 확인(1초쯤) · 목록 받기 전에는 지난번에 받아 둔 목록(orgPlazaCache)으로 먼저 그림
-function plazaCache(){ try{ return JSON.parse(localStorage.getItem('orgPlazaCache')||'null'); }catch(e){ return null; } }
+function plazaCache(){ try{ const c=JSON.parse(localStorage.getItem('orgPlazaCache')||'null'); if(c&&Array.isArray(c.list)) c.list=plazaHide(c.list); return c; }catch(e){ return null; } }
 function plazaMiniPeople(){
   const c=plazaCache(); if(!_plaza&&c&&Array.isArray(c.list)) _plaza=c.list;
   const me=mailUser()||(c&&c.uid?{uid:c.uid}:null); if(!me||_plazaOff||!plazaOn()) return null;
