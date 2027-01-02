@@ -1876,6 +1876,13 @@ body.pet-on[data-tab="today"] #petLayer{display:block;}
 .pg-card b{display:block;font-size:.95rem;margin-bottom:4px;} .pg-card small{display:block;color:var(--sub);font-size:.72rem;min-height:1em;margin-bottom:12px;}
 .pg-card .pm-btns{justify-content:center;}
 .cn-card{width:300px;padding:20px 22px 18px;} .cn-card>canvas{width:56px;height:56px;image-rendering:pixelated;display:block;margin:0 auto 6px;} .cn-card>b{font-size:1rem;margin-bottom:12px;}
+.wr-card{position:relative;width:min(360px,calc(100vw - 32px));background:var(--sur);border-radius:20px;overflow:hidden;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.22);}
+.wr-card canvas{display:block;width:100%;image-rendering:pixelated;} .wr-tx{height:136px;padding:20px 20px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;} .wr-tx b{font-size:1.15rem;word-break:keep-all;} .wr-tx small{color:var(--sub);font-size:.82rem;}
+.wr-ns{display:flex;width:100%;} .wr-ns span{flex:1;font-size:.74rem;color:var(--sub);} .wr-ns i{display:block;font-style:normal;font-size:1.6rem;font-weight:800;line-height:1.25;color:var(--tx);font-variant-numeric:tabular-nums;}
+.wr-card:focus{outline:none;} .wr-card.ls>canvas{display:none;} .wr-card.ls .wr-tx{height:var(--wrh);justify-content:flex-start;}
+.wr-ls{width:100%;flex:1;min-height:0;overflow:auto;text-align:left;font-size:.82rem;} .wr-r{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;} .wr-r.me{background:var(--psoft);} .wr-r>b{flex:1;min-width:0;font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .wr-r>canvas{width:32px;height:32px;flex:none;}
+.wr-d{flex:none;width:58px;font-size:.72rem;color:var(--sub);} .wr-d b{display:block;font-size:.84rem;color:var(--tx);} .wr-r>div{display:flex;flex-wrap:wrap;gap:4px 12px;} .wr-i{display:inline-flex;align-items:center;gap:4px;} .wr-i canvas{width:24px;height:24px;}
+.wr-ft{padding:12px 20px 20px;} .wr-ft .btn{width:100%;justify-content:center;} .wr-card .wr-x{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.85);color:#3B3346;} .wr-again{float:right;font-size:.74rem;font-weight:500;color:var(--sub);}
 .cn-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:7px;text-align:left;} .cn-list li{display:grid;grid-template-columns:86px 1fr;gap:8px;font-size:.78rem;line-height:1.45;word-break:keep-all;} .cn-list li b{font-size:.78rem;margin:0;font-weight:700;color:var(--tx);} .cn-list li span{color:var(--sub);}
 .tf-pal{justify-content:center;gap:4px;margin:-2px auto 14px;max-width:238px;} .tf-pal .cc-sw{width:18px;height:18px;}
 .tf-ball{transition:background .3s,box-shadow .3s;} .tf-ball.tf-run{animation:tfPulse .44s ease-in-out infinite;background:color-mix(in srgb,var(--fc) 28%,#fff);} .tf-ball.tf-ok{background:color-mix(in srgb,var(--fc) 30%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--fc) 35%,transparent),0 0 30px var(--fc);animation:tfPop .35s ease-out;} .tf-ball.tf-no{background:#F2F0F4;}
@@ -2975,7 +2982,7 @@ const syncClone = d => JSON.parse(JSON.stringify(d));
 function localSync(){ return syncClone(pickSync({lines,logs,stockChecks,trash,plans,shotSets,shotNotes:_slRecentNotes,freeSamples,mediaDefs,mediaTubes,figures,exps,pelletBoxes,tlCollapsed,typeColors,pptCuts,pets:window._petsOut?window._petsOut():{}, prefs:_prefsOut()})); }
 // 이니셜처럼 기기마다 다시 입력하기 귀찮은 설정은 계정에 같이 저장
 function _prefsOut(){ const o={}; try{ const v=localStorage.getItem('orgInitials'); if(v) o.ini=v; const fz=localStorage.getItem('orgFontSize'); if(fz) o.size=fz; const ft=localStorage.getItem('orgFont'); if(ft&&ft!=='pretendard') o.font=ft; const of=localStorage.getItem('orgOutFont'); if(of) o.ofont=of; const ml=localStorage.getItem('orgMyLine'); if(ml) o.myLine=ml; const pj=localStorage.getItem('orgProjects'); if(pj&&pj!=='[]') o.projects=pj; const pp=localStorage.getItem('orgPelP'); if(pp) o.pelp=pp; const cp=localStorage.getItem('orgCntPurps'); if(cp) o.cntp=cp; const mr=localStorage.getItem('orgMcRule'); if(mr) o.mcr=mr; const chh=localStorage.getItem('orgCntHist'); if(chh&&chh!=='[]') o.cnth=chh; const ftp=localStorage.getItem('orgFigTpl'); if(ftp&&ftp!=='[]') o.figt=ftp; const fac=localStorage.getItem('orgFigActC'); if(fac&&fac!=='{}') o.fac=fac;
-  [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
+  [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep'],['pwrap','orgPlazaWrap']].forEach(([k,ls])=>{ const x=localStorage.getItem(ls); if(x!=null) o[k]=x; }); }catch(e){} return o; }
 const syncHas = d => d.lines.length>0 || d.logs.length>0 || d.freeSamples.length>0;
 
 // 12-30: 기록의 빈 칸은 계정에 안 올림 (1 MB를 아낌). 이 기기 기록 모양은 그대로: 올릴 때 · 비교할 때 빼고(logSlim), 받을 때 다시 채움(logFill)
@@ -3257,7 +3264,7 @@ function applySyncData(d){
     if(d.prefs&&typeof d.prefs.mcr==='string'&&d.prefs.mcr!==localStorage.getItem('orgMcRule')) try{ JSON.parse(d.prefs.mcr); localStorage.setItem('orgMcRule',d.prefs.mcr); }catch(e){}
     if(d.prefs&&d.prefs.cntp&&d.prefs.cntp!==localStorage.getItem('orgCntPurps')) try{ localStorage.setItem('orgCntPurps',d.prefs.cntp); if(typeof cntPurps!=='undefined'){ cntPurps=JSON.parse(d.prefs.cntp); if(curTab==='cnt') renderCnt(); } }catch(e){}
     // 광장 별명 · 한 줄 상태 · 대표 세포: 폰 · 노트북이 같은 값 (예전엔 기기마다 따로라 나중에 연 쪽 값으로 뒤집힘)
-    if(d.prefs) try{ let ch=false; [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep']].forEach(([k,ls])=>{ const v=d.prefs[k]; if(typeof v==='string'&&localStorage.getItem(ls)!==v){ localStorage.setItem(ls,v); ch=true; } });
+    if(d.prefs) try{ let ch=false; [['pmsg','orgPlazaMsg'],['pnick','orgNickPlaza'],['prep','orgPlazaRep'],['pwrap','orgPlazaWrap']].forEach(([k,ls])=>{ const v=d.prefs[k]; if(typeof v==='string'&&localStorage.getItem(ls)!==v){ localStorage.setItem(ls,v); ch=true; } });
       if(ch) setTimeout(()=>{ try{ plazaPublish(true); plazaMiniSync(); _plazaFormSync(); }catch(e){} },0); }catch(e){}
     if(recCh) updateUI();   // 안에서 saveData()가 lines/logs/stockChecks를 저장한다
   } finally { cloudApplying=false; }
@@ -13006,6 +13013,7 @@ function adoptHTML(){ if(!mailUser()||!plazaOn()) return ''; const me=mailUser()
 //    따로 저장하지 않아서 누가 열어도 같은 광장. 자리는 물품마다 고정 (풀밭 위쪽 줄, 왼쪽부터)
 // 2026-11-17부터 센 기록만 (유진: 예전 기록으로 이미 다 깨면 재미없음). 문서 칸 이름도 tot → deco로 바꿔 예전에 올린 누적값은 안 씀
 const PLZ_START='2026-11-17';
+const PLZ_END='2027-01-02';   // ver 1 완성 (유진이 끝났다고 한 날). wrap up 숫자는 이날까지만 셈
 // ── 광장 = 장미 정원 (2026-11-20, 유진: 동숲 사진처럼 한 가지 분위기로) ──
 // 색은 이 팔레트만 씀: 짙은 초록 잔디 · 숲, 먼지 낀 분홍 꽃, 크림 돌, 따뜻한 나무, 연분홍 데크
 const PZ={grass:'#86B06E',grass2:'#7FA968',tick:'#9CC484',treeD:'#4E7A4B',tree:'#5F8F57',treeL:'#78A86B',treeX:'#93BF80',
@@ -13064,6 +13072,14 @@ function plazaMyTot(){
   const ls=logs.filter(l=>(l.date||'')>=PLZ_START && !isSeed(l.action) && !/finish/i.test(l.action||''));
   return { mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
     stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), days:new Set(ls.map(l=>l.date)).size, visit:petSt.visitDays||0, from:PLZ_START };
+}
+// wrap up용: 완성 날까지의 누적 + 날짜별 개수 (d[k][0] = PLZ_START 날). 개수만 올리고 라인 이름 · 메모는 안 올림
+const plzDayN=ymd=>Math.round((Date.parse(ymd+'T00:00:00Z')-Date.parse(PLZ_START+'T00:00:00Z'))/864e5);
+function plazaMyDays(){
+  const n=plzDayN(PLZ_END)+1, d={}; ['mc','split','stock','days'].forEach(k=>d[k]=Array(n).fill(0));
+  logs.forEach(l=>{ if(isSeed(l.action)||/finish/i.test(l.action||'')) return; const i=plzDayN(l.date||''); if(!(i>=0&&i<n)) return;
+    if(isMediaChange(l.action)) d.mc[i]++; if(/split/i.test(l.action||'')) d.split[i]++; d.stock[i]+=parseInt(l.stocks)||0; d.days[i]=1; });
+  const o={from:PLZ_START,d}; Object.keys(d).forEach(k=>o[k]=d[k].reduce((a,x)=>a+x,0)); return o;
 }
 let _plzTotSrc=null, _plzTot=null;
 function plazaLabTot(){
@@ -13211,7 +13227,7 @@ function plzGrow(ctx,W,H,top,S,t){
 function pmDrawLab(ctx,W,q){
   const H=ctx.canvas.height/2, top=18*q;
   if(!_plaza){ return; }
-  const t=plazaLabTot(), u=Math.max(1,q*(W<400?1.25:2.4));
+  const t=_pm.tot||plazaLabTot(), u=Math.max(1,q*(W<400?1.25:2.4));   // _pm.tot: wrap up에서 빈 풀밭부터 채워지는 장면
   const S=Math.max(1,Math.round(u)), R=v=>Math.round(v), s1=Math.max(1,Math.round(u*0.62));
   ctx.imageSmoothingEnabled=false;
   plzGround(ctx,W,H,top,S,t);
@@ -13228,7 +13244,7 @@ function plazaDecoHTML(){
   const card=it=>{ const ok=plazaItemOn(it,t), cur=it.week?t.wkWon:(t[it.k]||0), need=it.week?1:it.need;
     return `<div class="plz-it${ok?' on':''}" title="${esc(it.name)} · ${esc(it.unit)} ${cur}/${need}"><canvas data-item="${it.id}" width="32" height="32"></canvas><b>${esc(it.name)}</b><small>${ok?(it.week?'이번 주 미션 달성':`${esc(it.unit)} ${need} 달성`):(it.week?'이번 주 미션 하나 깨기':`${esc(it.unit)} ${cur}/${need}`)}</small></div>`; };
   const next=todo.slice().sort((a,b)=>ratio(b)-ratio(a)).slice(0,6);
-  return `<div class="set-sec plz-deco"><h4>광장 꾸미기 <span class="mail-n">${done.length}/${PLZ_ITEMS.length}</span></h4>
+  return `<div class="set-sec plz-deco"><h4>광장 꾸미기 <span class="mail-n">${done.length}/${PLZ_ITEMS.length}</span>${wrapDone()?'<button class="lmap-t wr-again" onclick="wrapOpen()">wrap up 다시 보기</button>':''}</h4>
     <div class="plz-items">${next.map(card).join('')}</div>
     ${done.length?`<details class="plz-box"><summary>보관함 ${done.length}</summary><div class="plz-items">${done.map(card).join('')}</div></details>`:''}</div>`;
 }
@@ -13248,7 +13264,7 @@ function plazaMe(){
   const gifts=PET_KINDS.filter(k=>k.gift&&petSt.owned[k.id]).map(k=>k.id);
   const rep=plazaRep();
   return { nick:plazaNick().slice(0,12), rep, repName:plazaCellName(rep).slice(0,12), repLv:petLv(rep), repCv:+((petSt.owned[rep]||{}).cv)||0, repSh:(o=>o&&o.sh>0&&!o.shOff?1:0)(petSt.owned[rep]), repFp:petFpLook(petSt.owned[rep]), sh:Object.values(petSt.owned).reduce((a,o)=>a+(+o.sh||0),0), walk:petSt.active.slice(0,5),
-    deco:plazaMyTot(), dex:petDexCount(), gifts, s1:petS1Ids(), sem:petSemCount(), b1:petSt.sem1?+petSt.sem1.dex||0:0, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
+    deco:plazaMyTot(), wr:plazaMyDays(), dex:petDexCount(), gifts, s1:petS1Ids(), sem:petSemCount(), b1:petSt.sem1?+petSt.sem1.dex||0:0, flowers:petSt.flowersAll||0, msg:(()=>{ try{ return (localStorage.getItem('orgPlazaMsg')||'').slice(0,24); }catch(e){ return ''; } })(), wk, mc:ls.filter(l=>isMediaChange(l.action)).length, split:ls.filter(l=>/split/i.test(l.action||'')).length,
     cells:Object.keys(petSt.owned).filter(id=>petKind(id)).length, n:ls.length, stock:ls.reduce((a,l)=>a+(parseInt(l.stocks)||0),0), seed:ls.filter(l=>isSeed(l.action)).length, days:new Set(ls.map(l=>l.date)).size,
     shot:(()=>{ const t0=new Date(wk+'T00:00:00').getTime(); return shotSets.filter(x=>(x.createdTs||x.updatedTs||0)>=t0).reduce((a,x)=>a+((x.items||[]).length),0)+shotLog.filter(x=>(x.ts||0)>=t0).length; })(),
     gk:(petSt.gm&&petSt.gm.key)||'', gb:(petSt.gm&&+petSt.gm.best)||0, gh:petSt.gmh||{}, hh:petSt.gmhH||{}, vr:petSt.vsr||{},
@@ -13609,7 +13625,7 @@ function plazaClose(){ try{ gmStop(); }catch(e){} const m=document.getElementByI
 function plazaPanelRefresh(){ if(document.getElementById('pzSide')) hubRender(); }
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.getElementById('plazaModal')&&!_gm) plazaClose(); });
 // 로그인 뒤 · 5분마다 광장 사람들 불러오기
-async function plazaMiniLoad(){ if(!mailUser()||!fbDb||!plazaOn()||_plazaOff){ plazaMiniSync(); return; } plazaPublish(); await plazaFetch(); await adoptFetch(); plazaMiniSync(); }
+async function plazaMiniLoad(){ if(!mailUser()||!fbDb||!plazaOn()||_plazaOff){ plazaMiniSync(); return; } plazaPublish(); await plazaFetch(); await adoptFetch(); plazaMiniSync(); wrapMaybe(); }
 setTimeout(()=>{ try{ plazaMiniSync(); }catch(e){} },0);   // 페이지 열리자마자 지난번 목록으로
 setInterval(()=>{ try{ if(mailUser()) plazaMiniLoad(); }catch(e){} },300000);
 
@@ -14387,6 +14403,90 @@ function cellNoticeShow(force){
 // 새 기능 알림창: 기기마다 처음 한 번만 자동으로 (11/29 유진). 다시 보려면 설정 왼쪽 아래 「새로 생긴 기능」
 // 새 기능 창은 자동으로 안 띄움 (12-02 유진: 이제 닫아). 설정 › 새로 생긴 기능에서만
 // if(!DEMO && !INCU_ONLY) setTimeout(()=>newsShow(),600);
+// ══════════════════════════════════════════
+//  광장 완성 wrap up (2027-01-02 유진): 첫 페이지에 계정마다 한 번
+//  축하 받으러 가기 → 날마다 채워지는 광장 → 며칠차에 무엇 → 다 같이 한 일 → 내 몫 → 기여왕 → 다 같이 춤
+//  숫자는 PLZ_START – PLZ_END 기록만 (players 문서의 wr). 날짜별 값은 각자 새 버전을 열 때 올라가서, 모두 올라온 뒤에 뜸.
+//  WRAP_WAIT까지 안 올라온 사람이 있으면 며칠차는 빼고 보여 줌 (추정하지 않음). 다시 보기는 광장 탭 「광장 꾸미기」
+// ══════════════════════════════════════════
+const WRAP_WAIT='2027-01-06', WRAP_UNTIL='2027-02-01';   // UNTIL부터는 저절로 안 뜸
+const wrapDone=()=>{ if(!_plaza||!mailUser()) return false; const t=plazaLabTot(); return PLZ_ITEMS.every(it=>it.week||plazaItemOn(it,t)); };   // 깃발은 주마다 꺼져서 빼고 봄
+const wrapSeen=()=>{ try{ return localStorage.getItem('orgPlazaWrap')===mailUser().uid; }catch(e){ return true; } };
+let _wrT=null, _wr=null;
+function wrapMaybe(){ clearTimeout(_wrT); const td=ymdLocal(new Date());
+  if(DEMO||INCU_ONLY||_wr||td>=WRAP_UNTIL||!wrapDone()||wrapSeen()||(td<WRAP_WAIT&&!wrapDays(wrapPeople()))) return;
+  // 처음 동기화가 끝나고(다른 기기에서 본 표시), 첫 페이지에서 다른 창이나 입력이 없을 때만
+  if(!cloudReady||curTab!=='today'||document.hidden||document.querySelector('.modal.open,.pet-gacha')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ _wrT=setTimeout(wrapMaybe,3000); return; }
+  wrapOpen(true); }
+const WRAP_K=['mc','split','stock','days'];
+// 보탠 사람들. 기여 % = 물품마다 그 조건(MC · Split · Stock · 일한 날)에서 내가 채운 비율의 평균 (모두 더하면 100%). 방문 · 랩 미션 물품은 뺌
+function wrapPeople(){
+  const me=mailUser(), L=_plaza.filter(p=>p.uid!==me.uid).concat([Object.assign({uid:me.uid,me:true},plazaMe())])
+    .map(p=>({p,o:[p.wr,p.deco].find(x=>x&&x.from===PLZ_START)})).filter(x=>x.o&&WRAP_K.some(k=>+x.o[k]>0));
+  const w=WRAP_K.map(k=>PLZ_ITEMS.filter(it=>it.k===k).length), tot=WRAP_K.map(k=>L.reduce((a,x)=>a+(+x.o[k]||0),0)), W=w.reduce((a,x,i)=>a+(tot[i]?x:0),0);
+  L.forEach(x=>{ x.pct=WRAP_K.reduce((a,k,i)=>a+(tot[i]?w[i]*(+x.o[k]||0)/tot[i]:0),0)/W*100; });
+  return L.sort((a,b)=>b.pct-a.pct);
+}
+// 날짜별 랩 누적과 물품마다 채워진 날. 한 사람이라도 날짜별 값이 없으면 null
+function wrapDays(L){
+  const n=plzDayN(PLZ_END)+1; if(!L.length||L.some(x=>!x.o.d||WRAP_K.some(k=>!Array.isArray(x.o.d[k])))) return null;
+  const cum={}, at={}; WRAP_K.forEach(k=>{ let a=0; cum[k]=Array.from({length:n},(_,i)=>a+=L.reduce((s,x)=>s+(+x.o.d[k][i]||0),0)); });
+  for(const it of PLZ_ITEMS) if(cum[it.k]){ const i=cum[it.k].findIndex(v=>v>=it.need); if(i<0) return null; at[it.id]=i; }
+  // 랩 미션은 깬 주만 남아 있음 → 마지막 종이 그 주 안에 늦게 채워졌을 수 있으면 완성 날은 PLZ_END로
+  const need=Math.max(...PLZ_ITEMS.filter(it=>it.k==='lab').map(it=>it.need)), wins=(petSt.labWins||[]).map(x=>plzDayN(x.slice(0,10))+6).sort((a,b)=>a-b), last=Math.max(...Object.values(at)), sure=wins[need-1]<=last;
+  return {cum,at,wins,sure,end:sure?last:n-1,last:sure?PLZ_ITEMS.filter(it=>at[it.id]===last).map(it=>it.name).join(', '):''};
+}
+function wrapOpen(first){
+  if(_wr||!_plaza||!mailUser()) return;
+  const L=wrapPeople(), D=wrapDays(L), N=PLZ_ITEMS.length, full=Object.assign({},plazaLabTot(),{wkWon:1}), rep=plazaRep(), my=L.find(x=>x.p.me);
+  const end=D?D.end:plzDayN(PLZ_END), md=i=>{ const d=new Date(PLZ_START+'T00:00:00'); d.setDate(d.getDate()+i); return `${d.getMonth()+1}월 ${d.getDate()}일`; };
+  const pc=x=>x.pct<1?'1% 미만':Math.round(x.pct)+'%', sum=k=>L.reduce((a,x)=>a+(+x.o[k]||0),0);
+  const nums=f=>`<div class="wr-ns">${[['mc','Media Change'],['split','Split'],['stock','Stock vial']].map(([k,t])=>`<span><i data-n="${f(k)}">0</i>${t}</span>`).join('')}</div>`;
+  const logRows=()=>[...new Set(Object.values(D.at))].sort((a,b)=>a-b).map(i=>`<div class="wr-r"><span class="wr-d"><b>${i+1}일차</b>${md(i)}</span><div>${PLZ_ITEMS.filter(it=>D.at[it.id]===i).map(it=>`<span class="wr-i"><canvas data-it="${it.id}" width="36" height="36"></canvas>${esc(it.name)}</span>`).join('')}</div></div>`).join('');
+  const rankRows=()=>L.map(x=>{ const r=L.filter(y=>y.pct>x.pct).length+1; return `<div class="wr-r${x.p.me?' me':''}"><span class="plz-rank r${r}">${r}위</span>${petKind(x.p.rep)?`<canvas data-rep="${esc(x.p.uid)}" width="48" height="48"></canvas>`:''}<b>${esc(x.p.nick||'?')}</b><span>${pc(x)}</span></div>`; }).join('');
+  const S=[{id:'pop', h:`<b>광장이 완성됐어요!</b><small>${md(0)}부터 ${end+1}일 동안</small>`, btn:'축하 받으러 가기'},
+    {id:'grow', h:`<b id="wrH">${md(0)}, 빈 풀밭</b><small id="wrN">0 / ${N}</small>`},
+    D&&{id:'log', ls:1, h:`<b>며칠차에 채웠을까요</b><div class="wr-ls">${logRows()}</div>`},
+    {id:'all', h:`<b>${L.length}명이 다 같이</b>${nums(sum)}`},
+    my&&{id:'me', h:`<b>${esc(plazaNick())}의 기여 ${pc(my)}</b>${nums(k=>+my.o[k]||0)}`},
+    {id:'rank', ls:1, h:`<b>기여왕</b><div class="wr-ls">${rankRows()}</div>`},
+    {id:'end', h:`<b>다 같이 만든 광장이에요</b><small>${end+1}일 동안 고마웠어요</small>`, btn:'닫기'}].filter(Boolean);
+  const ov=document.createElement('div'); ov.className='pet-gacha'; ov.id='wrapOv';
+  ov.innerHTML=`<div class="wr-card" role="dialog" aria-modal="true" aria-label="광장 완성" tabindex="-1"><canvas id="wrCv"></canvas><button class="tbl-btn wr-x" aria-label="닫기">${ic('x','ic-sm')}</button><div class="wr-tx"></div><div class="wr-ft"><button class="btn btn-pri"></button></div></div>`;
+  document.body.appendChild(ov);
+  const card=ov.firstElementChild, cv=ov.querySelector('#wrCv'), tx=ov.querySelector('.wr-tx'), btn=ov.querySelector('.btn-pri'), W=cv.clientWidth, H=Math.round(Math.min(W*0.92,Math.max(150,innerHeight-240)));
+  cv.width=W*2; cv.height=H*2; cv.style.height=H+'px'; card.style.setProperty('--wrh',H+136+'px'); const ctx=cv.getContext('2d');
+  const ppl=(plazaMiniPeople()||[]).filter(p=>!p.adopt).map(p=>Object.assign({},p,{msg:''}));
+  const pm={ents:[],t:null,frame:0,W,H,deco:null,sp:PET_N*PET_PX*0.75,k:1.15,fs:9,cvId:'wrCv',hover:0,tot:full};
+  const off=document.createElement('canvas'); off.width=off.height=PET_N*PET_PX;
+  let i=-1, t0=0, on={};
+  const bits=(n,f)=>{ for(let j=0;j<n;j++){ const [x,y,c]=f(j); ctx.fillStyle=c; ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,4,4); } }, CC=['#F7A8B8','#FFD27A','#B9A2E8','#9EC3DF','#FFFFFF'];
+  const draw=()=>{ const id=S[i].id, el=Date.now()-t0; if(S[i].ls) return;
+    if(id==='grow'){ const g=petReduce?1:Math.max(0,Math.min(1,(el-1200)/(D?9500:6500))), day=Math.min(end,Math.floor(g*(end+1))), h=document.getElementById('wrH'), c=document.getElementById('wrN');
+      pm.tot=g<1?{mc:full.mc*g,split:full.split*g,stock:full.stock*g,days:full.days*g,visit:full.visit*g,lab:full.lab*g,wkWon:g>0.5?1:0}:full;
+      if(D&&g<1){ WRAP_K.forEach(k=>pm.tot[k]=g>0?D.cum[k][day]:0); pm.tot.lab=D.wins.filter(w=>w<=day).length; }
+      const d=PLZ_ITEMS.filter(it=>plazaItemOn(it,pm.tot)); d.forEach(it=>{ on[it.id]=on[it.id]||Date.now(); });
+      c.textContent=`${d.length} / ${N}`;
+      if(g===1){ h.textContent=`${md(end)}, 완성!`; if(D&&D.last) c.textContent=`${end+1}일차, 마지막은 ${D.last}`; }
+      else if(D&&g>0){ h.textContent=`${day+1}일차`; const b=Object.keys(D.at).filter(k=>D.at[k]<=day).sort((x,y)=>D.at[y]-D.at[x])[0]; if(b) c.textContent=`${PLZ_ITEMS.find(x=>x.id===b).name} · ${d.length} / ${N}`; } }
+    if(id==='end'&&!petReduce&&(!_pmDance||Date.now()>_pmDance.start+PM_DG+PM_DD)) _pmDance={start:Date.now()-(_pmDance?PM_DG:0),until:Date.now()+PM_DG+PM_DD+PM_DB,move:PM_MOVES[Math.floor(Math.random()*PM_MOVES.length)][0]};
+    pmWith(pm,pmTick); ctx.setTransform(2,0,0,2,0,0); ctx.imageSmoothingEnabled=false;
+    if(id==='grow') Object.entries(on).forEach(([k,t])=>{ const sp=PLZ_SPOT[k], a=Date.now()-t; if(!sp||a>600||petReduce) return; const x=sp[0]*W, y=18*pm.k+sp[1]*(H-18*pm.k)-10, r=8+a/30; bits(6,j=>[x+Math.cos(j*1.05)*r,y+Math.sin(j*1.05)*r,CC[j%5]]); });   // 새로 놓인 물품 반짝
+    if(id==='me'&&rep){ const s=Math.round(W*0.4/48)*48, f=Math.floor(el/140); drawPet(off,rep,{frame:f>>1,mode:'happy',jump:petReduce?0:[0,1,2,3,2,1][f%6]});
+      ctx.fillStyle='rgba(60,90,50,.25)'; ctx.beginPath(); ctx.ellipse(W/2,H*0.55+s*0.47,s*0.34,s*0.07,0,0,Math.PI*2); ctx.fill(); ctx.drawImage(off,Math.round(W/2-s/2),Math.round(H*0.55-s/2),s,s); }
+    if(id==='end'&&!petReduce) bits(46,j=>[((pmRand('cf',j,'x')+Math.sin(el/900+j)*0.03)*W+W)%W,(pmRand('cf',j,'y')*H*1.3+el*(0.04+0.03*pmRand('cf',j,'v')))%(H+10)-8,CC[j%5]]);
+    tx.querySelectorAll('[data-n]').forEach(e=>{ const g=petReduce?1:Math.min(1,el/1100); e.textContent=Math.round(e.dataset.n*(1-(1-g)**3)).toLocaleString(); }); };
+  const go=n=>{ if(n>=S.length) return close(); i=n; t0=Date.now(); tx.innerHTML=S[i].h; btn.textContent=S[i].btn||'다음'; card.classList.toggle('ls',!!S[i].ls); pm.tot=full; if(S[i].id==='end') _pmDance=null;
+    tx.querySelectorAll('canvas[data-it]').forEach(c=>{ const x=c.getContext('2d'), sp=plzSprite(c.dataset.it), k=sp.width>20?1:2; x.imageSmoothingEnabled=false; x.drawImage(sp,(36-sp.width*k)/2,(36-sp.height*k)/2,sp.width*k,sp.height*k); });
+    tx.querySelectorAll('canvas[data-rep]').forEach(c=>{ const p=L.find(x=>x.p.uid===c.dataset.rep).p; drawPet(c,p.rep,{frame:0,mode:'happy',lv:+p.repLv||0,cv:+p.repCv||0,sh:!!p.repSh,fp:fpCol(p.repFp)?p.repFp:''}); });
+    const m=tx.querySelector('.wr-r.me'); if(m) m.scrollIntoView({block:'nearest'});
+    pm.hover=S[i].id==='end'&&ppl.length<9?1:0; pmWith(pm,()=>pmSetEnts(S[i].id==='grow'||S[i].id==='me'?[]:ppl)); draw(); };
+  const seen=()=>{ if(wrapSeen()) return; try{ localStorage.setItem('orgPlazaWrap',mailUser().uid); }catch(e){} cloudPushDebounced(); };
+  const key=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+  const close=()=>{ try{ seen(); }catch(e){} clearInterval(_wr); _wr=null; _pmDance=null; document.removeEventListener('keydown',key,true); ov.remove(); };
+  btn.onclick=()=>{ try{ seen(); }catch(e){} go(i+1); }; ov.querySelector('.wr-x').onclick=close; document.addEventListener('keydown',key,true);
+  go(first?0:1); _wr=setInterval(draw,100); card.focus({preventScroll:true});
+}
 if(INCU_ONLY){ document.body.classList.add('incu-only'); document.title='Incubator'; const el=document.getElementById('incubator'); if(el) document.body.appendChild(el);
   setInterval(()=>{ try{ renderIncubator(); }catch(e){} },60000); }
 // ══════════════════════════════════════════
