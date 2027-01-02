@@ -15958,7 +15958,7 @@ function renderPel(){
     return `<div class="pel-list">${boxes.length?gkeys.map(pj=>groups[pj].map(b=>{ const c=projColor(pj), it=pelItems(b), n=it.length;
       return `<div class="pel-lb"><div class="pel-lh"><b>${esc(b.name)}</b>${pj?`<span class="pj-chip" style="background:${c.hbg};border-color:${c.bd}">${esc(pj)}</span>`:''}<span class="pel-n${n>=b.cap?' full':''}">${n} / ${b.cap}</span>${b.memo?`<em>${esc(b.memo)}</em>`:''}<button class="tbl-btn" onclick="pelBoxOpen('${b.id}')" title="고치기">${ic('edit','ic-sm')}</button></div>
         ${n?listHd+it.map((key,i)=>hit(key)?row(key,i+1,b):'').join(''):'<div class="pel-none">비어 있음</div>'}</div>`; }).join('')).join(''):''}
-      <div class="pel-lb"><div class="pel-lh"><b>박스에 안 넣음</b><span class="pel-n">${poolKeys.length}</span></div>${poolKeys.length?listHd+poolKeys.map(key=>row(key,0,null)).join(''):'<div class="pel-none">없음</div>'}</div>${used.length?`<details class="pel-lb"${qk?' open':''}><summary class="pel-lh"><b>쓴 Pellet</b><span class="pel-n">${used.length}</span></summary>${listHd+used.map(key=>row(key,0,null)).join('')}</details>`:''}</div>`; };
+      <div class="pel-lb"><div class="pel-lh"><b>박스에 안 넣음</b><span class="pel-n">${poolKeys.length}</span></div>${poolKeys.length?listHd+poolKeys.map(key=>row(key,0,null)).join(''):''}</div>${used.length?`<details class="pel-lb"${qk?' open':''}><summary class="pel-lh"><b>쓴 Pellet</b><span class="pel-n">${used.length}</span></summary>${listHd+used.map(key=>row(key,0,null)).join('')}</details>`:''}</div>`; };
   const seg=(v,t)=>`<button class="${_pelProj===v?'on':''}" onclick="pelSetProj('${jsEsc(v)}')">${esc(t)}</button>`;
   const vseg=(v,t)=>`<button class="seg${_pelView===v?' on':''}" onclick="pelSetView('${v}')">${t}</button>`;
   el.innerHTML=`<section class="panel sec pel">
@@ -15966,7 +15966,7 @@ function renderPel(){
     ${ps.length?`<div class="pel-projs">${seg('','전체')}${ps.map(p=>seg(p,p)).join('')}${has.has('-')||_pelProj==='-'?seg('-','프로젝트 없음'):''}</div>`:''}
     ${_pelView==='list'?list():`<div class="pel-wrap">
       <div class="pel-pool" ondragover="pelOver(event)" ondragleave="pelLeave(event)" ondrop="pelDrop(event,'')"><div class="pel-sh"><b>넣을 Pellet</b><em>${cnt(pool)}</em></div>
-        ${near.map(chip).join('')||(old.length?'':'<div class="pel-none">없음</div>')}${old.length?`<button class="link-btn pel-old" onclick="_pelOld=!_pelOld;renderPel()">한 달 지난 것 ${cnt(old)}개 ${_pelOld?'접기':'보기'}</button>${_pelOld?old.map(chip).join(''):''}`:''}</div>
+        ${near.map(chip).join('')}${old.length?`<button class="link-btn pel-old" onclick="_pelOld=!_pelOld;renderPel()">한 달 지난 것 ${cnt(old)}개 ${_pelOld?'접기':'보기'}</button>${_pelOld?old.map(chip).join(''):''}`:''}</div>
       <div class="pel-boxes">${boxes.length?gkeys.map(pj=>{
         return `<div class="pel-grp">${_pelProj?'':`<div class="pel-gh">${esc(pj||'프로젝트 없음')}</div>`}<div class="pel-cards">${groups[pj].map(card).join('')}</div></div>`; }).join(''):`<div class="pel-none">${qk?'맞는 Pellet이 든 박스가 없어요':'박스 없음'}</div>`}</div>
     </div>`}</section>`;
@@ -16665,7 +16665,6 @@ function figDraw(D,f,L,sel,hl){
   if(L.memoLines.length) geo.push({area:'memo',x:0,y:L.yMemo,w:L.W,h:L.memoLines.length*32+36});
   if(L.memoLines.length){ const bh=L.memoLines.length*32+36; D.rrect(L.px,L.yMemo,L.W-2*L.px,bh,12,{fill:'#F5F6F8'});
     L.memoLines.forEach((l,i)=>D.text(l,L.px+20,L.yMemo+18+i*32,{size:22,weight:500,color:'#2B3036'})); }
-  if(!L.SL&&!L.PL&&!L.GL&&!L.memoLines.length) D.text('왼쪽에서 Experiment Schedule · Plate map · 성장 곡선을 넣어 주세요',L.px,L.ySched+30,{size:24,weight:500,color:'#A0A6AD'});
   return geo;
 }
 // live = 편집 창 미리보기 (고른 well · 고치는 곳 테두리까지). 복사 · PNG · 썸네일에는 안 그림
