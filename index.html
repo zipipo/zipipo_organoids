@@ -6961,10 +6961,10 @@ function weeklyArt(d){
 setInterval(()=>{ try{ if(document.body.dataset.theme==='pastel'){ const a=weeklyArt(); if(document.body.dataset.art!==a){ document.body.dataset.art=a; themeBtn(); } } }catch(e){} },600000);   // 켜 둔 채 날이 바뀌어도 그림 바뀜
 // 2027-01-02 유진: 「매일 비슷한 느낌」 → 배경이 전부 아주 옅은 색이라 색상만 달라도 비슷해 보였음. 그래서 밝기도 날마다 크게 바꿈
 // 글자 = P 옅은 날 · V 선명한 날 · D 짙은 날, 숫자 = 색상(OKLCH h). 분홍은 밝은 파스텔 (유진: 랩실 사람들이 좋아함). 순서(ART_MIX)를 바꾸면 이웃한 날 밝기 · 색상이 떨어지게 같이 고칠 것 (D는 이틀 이상 띄움, P 연속 X)
-const ART_TONE={'s-cotton':'V345','s-melon':'D141','s-lilac':'V305','s-butter':'V93','s-bluemilk':'D265','s-apricot':'V59','s-lagoon':'V189','s-pearl':'P319','bubble':'D234','rainbow':'V2','clover':'V136','space':'D262','peach':'V48','cloud':'V241','lemon':'V95','s-milkpink':'V0','mushroom':'V86','ocean':'V225','s-holo':'D205','flower':'V126','s-sherbet':'P49','s-sky':'D252','sunflower':'V88','strawberry':'V6','s-matcha':'D129','s-dots':'V79','penguin':'V248','icecream':'V56','jelly':'V240','s-aurora':'V186','s-candy':'V352','s-lemon':'V96','balloon':'V238','forest':'D134','sakura':'V355','acorn':'V83','dreamy':'V308','s-peach':'P47','s-blueprint':'D254','sheep':'V127','s-sunset':'V18','chick':'V89','tree':'D160','s-lavender':'V300','dumpling':'V60','rain':'D258','snail':'V124','s-kraft':'V84','cat':'V3','freesia':'V91','winter':'V255','autumn':'V70','night':'D274','plant':'V143','bunny':'V333','s-mint':'D167','s-white':'P286','earth':'V252','pencil':'V89','s-dusk':'D225','s-retro':'P81','cactus':'V113','macaron':'V355','s-grid':'V253'};
+const ART_TONE={'s-cotton':'V345','s-melon':'V136','s-lilac':'V305','s-butter':'V93','s-bluemilk':'V258','s-apricot':'V59','s-lagoon':'V189','s-pearl':'V319','bubble':'D234','rainbow':'V2','clover':'V136','space':'D262','peach':'V48','cloud':'V241','lemon':'V95','s-milkpink':'V0','mushroom':'V86','ocean':'V225','s-holo':'V290','flower':'V126','s-sherbet':'V35','s-sky':'V238','sunflower':'V88','strawberry':'V6','s-matcha':'V136','s-dots':'V79','penguin':'V248','icecream':'V56','jelly':'V240','s-aurora':'V186','s-candy':'V352','s-lemon':'V96','balloon':'V238','forest':'D134','sakura':'V355','acorn':'V83','dreamy':'V308','s-peach':'V35','s-blueprint':'D254','sheep':'V127','s-sunset':'V5','chick':'V89','tree':'D160','s-lavender':'V300','dumpling':'V60','rain':'D258','snail':'V124','s-kraft':'V250','cat':'V3','freesia':'V91','winter':'V255','autumn':'V70','night':'D274','plant':'V143','bunny':'V333','s-mint':'V160','s-white':'P286','earth':'V252','pencil':'V89','s-dusk':'V352','s-retro':'P81','cactus':'V113','macaron':'V355','s-grid':'V253'};
 // 가끔(64일 중 21일) 탭 · 카드 · 버튼 모양도 바뀜. 배치와 칸 크기는 그대로
 const ART_SKIN={'s-butter':'pixel','s-apricot':'sticker','bubble':'pixel','space':'pixel','cloud':'win','mushroom':'doodle','flower':'tape','s-sky':'win','strawberry':'sticker','penguin':'pixel',
-  's-aurora':'win','forest':'doodle','dreamy':'sticker','s-sunset':'tape','s-lavender':'pixel','s-kraft':'doodle','winter':'sticker','plant':'tape','pencil':'doodle','s-retro':'retro','s-grid':'pixel'};
+  's-aurora':'win','forest':'doodle','dreamy':'sticker','s-lavender':'sticker','winter':'sticker','plant':'tape','pencil':'doodle','s-retro':'retro','s-grid':'pixel'};
 function okHex(L,C,h){ h*=Math.PI/180; const a=C*Math.cos(h), b=C*Math.sin(h), l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, s=(L-.0894841775*a-1.291485548*b)**3;
   return '#'+[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]
     .map(x=>{ x=Math.min(1,Math.max(0,x)); x=x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055; return Math.round(x*255).toString(16).padStart(2,'0'); }).join(''); }
@@ -6978,7 +6978,7 @@ function themeTone(){ const B=document.body, st=B.style, t=B.dataset.theme==='pa
   const y=h>=75&&h<=112, [L,C]=lv==='D'?[.4,.085]:h>330||h<12?[.895,.055]:y?[.89,.125]:h>112&&h<175?[.82,.11]:h>=175&&h<255?[.8,.085]:h>=255&&h<=330?[.76,.095]:[.8,.1];
   set('--bg',L,C); st.setProperty('--topbar',okHex(L,C,h)+'e0'); set('--hov',.965,.015);
   if(lv==='D'){ set('--side',.33,.075); set('--onbg',.91,.035); } else { set('--side',L+.05,C*.72); set('--onbg',.36,.06); }
-  const sc=SCENES[B.dataset.art]; if(sc){ st.setProperty('--bg',sc.sky); st.setProperty('--side',sc.side); st.setProperty('--topbar','transparent'); set('--psoft',.95,.025); set('--hd',.87,.055); set('--ln',.66,.055); } }
+  const sc=SCENES[B.dataset.art]; if(sc){ st.setProperty('--bg',sc.sky); st.setProperty('--side',sc.side); st.setProperty('--topbar','transparent'); set('--psoft',.95,.025); set('--hd',.87,.055); set('--ln',B.dataset.skin==='win'?.5:.66,.06); } }
 // 12-16 유진: 저장 같은 주요 버튼 색을 그날 테마 색에 맞춰 (까망 · 보라 X). 테마의 연한 색(--psoft · --bg) 색조로 파스텔 바탕 + 같은 색조 진한 글자
 function themeBtn(){ themeTone(); const B=document.body, st=B.style, ks=['--pri-bg','--pri-bgh','--pri-fg'];
   ks.forEach(k=>st.removeProperty(k)); if(B.dataset.theme!=='pastel') return;
@@ -7036,9 +7036,9 @@ const SCENES={
   balloon:{k:'pat',m:'balloon',sky:'#EEF0E6',side:'#C3D6E0',a:'#FFFDF6',b:'#BDD3DE',c:'#E9A79B',l:'#8CA3AE'},
   forest:{k:'far',m:'fir',sky:'#4E6B62',side:'#33493F',h:['#5B796E','#48655A','#3C574C'],a:'#DDE3CC',b:'#F0C58A',c:'#B99A78',dk:1},
   sakura:{k:'big',m:'blossom',sky:'#F9D1DA',side:'#FDE8EC',a:'#FFF6F2',b:'#F3B5BD',c:'#F3B5BD'},
-  acorn:{k:'pat',m:'acorn',sky:'#EEDDB4',side:'#F6EBCF',a:'#FBF3E0',b:'#E2A579',c:'#C99468',l:'#A98560'},
+  acorn:{k:'far',m:'acorn',sky:'#F6E7C6',side:'#FBF2DD',h:['#EFD9A9','#E5C78E'],a:'#EDBE8E',b:'#B98763',c:'#B98763'},
   dreamy:{k:'big',m:'cloud',sky:'#CFC3E6',side:'#E0D7F0',a:'#FFFAF6',b:'#F3E0EC',c:'#F7E2A6'},
-  sheep:{k:'far',m:'sheep',sky:'#DCE6DA',side:'#C4DC9C',h:['#C3D9A0','#A9C97F'],a:'#FFFDF6',b:'#EBD3BE',c:'#8E8570',l:'#8C9A78'},
+  sheep:{k:'far',m:'sheep',sky:'#DDEBE4',side:'#CBE3B0',h:['#CFE3B2','#B9D596'],a:'#FFFEFA',b:'#FBE3D6',c:'#E9C9B8',l:'#BDB59F'},
   chick:{k:'big',m:'chick',sky:'#FBF1DC',side:'#FFF8E8',a:'#F8D98A',b:'#F2C76A',c:'#EE9F5C'},
   tree:{k:'far',m:'tree',sky:'#2F5F55',side:'#24493F',h:['#3A6C60','#274F46'],a:'#A9C69B',b:'#F0B49E',c:'#8D7560',dk:1},
   dumpling:{k:'pat',m:'dumpling',sky:'#F5D9C4',side:'#FCEBDB',a:'#FFFBF3',b:'#F3C0A4',c:'#E99B7C',l:'#BE927A'},
@@ -7047,13 +7047,37 @@ const SCENES={
   cat:{k:'big',m:'cat',sky:'#F8CFD0',side:'#FCE4E3',a:'#FFF3E4',b:'#E8B98C',c:'#E8B98C'},
   freesia:{k:'pat',m:'tulip',sky:'#F8E5AC',side:'#FBEBB8',a:'#FFFCEF',b:'#F0BE5C',c:'#A9BC85',l:'#B39B5C'},
   winter:{k:'far',m:'snowman',sky:'#A9BDD3',side:'#C3D1E0',h:['#C6D4E2','#F4F7F9'],a:'#FFFFFF',b:'#E7A59B',c:'#E7A59B',l:'#8798AC'},
-  autumn:{k:'pat',m:'leaf',sky:'#EFB087',side:'#F6C699',a:'#FBE3B8',b:'#D97F55',c:'#B9693F',l:'#B9693F'},
+  autumn:{k:'big',m:'persim',sky:'#FAD3AE',side:'#FDE6CF',a:'#F6A862',b:'#A79B6C',c:'#8A7355'},
   night:{k:'far',m:'moon',sky:'#3F4A70',side:'#323B5E',h:['#4B577D','#353F62'],a:'#F8ECC6',b:'#EAD9A4',c:'#F8ECC6',dk:1},
   plant:{k:'big',m:'pot',sky:'#BFDCC2',side:'#CFE9CF',a:'#FBF4E6',b:'#EFE0C8',c:'#7FAE83'},
   bunny:{k:'pat',m:'bunny',sky:'#E8C9E2',side:'#EFCFE9',a:'#FFFBFD',b:'#F3BCD2',c:'#CDA6CC',l:'#A584A6'},
   earth:{k:'far',m:'whale',sky:'#C2DDEA',side:'#BCDCEF',h:['#7FB2CE','#6BA2C2'],a:'#F9FAF6',b:'#D5E3E8',c:'#FFFFFF',l:'#6F93A8'},
   pencil:{k:'pat',m:'pencil',sky:'#F6DC98',side:'#FCE2A2',a:'#FFFDF3',b:'#EFA184',c:'#93AFC4',l:'#A98B4E'},
   cactus:{k:'far',m:'cactus',sky:'#E3E5BC',side:'#E3E7B8',h:['#E3CDA0','#D6B887'],a:'#A3BF8E',b:'#EE9E98',c:'#EE9E98',l:'#6F8660'},
+  // 번지는 그림 glow (유진: 1번 하트 같은 느낌을 날마다 다양하게) · g 가운데부터 바깥 색 · 얼굴 없음
+  's-candy':{k:'glow',m:'heart',sky:'#FFE3EA',side:'#FFF1F4',g:['#FFF6F2','#FFC4D3','#F89DB8']},
+  's-lemon':{k:'glow',m:'star',sky:'#FFF3C9',side:'#FFFAE6',g:['#FFFFFF','#FFE48F','#FFC95C']},
+  's-kraft':{k:'glow',m:'flower',sky:'#D9EAFB',side:'#EDF5FD',g:['#FFF6D8','#C3DCFA','#8FB9EE']},
+  's-sky':{k:'glow',m:'cloud',sky:'#CFE6F8',side:'#E6F2FB',g:['#FFFFFF','#FFFFFF','#F6DCEB']},
+  's-matcha':{k:'glow',m:'clover',sky:'#E3F1D8',side:'#F1F8EB',g:['#FBFFE9','#BFE0A8','#8CC58A']},
+  // 파스텔 그라데이션 mesh (유진: 예전처럼 섞어 넣기) · g 번지는 색
+  's-aurora':{k:'mesh',sky:'#CDF1E8',side:'#DDF5F0',g:['#A9E8DA','#CFC8F8','#FBD3E6','#E3FBF0']},
+  's-peach':{k:'mesh',sky:'#FFE2D2',side:'#FFEFE6',g:['#FFC7B0','#FFD0DC','#FFF0C8','#FFE6DA']},
+  's-mint':{k:'mesh',sky:'#CFF3DF',side:'#E4F8EC',g:['#A8E8C8','#BFE6FA','#FBF6C6','#DDF8E8']},
+  's-cotton':{k:'mesh',sky:'#FCDCEB',side:'#FDECF4',g:['#FFC3DC','#BFDDFB','#E4D2FA','#FFE6F0']},
+  's-melon':{k:'mesh',sky:'#DDF3CB',side:'#EDF8E3',g:['#BEE8A6','#F8F3B4','#B8EBD2','#EAF8DA']},
+  's-lilac':{k:'mesh',sky:'#E4D8FA',side:'#F0E9FC',g:['#CDB9F6','#F9CDE4','#C9DAFB','#EEE4FC']},
+  's-butter':{k:'mesh',sky:'#FFF0BD',side:'#FFF8DF',g:['#FFE08C','#FFD3B5','#FFF8D0','#FFEFC2']},
+  's-bluemilk':{k:'mesh',sky:'#CFE2FB',side:'#E5EFFC',g:['#A6C9F8','#D6D0FA','#F2FAFF','#C8E8FA']},
+  's-apricot':{k:'mesh',sky:'#FFDDBF',side:'#FFEDDC',g:['#FFC08E','#FFC9C4','#FFEDB6','#FFE3CC']},
+  's-lagoon':{k:'mesh',sky:'#C2ECF0',side:'#DDF5F6',g:['#8EDDE2','#A9D3F8','#CFF6DC','#D6F4F4']},
+  's-pearl':{k:'mesh',sky:'#F3E6F3',side:'#F9F2F9',g:['#FBD3E4','#D3E4FB','#DDF4E6','#FFF7EC']},
+  's-milkpink':{k:'mesh',sky:'#FFD9E2',side:'#FFECF0',g:['#FFB9CB','#FFE3D6','#FFD0E8','#FFF3F3']},
+  's-holo':{k:'mesh',sky:'#DDEAF6',side:'#ECF3FA',g:['#FFCBE2','#B9F0DF','#CFC2FB','#FFF3C6']},
+  's-sherbet':{k:'mesh',sky:'#FFE0CF',side:'#FFEFE5',g:['#FFBFA0','#FFC2D6','#FFEFA6','#FFE4D6']},
+  's-sunset':{k:'hrt',v:2,sky:'#FFDDE6',side:'#FFEFF3'},
+  's-dusk':{k:'hrt',v:3,sky:'#FFEDF1',side:'#FFD9E3'},
+  's-lavender':{k:'glow',m:'heart',ring:1,sky:'#DDD2F5',side:'#ECE5FA',g:['#FFF6F2','#FFC4D3','#F89DB8']},
   macaron:{k:'big',m:'macaron',sky:'#FAD5DF',side:'#FDE9EE',a:'#F2A9BC',b:'#FFFAF2',c:'#F6DDA4'}
 };
 function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 입력 카드 위 360×140
@@ -7068,9 +7092,10 @@ function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 �
     balloon:[0,-14,.74,(p,q,Z)=>q('M-9 28L-7 40M9 28L7 40',Z.l,1.6)+p('M-9 39H9L7 50H-7Z',Z.c)+p('M0 -50C32 -50 46 -28 42 -6C38 12 18 22 12 30H-12C-18 22 -38 12 -42 -6C-46 -28 -32 -50 0 -50Z',Z.a)+p('M-21 -46C-33 -26 -31 8 -10 30H-12C-18 22 -38 12 -42 -6C-45 -24 -36 -40 -21 -46ZM21 -46C33 -26 31 8 10 30H12C18 22 38 12 42 -6C45 -24 36 -40 21 -46Z',Z.b)],
     fir:[0,10,.82,(p,q,Z)=>p('M-5 36H5V51H-5Z',Z.c)+p('M0 -50C9 -50 42 24 39 34C35 42 -35 42 -39 34C-42 24 -9 -50 0 -50Z',Z.a)],
     blossom:[0,0,.8,(p,q,Z)=>[0,72,144,216,288].map(a=>`<g transform="rotate(${a})">${p('M0 8C-24 -4 -28 -38 -9 -49L0 -41L9 -49C28 -38 24 -4 0 8Z',Z.a)}</g>`).join('')+[36,108,180,252,324].map(a=>`<g transform="rotate(${a})">${q('M0 -28V-20',Z.b,2.2)}</g>`).join('')],
-    acorn:[0,20,.66,(p,q,Z)=>q('M0 -38q0 -8 6 -11',Z.c,3)+p('M-31 -8C-34 24 -12 42 0 50C12 42 34 24 31 -8Z',Z.a)+p('M-38 -7C-39 -32 -18 -40 0 -40C18 -40 39 -32 38 -7C20 -1 -20 -1 -38 -7Z',Z.b)],
+    acorn:[0,18,.66,(p,q,Z)=>q('M0 -44q0 -6 6 -8',Z.c,5)+p('M-41 -14C-46 26 -24 49 0 49C24 49 46 26 41 -14Z',Z.a)+p('M-47 -14C-46 -36 -24 -46 0 -46C24 -46 46 -36 47 -14C47 -4 36 -5 0 -5C-36 -5 -47 -4 -47 -14Z',Z.b)],
     cloud:[2,2,.8,(p,q,Z)=>p('M-38 36C-58 36 -60 8 -41 4C-43 -18 -21 -28 -9 -19C0 -43 37 -37 35 -8C56 -10 60 36 37 36Z',Z.a)],
-    sheep:[15,-1,.7,(p,q,Z)=>q('M-24 24V49M-10 26V50M14 26V50M28 24V49',Z.c,4)+p('M-36 24C-50 22 -54 4 -43 0C-48 -18 -30 -30 -19 -23C-11 -36 11 -36 17 -24C32 -30 46 -14 40 0C52 6 48 24 35 24C28 33 12 33 4 28C-6 34 -26 33 -36 24Z',Z.a)+p('M15 -22C29 -22 34 -9 33 1C32 14 25 21 15 21C5 21 -2 14 -3 1C-4 -9 1 -22 15 -22Z',Z.b)],
+    sheep:[0,-1,.68,(p,q,Z)=>{ const n=11, e=(t,a,b)=>[Math.cos(t)*a,2+Math.sin(t)*b].map(f).join(' '); let w='M'+e(-1.571,45,37); for(let i=1;i<=n;i++) w+='A14.5 14.5 0 0 1 '+e(-1.571+i*6.2832/n,45,37);
+      return p('M-19 36H-8V46C-8 52 -19 52 -19 46ZM19 36H8V46C8 52 19 52 19 46Z',Z.c)+p(w+'Z',Z.a)+p('M-25 -16C-37 -24 -46 -14 -42 -6C-37 0 -28 -4 -24 -8ZM25 -16C37 -24 46 -14 42 -6C37 0 28 -4 24 -8Z',Z.b)+p('M0 -32C19 -32 27 -18 27 -4C27 12 16 21 0 21C-16 21 -27 12 -27 -4C-27 -18 -19 -32 0 -32Z',Z.b)+p('M-21 -28A9 9 0 0 1 -11 -40A11 11 0 0 1 9 -41A9 9 0 0 1 21 -29A8 8 0 0 1 8 -27A9 9 0 0 1 -8 -27A8 8 0 0 1 -21 -28Z',Z.a); }],
     chick:[0,-4,.86,(p,q,Z)=>q('M-12 44v7M12 44v7',Z.c,3)+q('M0 -44q-2 -8 -8 -8M1 -44q1 -9 7 -10',Z.b,2.4)+p('M-42 2C-58 10 -56 26 -42 26ZM42 2C58 10 56 26 42 26Z',Z.b)+p('M0 -46C30 -46 43 -18 45 10C47 36 27 46 0 46C-27 46 -47 36 -45 10C-43 -18 -30 -46 0 -46Z',Z.a)],
     tree:[0,-14,.84,(p,q,Z)=>p('M-6 16L-8 51H8L6 16Z',Z.c)+p('M-30 20C-53 20 -55 -10 -41 -16C-43 -38 -18 -51 0 -46C20 -53 45 -37 41 -14C55 -6 51 21 30 20C20 28 -20 28 -30 20Z',Z.a)+[[-32,-4],[30,-22],[26,10],[-20,-34]].map(v=>p(`M${v[0]-3.4} ${v[1]}a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z`,Z.b)).join('')],
     dumpling:[0,14,.78,(p,q,Z)=>p('M-47 34C-51 4 -27 -20 -9 -29C-4 -36 4 -36 9 -29C27 -20 51 4 47 34C35 43 -35 43 -47 34Z',Z.a)+q('M-5 -28q-1 8 -9 13M1 -29q1 8 0 13M6 -28q2 8 9 12',Z.c,1.8)],
@@ -7079,7 +7104,7 @@ function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 �
     cat:[0,-2,.86,(p,q,Z)=>q('M38 44C60 46 62 20 50 22',Z.b,8)+p('M-31 -28C-36 -38 -36 -46 -33 -50C-27 -50 -20 -44 -15 -38C-6 -41 6 -41 15 -38C20 -44 27 -50 33 -50C36 -46 36 -38 31 -28C46 -12 47 22 43 51H-43C-47 22 -46 -12 -31 -28Z',Z.a)+p('M15 -38C20 -44 27 -50 33 -50C36 -46 36 -38 31 -28C26 -28 17 -32 15 -38Z',Z.b)+q('M-38 2l-11 -2M-38 8l-11 2M38 2l11 -2M38 8l11 2',Z.b,1.6)],
     tulip:[0,-19,.66,(p,q,Z)=>q('M0 6Q-2 30 1 50',Z.c,2.6)+p('M0 46C-5 24 -20 20 -28 14C-28 34 -14 46 0 46Z',Z.c)+p('M-28 -44C-20 -37 -11 -40 0 -50C11 -40 20 -37 28 -44C37 -16 26 8 0 9C-26 8 -37 -16 -28 -44Z',Z.a)],
     snowman:[0,-21,.64,(p,q,Z)=>p('M0 -4C21 -4 32 8 32 25C32 42 20 50 0 50C-20 50 -32 42 -32 25C-32 8 -21 -4 0 -4Z',Z.a)+p('M0 -50C17 -50 27 -38 27 -22C27 -7 16 3 0 3C-16 3 -27 -7 -27 -22C-27 -38 -17 -50 0 -50Z',Z.a)+p('M-21 -3C-10 6 10 6 21 -3L24 4C18 10 15 10 13 11L16 26L7 27L5 13C-8 14 -18 10 -24 4Z',Z.b)],
-    leaf:[0,-9,.66,(p,q,Z)=>q('M0 22q-3 16 5 28',Z.c,2.6)+p('M0 25C-8 9 -51 8 -49 -16C-41 -40 -15 -50 -3 -43L0 -33L3 -43C15 -50 41 -40 49 -16C51 8 8 9 0 25Z',Z.a)],
+    persim:[0,12,.84,(p,q,Z)=>p('M-24 -33C-10 -37 10 -37 24 -33C46 -28 54 -12 53 8C52 34 34 48 0 48C-34 48 -52 34 -53 8C-54 -12 -46 -28 -24 -33Z',Z.a)+p('M0 -28C-6 -20 -22 -20 -29 -27C-25 -35 -16 -37 -7 -37C-7 -43 7 -43 7 -37C16 -37 25 -35 29 -27C22 -20 6 -20 0 -28Z',Z.b)],
     moon:[4,0,.86,(p,q,Z)=>p('M0 -47C27 -47 47 -27 47 0C47 27 27 47 0 47C-27 47 -47 27 -47 0C-47 -27 -27 -47 0 -47Z',Z.a)+p('M-17 -44C-37 -35 -47 -19 -47 0C-47 19 -37 35 -17 44C-36 18 -36 -18 -17 -44Z',Z.b)],
     pot:[0,28,.66,(p,q,Z)=>q('M0 6V-16',Z.c,3.4)+p('M0 -12C-4 -38 -30 -48 -43 -43C-43 -20 -22 -8 0 -12ZM0 -8C4 -28 24 -36 37 -32C37 -13 20 -3 0 -8Z',Z.c)+p('M-35 6H35L29 46C28 50 -28 50 -29 46Z',Z.a)+p('M-38 2C-38 0 38 0 38 2V10C38 12 -38 12 -38 10Z',Z.b)],
     bunny:[0,16,.8,(p,q,Z)=>p('M-22 50C-52 50 -48 -4 -21 -13C-29 -34 -27 -52 -16 -52C-6 -52 -5 -32 -5 -16H5C5 -32 6 -52 16 -52C27 -52 29 -34 21 -13C48 -4 52 50 22 50Z',Z.a)+q('M-16 -42Q-17 -30 -13 -20M16 -42Q17 -30 13 -20',Z.b,4)],
@@ -7090,11 +7115,26 @@ function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 �
   };
   const pic=(x,y,s,rot,e,C={})=>{ const k=s/100, Z={...S,i:mix(S.l||S.sky,'#3A3436',.72),r:'#E58F8B',beak:S.m==='chick',lw:S.l&&!S.dk?1.15:0,...C}, [fx,fy,fk,d]=M[S.m], ln=Z.lw?`stroke="${Z.l}" stroke-width="${f(Z.lw/k)}"`:'';
     const p=(v,c)=>`<path d="${v}" fill="${c}" ${ln}/>`, q=(v,c,w)=>`<path d="${v}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
-    o+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${k.toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${d(p,q,Z)}${e?face(fx,fy,fk,e,Z):''}</g>`; };
-  const alt={a:S.b,b:mix(S.b,S.a,.45),r:'#FFF1EA',lw:0};   // 무늬 사이에 하나씩 섞는 포인트 색
+    o+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${k.toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${d(p,q,Z)}${e?face(fx,fy,s<60?fk*1.15:fk,e,Z):''}</g>`; };
+  const alt=S.b&&{a:S.b,b:mix(S.b,S.a,.45),r:'#FFF1EA',lw:0};   // 무늬 사이에 하나씩 섞는 포인트 색
   const line=(d,c,w=1.3)=>{ o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; }, spot=(x,y,r,c,op=1)=>{ o+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${c}" opacity="${f(op)}"/>`; };
   const W=kind==='page'?1440:360, H=kind==='page'?900:140;
-  if(kind==='page'){
+  const g=kind==='page', HEART=d=>`M0 42C-9 42 -52 16 -52 -13${d}C52 16 9 42 0 42Z`, PLAIN=HEART('C-52 -32 -39 -43 -25 -43C-12 -43 -7 -33 0 -33C7 -33 12 -43 25 -43C39 -43 52 -32 52 -13'), DENT=HEART('C-52 -33 -40 -45 -26 -45C-14 -45 -5 -38 -1.2 -26Q0 -23 1.2 -26C5 -38 14 -45 26 -45C40 -45 52 -33 52 -13');
+  const at=(d,x,y,z,t,c,w='')=>{ o+=`<path transform="translate(${f(x)} ${f(y)}) rotate(${f(t)}) scale(${(z/100).toFixed(3)})" d="${d}" fill="${c}" ${w}/>`; }, base=()=>{ if(g) o+=`<rect width="1440" height="900" fill="${S.sky}"/>`; };
+  const petal=(n,r,d)=>Array.from({length:n},(_,i)=>{ const a=i*6.2832/n-1.571+(n===4?.785:0), x=Math.cos(a)*d, y=Math.sin(a)*d; return `M${f(x-r)} ${f(y)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`; }).join('')+'M-16 0a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z';
+  if(S.k==='glow'){ const d={heart:PLAIN,star:'M-6 -43Q0 -54 6 -43L16 -21Q18 -17 23 -16L46 -12Q57 -9 49 -1L32 16Q29 19 30 24L33 46Q34 56 24 51L5 41Q0 39 -5 41L-24 51Q-34 56 -33 46L-30 24Q-29 19 -32 16L-49 -1Q-57 -9 -46 -12L-23 -16Q-18 -17 -16 -21Z',flower:petal(5,21,27),clover:petal(4,23,26),cloud:'M-38 32C-58 32 -60 4 -41 0C-43 -22 -21 -32 -9 -23C0 -47 37 -41 35 -12C56 -14 60 32 37 32Z'}[S.m];
+    const grad=(id,c)=>`<radialGradient id="${id}" cx=".5" cy=".48" r=".58">${c.map((v,i)=>`<stop offset="${i/2}" stop-color="${v}"/>`).join('')}</radialGradient>`, blur=(id,v)=>`<filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${v}"/></filter>`;
+    o+=`<defs>${grad('g',S.g)}${grad('k',['#FFFFFF',mix(S.g[1],S.sky,.45),mix(S.g[2],S.sky,.5)])}${blur('b',2.6)}${blur('B',5)}</defs>`; base();
+    if(S.ring) for(let i=0;i<(g?60:12);i++) spot(R(W),R(H),R(2.2,.9),'#FFFBEA',R(1,.6));
+    if(g) [[200,620,520,-14],[820,420,360,10],[1260,720,560,12]].forEach(v=>at(d,...v,'url(#k)','filter="url(#B)" opacity=".9"'));
+    else { at(d,262,72,S.ring?88:104,8,'url(#g)','filter="url(#b)"'); at(d,S.ring?164:176,S.ring?90:96,S.ring?26:46,-14,'url(#k)','filter="url(#b)"');
+      if(S.ring){ o+='<path d="M222 77C190 102 216 108 262 92S336 52 318 46Q312 45 303 49" fill="none" stroke="#FFF3D2" stroke-width="4" stroke-linecap="round" opacity=".95"/>'; at(d,326,104,16,12,'#FFFFFF'); at(d,188,32,13,-12,'#FFFFFF'); } } }
+  else if(S.k==='mesh'){ if(g){ const v=Math.floor(R(3)); o+=`<defs>${S.g.map((c,i)=>`<radialGradient id="m${i}"><stop offset="0" stop-color="${c}"/><stop offset=".45" stop-color="${c}" stop-opacity=".75"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>`; base();
+    [[[520,80,640],[1060,520,640],[300,840,600],[820,360,380]],[[980,60,640],[480,480,620],[1100,860,620],[700,300,380]],[[460,300,620],[1020,180,600],[820,860,660],[760,420,340]]][v].forEach((q,i)=>{ o+=`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="url(#m${i})"/>`; }); } }
+  else if(S.k==='hrt'){ base();   // 말랑 하트(가운데가 뽁 들어감) · 잔잔한 하트 무늬
+    if(S.v===2){ if(g) at(DENT,560,500,780,-10,'#FFE9EF'); else { at(DENT,236,76,118,-5,'#FBAFC4'); o+=`<g transform="translate(236 76) rotate(-5) scale(1.18)">${face(0,6,.64,'^',{i:'#8A4A5E',r:'#E8698A'})}</g>`; } }
+    else { const sx=g?84:46, sy=g?62:40; for(let r=0;r*sy<(g?900:110);r++) for(let c=0;c<(g?18:5);c++){ const x=c*sx+(r%2?sx/2:0)+(g?20:132), y=r*sy+(g?30:28); if(!g||y>(x>880?330:150)) at(PLAIN,x,y,22,0,(r+c)%3?'#FFCFDB':'#F9A8BE'); } } }
+  else if(kind==='page'){
     o+=`<rect width="1440" height="900" fill="${S.sky}"/>`;
     if(S.k==='pat'){ let n=0; for(let r=0;r<6;r++) for(let c=0;c<9;c++){ n++; const x=70+c*165+(r%2?82:0)+R(22,-22), y=50+r*155+R(20,-20), t=R(30,-30), z=R(46,36); if(y<(x>880?330:175)) continue;   // 제목 줄과 친구들 자리는 비움
       if(n%4===3){ spot(x,y,3.4,S.b,.8); spot(x+11,y-9,2,S.b,.8); } else pic(x,y,z,t,'',n%5===1?alt:{}); } }
@@ -7102,18 +7142,19 @@ function sceneArt(key,kind){   // page 화면 전체 1440×900 · spot 기록 �
     else { const P=(d,c)=>{ o+=`<path d="${d}" fill="${c}"/>`; }, h=S.h, lit=mix(S.sky,'#FFFFFF',.35);
       if(key==='jelly'){ P('M0 742C190 690 330 706 520 748S900 820 1120 742S1360 690 1440 700V900H0Z',h[0]); P('M0 826C240 772 480 800 700 836S1180 858 1440 790V900H0Z',h[1]); for(const [x,y] of [[250,806],[1210,838]]) line(`M${x} ${y}q-5 -22 3 -44M${x+9} ${y}q4 -16 -1 -31M${x-9} ${y}q-5 -11 -2 -22`,'#7F9A97',1.5); pic(372,520,50,14,''); pic(1180,610,26,-10,''); }
       if(key==='forest') [[560,h[0],170,64],[690,h[1],230,92],[840,h[2],300,130]].forEach(([y,c,t,g],j)=>{ let d=`M-40 900V${y}`; for(let x=-40;x<1480;){ const w=g*R(1.15,.8), z=t*R(1.1,.6); d+=`L${f(x+w*.12)} ${y}C${f(x+w*.3)} ${f(y-z*.5)} ${f(x+w*.44)} ${f(y-z)} ${f(x+w*.5)} ${f(y-z)}S${f(x+w*.7)} ${f(y-z*.5)} ${f(x+w*.88)} ${y}`; x+=w*R(1.5,.8); } P(d+'L1500 900Z',c); });
-      if(key==='sheep'){ P('M0 760C300 640 560 620 860 690S1280 760 1440 720V900H0Z',h[0]); P('M0 900C420 900 760 740 1440 800V900Z',h[1]); pic(300,668,40,-8,''); pic(352,660,30,-4,''); pic(1250,722,34,5,''); }
+      if(key==='acorn'){ P('M0 740C320 660 560 720 820 700S1260 620 1440 680V900H0Z',h[0]); P('M0 830C360 790 760 860 1440 800V900H0Z',h[1]); for(const [x,y,z,t] of [[250,700,54,-10],[330,722,40,16],[1240,800,60,80],[700,850,44,-70]]) pic(x,y,z,t,''); }
+      if(key==='sheep'){ P('M0 760C300 640 560 620 860 690S1280 760 1440 720V900H0Z',h[0]); P('M0 900C420 900 760 740 1440 800V900Z',h[1]); pic(300,662,58,-6,'^'); pic(362,668,40,-2,'^'); pic(1250,716,50,5,'^'); }
       if(key==='tree'){ P('M0 800C260 700 520 690 760 740S1200 800 1440 690V900H0Z',h[0]); P('M0 850C400 810 900 900 1440 830V900H0Z',h[1]); pic(330,660,130,0,''); for(let i=0;i<22;i++) spot(R(1440),R(700,120),R(2.4,1.2),'#F4E6B0',.7); }
       if(key==='rain'){ P('M0 760C360 730 820 770 1440 730V900H0Z',h[0]); for(let i=0;i<70;i++){ const x=R(1440),y=R(820); line(`M${f(x)} ${f(y)}l-5 24`,'#8396AF',1.2); } for(const [x,y,w] of [[260,830,90],[1180,810,120],[700,860,60]]) o+=`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${f(w*.13)}" fill="${h[1]}"/>`; pic(1190,770,60,6,''); }
       if(key==='winter'){ P('M0 720C260 650 420 660 640 710S1100 760 1440 650V900H0Z',h[0]); P('M0 810C420 750 900 860 1440 780V900H0Z',h[1]); for(const [x,y,z] of [[210,690,60],[250,696,40],[1290,690,70]]) line(`M${x} ${y}v${-z}M${x} ${f(y-z*.45)}l${f(z*.2)} ${f(-z*.24)}M${x} ${f(y-z*.6)}l${f(-z*.17)} ${f(-z*.2)}`,'#8FA2B7',1.8); pic(330,770,44,0,''); for(let i=0;i<60;i++) spot(R(1440),R(760),R(3.4,1.6),'#FFFFFF',.85); }
       if(key==='night'){ for(let i=0;i<38;i++) spot(R(1440),R(560),R(2,.9),'#F8ECC6',R(.9,.4)); P('M0 760L180 640L330 720L520 590L760 750L980 660L1200 760L1440 620V900H0Z',h[0]); P('M0 840C380 790 900 860 1440 800V900H0Z',h[1]); }
       if(key==='earth'){ P('M0 560H1440V900H0Z',h[0]); P('M0 740C300 715 600 765 900 740S1300 720 1440 745V900H0Z',h[1]); for(let i=0;i<26;i++){ const x=R(1440),y=R(880,590); line(`M${f(x)} ${f(y)}q8 -5 16 0t16 0`,'#A9CDE0',1.5); } P('M300 556h40l-7 12h-26zM319 552v-32l17 32z','#FFFFFF'); }
       if(key==='cactus'){ P('M0 730C300 640 520 740 760 700S1200 600 1440 690V900H0Z',h[0]); P('M0 830C300 860 620 740 980 800S1340 850 1440 820V900H0Z',h[1]); spot(1180,420,54,'#F3EFCF'); pic(300,690,74,0,''); pic(1280,800,48,0,''); } }
-  } else if(S.k==='pat') ({balloon:[[132,82,54,-8],[206,50,46,6,1],[286,70,68,-4]],acorn:[[196,88,50,-20,1],[276,66,76,12]],dumpling:[[110,96,52,-10],[186,94,62,4,1],[276,90,74,-3]],snail:[[150,100,50,0,1],[262,82,84,-6]],freesia:[[120,92,62,-16],[188,70,66,-4,1],[252,82,60,8],[312,94,54,18]],autumn:[[134,48,50,-34],[204,96,46,26,1],[284,62,70,-10]],bunny:[[146,100,56,-8],[216,98,50,6,1],[290,92,74,4]],pencil:[[168,84,64,-28,1],[264,74,82,16]]}[key]).forEach((v,i)=>pic(v[0],v[1],v[2],v[3],i%2?'^':'o',v[4]?alt:{}));
+  } else if(S.k==='pat') ({balloon:[[132,82,54,-8],[206,50,46,6,1],[286,70,68,-4]],dumpling:[[110,96,52,-10],[186,94,62,4,1],[276,90,74,-3]],snail:[[150,100,50,0,1],[262,82,84,-6]],freesia:[[120,92,62,-16],[188,70,66,-4,1],[252,82,60,8],[312,94,54,18]],bunny:[[146,100,56,-8],[216,98,50,6,1],[290,92,74,4]],pencil:[[168,84,64,-28,1],[264,74,82,16]]}[key]).forEach((v,i)=>pic(v[0],v[1],v[2],v[3],i%2?'^':'o',v[4]?alt:{}));
   else if(S.k==='big') key==='plant'?pic(220,74,122,0,'^'):pic(214,86,134,key==='macaron'?0:-4,key==='dreamy'?'v':'^');
-  else { const two={forest:[196,112,54],sheep:[184,118,42],tree:[186,117,44],winter:[204,122,34],cactus:[200,117,44],rain:0,night:0,earth:0}[key];
+  else { const two={acorn:[190,120,42],forest:[196,112,54],sheep:[184,118,42],tree:[186,117,44],winter:[204,122,34],cactus:[200,117,44],rain:0,night:0,earth:0}[key];
     if(key==='jelly'){ pic(248,52,58,13,'o'); pic(176,90,22,20,''); line('M60 58q6 -3.5 12 0t12 0t12 0t12 0','#C9D8DA',1.2); o+='<g fill="none" stroke="#DCE6E6" stroke-width="1.1"><circle cx="298" cy="30" r="3"/><circle cx="306" cy="18" r="1.8"/></g>'; }
-    else { if(key==='night') pic(252,62,84,-8,'v'); else if(key==='earth'){ pic(244,108,84,-4,'o'); line('M84 92q6 -3.5 12 0t12 0',S.h[0],1.3); } else pic(262,key==='tree'?93:98,key==='tree'?94:84,key==='rain'?9:0,key==='winter'||key==='sheep'?'^':'o'); if(two) pic(two[0],two[1],two[2],0,'');
+    else { if(key==='night') pic(252,62,84,-8,'v'); else if(key==='earth'){ pic(244,108,84,-4,'o'); line('M84 92q6 -3.5 12 0t12 0',S.h[0],1.3); } else pic(262,key==='tree'?93:98,key==='tree'?94:84,key==='rain'?9:0,key==='winter'||key==='sheep'?'^':'o'); if(two) pic(two[0],two[1],two[2],0,key==='sheep'||key==='winter'?'^':'o');
       if(key==='rain') for(const [x,y] of [[70,40],[110,84],[150,30],[184,96],[204,48],[322,40],[336,92]]) line(`M${x} ${y}l-3 13`,'#9DB0C8',1.2);
       if(key==='night') for(const [x,y,r] of [[90,46,1.6],[140,88,1.3],[176,28,1.8],[318,104,1.4],[330,30,1.6]]) spot(x,y,r,S.a,.9);
       if(key==='winter') for(const [x,y,r] of [[80,50,2],[130,92,2.4],[170,34,1.8],[320,38,2.3],[334,90,1.8]]) spot(x,y,r,'#FFFFFF'); } }
