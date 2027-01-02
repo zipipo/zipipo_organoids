@@ -12091,7 +12091,7 @@ function petItemSprite(type){
 
 // ── ver 2 눈 마을: 시작일 · 물품 조건 (2027-01-02 유진: 게임 판 수 · 실험 기록 수 · 라인 수처럼 사이트에서 하는 일로 다양하게) ──
 // 시작일부터 센 기록만. 숫자는 여기서만 고치면 됨. 시작일 전에 보려면 주소 뒤에 ?village
-const PLZ2_START='2027-01-04';   // 임시 (확인 필요): 랩 미션이 바뀌는 월요일
+const PLZ2_START='2027-01-04';   // 이사 날 (유진, 월요일이라 랩 미션도 이날 바뀜)
 const _v2Peek=new URLSearchParams(location.search).has('village');
 let _v2Old=false;   // 장미 정원 구경 중
 const plzV2On=()=>_v2Peek||ymdLocal(new Date())>=PLZ2_START;
