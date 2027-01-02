@@ -14317,7 +14317,7 @@ function gmPractice(id){ gmStop(); _gmPrac=id; const box=document.getElementById
   const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='오늘 게임'; gb.className='btn btn-pri'; gb.onclick=()=>gmStart(false); } }
 function gmStart(resume){ gmStop(); _gmPrac=null; document.querySelectorAll('.gm-st button').forEach(b=>b.classList.remove('on')); const box=document.getElementById('gmBox'); if(!box) return; _gmN=Object.assign(gmNow(),{hard:gmHardOn()}); const sv=resume?gmSaveGet():null; if(!resume) gmSaveClear();
   box.innerHTML=''; box.className='gm-box on'; _gm=_gmN.hard?GM_HARD()[_gmN.g.id](box):GM_FN()[_gmN.g.id](box,sv);
-  const hd=document.querySelector('.gm-hd'); if(hd){ hd.querySelectorAll('.btn-out').forEach(b=>b.remove()); const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='처음부터'; gb.className='btn btn-out'; gb.onclick=()=>{ if(confirm('지금 판을 버리고 처음부터 할까요?')) gmStart(false); }; } } }
+  const hd=document.querySelector('.gm-hd'); if(hd){ hd.querySelectorAll('.btn-out:not(#gmBtn)').forEach(b=>b.remove()); const gb=document.getElementById('gmBtn'); if(gb){ gb.textContent='처음부터'; gb.className='btn btn-out'; gb.onclick=()=>{ if(confirm('지금 판을 버리고 처음부터 할까요?')) gmStart(false); }; } } }
 
 // ── 세포 키우기: 4×4, 같은 세포 둘을 밀어 합치면 다음 세포 (2048 방식). 화살표 · 밀기
 const GM_CHAIN=['ecoli','yeast','amoeba','rbc','cell','hep','fib','div','stem','spher','org','hccorg','tumoroid','assem','esc','phd'];
@@ -14816,14 +14816,15 @@ function vsGot(ds){ const me=mailUser(); if(!me) return; ds=ds.filter(p=>p&&p.ui
     if(_vs&&_vs.st!=='end'&&_vs.st!=='bye'){ if(_vs.st==='ask'&&_vs.to===p.uid&&v.id<_vs.id) vsAccept(p.uid,v,p.nick); return; }   // 둘이 동시에 신청하면 한쪽 것으로
     vsAskShow(p); }); }
 function vsAskHide(){ const c=document.getElementById('vsAsk'); if(c) c.remove(); }
-function vsAskShow(p){ const v=p.vs; if(document.getElementById('vsAsk')) return; const c=document.createElement('div'); c.id='vsAsk'; c.className='vs-ask'; c.dataset.id=v.id;
+function vsAskShow(p){ const v=p.vs; if(document.getElementById('vsAsk')) return; const c=document.createElement('div'); c.id='vsAsk'; c.className='vs-ask'; c.dataset.id=v.id; c.dataset.from=p.uid+'|'+v.g;
   c.innerHTML=`<canvas width="48" height="48"></canvas><div><b>${esc(p.nick||'세포 친구')}</b><span>${VS_G[v.g]} 한 판 할래요?</span></div><button class="btn btn-out">다음에</button><button class="btn btn-pri">하기</button>`;
   document.body.appendChild(c); if(!petKind(p.rep)) c.querySelector('canvas').remove(); else gmDraw(c.querySelector('canvas'),p.rep,{mode:'happy',cv:+p.repCv||0}); const [no,ok]=c.querySelectorAll('button');
   no.onclick=()=>{ _vsNo.add(v.id); vsAskHide(); if(_vs) vsClear(); vsWrite({id:v.id,to:p.uid,g:v.g,st:'no',ts:Date.now()}); setTimeout(()=>{ if(!_vs) vsWrite(null); },8000); };
   ok.onclick=()=>{ vsAskHide(); gmStop(); if(_vs) vsClear(); hubOpen('game'); vsAccept(p.uid,v,p.nick); };
   setTimeout(()=>{ if(c.isConnected) c.remove(); },VS_ASK); }
 function vsAccept(uid,v,nick){ clearInterval(_vsTick); _vs={id:v.id,to:uid,g:v.g,seed:+v.seed||1,st:'play',first:false,from:nick||v.nick||''}; vsPut({},true); vsWait('연결하는 중',12000); }
-function vsAsk(uid){ const p=(_plaza||[]).find(q=>q.uid===uid), u=mailUser(); if(!p||!u) return; gmStop(); _gmPrac=null; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function vsAsk(uid){ const p=(_plaza||[]).find(q=>q.uid===uid), u=mailUser(); if(!p||!u) return; const ac=document.getElementById('vsAsk'); if(ac&&ac.dataset.from===uid+'|'+_vsG) return ac.querySelector('.btn-pri').click();   // 상대가 먼저 신청해 둔 판이면 받기 (서로 기다리던 것)
+  gmStop(); _gmPrac=null; const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   _vs={id,to:uid,g:_vsG,seed:Math.floor(Math.random()*2147483647)+1,st:'ask',first:true,from:p.nick||''}; vsPut({},true); vsWait(`${esc(p.nick||'세포 친구')}님을 기다리는 중`,VS_ASK); }
 function vsBox(h){ const b=document.getElementById('gmBox'); if(!b) return null; b.className='gm-box on'; b.innerHTML=`<div class="vs-wait">${h}</div>`; b.scrollIntoView({block:'nearest'}); return b; }
 function vsBtn(on){ const gb=document.getElementById('gmBtn'); if(!gb) return; document.querySelectorAll('.gm-hd .btn-out:not(#gmBtn)').forEach(b=>b.remove()); gb.textContent=on?'나가기':'시작'; gb.className=on?'btn btn-out':'btn btn-pri'; gb.onclick=on?()=>{ if(!_vs||_vs.st!=='play'||!_vs.begun||confirm('지금 나가면 진 것으로 남아요. 그만할까요?')){ gmStop(); hubRender(true); } }:()=>gmStart(false); }
